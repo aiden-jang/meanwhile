@@ -33,6 +33,8 @@ export function useWorldSelection({
   setSelected: (key: string | null) => void;
   feed: ReturnType<typeof createFeed>;
 }) {
+  const inspectorRef = useRef(inspector);
+  inspectorRef.current = inspector;
   const onGlobeRef = useRef(onGlobe);
   onGlobeRef.current = onGlobe;
   const observingRef = useRef(observing);
@@ -59,11 +61,11 @@ export function useWorldSelection({
           target.lon,
           target.lat,
           target.zoom,
-          isReportLayer(found, inspector) ? 0 : liftForPanel(),
+          isReportLayer(found, inspectorRef.current) ? 0 : liftForPanel(),
         );
       }
     },
-    [enterExplore, camera, flyTo, setMarkId, setSelected, inspector],
+    [enterExplore, camera, flyTo, setMarkId, setSelected],
   );
   const selectQuake = useCallback(
     (key: string | null) => {
