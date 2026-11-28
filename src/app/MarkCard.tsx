@@ -3,6 +3,11 @@ import type { Flood } from "../sources/floods";
 import type { Volcano } from "../sources/volcanoes";
 import type { Wildfire } from "../sources/wildfires";
 import { ago, latLon } from "./format";
+import { layerTime } from "./layerTime";
+import { createPortal } from "react-dom";
+import { useLayoutEffect } from "react";
+import { refreshAnnotations } from "../globe/annotationInput";
+import "./field/reported-reading.css";
 
 /* What a storm, volcano, fire or flood says when you click it. Not the earthquake panel. That one is built
    around two agencies disagreeing, and a wildfire has no depth, no neighbours, no arrival time and no
@@ -47,6 +52,12 @@ export function findSubject(
   return null;
 }
 
+const reportLayers = { cyclone: "cyclones", fire: "fires", flood: "floods", volcano: "volcanoes" } as const;
+
+export function isReportLayer(found: MarkSubject | null, inspector: string | null) {
+  return !!found && inspector === reportLayers[found.kind];
+}
+
 interface Line {
   label: string;
   value: string;
@@ -66,7 +77,9 @@ export function linesFor(
     const rank = category(c.peakKmh);
     return {
       title: c.name,
-      note: `Tropical cyclone, running ${archived ? "that day" : "now"}.`,
+      note: c.ended
+        ? "Recently ended tropical cyclone."
+        : `Tropical cyclone, running ${archived ? "that day" : "now"}.`,
       lines: [
         { label: "Position", value: latLon(c.lon, c.lat) },
         ...(c.peakKmh === null
@@ -140,10 +153,97 @@ export interface MarkCardProps {
   /** True on an archived day, so the card describes then rather than now. */
   archived?: boolean;
   onClose: () => void;
+  inline?: boolean;
 }
 
-export function MarkCard({ found, now, archived = false, onClose }: MarkCardProps): JSX.Element {
+function ReportAnchor({ lon, lat }: { lon: number; lat: number }) {
+  useLayoutEffect(() => refreshAnnotations(), [lon, lat]);
+  const stage = document.getElementById("globe-view");
+  return (
+    stage &&
+    createPortal(
+      <span
+        className="reported-location"
+        data-observation-anchor=""
+        data-priority-anchor=""
+        data-compact-anchor=""
+        data-lon={lon}
+        data-lat={lat}
+        data-anchor-radius="1.004"
+        aria-hidden="true"
+      />,
+      stage,
+    )
+  );
+}
+
+export function MarkCard({
+  found,
+  now,
+  archived = false,
+  onClose,
+  inline = false,
+}: MarkCardProps): JSX.Element {
   const { title, note, lines } = linesFor(found, now, archived);
+  if (inline) {
+    const { subject, kind } = found;
+    const stamp = subject.endedAt ?? ("startedAt" in subject ? subject.startedAt : null);
+    const factName = {
+      fire: "Last detection",
+      flood: "Report through",
+      volcano: "Episode recorded",
+      cyclone: "Last report",
+    }[kind];
+    const key = { fire: "WF", flood: "FL", volcano: "VO", cyclone: "TC" }[kind];
+    const source = subject.source ? subject.source + " via GDACS" : "GDACS";
+    const note =
+      kind === "volcano"
+        ? "Recorded episode · current status unknown"
+        : kind === "fire"
+          ? "Reported location and burned area"
+          : "Reported location";
+    const facts = lines.filter((line) => !["Episode ended", "Since", "Burning"].includes(line.label));
+    return (
+      <section className="report-reading" aria-label="Pinned event">
+        <ReportAnchor {...subject} />
+        <div className="report-reading-nav">
+          <button type="button" onClick={onClose}>
+            ‹ Back to reports
+          </button>
+        </div>
+        <h2>
+          {title}
+          {kind === "fire" ? " wildfire" : kind === "flood" ? " flood" : ""}
+        </h2>
+        <p>{note}</p>
+        <dl>
+          {facts.map(({ label, value }) => (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+          {stamp !== null && (
+            <div>
+              <dt>{factName}</dt>
+              <dd>
+                <time dateTime={new Date(stamp).toISOString()}>{layerTime(stamp)}</time>
+              </dd>
+            </div>
+          )}
+        </dl>
+        {/^[0-9]+$/.test(subject.id) && (
+          <a
+            href={`https://www.gdacs.org/report.aspx?eventtype=${key}&eventid=${subject.id}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            {source} ↗
+          </a>
+        )}
+      </section>
+    );
+  }
   return (
     <aside
       aria-label="Pinned event"

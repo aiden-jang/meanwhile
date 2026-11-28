@@ -6,13 +6,15 @@ export function hazardsInWindow(
   now: number,
   windowMs: number,
   revealAt: number | null,
+  archived = false,
 ): HazardInput {
   const shown = <T>(list: readonly T[], dateOf: (h: T) => number | null): readonly T[] =>
     list.filter((h) => {
       const at = dateOf(h);
       return withinWindow(at, now, windowMs) && (revealAt === null || at === null || at <= revealAt);
     });
-  const started = (h: { startedAt: number | null }) => h.startedAt;
+  const report = (h: { startedAt: number | null; endedAt: number | null }) =>
+    archived || revealAt !== null ? h.startedAt : (h.endedAt ?? h.startedAt);
   return {
     cyclones: data.cyclones.filter(
       ({ startedAt, endedAt }) =>
@@ -20,8 +22,8 @@ export function hazardsInWindow(
         (revealAt === null || startedAt === null || startedAt <= revealAt),
     ),
     volcanoes: shown(data.volcanoes, (v) => v.endedAt),
-    fires: shown(data.fires, started),
-    floods: shown(data.floods, started),
+    fires: shown(data.fires, report),
+    floods: shown(data.floods, report),
   };
 }
 

@@ -58,7 +58,7 @@ export function hazardGroups(
           kind: "cyclone" as const,
           name: c.name,
           measure: c.peakKmh === null ? "" : `${Math.round(c.peakKmh)} km/h`,
-          age: spanWords(c.startedAt, c.endedAt, now, live),
+          age: spanWords(c.startedAt, c.endedAt, now, live && !c.ended),
           reportedAt: c.endedAt ?? c.startedAt,
           source: c.source ?? "GDACS",
           lon: c.lon,
@@ -79,7 +79,7 @@ export function hazardGroups(
           name: f.country || "Forest fire",
           // Square kilometres, the unit the legend's total uses, so the two read as the same quantity.
           measure: f.hectares === null ? "" : `${Math.round(f.hectares / 100).toLocaleString("en")} km²`,
-          age: spanWords(f.startedAt, f.endedAt, now, live),
+          age: spanWords(f.startedAt, f.endedAt, now, false),
           reportedAt: f.endedAt ?? f.startedAt,
           source: f.source ?? "GDACS",
           lon: f.lon,

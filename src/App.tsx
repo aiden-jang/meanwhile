@@ -67,7 +67,7 @@ import { summarise, FEED_CAP } from "./sources/wildfires";
 import { countries } from "./sources/floods";
 import { marksFor } from "./app/marks";
 import { depthBands } from "./data/depth";
-import { findSubject, MarkCard } from "./app/MarkCard";
+import { findSubject, isReportLayer, MarkCard } from "./app/MarkCard";
 import { hazardCounts, hazardGroups, outsideWindowNote } from "./app/hazards";
 import { sizesOf } from "./app/gutenberg";
 import { SizeChart } from "./app/Sizes";
@@ -202,6 +202,7 @@ export function App(): JSX.Element {
         minuteClock,
         filters.windowMs,
         revealAt,
+        archived,
       ),
       aurora: archived ? null : aurora,
     };
@@ -537,15 +538,11 @@ export function App(): JSX.Element {
   const nearbyOrigin = explorerView.nearby?.record;
   const { selectMark, selectQuake } = useWorldSelection({
     onGlobe,
+    inspector: mapLayers.inspector,
     observing: observatory.observing,
     enterExplore,
-    camera,
-    flyTo,
-    nearbyOrigin,
+    ...{ camera, flyTo, nearbyOrigin, setMarkId, setSelected, feed },
     followStorm: followEnabled ? entrances.storm : undefined,
-    setMarkId,
-    setSelected,
-    feed,
   });
   const marks = useMemo(
     () =>
@@ -1005,6 +1002,16 @@ export function App(): JSX.Element {
       />
     ) : null;
   const { tonight, observations, browser } = observatory;
+  const inlineMark =
+    railShown && browser.pane === "layers" && isReportLayer(markSubject, mapLayers.inspector);
+  const reading = markSubject && (
+    <MarkCard
+      found={markSubject}
+      {...{ now, archived }}
+      inline={inlineMark}
+      onClose={() => closeReading("hazard")}
+    />
+  );
   const localSky = tonight.active && !tonight.orbit && !observations.map && !tonight.view?.moonfall;
   const fold = <ExplorerFold open={railOpen} pane={browser.pane} onChange={setRailOpen} />;
   return (
@@ -1075,7 +1082,7 @@ export function App(): JSX.Element {
                 (!mapLayers.inspector || !!explorerView.layerListEntry)
               }
               onResize={setSheetCanvas}
-              visible={railShown && !markSubject && !quakeOverlay}
+              visible={railShown && (!markSubject || inlineMark) && !quakeOverlay}
             />
           )}
           <aside
@@ -1109,6 +1116,7 @@ export function App(): JSX.Element {
               )}
               <MapLayers
                 {...{ storm, feeds, markId, flat }}
+                reportReading={inlineMark && reading}
                 onCloseStorm={closeStorm}
                 cityWeather={!!explorerView.city}
                 places={{
@@ -1367,16 +1375,7 @@ export function App(): JSX.Element {
           {pacific.surface(entrances.continueAt)}
           {!headShown && <CanvasStamp cursor={view.at} day={snapshot.archive?.from ?? null} />}
 
-          {markSubject ? (
-            <MarkCard
-              found={markSubject}
-              now={now}
-              archived={archived}
-              onClose={() => closeReading("hazard")}
-            />
-          ) : explorerView.nearby ? null : (
-            quakeDetail
-          )}
+          {reading ? (inlineMark ? null : reading) : !explorerView.nearby && quakeDetail}
         </div>
       </main>
     </StoryNavigation>

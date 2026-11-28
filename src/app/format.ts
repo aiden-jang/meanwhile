@@ -202,7 +202,7 @@ export function auroraNote(peak: number, forecastAt: number, estimatedTime = fal
 }
 
 export function cycloneNote(
-  storms: readonly { name: string; peakKmh: number | null }[],
+  storms: readonly { name: string; peakKmh: number | null; ended?: boolean }[],
   categoryOf: (kmh: number | null) => string | null,
   archived = false,
 ): string | null {
@@ -210,7 +210,7 @@ export function cycloneNote(
   // Tense follows the clock. "Running now" is false on an archived day.
   const count =
     `${storms.length} tropical cyclone${storms.length === 1 ? "" : "s"} ` +
-    `${archived ? "that day" : "running"}`;
+    `${archived ? "that day" : storms.every((storm) => storm.ended) ? "recently ended" : "running"}`;
   const strongest = [...storms].sort((a, b) => (b.peakKmh ?? 0) - (a.peakKmh ?? 0))[0]!;
   const named =
     strongest.peakKmh === null

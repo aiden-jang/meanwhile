@@ -4,7 +4,7 @@ import type { DepthRecord } from "../data/depthRecords";
 import type { visibleHazards } from "./layerVisibility";
 import type { createFeed } from "./feed";
 import type { useGlobeCamera } from "./useGlobeCamera";
-import { findSubject } from "./MarkCard";
+import { findSubject, isReportLayer } from "./MarkCard";
 import { stormCamera } from "./storm/stormCamera";
 import { liftForPanel } from "./panelLift";
 import { tick } from "./touch";
@@ -12,6 +12,7 @@ import { revealReadingInWorld } from "../globe/annotationInput";
 
 export function useWorldSelection({
   onGlobe,
+  inspector,
   observing,
   enterExplore,
   camera,
@@ -23,6 +24,7 @@ export function useWorldSelection({
   feed,
 }: Pick<ReturnType<typeof useGlobeCamera>, "camera" | "flyTo"> & {
   onGlobe: ReturnType<typeof visibleHazards>;
+  inspector: string | null;
   observing: boolean;
   enterExplore: () => void;
   nearbyOrigin: DepthRecord | undefined;
@@ -50,13 +52,18 @@ export function useWorldSelection({
       if (found) {
         reportAnalytics({ name: "event_opened" });
         const target =
-          found.kind === "cyclone" && openStorm
+          found.kind === "cyclone" && openStorm && camera.current.zoom < 11.9
             ? stormCamera(found.subject)
             : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
-        flyTo.current(target.lon, target.lat, target.zoom, liftForPanel());
+        flyTo.current(
+          target.lon,
+          target.lat,
+          target.zoom,
+          isReportLayer(found, inspector) ? 0 : liftForPanel(),
+        );
       }
     },
-    [enterExplore, camera, flyTo, setMarkId, setSelected],
+    [enterExplore, camera, flyTo, setMarkId, setSelected, inspector],
   );
   const selectQuake = useCallback(
     (key: string | null) => {

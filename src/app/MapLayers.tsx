@@ -57,6 +57,7 @@ export function MapLayers({
   cityWeather,
   storm,
   onCloseStorm,
+  reportReading,
 }: {
   controls: ReturnType<typeof useMapLayers>;
   field: ReturnType<typeof layerFieldVisit>;
@@ -85,6 +86,7 @@ export function MapLayers({
   cityWeather: boolean;
   storm: LiveStorm | null;
   onCloseStorm: () => void;
+  reportReading?: ReactNode;
 }) {
   const navigation = useStoryNavigation();
   const rewindPoint = controls.radar && !cityWeather && !storm ? controls.rewindPoint : undefined;
@@ -226,7 +228,7 @@ export function MapLayers({
             </button>
           </div>
         )}
-        {layer && (
+        {layer && !reportReading && (
           <LayerInspectorHeading
             compact={layer === "radar" && !storm && !cityWeather && !archived}
             layer={layer}
@@ -270,7 +272,9 @@ export function MapLayers({
             readCamera,
             dismissReading,
           }}
-          storm={storm && stormRadar ? { ...storm.storm, visit: stormRadar } : undefined}
+          storm={
+            storm && !storm.storm.ended && stormRadar ? { ...storm.storm, visit: stormRadar } : undefined
+          }
         />
         {(layer === "radar" || layer === "earthquakes") && !archived && (
           <NearbyReadings
@@ -283,7 +287,9 @@ export function MapLayers({
         )}
         {storm && (
           <>
-            <StormStoryLink trigger={stormRadar?.open ? "storm-radar-katrina" : "live-storm-katrina"} />
+            {!storm.storm.ended && (
+              <StormStoryLink trigger={stormRadar?.open ? "storm-radar-katrina" : "live-storm-katrina"} />
+            )}
             <LiveStormSources storm={storm.storm} />
           </>
         )}
@@ -320,7 +326,8 @@ export function MapLayers({
           {reportLayer && (
             <ReportedLayer
               layer={reportLayer}
-              {...{ groups, feeds, archived, markId, onHazard, retryHazard, quietCyclones, flat }}
+              {...{ groups, feeds, archived, markId, retryHazard, quietCyclones, flat, readCamera, onHazard }}
+              reading={reportReading}
               enabled={controls.enabled[reportLayer]}
               at={controls.radarAt}
             >
@@ -376,7 +383,7 @@ export function MapLayers({
               map={flat}
             />
           )}
-          {layer && !archived && (
+          {layer && !reportReading && !archived && (
             <button
               type="button"
               className="layer-solo"

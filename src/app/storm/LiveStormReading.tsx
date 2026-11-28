@@ -22,7 +22,7 @@ export function LiveStormReading({
         Back to previous view
       </button>
 
-      <p className="live-storm-kicker">Tropical cyclone</p>
+      <p className="live-storm-kicker">{storm.ended ? "Recently ended cyclone" : "Tropical cyclone"}</p>
       <h2 id="live-storm-title" tabIndex={-1}>
         {storm.name}
       </h2>

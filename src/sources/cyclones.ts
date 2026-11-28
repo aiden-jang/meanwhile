@@ -15,6 +15,7 @@ const WRAP_DEG = 170;
 export interface Cyclone {
   id: string;
   episode?: string;
+  ended?: true;
   /** The agency that reported it, or null when the feed did not say. */
   source: string | null;
   name: string;
@@ -37,13 +38,20 @@ interface Feature {
 }
 
 /** The current storms out of the event list, without their tracks. */
-export function parseCycloneList(payload: unknown): Omit<Cyclone, "track">[] {
+export function parseCycloneList(payload: unknown, recent = false): Omit<Cyclone, "track">[] {
   const features = (payload as { features?: unknown })?.features;
   if (!Array.isArray(features)) return [];
   const out: Omit<Cyclone, "track">[] = [];
   for (const raw of features as Feature[]) {
     const p = raw.properties;
-    if (!p || String(p["iscurrent"]) !== "true") continue;
+    if (!p) continue;
+    const active = String(p["iscurrent"]) === "true";
+    const endedAt = parseUtc(p["todate"]);
+    if (
+      !active &&
+      (!recent || endedAt === null || endedAt > Date.now() || Date.now() - endedAt > 7 * 86_400_000)
+    )
+      continue;
     const coords = raw.geometry?.coordinates;
     if (!Array.isArray(coords) || coords.length < 2) continue;
     const [lon, lat] = coords as [unknown, unknown];
@@ -58,7 +66,8 @@ export function parseCycloneList(payload: unknown): Omit<Cyclone, "track">[] {
       lat,
       peakKmh: typeof severity === "number" && severity > 0 ? severity : null,
       startedAt: parseUtc(p["fromdate"]),
-      endedAt: parseUtc(p["todate"]),
+      endedAt,
+      ...(!active && { ended: true as const }),
       // Carried so the geometry request can be built without guessing at it.
       episode: String(p["episodeid"] ?? ""),
     });
@@ -135,7 +144,13 @@ export async function fetchCyclones(
     }
     const payload = await res.json();
     if (!hasGdacsFeatures(payload)) throw new Error("Unexpected GDACS cyclone list");
-    const current = parseCycloneList(payload);
+    const active = parseCycloneList(payload);
+    const current = active.length
+      ? active
+      : parseCycloneList(payload, true)
+          .filter((storm) => storm.startedAt !== storm.endedAt)
+          .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
+          .slice(0, 2);
     const storms = await Promise.all(
       current.map(async (storm) => {
         const episode = storm.episode ?? "";

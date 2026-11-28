@@ -252,3 +252,27 @@ test("an unavailable hazard feed can be retried without leaving the current regi
   for (const key of ["at", "p", "layers"]) expect(restored.get(key)).toBe(view.get(key));
   expect(await scene!.evaluate((node) => node === document.querySelector("canvas[data-engine]"))).toBe(true);
 });
+
+test("a pinned flood report stays in Layers at full zoom in both projections", async ({ page }) => {
+  await installFeeds(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=explore&at=100.5,13.7,12&p=globe&layers=floods");
+  await openLayer(page, "Floods");
+  const row = page.locator('#chrome-rail [data-hazard-row="flood:9004"]');
+  await row.click();
+  const reading = page.locator("#chrome-rail .report-reading");
+  await expect(reading).toContainText("Fixtureland");
+  const text = await reading.innerText();
+  const hash = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+  const pose = hash().get("at");
+  expect(Number(pose?.split(",")[2])).toBe(12);
+  for (const projection of ["map", "globe"]) {
+    await page.locator("#view-projection").click();
+    await expect.poll(() => hash().get("p")).toBe(projection);
+    expect(hash().get("at")).toBe(pose);
+    expect(await reading.innerText()).toBe(text);
+    await expect(page.locator(".reported-location")).toBeVisible();
+  }
+  await reading.getByRole("button", { name: /Back to reports/ }).click();
+  await expect(row).toBeVisible();
+});

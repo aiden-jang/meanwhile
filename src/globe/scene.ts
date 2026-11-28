@@ -480,9 +480,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       heldMarks = next;
       marks.set(next);
     },
-    setMarkZoom: (zoom) => {
-      marks.setZoom(zoom);
-    },
+    setMarkZoom: marks.setZoom,
     setMarkHover: (id) => {
       marks.setHovered(id);
     },
@@ -525,6 +523,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       }
       const section = view?.cutaway?.descent ? atlas.fijiRegistration : undefined;
       const skyOpacity = (1 - morph.value) * presentation.skyOpacity(camera, section);
+      marks.setCloseGlyphs(controls.state().zoom > 2.5 ? controls.degForPx(1) : Infinity);
       starfield.prepare(camera, canvas.width, canvas.height, quietMotion || morph.value > 0);
       starfield.setOpacity(skyOpacity, emphasis.stars());
       moon.setOpacity(presentation.orbitalMoon() ? 0 : 1 - morph.value, presentation.localMoon());

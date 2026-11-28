@@ -64,6 +64,7 @@ export interface MarkLayer {
   setHovered: (id: string | null) => void;
   /** The camera moved. Rebuilds only when the glyph scale has moved enough to see. */
   setZoom: (zoom: number) => void;
+  setCloseGlyphs: (degreesPerPixel: number) => void;
   dispose: () => void;
 }
 
@@ -152,6 +153,7 @@ export function createMarkLayer(morph: { value: number }): MarkLayer {
   let held: readonly Mark[] = [];
   let hovered: string | null = null;
   let scale = 1;
+  let closeScale = 1;
 
   /** One tessellation, written wherever it is told. The highlight must trace the same path as the mark. */
   const emit = (marks: readonly Mark[], write: typeof put): void => {
@@ -159,12 +161,13 @@ export function createMarkLayer(morph: { value: number }): MarkLayer {
       // Scaled about its own anchor, so the glyph grows where it stands rather than drifting off the thing
       // it marks. Latitude clamped: six times a flame at 88 degrees puts its tip past the pole.
       const { anchor } = mark;
+      const glyphScale = mark.id ? Math.min(scale, closeScale) : scale;
       const shape =
-        anchor === undefined || scale === 1
+        anchor === undefined || glyphScale === 1
           ? mark.points
           : mark.points.map((p) => ({
-              lon: anchor.lon + (p.lon - anchor.lon) * scale,
-              lat: Math.max(-89.9, Math.min(89.9, anchor.lat + (p.lat - anchor.lat) * scale)),
+              lon: anchor.lon + (p.lon - anchor.lon) * glyphScale,
+              lat: Math.max(-89.9, Math.min(89.9, anchor.lat + (p.lat - anchor.lat) * glyphScale)),
             }));
       for (let i = 1; i < shape.length; i += 1) {
         const a = shape[i - 1]!;
@@ -226,6 +229,12 @@ export function createMarkLayer(morph: { value: number }): MarkLayer {
       const next = scaleFor(zoom);
       if (Math.abs(next - scale) < SCALE_STEP * scale) return;
       scale = next;
+      build();
+    },
+    setCloseGlyphs: (degreesPerPixel) => {
+      const next = Math.min(1, degreesPerPixel * 8);
+      if (!Number.isFinite(next) || Math.abs(next - closeScale) < SCALE_STEP * closeScale) return;
+      closeScale = next;
       build();
     },
     dispose: () => {

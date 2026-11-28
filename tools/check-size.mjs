@@ -7,9 +7,9 @@ const MAX_STATE = 12;
 
 // Existing exceptions are pinned and must shrink with their files.
 const ALREADY_OVER = {
-  "src/App.tsx": { lines: 1384, state: 11 },
+  "src/App.tsx": { lines: 1383, state: 11 },
   "src/globe/Globe.tsx": { lines: 601 },
-  "src/globe/scene.ts": { lines: 591 },
+  "src/globe/scene.ts": { lines: 590 },
   "src/app/MagnitudeFilter.tsx": { lines: 530 },
   "src/geo/land.ts": { lines: 477 },
   "src/app/Timeline.tsx": { lines: 442 },
