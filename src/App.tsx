@@ -232,7 +232,7 @@ export function App(): JSX.Element {
     shared,
     observatory.browsingStories && !observatory.localReadings ? "catalogue" : observatory.localReadings,
     explorerView.nearby ? "nearby" : explorerView.city?.layers,
-    storm?.overlay,
+    storm,
     {
       ...explorerView.world,
       inspectingQuake: !!explorerView.layerReport,

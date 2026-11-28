@@ -190,15 +190,14 @@ export function MapLayers({
     >
       {field.report && (
         <QuakeReading
-          report={field.report}
-          flat={flat}
-          visible={panelVisible}
+          {...{ report: field.report, flat, visible: panelVisible, readCamera }}
           back={() => history.back()}
-          readCamera={readCamera}
         />
       )}
       <div hidden={!!field.report}>
-        {storm && !stormRadar?.open && <LiveStormReading {...storm} back={onCloseStorm} />}
+        {storm && !stormRadar?.open && (
+          <LiveStormReading {...{ ...storm, feeds, retryHazard, back: onCloseStorm }} />
+        )}
         {place.point && !rewindPoint && !storm && (
           <PlaceInspection
             {...reports}

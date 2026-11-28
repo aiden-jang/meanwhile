@@ -209,3 +209,80 @@ test("quiet cyclone reports offer both storm radar and Katrina on the shared glo
   await expect(archive).toBeFocused();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
 });
+
+test("retrying a storm advisory preserves its point and camera across projections", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { presentation: "explore" });
+  let lookups = 0;
+  let downloads = 0;
+  let deliver: () => void = () => {};
+  const release = new Promise<void>((resolve) => {
+    deliver = resolve;
+  });
+  await page.route("**/gdacsapi/api/events/getepisodedata?**", async (route) => {
+    lookups++;
+    await route.fulfill({
+      json: {
+        properties: {
+          impacts: [
+            {
+              source: "JTWC",
+              resource: { timeline: "https://www.gdacs.org/gdacsapi/api/export/gettimeline?id=9001" },
+            },
+          ],
+        },
+      },
+    });
+  });
+  await page.route("**/gdacsapi/api/export/gettimeline?**", async (route) => {
+    downloads++;
+    if (downloads < 3) return route.abort("timedout");
+    await release;
+    await route.fulfill({
+      json: {
+        channel: {
+          item: [
+            { actual: "True", longitude: "128", latitude: "11", advisory_datetime: "14 Nov 2026 06:00" },
+            {
+              actual: "True",
+              longitude: "130",
+              latitude: "12",
+              advisory_datetime: "14 Nov 2026 12:00",
+              wind_speed: "15",
+            },
+            { actual: "True", longitude: "132", latitude: "14", advisory_datetime: "14 Nov 2026 18:00" },
+          ],
+        },
+      },
+    });
+  });
+  await page.goto("/#v=explore&at=132,14,12&p=globe&layers=cyclones");
+  await openLayer(page, "Tropical cyclones");
+  await page.locator('[data-hazard-row="cyclone:9001"]').click();
+  const track = page.getByRole("group", { name: "Reported track" });
+  const retry = track.getByRole("button", { name: "Retry advisory" });
+  const position = track.getByRole("slider", { name: "Storm track position" });
+  const hash = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+  await track.getByRole("button", { name: "Previous reported position" }).click();
+  await expect(position).toHaveValue("1");
+  const pose = hash().get("at");
+  expect(Number(pose?.split(",")[2])).toBe(12);
+  await retry.click();
+  await expect.poll(() => downloads).toBe(2);
+  await expect(retry).toBeEnabled();
+  await retry.click();
+  try {
+    await expect(track.getByRole("status")).toHaveText("Checking advisory…");
+    await page.locator("#view-projection").click();
+    await expect.poll(() => hash().get("p")).toBe("map");
+    await expect(position).toHaveValue("1");
+    expect(hash().get("at")).toBe(pose);
+  } finally {
+    deliver();
+  }
+  await expect(track.locator("time")).toHaveAttribute("datetime", "2026-11-14T12:00:00.000Z");
+  await expect(track).toContainText("54 km/h");
+  await expect(position).toHaveValue("1");
+  expect(hash().get("at")).toBe(pose);
+  expect(lookups).toBe(1);
+});

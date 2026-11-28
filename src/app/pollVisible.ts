@@ -1,9 +1,13 @@
-export function pollVisible(load: (signal: AbortSignal) => Promise<unknown>, interval?: number) {
+export function pollVisible(
+  load: (signal: AbortSignal, manual: boolean) => Promise<unknown>,
+  interval?: number,
+) {
   let timer = 0;
   let alive = true;
   let leaving = false;
   let active: AbortController | null = null;
   let dueAt = 0;
+  let manual = false;
   function start() {
     window.clearTimeout(timer);
     if (!alive || leaving || document.hidden || active) return;
@@ -20,7 +24,9 @@ export function pollVisible(load: (signal: AbortSignal) => Promise<unknown>, int
       dueAt = interval === undefined ? Infinity : Date.now() + interval;
       start();
     };
-    void load(request.signal).then(settled, settled);
+    const priority = manual;
+    manual = false;
+    void load(request.signal, priority).then(settled, settled);
   }
   function pause() {
     window.clearTimeout(timer);
@@ -58,5 +64,12 @@ export function pollVisible(load: (signal: AbortSignal) => Promise<unknown>, int
     window.removeEventListener("pageshow", returnToPage);
     window.removeEventListener("online", reconnect);
   };
-  return Object.assign(stop, { retry: reconnect });
+  return Object.assign(stop, {
+    retry: () => {
+      if (active || !alive) return false;
+      manual = true;
+      reconnect();
+      return true;
+    },
+  });
 }

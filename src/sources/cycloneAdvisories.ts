@@ -1,3 +1,4 @@
+import { timedFetch } from "./types";
 import { num, parseUtc } from "./gdacs";
 
 export interface CycloneFix {
@@ -48,6 +49,9 @@ export function parseCycloneAdvisories(payload: unknown): CycloneFix[] {
   return [...fixes.values()].sort((a, b) => a.at! - b.at!);
 }
 
+// A second attempt can resume at the timeline if the episode lookup already succeeded.
+const timelines = new Map<string, string>();
+
 export async function fetchCycloneAdvisories(
   id: string,
   episode: string,
@@ -55,24 +59,31 @@ export async function fetchCycloneAdvisories(
   signal: AbortSignal,
 ): Promise<CycloneFix[]> {
   if (!/^\d+$/.test(id) || !/^\d+$/.test(episode)) return [];
-  const bounded = AbortSignal.any([signal, AbortSignal.timeout(12000)]);
-  const details = await fetch(
-    `${endpoint}/events/getepisodedata?eventtype=TC&eventid=${id}&episodeid=${episode}`,
-    {
-      signal: bounded,
-    },
-  );
-  if (!details.ok) throw new Error("Cyclone advisory unavailable");
-  const impacts = (await details.json())?.properties?.impacts as
-    { source?: string; resource?: { timeline?: string } }[] | undefined;
-  if (!Array.isArray(impacts)) return [];
-  const preferred = impacts.find((row) => row?.source === source && row.resource?.timeline);
-  const timeline = (source ? preferred : impacts.find((row) => row?.resource?.timeline))?.resource?.timeline;
-  const key =
-    typeof timeline === "string" &&
-    /^https:\/\/www\.gdacs\.org\/gdacsapi\/api\/export\/gettimeline\?id=(\d+)$/i.exec(timeline);
-  if (!key) return [];
-  const response = await fetch(`${endpoint}/export/gettimeline?id=${key[1]}`, { signal: bounded });
-  if (!response.ok) throw new Error("Cyclone track unavailable");
+  const cacheKey = [id, episode, source].join(":");
+  let timeline = timelines.get(cacheKey);
+  if (!timeline) {
+    const details = await timedFetch(
+      `${endpoint}/events/getepisodedata?eventtype=TC&eventid=${id}&episodeid=${episode}`,
+      signal,
+    );
+    if (!details.ok) throw new Error("Cyclone advisory unavailable");
+    const impacts = (await details.json())?.properties?.impacts as
+      { source?: string; resource?: { timeline?: string } }[] | undefined;
+    if (!Array.isArray(impacts)) return [];
+    const link = impacts.find((row) => (!source || row?.source === source) && row?.resource?.timeline)
+      ?.resource?.timeline;
+    const match =
+      typeof link === "string" &&
+      /^https:\/\/www\.gdacs\.org\/gdacsapi\/api\/export\/gettimeline\?id=(\d+)$/i.exec(link);
+    if (!match) return [];
+    timeline = `${endpoint}/export/gettimeline?id=${match[1]}`;
+    if (timelines.size >= 32) timelines.delete(timelines.keys().next().value!);
+    timelines.set(cacheKey, timeline);
+  }
+  const response = await timedFetch(timeline, signal);
+  if (!response.ok) {
+    if (response.status === 404 || response.status === 410) timelines.delete(cacheKey);
+    throw new Error("Cyclone track unavailable");
+  }
   return parseCycloneAdvisories(await response.json());
 }

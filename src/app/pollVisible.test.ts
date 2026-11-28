@@ -41,12 +41,13 @@ it("retries a settled request immediately and coalesces repeated attempts", asyn
   vi.useFakeTimers();
   vi.stubGlobal("document", Object.assign(new EventTarget(), { hidden: false }));
   vi.stubGlobal("window", Object.assign(new EventTarget(), { setTimeout, clearTimeout }));
-  const load = vi.fn(async () => {});
+  const load = vi.fn(async (_signal: AbortSignal, _manual: boolean) => {});
   const poll = pollVisible(load, 60_000);
   await Promise.resolve();
   poll.retry();
   poll.retry();
   expect(load).toHaveBeenCalledTimes(2);
+  expect(load.mock.calls.map(([, manual]) => manual)).toEqual([false, true]);
   await Promise.resolve();
   await vi.advanceTimersByTimeAsync(59_000);
   expect(load).toHaveBeenCalledTimes(2);

@@ -1,3 +1,5 @@
+import type { FeedStatus } from "../feedStatus";
+import { ReportSourceState } from "../field/ReportSourceState";
 import type { Cyclone } from "../../sources/cyclones";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { layerTime } from "../layerTime";
@@ -13,9 +15,15 @@ export function LiveStormReading({
   select,
   loading,
   failed,
+  retry,
+  attempted,
+  empty,
   back,
-}: LiveStorm & { back: () => void }) {
+  feeds,
+  retryHazard,
+}: LiveStorm & { back: () => void; feeds: FeedStatus; retryHazard: (layer: "cyclones") => void }) {
   const label = point.at === null ? geographicCoordinates(point) : layerTime(point.at);
+  const missing = loading || failed ? "—" : "Not reported";
   return (
     <section className="live-storm" aria-labelledby="live-storm-title">
       <button className="reading-back" type="button" onClick={back}>
@@ -44,11 +52,11 @@ export function LiveStormReading({
         <dl className="live-storm-reading">
           <div>
             <dt>Wind</dt>
-            <dd>{point.windKmh === null ? "Not reported" : `${Math.round(point.windKmh)} km/h`}</dd>
+            <dd>{point.windKmh === null ? missing : `${Math.round(point.windKmh)} km/h`}</dd>
           </div>
           <div>
             <dt>Pressure</dt>
-            <dd>{point.pressureHpa === null ? "Not reported" : `${Math.round(point.pressureHpa)} hPa`}</dd>
+            <dd>{point.pressureHpa === null ? missing : `${Math.round(point.pressureHpa)} hPa`}</dd>
           </div>
         </dl>
         <div className="live-storm-steps">
@@ -82,11 +90,30 @@ export function LiveStormReading({
             <span aria-hidden="true">›</span>
           </button>
         </div>
-        {loading && <p role="status">Loading advisory readings…</p>}
-        {failed && (
-          <p role="status">Couldn’t load the latest advisories. Available track positions are still shown.</p>
-        )}
+        <div className="storm-advisory-state">
+          <span role="status">
+            {loading
+              ? "Checking advisory…"
+              : failed
+                ? "Advisory unavailable"
+                : empty
+                  ? "No advisory readings published"
+                  : attempted
+                    ? "Advisory received"
+                    : ""}
+          </span>
+          {(failed || empty || (attempted && loading)) && (
+            <button type="button" onClick={retry} disabled={loading}>
+              Retry advisory
+            </button>
+          )}
+        </div>
       </div>
+      <ReportSourceState
+        source={feeds.rows.find(({ id }) => id === "cyclones")}
+        hasReports
+        retry={() => retryHazard("cyclones")}
+      />
     </section>
   );
 }

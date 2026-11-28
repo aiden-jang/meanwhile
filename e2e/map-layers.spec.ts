@@ -276,3 +276,60 @@ test("a pinned flood report stays in Layers at full zoom in both projections", a
   await reading.getByRole("button", { name: /Back to reports/ }).click();
   await expect(row).toBeVisible();
 });
+
+test("GDACS reports survive an outage and reload with their original fetch time", async ({ page }) => {
+  await installFeeds(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const layers = [
+    ["cyclones", "Tropical cyclones", "cyclone:9001"],
+    ["fires", "Wildfires", "fire:9003"],
+    ["floods", "Floods", "flood:9004"],
+    ["volcanoes", "Volcanoes", "volcano:9002"],
+  ] as const;
+  let unavailable = false;
+  await page.route(/geteventlist/, (route) => (unavailable ? route.abort("timedout") : route.fallback()));
+  await page.goto("/#v=explore&at=100.5,13.7,12&p=globe");
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          (keys) => keys.map((key) => !!localStorage.getItem("eif.gdacs." + key)),
+          layers.map(([key]) => key),
+        ),
+      { timeout: 30_000 },
+    )
+    .toEqual([true, true, true, true]);
+  unavailable = true;
+  await page.reload();
+  for (const [, name, id] of layers) {
+    await openLayer(page, name);
+    const section = page.getByRole("region", { name: name + " reports", exact: true });
+    await expect(section.getByRole("status")).toContainText("Reports fetched");
+    await expect(section.locator(`[data-hazard-row="${id}"]`)).toBeVisible();
+    if (name !== "Floods") {
+      await page.getByRole("button", { name: "Back to layers", exact: true }).click();
+      continue;
+    }
+    await section.locator(`[data-hazard-row="${id}"]`).click();
+    const reading = page.locator("#chrome-rail .report-reading");
+    await expect(reading).toBeVisible();
+    const text = await reading.innerText();
+    const cachedAt = await page.locator(".report-source-state:visible time").getAttribute("datetime");
+    expect(cachedAt).toBeTruthy();
+    const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
+    const start = pose();
+    await page.locator("#view-projection").click();
+    await expect(page.locator(".report-source-state:visible time")).toHaveAttribute("datetime", cachedAt!);
+    expect(pose()).toBe(start);
+    unavailable = false;
+    const retry = page.getByRole("button", { name: "Check again", exact: true });
+    await retry.click();
+    await expect(retry).toBeHidden();
+    await expect(page.locator(".report-source-state:visible")).toHaveCount(0);
+    expect(await reading.innerText()).toBe(text);
+    expect(pose()).toBe(start);
+    unavailable = true;
+    await reading.getByRole("button", { name: /Back to reports/ }).click();
+    await page.getByRole("button", { name: "Back to layers", exact: true }).click();
+  }
+});

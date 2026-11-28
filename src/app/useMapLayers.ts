@@ -1,4 +1,4 @@
-import type { ObservationView } from "./observations/types";
+import type { LiveStorm } from "./storm/useLiveStorm";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Filters } from "../data/types";
 import { stored, store } from "./stored";
@@ -27,13 +27,15 @@ export function useMapLayers(
   shared: SharedLayers = {},
   cover: boolean | "catalogue" = false,
   scope?: "nearby" | CityWeatherLayers,
-  storm?: ObservationView | null,
+  stormReading?: LiveStorm | null,
   visit?: {
     inspectingQuake?: boolean;
     layers?: Partial<ReturnType<typeof readMapLayers>>;
     change: (layer: MapLayer, on: boolean) => void;
   },
 ) {
+  const storm = stormReading?.overlay;
+  const endedStorm = !!stormReading?.storm.ended;
   const followingStorm = !!storm;
   const overrides = visit?.layers;
   const nearby = scope === "nearby";
@@ -95,9 +97,9 @@ export function useMapLayers(
       suspended
         ? (Object.fromEntries(Object.keys(enabled).map((id) => [id, false])) as typeof enabled)
         : followingStorm
-          ? isolateLayer(enabled, "radar")
+          ? isolateLayer(enabled, endedStorm ? "cyclones" : "radar")
           : enabled,
-    [enabled, suspended, followingStorm],
+    [enabled, suspended, followingStorm, endedStorm],
   );
   const rendered = fading ? enabled : visible;
   useEffect(() => {
@@ -111,7 +113,7 @@ export function useMapLayers(
       return next;
     });
   }, []);
-  const radarActive = (enabled.radar || followingStorm) && active;
+  const radarActive = (enabled.radar || followingStorm) && active && !endedStorm;
   useEffect(() => {
     if (!radarActive) updateRadar(null);
     if (!scope && (archived || !enabled.radar)) setRewind(null);

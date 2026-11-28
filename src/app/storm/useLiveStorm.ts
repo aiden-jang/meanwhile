@@ -3,7 +3,7 @@ import { fetchCycloneAdvisories, type CycloneFix } from "../../sources/cycloneAd
 import type { Cyclone } from "../../sources/cyclones";
 import type { ObservationView } from "../observations/types";
 
-type Load = { id: string; episode: string; fixes: CycloneFix[]; failed: boolean };
+type Load = { id: string; episode: string; attempt: number; fixes: CycloneFix[]; failed: boolean };
 type Point = Pick<CycloneFix, "lon" | "lat">;
 const amber = 0xf5ce93;
 
@@ -11,8 +11,11 @@ export function useLiveStorm(storm: Cyclone | undefined, visible: boolean) {
   const id = storm?.id;
   const episode = storm?.episode;
   const source = storm?.source ?? null;
+  const [retryRequest, setRetryRequest] = useState<{ id: string; episode: string; count: number }>();
+  const attempt =
+    retryRequest && retryRequest.id === id && retryRequest.episode === episode ? retryRequest.count : 0;
   const [load, setLoad] = useState<Load>();
-  const [picked, setPicked] = useState<{ id: string; point: CycloneFix }>();
+  const [picked, setPicked] = useState<{ id: string; index: number; point: CycloneFix }>();
   useEffect(() => {
     if (!id) {
       setPicked(undefined);
@@ -22,24 +25,25 @@ export function useLiveStorm(storm: Cyclone | undefined, visible: boolean) {
     const request = new AbortController();
     void fetchCycloneAdvisories(id, episode, source, request.signal).then(
       (fixes) => {
-        if (!request.signal.aborted) setLoad({ id, episode, fixes, failed: false });
+        if (!request.signal.aborted) setLoad({ id, episode, attempt, fixes, failed: false });
       },
       () => {
         if (!request.signal.aborted)
           setLoad((previous) => ({
             id,
             episode,
+            attempt,
             fixes: previous?.id === id ? previous.fixes : [],
             failed: true,
           }));
       },
     );
     return () => request.abort();
-  }, [id, episode, source]);
+  }, [id, episode, source, attempt]);
 
-  const loading = !!episode && (load?.id !== id || load?.episode !== episode);
+  const loading = !!episode && (load?.id !== id || load?.episode !== episode || load?.attempt !== attempt);
   const reported = load?.id === id ? load?.fixes : undefined;
-  const fixes = useMemo(() => {
+  const incoming = useMemo(() => {
     if (reported?.length) return reported;
     if (!storm) return [];
     const points: readonly Point[] = storm.track.length ? storm.track : [storm];
@@ -53,25 +57,33 @@ export function useLiveStorm(storm: Cyclone | undefined, visible: boolean) {
   }, [storm, reported]);
   const prior = picked?.id === id ? picked?.point : undefined;
   const saved = prior
-    ? fixes.findIndex((fix) =>
-        prior.at !== null && fix.at !== null
-          ? prior.at === fix.at
-          : Math.abs(fix.lon - prior.lon) < 0.06 && Math.abs(fix.lat - prior.lat) < 0.06,
+    ? incoming.findIndex(
+        (fix) =>
+          (prior.at === null || fix.at === null || prior.at === fix.at) &&
+          Math.abs(fix.lon - prior.lon) < 0.00001 &&
+          Math.abs(fix.lat - prior.lat) < 0.00001,
       )
     : -1;
-  const index = saved >= 0 ? saved : fixes.length - 1;
+  // Preserve a selected geometry-only fix even if the advisory omits that position.
+  const insertAt = Math.min(picked?.index ?? 0, incoming.length);
+  const fixes = useMemo(
+    () =>
+      prior && saved < 0 ? [...incoming.slice(0, insertAt), prior, ...incoming.slice(insertAt)] : incoming,
+    [incoming, insertAt, prior, saved],
+  );
+  const index = prior ? (saved >= 0 ? saved : insertAt) : fixes.length - 1;
   const point = fixes[index];
   const select = useCallback(
     (next: number) => {
       const fix = fixes[next];
-      if (id && fix) setPicked({ id, point: fix });
+      if (id && fix) setPicked({ id, index: next, point: fix });
     },
     [fixes, id],
   );
 
   const paths = useMemo(
-    () => (fixes.length > 1 ? [{ points: fixes, color: amber, trace: !loading }] : []),
-    [fixes, loading],
+    () => (fixes.length > 1 ? [{ points: fixes, color: amber, trace: true }] : []),
+    [fixes],
   );
   const overlay = useMemo<ObservationView | null>(() => {
     if (!storm || !point) return null;
@@ -102,7 +114,15 @@ export function useLiveStorm(storm: Cyclone | undefined, visible: boolean) {
     select,
     overlay,
     loading,
-    failed: load?.id === id && load?.failed === true,
+    retry: () => {
+      if (!loading && id && episode) {
+        setPicked({ id, point, index });
+        setRetryRequest({ id, episode, count: attempt + 1 });
+      }
+    },
+    attempted: attempt > 0 && load?.id === id,
+    empty: !loading && load?.id === id && !reported?.length && !load?.failed,
+    failed: !loading && load?.id === id && load?.failed === true,
   };
 }
 

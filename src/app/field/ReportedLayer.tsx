@@ -6,7 +6,7 @@ import type { FeedStatus } from "../feedStatus";
 import type { HazardGroup } from "../hazards";
 import { HazardList } from "../HazardList";
 import { mapLayerNames } from "../layerVisibility";
-import { layerTime } from "../layerTime";
+import { ReportSourceState } from "./ReportSourceState";
 import { QuietCycloneLinks } from "../storm/StormLinks";
 
 type ReportLayer = "cyclones" | "fires" | "floods" | "volcanoes";
@@ -57,30 +57,18 @@ export function ReportedLayer({
       (a, b) => distanceKm(area.lon, area.lat, a.lon, a.lat) - distanceKm(area.lon, area.lat, b.lon, b.lat),
     ),
   }));
-  const source = archived ? undefined : feeds.rows.find((row) => row.id === layer);
-  const failed = enabled && source?.state === "failed";
-  const pending = enabled && source?.state === "pending";
+  const source = archived || !enabled ? undefined : feeds.rows.find((row) => row.id === layer);
+  const sourceState = (
+    <ReportSourceState source={source} hasReports={groups.length > 0} retry={() => retryHazard(layer)} />
+  );
   return (
     <>
       {reading}
+      {open && sourceState}
       <section hidden={open} aria-label={mapLayerNames[layer] + " reports"} className="layer-reports">
         {children}
         <p>This time window also applies to earthquake reports.</p>
-        {failed || pending ? (
-          <div className="report-source-state">
-            <p role="status">
-              {failed ? "GDACS didn’t respond." : "Checking GDACS…"}
-              {source?.lastCheck !== undefined && groups.length > 0
-                ? " Showing reports received " + layerTime(source.lastCheck) + "."
-                : ""}
-            </p>
-            {failed && (
-              <button type="button" className="layer-solo" onClick={() => retryHazard(layer)}>
-                Check again
-              </button>
-            )}
-          </div>
-        ) : null}
+        {!open && sourceState}
         {groups.length ? (
           <HazardList
             hazards={ranked}
