@@ -1,12 +1,12 @@
 import type { HazardInput } from "./hazards";
-import { store, stored } from "./stored";
 
 type ReportLayer = keyof HazardInput;
+const prefix = "meanwhile.gdacs.";
 const lifetime = 24 * 60 * 60_000;
 
 export function readHazardReports<K extends ReportLayer>(layer: K) {
   try {
-    const snapshot = JSON.parse(stored("gdacs." + layer) ?? "null");
+    const snapshot = JSON.parse(localStorage.getItem(prefix + layer) ?? "null");
     const age = Date.now() - snapshot?.at;
     if (!Number.isFinite(age) || age < 0 || age > lifetime || !Array.isArray(snapshot?.reports))
       return undefined;
@@ -33,5 +33,9 @@ export function readHazardReports<K extends ReportLayer>(layer: K) {
 export function storeHazardReports<K extends ReportLayer>(layer: K, at: number, reports: HazardInput[K]) {
   const current = readHazardReports(layer);
   if (current && current.at > at) return;
-  store("gdacs." + layer, JSON.stringify({ at, reports }));
+  try {
+    localStorage.setItem(prefix + layer, JSON.stringify({ at, reports }));
+  } catch {
+    // The current session can still use the reports when browser storage is unavailable.
+  }
 }

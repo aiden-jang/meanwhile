@@ -293,7 +293,7 @@ test("GDACS reports survive an outage and reload with their original fetch time"
     .poll(
       () =>
         page.evaluate(
-          (keys) => keys.map((key) => !!localStorage.getItem("eif.gdacs." + key)),
+          (keys) => keys.map((key) => !!localStorage.getItem("meanwhile.gdacs." + key)),
           layers.map(([key]) => key),
         ),
       { timeout: 30_000 },
