@@ -40,7 +40,9 @@ each runner retains declaration order, and an unsharded run keeps the complete i
 CI keeps core checks and browser runners parallel, then deploys the bundle that passed WebKit
 only after every Chromium shard passes. The core job runs TypeScript checking. The Chromium
 shards compile their local release bundles with Vite without repeating the separate type check.
-Failed attempts retain screenshots; the first retry records a trace. Screenshots used by assertions
+Failed attempts retain screenshots. Each engine keeps a trace of the first attempt when it fails,
+and CI uploads it even if the retry passes. WebKit and Chromium write to separate directories under
+`test-results/` so a local verification keeps both sets of evidence. Screenshots used by assertions
 still run on every verification.
 
 Accessibility journeys scan live and pinned states at phone and desktop widths with axe.

@@ -18,6 +18,7 @@ index to the matching implementation note.
 - [src/App.tsx](#srcapptsx)
 - [src/app/useEarthquakeAnalysis.ts](#srcappuseearthquakeanalysists)
 - [src/app/useQuakeSelection.ts](#srcappusequakeselectionts)
+- [src/app/useHazardSelection.ts](#srcappusehazardselectionts)
 - [src/app/EarthquakeRail.tsx](#srcappearthquakerailtsx)
 - [src/app/CrossSection.tsx](#srcappcrosssectiontsx)
 - [src/app/useSectionFold.ts](#srcappusesectionfoldts)
@@ -362,6 +363,11 @@ use a fixed catalogue threshold and stand down when the active view is empty or 
 A pending shared ID can resolve only in the linked live or archive view. User selection and
 dismissal supersede that pending intent. Eviction clears a displayed key that is no longer
 in the store. An archive request may retain the linked intent when it loads its matching day.
+
+### src/app/useHazardSelection.ts
+
+A linked archive hazard waits for its day so it cannot select a live report with the same ID.
+An explicit selection or dismissal clears that pending mark.
 
 ### src/app/EarthquakeRail.tsx
 
@@ -3286,7 +3292,9 @@ What the old note was right about is the shape. A slider that quietly makes "thi
 false is the version worth refusing, so this is a mode: it replaces the live set rather than blending with
 it, and every claim of liveness in the chrome stands down while it is on.
 
-Both parsers are the live ones, so there is no second definition of what an earthquake is.
+Both parsers are the live ones. An empty list or HTTP 204 is a successful answer. A nonempty list
+with no readable reports cannot establish coverage. A mixed list retains its usable reports and
+the original row count still determines whether the provider capped the response.
 
 **How many events a day holds, without fetching them. FDSN has a count method beside query t**
 
@@ -3467,9 +3475,9 @@ of a catalogue name is guessing about provenance.
 How far back this seed actually reaches, which is not always the whole window. The request is capped
 at SEED_LIMIT, so a full page vouches only as far as its oldest event.
 
-A short page vouches for everything it asked for, and that is measured rather than assumed: the
-portal's own ceiling is 20,000 rows, so `SEED_LIMIT` is always the binding limit. Checked in
-`emsc.live.test.ts`.
+A readable short page, including an empty list or HTTP 204, vouches for everything it asked for.
+The portal's own ceiling is 20,000 rows, so `SEED_LIMIT` is the binding limit, checked in
+`emsc.live.test.ts`. An unreadable page leaves backlog coverage unknown without changing socket status.
 
 ### src/sources/floods.ts
 
@@ -3612,13 +3620,16 @@ The cost lands on a click rather than on a page load, which is what makes it acc
 
 What we have already told the store about. Replaced wholesale each poll rather than accumulated: both
 feeds are rolling windows that restate themselves, so keeping every id ever seen grows forever.
+Only usable reports populate this cache. If a malformed report becomes readable without a changed
+update stamp, its earlier rejection cannot suppress it.
 
 It shrinks from 227 to 8 on the first hourly poll after the daily seed, which is harmless both ways:
 the hour is a subset of the day, and a day-event that reappears is treated by the store as a revision.
 
-**One poll. The try block contains the transport and nothing else**
+**Publishing and scheduling stay outside response handling**
 
-One poll. The try block contains the transport and nothing else.
+A nonempty poll with no readable reports follows the failure and retry path. The try block covers
+fetching and validating the response. Handler callbacks and retry scheduling stay outside it.
 
 Scheduling inside it meant that when `browserRuntime` turned out to use `window.setTimeout` and threw
 under Node, the catch reported a healthy feed as `failing` with an HTTP-shaped reason. A source that
@@ -3725,8 +3736,9 @@ Only replace the hash while it is still the last hash this view wrote. A pasted 
 to the visitor and reloads the shared state; it must not be overwritten by an old timer closure.
 Camera, moving cursors and story moments are read from refs on the one-second interval. Held
 cursors and semantic changes publish immediately. No-op replacements are skipped because the
-SPA beacon counts replacements as navigation. Story links retain their own recorded timestamp
-independently of the live earthquake window.
+SPA beacon counts replacements as navigation. While an archive request loads, the URL keeps its
+requested day, matching linked readings and held time so a refresh can retry the same view.
+Story links retain their own recorded timestamp independently of the live earthquake window.
 
 ## src/app/capture/clipRecorder.ts
 

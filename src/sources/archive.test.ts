@@ -63,10 +63,11 @@ describe("asking both agencies for a day that has already happened", () => {
   });
 
   it("says when an answer came back at the row limit, rather than calling it a whole day", async () => {
-    const get = async (url: string) => ok(url.includes("usgs") ? usgsBody(ARCHIVE_LIMIT) : emscBody(1));
+    const mixed = { features: [...usgsBody(ARCHIVE_LIMIT - 1).features, null] };
+    const get = async (url: string) => ok(url.includes("usgs") ? mixed : emscBody(1));
     const got = await fetchArchive(0, 86_400_000, 2, get);
-    expect(got.answered.usgs!.truncated).toBe(true);
-    expect(got.answered.emsc!.truncated).toBe(false);
+    expect(got.answered.usgs).toEqual({ count: ARCHIVE_LIMIT - 1, truncated: true });
+    expect(got.answered.emsc).toEqual({ count: 1, truncated: false });
   });
 
   it("distinguishes an agency that did not answer from one that answered nothing", async () => {
@@ -91,6 +92,20 @@ describe("asking both agencies for a day that has already happened", () => {
     expect(got.answered.usgs).toBeNull();
     expect(got.readings).toHaveLength(2);
   });
+
+  it.each(["usgs", "emsc"] as const)(
+    "keeps %s's HTTP 204 distinct from an unreadable catalogue",
+    async (empty) => {
+      const get = async (url: string) => {
+        const source = url.includes("usgs") ? "usgs" : "emsc";
+        return source === empty ? new Response(null, { status: 204 }) : ok({ features: [null, {}] });
+      };
+      const got = await fetchArchive(0, 86_400_000, 2, get);
+      expect(got.answered[empty]).toEqual({ count: 0, truncated: false });
+      expect(got.answered[empty === "usgs" ? "emsc" : "usgs"]).toBeNull();
+      expect(got.readings).toEqual([]);
+    },
+  );
 });
 
 describe("the day a date names", () => {

@@ -388,11 +388,17 @@ describe("how far back a seed says it reaches", () => {
   const seedWith = async (
     body: unknown,
     seedHours: number,
-  ): Promise<{ covered: number | null; now: number }> => {
+  ): Promise<{
+    covered: number | null;
+    now: number;
+    failed: number;
+    statuses: string[];
+    delivered: number;
+  }> => {
     const sockets: FakeSocket[] = [];
     const runtime = createFakeRuntime({
       onSocket: (socket) => sockets.push(socket),
-      respond: async () => new Response(JSON.stringify(body), { status: 200 }),
+      respond: async () => (body instanceof Response ? body : Response.json(body)),
     }) as SocketRuntime;
     runtime.sockets = sockets;
     const source = createEmscSource(
@@ -401,17 +407,27 @@ describe("how far back a seed says it reaches", () => {
       seedHours,
     );
     let covered: number | null = null;
+    let failed = 0;
+    let delivered = 0;
+    const statuses: string[] = [];
     source.start({
-      onReadings: () => {},
-      onStatus: () => {},
+      onReadings: (readings) => {
+        delivered += readings.length;
+      },
+      onStatus: ({ kind }) => statuses.push(kind),
       onSeeded: (from) => {
         covered = from;
       },
+      onSeedFailed: () => {
+        failed++;
+      },
     });
+    sockets[0]!.emit("open", {});
     await runtime.flush();
     await runtime.flush();
+    sockets[0]!.emit("message", { data: FRAME });
     source.stop();
-    return { covered, now: runtime.now() };
+    return { covered, now: runtime.now(), failed, statuses, delivered };
   };
 
   it("vouches for the whole span when the page came back short of the limit", async () => {
@@ -433,6 +449,34 @@ describe("how far back a seed says it reaches", () => {
     // there is no way to know where, so claiming the month claims it on zero events.
     const { covered } = await seedWith(page(SEED_LIMIT, 1_700_000_000_000, { parseable: false }), 30 * 24);
     expect(covered).toBeNull();
+  });
+
+  it("marks an unreadable short catalogue unavailable without interrupting the socket", async () => {
+    const { covered, failed, statuses, delivered } = await seedWith(
+      page(2, 1_700_000_000_000, { parseable: false }),
+      24,
+    );
+    expect(covered).toBeNull();
+    expect(failed).toBe(1);
+    expect(statuses).toEqual(["live"]);
+    expect(delivered).toBe(1);
+  });
+
+  it("keeps the usable reports from a mixed catalogue", async () => {
+    const body = { features: [...page(2, 1_700_000_000_000).features, { properties: { unid: "bad" } }] };
+    const { covered, failed, now, delivered } = await seedWith(body, 24);
+    expect(covered).toBe(now - 24 * HOUR);
+    expect(failed).toBe(0);
+    expect(delivered).toBe(3);
+  });
+
+  it.each([
+    ["an empty JSON page", { features: [] }],
+    ["an HTTP 204 response", new Response(null, { status: 204 })],
+  ])("covers the requested span after %s", async (_name, body) => {
+    const { covered, failed, now } = await seedWith(body, 24);
+    expect(covered).toBe(now - 24 * HOUR);
+    expect(failed).toBe(0);
   });
 
   it("reads the edge off the page, not off what survived deduplication", async () => {

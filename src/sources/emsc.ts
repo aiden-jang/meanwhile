@@ -236,7 +236,7 @@ export function createEmscSource(
         handlers.onSeedFailed?.();
         return;
       }
-      const payload = (await res.json()) as { features?: unknown };
+      const payload = res.status === 204 ? { features: [] } : ((await res.json()) as { features?: unknown });
       if (!handlers || lifetime !== generation) return;
       if (!Array.isArray(payload?.features)) {
         handlers.onSeedFailed?.();
@@ -259,12 +259,8 @@ export function createEmscSource(
       /* How far back this seed actually reaches, which is not always the whole window. The request is
          capped at SEED_LIMIT, so a full page vouches only as far as its oldest event. See ARCHITECTURE.md#srcsourcesemscts. */
       const full = payload.features.length >= SEED_LIMIT;
-      /*
-       * A truncated page nothing could be parsed out of vouches for nothing. Falling through to the full span
-       * is exactly wrong here: the page was cut short and the app has no idea where, so claiming the whole
-       * window claims a month on the strength of zero events.
-       */
-      if (full && !Number.isFinite(oldestOnPage)) {
+      // A nonempty page with no readable reports cannot establish coverage.
+      if (payload.features.length > 0 && !Number.isFinite(oldestOnPage)) {
         handlers.onSeedFailed?.();
         return;
       }

@@ -31,9 +31,13 @@ describeSourceContract({
   expectedFirstBatch: FEED_COUNT,
 });
 
-it("does not report live coverage for an unexpected response with HTTP 200", async () => {
+it.each([
+  { name: "an unexpected envelope", body: { error: "unavailable" }, status: "failing" },
+  { name: "an unreadable list", body: { features: [{ id: "unusable" }] }, status: "failing" },
+  { name: "an empty list", body: { features: [] }, status: "live" },
+])("reports $status for $name with HTTP 200", async ({ body, status }) => {
   const runtime = createFakeRuntime({
-    respond: async () => ({ ok: true, status: 200, json: async () => ({ error: "unavailable" }) }),
+    respond: async () => ({ ok: true, status: 200, json: async () => body }),
   });
   const source = createUsgsSource(runtime, { seed: "https://example.invalid/seed" });
   const statuses: string[] = [];
@@ -44,8 +48,8 @@ it("does not report live coverage for an unexpected response with HTTP 200", asy
     onSeeded: (time) => coverage.push(time),
   });
   await runtime.flush();
-  expect(statuses).toEqual(["failing"]);
-  expect(coverage).toEqual([]);
+  expect(statuses).toEqual([status]);
+  expect(coverage).toEqual(status === "live" ? [runtime.now() - 86_400_000] : []);
   source.stop();
 });
 
@@ -119,6 +123,31 @@ describe("parsing what the feed does on a bad day", () => {
 });
 
 describe("polling behaviour specific to USGS", () => {
+  it("accepts a corrected row even when its revision stamp has not changed", async () => {
+    const row = (id: string, mag: number | null) => ({
+      id,
+      geometry: { coordinates: [141, 41, 30] },
+      properties: { mag, time: 1_000, updated: 2_000 },
+    });
+    let features = [row("usable", 4), row("corrected", null)];
+    const runtime = createFakeRuntime({
+      respond: async () => ({ ok: true, status: 200, json: async () => ({ features }) }),
+    });
+    const source = createUsgsSource(runtime, "https://example.invalid/feed");
+    const received: string[] = [];
+    source.start({
+      onReadings: (readings) => received.push(...readings.map(({ id }) => id)),
+      onStatus: () => {},
+      onSeeded: () => {},
+    });
+    await runtime.flush();
+    expect(received).toEqual(["usable"]);
+    features = [row("usable", 4), row("corrected", 5)];
+    await runtime.advance(60_000);
+    expect(received).toEqual(["usable", "corrected"]);
+    source.stop();
+  });
+
   it("emits an event again once its solution is revised", async () => {
     let payload: unknown = {
       features: [

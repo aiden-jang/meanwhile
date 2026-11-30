@@ -167,12 +167,102 @@ test("a delayed linked earthquake cannot replace a manual selection", async ({ p
   await page.goto("/#v=explore&e=usgs:us-late");
   await openLayer(page);
   const recent = page.getByRole("region", { name: "Recent earthquakes" });
-  await recent.getByRole("button", { name: /Manual Peru report/ }).click();
+  const manual = recent.getByRole("button", { name: /Manual Peru report/ });
   const selected = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("e");
+  await expect(manual).toBeVisible();
+  expect(selected()).toBe("usgs:us-late");
+  await manual.click();
   await expect.poll(selected).toBe("emsc:em-first");
   release();
   await expect(recent.getByRole("button", { name: /Delayed Japan report/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: /Manual Peru report/ })).toBeVisible();
+});
+
+test("refreshing while a shared archive loads keeps the date, reading and cursor", async ({ page }) => {
+  await installFeeds(page, { empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const day = "2011-03-11";
+  const time = Date.parse(`${day}T10:00:00Z`);
+  const cursor = String(Date.parse(`${day}T14:00:00Z`) / 1000);
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  const archiveQuery = (url: URL) => url.searchParams.get("starttime")?.slice(0, 10) === day;
+  await page.route(/fdsnws\/event\/1\/query/, async (route) => {
+    const url = new URL(route.request().url());
+    if (!archiveQuery(url)) return route.fallback();
+    await held;
+    const features =
+      url.hostname === "earthquake.usgs.gov"
+        ? [
+            {
+              id: "linked-archive-report",
+              geometry: { coordinates: [142, 39, 33] },
+              properties: { mag: 5, place: "Linked Archive Report", time, type: "earthquake" },
+            },
+          ]
+        : [];
+    await route.fulfill({ json: { features } }).catch(() => {});
+  });
+  const mark = "fire:EONET_F2";
+  const event = "usgs:linked-archive-report";
+  const readLink = () => {
+    const params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+    return { d: params.get("d"), e: params.get("e"), k: params.get("k"), c: params.get("c") };
+  };
+  try {
+    const started = page.waitForRequest((request) => archiveQuery(new URL(request.url())));
+    await page.goto(`/#v=explore&d=${day}&e=${event}&k=${mark}&c=${cursor}`);
+    await started;
+    expect(readLink()).toEqual({ d: day, e: event, k: mark, c: cursor });
+    const restarted = page.waitForRequest((request) => archiveQuery(new URL(request.url())));
+    await page.reload();
+    await restarted;
+    expect(readLink()).toEqual({ d: day, e: event, k: mark, c: cursor });
+  } finally {
+    release();
+  }
+  await openLayer(page);
+  await expect(page.getByText(`${day} UTC · Full day`, { exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Linked Archive Report.*Currently pinned/ })).toBeVisible();
+  expect(readLink()).toEqual({ d: day, e: event, k: mark, c: cursor });
+});
+
+test("resetting Explore cancels its initial archive request", async ({ page }) => {
+  await installFeeds(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const day = "2011-03-11";
+  const archiveQuery = (url: URL) => url.searchParams.get("starttime")?.slice(0, 10) === day;
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  let started = 0;
+  let cancelled = 0;
+  page.on("requestfailed", (request) => {
+    if (archiveQuery(new URL(request.url()))) cancelled++;
+  });
+  await page.route(/fdsnws\/event\/1\/query/, async (route) => {
+    if (!archiveQuery(new URL(route.request().url()))) return route.fallback();
+    started++;
+    await held;
+    await route.fallback();
+  });
+  try {
+    await page.goto(`/#v=explore&d=${day}&e=usgs:arc0`);
+    await expect.poll(() => started).toBe(2);
+    await openLayer(page);
+    const archiveField = page.getByLabel("Open archive date", { exact: true });
+    await expect(archiveField).toHaveValue(day);
+    await page.getByRole("button", { name: "View options", exact: true }).click();
+    await page.getByRole("button", { name: "Reset view & filters", exact: true }).click();
+    await expect(archiveField).toHaveValue("");
+    await expect.poll(() => cancelled).toBe(2);
+  } finally {
+    release();
+  }
+  await waitForData(page);
+  const params = new URLSearchParams(new URL(page.url()).hash.slice(1));
+  expect(params.has("d")).toBe(false);
+  expect(params.has("e")).toBe(false);
+  await expect(page.getByText(`${day} UTC · Full day`, { exact: true })).toBeHidden();
 });
 
 test("a fresh search excludes reports that aged out without a feed update", async ({ page }) => {
@@ -299,6 +389,9 @@ test("an archive response cannot undo returning to live", async ({ page }) => {
   // Hold both agency requests until returning to live cancels the whole archive load.
   try {
     await expect.poll(() => arrived).toBe(2);
+    const link = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+    await expect.poll(() => link().get("d"), { timeout: 4_000 }).toBe("2011-03-10");
+    expect(link().get("c")).toBeNull();
     await page.getByRole("button", { name: "back to live", exact: true }).click();
     await expect.poll(() => aborted).toBe(2);
   } finally {

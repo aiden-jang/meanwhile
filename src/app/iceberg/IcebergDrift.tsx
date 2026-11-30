@@ -26,6 +26,7 @@ import {
 import { IcebergWorld, icebergSources } from "./IcebergWorld";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import { IcebergReading } from "./IcebergReading";
+import "./iceberg.css";
 
 export function IcebergDrift({ onView, ...panel }: ReplayProps) {
   const { initial, remember } = useStorySession();

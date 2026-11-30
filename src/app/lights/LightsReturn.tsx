@@ -22,6 +22,7 @@ import { surveyComparison } from "../observations/surveyComparison";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { stormJourney } from "../journeys/stormJourney";
 import { useMedia } from "../useNarrow";
+import "./lights.css";
 
 const MOTION = "(prefers-reduced-motion: reduce)";
 const phoneLens = { globe: 17.5, map: 42 };

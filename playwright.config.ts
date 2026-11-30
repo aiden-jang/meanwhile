@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 
 const ci = Boolean(process.env["CI"]);
 const webkit = process.env["EIF_WEBKIT"] === "1";
+const outputDir = `test-results/${webkit ? "webkit" : "chromium"}`;
 const rawShard = process.env["E2E_SHARD"];
 const shard = rawShard ? /^(\d+)\/(\d+)$/.exec(rawShard) : null;
 if (rawShard && (!shard || Number(shard[1]) < 1 || Number(shard[1]) > Number(shard[2]))) {
@@ -24,6 +25,7 @@ const resilience = "**/resilience.spec.ts";
 
 export default defineConfig({
   testDir: "./e2e",
+  outputDir,
   forbidOnly: ci,
   fullyParallel: true,
   // WebGL falls back to software on CI. Separate runners avoid competing renderers.
@@ -33,13 +35,13 @@ export default defineConfig({
   reporter: [
     [fileURLToPath(new URL("./tools/browser-shards.mjs", import.meta.url))],
     ...(ci
-      ? ([["github"], ["list"], ["json", { outputFile: "test-results/results.json" }]] as const)
+      ? ([["github"], ["list"], ["json", { outputFile: `${outputDir}/results.json` }]] as const)
       : ([["list"]] as const)),
   ],
   shard: shard ? { current: Number(shard[1]), total: Number(shard[2]) } : null,
   use: {
     baseURL: "http://localhost:31600",
-    trace: "on-first-retry",
+    trace: "retain-on-first-failure",
     screenshot: "only-on-failure",
   },
   retries: 1,

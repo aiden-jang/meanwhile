@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from "react";
-import type { Feed, FeedSnapshot } from "./feed";
+import type { Feed } from "./feed";
 import type { Filters } from "../data/types";
 import type { CameraState } from "../globe/controls";
+import { dayRange } from "../sources/archive";
 import { encode, type Permalink } from "./permalink";
+import { clamp } from "./scrub";
 import { replaceViewLocation } from "./viewLocation";
 import type { VisitPosition } from "./visitor/library";
 
@@ -12,7 +14,9 @@ interface Props {
   selected: string | null;
   ramp: Permalink["ramp"];
   sectionLine: Permalink["section"];
-  archive: FeedSnapshot["archive"];
+  loadedDay: Permalink["day"];
+  pendingDay: Permalink["day"];
+  incoming: { day: Permalink["day"] | undefined; event: Permalink["event"]; mark: Permalink["mark"] };
   markId: string | null;
   at: number | null;
   playing: boolean;
@@ -44,7 +48,9 @@ export function useSharedLocation({
   selected,
   ramp,
   sectionLine,
-  archive,
+  loadedDay,
+  pendingDay,
+  incoming: { day: incomingDay, event: pendingEvent, mark: pendingMark },
   markId,
   at,
   playing,
@@ -67,17 +73,21 @@ export function useSharedLocation({
 }: Props) {
   const depthEvent = depthFocus?.archiveReading?.id;
   const descent = depthFocus?.descent ? depthFocus.sweepKm : undefined;
-  const heldCursor = playing ? null : at;
-  const sharedCursor = useRef(at);
-  sharedCursor.current = at;
+  const pendingSpan = pendingDay ? dayRange(pendingDay) : null;
+  const cursor = pendingSpan ? clamp({ at, playing }, pendingSpan).at : at;
+  const heldCursor = playing ? null : cursor;
+  const sharedCursor = useRef(cursor);
+  sharedCursor.current = cursor;
   const storyMoment = useRef(getMoment);
   storyMoment.current = getMoment;
   useLayoutEffect(() => {
     /* Never overwrite a hash this app did not write. See ARCHITECTURE.md#srcappusesharedlocationts. */
     const write = (): void => {
       if (window.location.hash !== lastWritten.current) return;
-      const pinnedNow = selected ? feed.store.get(selected) : undefined;
-      const reading = pinnedNow?.primary;
+      const day = pendingDay ?? loadedDay;
+      const sameScope = day === loadedDay;
+      const incomingScope = day === (incomingDay ?? null);
+      const reading = sameScope && selected ? feed.store.get(selected)?.primary : undefined;
       const fragment = encode({
         ...camera.current,
         minMagnitude: filters.minMagnitude,
@@ -93,10 +103,10 @@ export function useSharedLocation({
         story: storyMoment.current(),
         ...(layers ? { layers } : {}),
         ...(layerTimes ? { layerTimes } : {}),
-        ...(radarPlace && presentation === "explore" && !catalogue && !archive ? { radarPlace } : {}),
-        event: reading ? `${reading.source}:${reading.id}` : null,
-        day: archive ? new Date(archive.from).toISOString().slice(0, 10) : null,
-        mark: markId,
+        ...(radarPlace && presentation === "explore" && !catalogue && !day ? { radarPlace } : {}),
+        event: reading ? `${reading.source}:${reading.id}` : incomingScope ? pendingEvent : null,
+        day,
+        mark: sameScope ? markId : incomingScope ? pendingMark : null,
         section: sectionLine,
         cursor: sharedCursor.current,
       });
@@ -116,7 +126,11 @@ export function useSharedLocation({
     selected,
     ramp,
     sectionLine,
-    archive,
+    loadedDay,
+    pendingDay,
+    incomingDay,
+    pendingEvent,
+    pendingMark,
     markId,
     heldCursor,
     mapOn,

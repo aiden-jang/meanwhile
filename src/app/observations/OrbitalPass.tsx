@@ -23,6 +23,7 @@ import { NightPassFinding } from "../journeys/NightPassFinding";
 import { orbitTime, nearestOrbitFrame as nearest, passTime } from "./orbitReadings";
 import { useSkyReturn } from "./useSkyReturn";
 import type { ObservationData, ObservationView } from "./types";
+import "./orbital-pass.css";
 
 const meta = observations.orbit;
 export function OrbitalPass({ city, ...panel }: ReplayProps & { city: SkyCityPreference }) {

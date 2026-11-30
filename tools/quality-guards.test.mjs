@@ -34,7 +34,9 @@ test("a CSS comment cannot supply a property declaration", () => {
 
 test("conditional JSX classes are checked without treating the condition as a class", () => {
   const files = {
-    "dist/index.html": '<link rel="stylesheet" href="/style.css">',
+    "dist/index.html":
+      '<script type="module" src="/app.js"></script><link rel="stylesheet" href="/style.css">',
+    "dist/.vite/manifest.json": JSON.stringify({ "index.html": { file: "app.js", isEntry: true } }),
     "dist/style.css": ".known { color: gray; }",
     "src/Test.tsx": '<div className={mode === "wide" ? "known" : "missing"} />',
   };
@@ -43,6 +45,32 @@ test("conditional JSX classes are checked without treating the condition as a cl
   assert.match(result.stderr, /missing\s+src\/Test\.tsx/);
   const valid = check("dead-classes", { ...files, "dist/style.css": ".known, .missing { color: gray; }" });
   assert.equal(valid.status, 0, valid.stderr);
+});
+
+test("only stylesheets reachable in the current build can supply a class", () => {
+  const manifest = {
+    "index.html": { file: "a/app.js", isEntry: true, dynamicImports: ["src/Story.tsx"] },
+    "src/Story.tsx": { file: "a/story.js", imports: ["_shared.js"] },
+    "_shared.js": { file: "a/shared.js", css: ["a/story.css"] },
+  };
+  const scan = (graph) =>
+    check("dead-classes", {
+      "dist/index.html":
+        '<script type="module" src="/a/app.js"></script><link rel="stylesheet" href="/a/home.css">',
+      "dist/.vite/manifest.json": JSON.stringify(graph),
+      "dist/a/home.css": ".home { color: gray; }",
+      "dist/a/story.css": ".story { color: gray; }",
+      "src/Story.tsx": '<div className="home story" />',
+    });
+
+  const reachable = scan(manifest);
+  assert.equal(reachable.status, 0, reachable.stderr);
+  const orphaned = scan({ ...manifest, "index.html": { file: "a/app.js", isEntry: true } });
+  assert.equal(orphaned.status, 1, orphaned.stderr);
+  assert.match(orphaned.stderr, /story\s+src\/Story\.tsx/);
+  const stale = scan({ ...manifest, "index.html": { file: "a/previous.js", isEntry: true } });
+  assert.equal(stale.status, 2, stale.stderr);
+  assert.match(stale.stderr, /manifest entry does not match/);
 });
 
 test("conditional CI jobs and steps cannot supply an unconditional verification gate", () => {

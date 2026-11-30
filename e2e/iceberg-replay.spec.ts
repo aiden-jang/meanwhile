@@ -89,6 +89,7 @@ for (const touch of [false, true]) {
       const reading = panel.locator("#observatory-intro");
       const touchSession = touch ? await page.context().newCDPSession(page) : null;
       const coast = panel.getByText("South Georgia", { exact: true });
+      const landmark = panel.locator("[data-track-diamond]");
       await expect(date).toHaveValue("39");
       for (const projection of ["Globe", "Map"]) {
         await panel.getByRole("button", { name: projection, exact: true }).click();
@@ -97,12 +98,22 @@ for (const touch of [false, true]) {
         ).toBeVisible();
         await panel.getByRole("button", { name: "Jump to 23 Dec" }).click();
         await expect(handle).toHaveAttribute("data-day", "48");
+        // The renderer removes the diamond once the handle occupies its position.
+        await expect(landmark).toHaveAttribute("d", "");
         await expect(handle).toBeVisible();
-        const target = await center(handle);
+        const heldPoint = await center(handle);
         const coastBefore = await center(coast);
         for (let i = 0; i < 9; i++) await date.press("ArrowLeft");
         await expect(handle).toHaveAttribute("data-day", "39");
-        const start = await center(handle);
+        await expect(landmark).toHaveAttribute("d", /^M/);
+        const { start, target } = await handle.evaluate((element) => {
+          const centerOf = (node: Element) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return { x: x + width / 2, y: y + height / 2 };
+          };
+          const diamond = element.parentElement!.querySelector("[data-track-diamond]")!;
+          return { start: centerOf(element), target: centerOf(diamond) };
+        });
         if (touchSession) {
           await touchSession.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
           await expect(handle).toHaveAttribute("data-dragging", "");
@@ -148,7 +159,7 @@ for (const touch of [false, true]) {
         await expect
           .poll(async () => {
             const point = await center(handle);
-            return Math.hypot(point.x - target.x, point.y - target.y);
+            return Math.hypot(point.x - heldPoint.x, point.y - heldPoint.y);
           })
           .toBeLessThan(1);
         await handle.press("ArrowLeft");

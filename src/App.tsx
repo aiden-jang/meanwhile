@@ -72,8 +72,8 @@ import { SizeChart } from "./app/Sizes";
 import { useNewsSound } from "./app/useNewsSound";
 import { lunarEclipse, solarEclipse } from "./geo/eclipse";
 import { closestTo, localZone, viewerPlace } from "./app/viewer";
-import { boundarySegments, nearestBoundaryKm } from "./geo/boundaryDistance";
-import { boundarySummary } from "./app/boundarySummary";
+import { boundarySegments } from "./geo/boundaryDistance";
+import { boundarySummary, cachedBoundaryDistance } from "./app/boundarySummary";
 import { useExploreKeys } from "./app/useExploreKeys";
 import { ExploreSheet } from "./app/ExploreSheet";
 import { ExploreNotices } from "./app/ViewNotices";
@@ -82,6 +82,7 @@ import { useEarthquakeAnalysis } from "./app/useEarthquakeAnalysis";
 import { feedStatus } from "./app/feedStatus";
 import { useHazardLayers } from "./app/useHazardLayers";
 import { useQuakeSelection } from "./app/useQuakeSelection";
+import { useHazardSelection } from "./app/useHazardSelection";
 import { DetailPanel } from "./app/DetailPanel";
 import { MagnitudeFilter } from "./app/MagnitudeFilter";
 import { Timeline } from "./app/Timeline";
@@ -137,14 +138,13 @@ export function App(): JSX.Element {
     useHazardLayers();
   const clockAt = useCallback(() => feed.snapshot().archive?.to ?? Date.now(), []);
   const archived = snapshot.archive !== null;
-  const initialArchiveMark = useRef(shared.day ? (shared.mark ?? null) : null);
+  const hazardSelection = useHazardSelection(shared);
+  const { markId, pendingMark, select: setMarkId } = hazardSelection;
   const archiveState = useArchive(feed, snapshot.archive, shared.day, (returnedToLive) => {
     const archive = feed.snapshot().archive;
-    quakeSelection.resetForArchive(returnedToLive ? undefined : archive?.from);
-    setMarkId(
-      !returnedToLive && archive?.from === Date.parse(shared.day ?? "") ? initialArchiveMark.current : null,
-    );
-    initialArchiveMark.current = null;
+    const from = returnedToLive ? undefined : archive?.from;
+    quakeSelection.resetForArchive(from);
+    hazardSelection.resetForArchive(from);
     if (returnedToLive) setScrub(LIVE);
     const day = historyIntent.current;
     historyIntent.current = null;
@@ -157,7 +157,7 @@ export function App(): JSX.Element {
       if (key) selectQuake(key);
     }
   });
-  const { archiveHazards, backToLive, stepDay, archiveBusy, loadedDay } = archiveState;
+  const { archiveHazards, backToLive, stepDay, archiveBusy, loadedDay, pendingDay } = archiveState;
   const explorerView = useExplorerView(shared);
   const { mapOn, setFlat, railOpen, setRailOpen, chromeFloats } = explorerView;
   const flat = observatory.observing ? observatory.observations.map : mapOn;
@@ -189,7 +189,6 @@ export function App(): JSX.Element {
     filters.windowMs,
     revealAt,
   );
-  const [markId, setMarkId] = useState<string | null>(shared.day ? null : (shared.mark ?? null));
   const report = explorerView.recordedReport;
   const recorded = report && markId === `${report.kind}:${report.subject.id}` ? report : undefined;
   const followEnabled = !archived && !archiveBusy && !explorerView.nearby && !explorerView.city;
@@ -225,8 +224,6 @@ export function App(): JSX.Element {
     archived,
     minuteClock,
   );
-  // Keyed on the revision, not the clock: the rail re-renders every second and these only move when an
-  // earthquake arrives. Same reason everywhere else in this file that keys on `snapshot.revision`.
   const depth = useMemo(
     () => depthBands(feed.store, filters, clockAt()),
     // Data revisions invalidate depth bands while the store identity stays fixed.
@@ -255,14 +252,14 @@ export function App(): JSX.Element {
     setMarkId(null);
     setFarSideOf(null);
     setFilters({ ...DEFAULT_FILTERS, sources: new Set(DEFAULT_FILTERS.sources) });
-    if (feed.snapshot().archive !== null) backToLive();
+    if (archived || archiveBusy) backToLive();
     if (feed.setWindow(DEFAULT_FILTERS.windowMs)) setPendingRev(feed.snapshot().revision);
     flyTo.current(home.current.lon, home.current.lat, home.current.zoom, 0, true);
     replaceViewLocation(window.location.pathname + window.location.search);
     // The writer only writes while the hash is the one it last wrote, which is what protects a pasted
     // link. Emptying it without saying so leaves the writer refusing to write again.
     lastWritten.current = window.location.hash;
-  }, [backToLive, flyTo, home, setSelected]);
+  }, [archived, archiveBusy, backToLive, flyTo, home, setMarkId, setSelected]);
   const [farSideOf, setFarSideOf] = useState<string | null>(null);
   const [keyOpen, setKeyOpen] = useStoredFlag("legendKey", false);
   const [motionOn, setMotionOn] = useStoredFlag("motion", false);
@@ -277,21 +274,7 @@ export function App(): JSX.Element {
   });
   const here = useMemo(() => (zones ? viewerPlace(zones, localZone()) : null), [zones]);
   const segments = useMemo(() => boundarySegments(), []);
-  // Cached per event, not per render: a month of events against every segment is a million tests, and
-  // an epicentre never moves.
-  const boundaryCache = useRef(new Map<string, number>());
-  const boundaryKmOf = useCallback(
-    (quake: Quake): number | null => {
-      if (segments.length === 0) return null;
-      const cached = boundaryCache.current.get(quake.key);
-      if (cached !== undefined) return cached;
-      const km = nearestBoundaryKm(quake.primary.lon, quake.primary.lat, segments);
-      if (km === null) return null;
-      boundaryCache.current.set(quake.key, km);
-      return km;
-    },
-    [segments],
-  );
+  const boundaryKmOf = useMemo(() => cachedBoundaryDistance(segments), [segments]);
   const { sound, setSound, onNews } = useNewsSound();
   const lastWritten = useRef<string>(window.location.hash);
   const { cutaway, onCutaway, onSink } = useCutaway(
@@ -324,9 +307,11 @@ export function App(): JSX.Element {
     selected,
     ramp,
     sectionLine,
-    archive: snapshot.archive,
+    loadedDay,
+    pendingDay,
+    incoming: { day: shared.day, event: missingShared, mark: pendingMark },
     markId: recorded ? null : markId,
-    at: view.at,
+    at: archiveBusy ? scrub.at : view.at,
     playing: view.playing,
     mapOn,
     presentation: observatory.presentation,
@@ -403,7 +388,7 @@ export function App(): JSX.Element {
     setQuery("");
     enterObserve();
     beginTour();
-  }, [beginTour, chooseScene, enterObserve, setSelected]);
+  }, [beginTour, chooseScene, enterObserve, setMarkId, setSelected]);
   const entrances = explorerEntrances(explorerView, observatory, globeCamera, stopTour, readings, () => {
     if (archived || archiveBusy) backToLive();
     setScrub(LIVE);
@@ -483,7 +468,7 @@ export function App(): JSX.Element {
       setMarkId(null);
       document.getElementById("globe-view")?.focus({ preventScroll: true });
     }
-  }, [explorerView.destination]);
+  }, [explorerView.destination, setMarkId]);
   const nearbyOrigin = explorerView.nearby?.record,
     reportOpen = markId !== null && explorerView.destination === "report";
   const { selectMark, selectRecorded, selectWorldMark, selectQuake } = useWorldSelection({

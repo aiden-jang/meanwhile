@@ -47,7 +47,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `analytics/` | Closed event schema, privacy-aware browser transport and aggregate dataset writes |
 | `src/app/useArchive.ts` | Archive request ownership, stale-response protection, date navigation, source coverage |
 | `src/app/useEarthquakeAnalysis.ts` and `src/app/EarthquakeRail.tsx` | Earthquake queries, coverage, and rail composition. Catalogue revisions and a sampled display clock govern store scans. |
-| `src/app/useQuakeSelection.ts` | Selected earthquake and pending shared ID, which yields to a user's newer selection |
+| `src/app/useQuakeSelection.ts`, `useHazardSelection.ts` | Reading selection and pending link IDs, which yield to a user's newer selection |
 | `src/app/ArchiveControls.tsx` | Date entry, calendar, notable days, and eclipse controls |
 | `src/app/useEclipsePlayback.ts` | Eclipse replay clock, scrubbing and interruption |
 | `src/geo/aprilEclipse.ts` | Interpolation of NASA’s April 2024 path samples |

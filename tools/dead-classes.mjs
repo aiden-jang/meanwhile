@@ -6,28 +6,55 @@ import ts from "typescript";
 const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
 
-/*
- * The stylesheet index.html actually links, resolved from the href rather than guessed at. This
- * build writes its assets to `a/`, not `assets/`, and picking the first `.css` out of the folder
- * means auditing a stale file whenever a previous build's output is still sitting there.
- */
-let href;
-try {
-  href = /<link[^>]+href=["']([^"']+\.css)["']/.exec(readFileSync(join(DIST, "index.html"), "utf8"))?.[1];
-} catch {
-  console.error("No dist/ found. Run the build first:\n  pnpm run build");
-  process.exit(2);
+function localAssets(html, pattern) {
+  const base = "https://build.invalid";
+  return [...html.matchAll(pattern)].flatMap(([, reference]) => {
+    const url = new URL(reference, base);
+    return url.origin === base ? [url.pathname.slice(1)] : [];
+  });
 }
-if (!href) {
-  console.error("dist/index.html links no stylesheet. Did the build finish?");
-  process.exit(2);
+
+function stylesheetPaths() {
+  const html = readFileSync(join(DIST, "index.html"), "utf8");
+  const manifest = JSON.parse(readFileSync(join(DIST, ".vite", "manifest.json"), "utf8"));
+  const scripts = localAssets(html, /<script\b[^>]*\bsrc=["']([^"']+)["']/g);
+  const entry = manifest["index.html"];
+  if (!entry?.isEntry || !scripts.includes(entry.file))
+    throw new Error("The Vite manifest entry does not match dist/index.html.");
+
+  const links = localAssets(html, /<link\b[^>]*\bhref=["']([^"']+)["']/g);
+  const styles = new Set(links.filter((file) => file.endsWith(".css")));
+  if (styles.size === 0) throw new Error("dist/index.html links no stylesheet.");
+
+  // Orphaned files can mask missing classes if the build directory still holds an older stylesheet.
+  const visited = new Set();
+  function visit(key) {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const chunk = manifest[key];
+    if (!chunk) throw new Error(`The Vite manifest is missing ${key}.`);
+    if (chunk.file.endsWith(".css")) styles.add(chunk.file);
+    for (const file of chunk.css ?? []) styles.add(file);
+    for (const dependency of [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])]) visit(dependency);
+  }
+  visit("index.html");
+  return styles;
 }
-const css = readFileSync(join(DIST, href.replace(/^\//, "")), "utf8");
 
 // Selectors come out escaped (`.hover\:bg-deck`, `.pb-\[1rem\]`); unescaping returns the source token.
 const emitted = new Set();
-for (const m of css.matchAll(/\.((?:\\.|[^\\\s.,:>~+()[\]{}'"#])+)/g)) {
-  emitted.add(m[1].replace(/\\(.)/g, "$1"));
+let styles;
+try {
+  styles = stylesheetPaths();
+  for (const file of styles) {
+    const css = readFileSync(join(DIST, file), "utf8");
+    for (const m of css.matchAll(/\.((?:\\.|[^\\\s.,:>~+()[\]{}'"#])+)/g)) {
+      emitted.add(m[1].replace(/\\(.)/g, "$1"));
+    }
+  }
+} catch (error) {
+  console.error(`${error.message}\nRun pnpm run build before checking emitted CSS.`);
+  process.exit(2);
 }
 
 function sources(dir) {
@@ -85,7 +112,9 @@ for (const file of files) {
 
 const dead = [...used].filter(([token]) => !emitted.has(token)).sort();
 if (dead.length === 0) {
-  console.log(`No dead classes. ${used.size} tokens from ${files.length} files, all present in ${href}.`);
+  console.log(
+    `No dead classes. ${used.size} tokens from ${files.length} files in ${styles.size} stylesheets.`,
+  );
   process.exit(0);
 }
 console.error(`${dead.length} class name(s) produce no CSS:\n`);

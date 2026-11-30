@@ -12,6 +12,9 @@ import { storyChoice, usesCity } from "./storySelection";
 import { StoryRecovery, storyRecoveryArchive } from "./StoryRecovery";
 import { StoryChoices } from "./StoryChoices";
 import { captureStoryFocus } from "./replacementFocus";
+import "./fault-journey.css";
+import "./glacier-journey.css";
+
 type Props = ReplayProps & { id: EarthStoryId; city: SkyCityPreference; onRadar: () => void };
 
 export function EarthStory(props: Props): JSX.Element {

@@ -32,6 +32,7 @@ const BACKOFF_CAP_MS = 5 * 60_000;
 
 export interface ParseResult {
   readings: Reading[];
+  revisions: Map<string, number>;
   /** Features that could not be turned into a reading. Counted rather than silently dropped: USGS publishes
    * events with a null magnitude, which drives both the radius and the ramp position, so they cannot be
    * drawn honestly. Discarding is right; discarding invisibly is not. */
@@ -64,10 +65,10 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
  */
 export function parseUsgs(payload: unknown, receivedAt: number): ParseResult {
   const features = (payload as { features?: unknown })?.features;
-  if (!Array.isArray(features)) return { readings: [], skipped: 0 };
-
   const readings: Reading[] = [];
+  const revisions = new Map<string, number>();
   let skipped = 0;
+  if (!Array.isArray(features)) return { readings, revisions, skipped };
 
   for (const raw of features as UsgsFeature[]) {
     const p = raw?.properties;
@@ -122,14 +123,10 @@ export function parseUsgs(payload: unknown, receivedAt: number): ParseResult {
       kind: typeof p?.type === "string" && p.type ? p.type : "earthquake",
       receivedAt,
     });
+    revisions.set(id, num(p?.updated) ?? time);
   }
 
-  return { readings, skipped };
-}
-
-/** The `updated` stamp USGS revises when it re-solves an event. Falls back to origin time. */
-function revisionOf(feature: UsgsFeature): number {
-  return num(feature?.properties?.updated) ?? num(feature?.properties?.time) ?? 0;
+  return { readings, revisions, skipped };
 }
 
 export interface UsgsUrls {
@@ -157,14 +154,7 @@ export function createUsgsSource(runtime: Runtime, urls: string | UsgsUrls = {})
      feeds are rolling windows that restate themselves, so keeping every id ever seen grows forever. See ARCHITECTURE.md#srcsourcesusgsts. */
   let seen = new Map<string, number>();
 
-  const emit = (payload: { features: UsgsFeature[] }): void => {
-    const now = runtime.now();
-    const { readings, skipped } = parseUsgs(payload, now);
-    const revisions = new Map<string, number>();
-    for (const f of payload.features) {
-      if (typeof f?.id === "string") revisions.set(f.id, revisionOf(f));
-    }
-
+  const emit = ({ readings, revisions, skipped }: ParseResult): void => {
     const fresh = readings.filter((r) => {
       const before = seen.get(r.id);
       return before === undefined || before !== revisions.get(r.id);
@@ -187,35 +177,39 @@ export function createUsgsSource(runtime: Runtime, urls: string | UsgsUrls = {})
     }, ms);
   };
 
-  /* One poll. The try block contains the transport and nothing else. See ARCHITECTURE.md#srcsourcesusgsts. */
+  /* Publishing and scheduling stay outside response handling. See ARCHITECTURE.md#srcsourcesusgsts. */
   const poll = async (): Promise<void> => {
     if (!handlers) return;
     const lifetime = generation;
     abort?.abort();
     abort = new AbortController();
 
-    let payload: { features: UsgsFeature[] } | undefined;
+    let answer: ParseResult | undefined;
     let failure = "request failed";
     const target = !seeded && seedUrl ? seedUrl : pollUrl;
     try {
       const res = await runtime.fetch(target, { signal: abort.signal });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const body = (await res.json()) as { features?: unknown } | null;
+      if (!handlers || lifetime !== generation) return;
       if (!Array.isArray(body?.features)) throw new Error("Unexpected USGS event list");
-      payload = { features: body.features };
+      const parsed = parseUsgs(body, runtime.now());
+      if (body.features.length > 0 && parsed.readings.length === 0)
+        throw new Error("USGS event list had no readable reports");
+      answer = parsed;
     } catch (err) {
       failure = err instanceof Error ? err.message : "request failed";
     }
 
     if (!handlers || lifetime !== generation) return;
 
-    if (payload) {
+    if (answer) {
       // The day feed has no result cap, so a successful fetch of it vouches for the whole day.
       // The span the seed asked for, not a day. Hardcoded at a day, choosing a month left the app drawing a
       // month while vouching for the last twenty-four hours of it.
       if (!seeded && target === seedUrl) handlers.onSeeded(runtime.now() - seedMs);
       seeded = true;
-      emit(payload);
+      emit(answer);
       if (!handlers) return;
       failures = 0;
       liveSince ??= runtime.now();

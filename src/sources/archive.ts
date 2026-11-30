@@ -70,9 +70,11 @@ async function readArchive(
   try {
     const response = await get(url);
     if (!response.ok) return null;
+    if (response.status === 204) return { readings: [], answer: { count: 0, truncated: false } };
     const payload = (await response.json()) as { features?: unknown } | null;
     if (!Array.isArray(payload?.features)) return null;
     const readings = parse({ features: payload.features });
+    if (payload.features.length > 0 && readings.length === 0) return null;
     return {
       readings,
       answer: { count: readings.length, truncated: payload.features.length >= ARCHIVE_LIMIT },

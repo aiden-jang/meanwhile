@@ -16,7 +16,9 @@ export function useArchive(
 ) {
   const [archiveDay, setArchiveDay] = useState("");
   const [archiveHazards, setArchiveHazards] = useState<History | null>(null);
-  const [archiveBusy, setArchiveBusy] = useState(() => !!sharedDay && isArchivableDay(sharedDay, Date.now()));
+  const [pendingDay, setPendingDay] = useState(() =>
+    sharedDay && isArchivableDay(sharedDay, Date.now()) ? sharedDay : null,
+  );
   const [archiveNote, setArchiveNote] = useState<string | null>(null);
   const [dayCounts, setDayCounts] = useState<Record<string, number | null>>({});
   const countsAsked = useRef(false);
@@ -45,7 +47,7 @@ export function useArchive(
       request.current?.abort();
       const current = new AbortController();
       request.current = current;
-      setArchiveBusy(true);
+      setPendingDay(iso);
       setArchiveNote(null);
       setArchiveHazards(null);
       try {
@@ -66,7 +68,7 @@ export function useArchive(
         setArchiveNote(said.join(" / "));
         loaded.current();
         restore?.();
-        setArchiveBusy(false);
+        setPendingDay(null);
         const hazards = await history;
         if (current.signal.aborted) return;
         setArchiveHazards(hazards);
@@ -82,7 +84,7 @@ export function useArchive(
       } finally {
         if (current === request.current) {
           request.current = null;
-          setArchiveBusy(false);
+          setPendingDay(null);
         }
       }
     },
@@ -125,12 +127,12 @@ export function useArchive(
   const backToLive = useCallback(() => {
     request.current?.abort();
     request.current = null;
-    setArchiveBusy(false);
+    setPendingDay(null);
     setArchiveDay("");
     setArchiveNote(null);
     setArchiveHazards(null);
     loaded.current(true);
-    feed.resumeLive();
+    if (feed.snapshot().archive) feed.resumeLive();
   }, [feed]);
   const dayFault =
     archiveDay.length < DAY_LENGTH
@@ -144,7 +146,8 @@ export function useArchive(
     archiveDay,
     setArchiveDay,
     archiveHazards,
-    archiveBusy,
+    archiveBusy: pendingDay !== null,
+    pendingDay,
     archiveNote,
     dayCounts,
     askCounts,

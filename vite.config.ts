@@ -17,6 +17,7 @@ export default defineConfig({
   },
   build: {
     assetsDir: "a",
+    manifest: true,
     // Let import() request the story entry. WebKit can retain a failed modulepreload across reloads.
     modulePreload: {
       resolveDependencies: (_entry, dependencies) =>

@@ -35,11 +35,13 @@ jobs:
         id: webkit
         env:
           EIF_BUILD_READY: "1"
-      - if: failure() && steps.webkit.outcome == 'failure'
+      - if: >-
+          ${{ !cancelled() && (steps.webkit.outcome == 'failure' ||
+          (steps.webkit.outcome == 'success' && hashFiles('test-results/webkit/**/trace.zip') != '')) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: webkit-results
-          path: test-results/
+          path: test-results/webkit/
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -71,13 +73,16 @@ jobs:
       - run: pnpm exec playwright install --only-shell chromium
       # One software-rendered globe per machine; shards use separate runners.
       - run: pnpm run test:e2e
+        id: chromium
         env:
           E2E_SHARD: ${{ matrix.shard }}
-      - if: failure()
+      - if: >-
+          ${{ !cancelled() && (steps.chromium.outcome == 'failure' ||
+          (steps.chromium.outcome == 'success' && hashFiles('test-results/chromium/**/trace.zip') != '')) }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: browser-results-${{ strategy.job-index }}
-          path: test-results/
+          path: test-results/chromium/
           retention-days: 7
 
   deploy:

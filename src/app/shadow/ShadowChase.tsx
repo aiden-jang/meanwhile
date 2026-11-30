@@ -22,6 +22,7 @@ import { shadowMotion, useShadowClock } from "./useShadowClock";
 
 import { ShareMoment, useStorySession } from "../observations/StorySession";
 import { StoryDock, StoryDockProvider } from "../observations/StoryDock";
+import "./shadow.css";
 
 const routes = [
   { name: "Atlantic", at: chaseStart },

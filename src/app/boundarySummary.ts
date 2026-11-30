@@ -1,8 +1,19 @@
 import type { Feed } from "./feed";
-import type { Filters, Quake } from "../data/types";
+import type { Filters, Quake, Reading } from "../data/types";
 import { matches } from "../data/filter";
-import { QUIET_BAND_KM, QUIET_BAND_SHARE } from "../geo/boundaryDistance";
+import { nearestBoundaryKm, QUIET_BAND_KM, QUIET_BAND_SHARE, type Segment } from "../geo/boundaryDistance";
 import { quietNote, quietParts } from "./format";
+
+export function cachedBoundaryDistance(segments: readonly Segment[]) {
+  const cache = new WeakMap<Reading, number | null>();
+  return ({ primary }: Quake): number | null => {
+    const cached = cache.get(primary);
+    if (cached !== undefined) return cached;
+    const km = nearestBoundaryKm(primary.lon, primary.lat, segments);
+    cache.set(primary, km);
+    return km;
+  };
+}
 
 export function boundarySummary(
   store: Feed["store"],
