@@ -3296,6 +3296,10 @@ Both parsers are the live ones. An empty list or HTTP 204 is a successful answer
 with no readable reports cannot establish coverage. A mixed list retains its usable reports and
 the original row count still determines whether the provider capped the response.
 
+Each day includes its starting UTC midnight and excludes the following one. USGS query and count
+use the same inclusive last millisecond. EMSC queries through the next midnight to retain
+submillisecond origins, then the archive filters parsed readings to the selected day.
+
 **How many events a day holds, without fetching them. FDSN has a count method beside query t**
 
 How many events a day holds, without fetching them. FDSN has a `count` method beside `query` that answers

@@ -86,7 +86,7 @@ export function histogram(
     // Origin time, not arrival: an event that reached us thirty seconds ago but happened twenty minutes
     // ago belongs twenty minutes back on this strip.
     const age = now - quake.primary.time;
-    if (age >= maxAge) return;
+    if (age > maxAge) return;
     reported += 1;
     if (!passesMagnitude(quake, filters.minMagnitude) || !passesSource(quake, filters.sources)) return;
     const bucketsAgo = Math.floor(age / bucketMs);
@@ -95,7 +95,7 @@ export function histogram(
      * disagree about the clock by a second or two, and the window filter accepts such an event, so
      * dropping it here would make these counts disagree with the picture they are totalling.
      */
-    const bucket = Math.max(0, bucketsAgo);
+    const bucket = Math.max(0, Math.min(BUCKETS - 1, bucketsAgo));
     counts[bucket] += 1;
     const m = quake.primary.magnitude;
     if (peaks[bucket] === null || m > peaks[bucket]!) {

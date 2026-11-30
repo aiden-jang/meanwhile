@@ -62,6 +62,16 @@ describe("the activity histogram", () => {
     expect(totalIn(bars)).toBe(0);
   });
 
+  it("counts an earthquake exactly at the start in the oldest bucket", () => {
+    const from = NOW - 24 * HOUR;
+    const opening = quake({ time: from });
+    const before = quake({ time: from - 1 });
+    const { bars, reported } = histogram(walk([before, opening]), filters(), NOW, from);
+    expect(reported).toBe(1);
+    expect(totalIn(bars)).toBe(1);
+    expect(bars[0]!.lead).toMatchObject({ key: opening.key, position: 0 });
+  });
+
   it("applies magnitude and source, because the strip must match the globe", () => {
     const small = quake({ magnitude: 2.5 });
     const emsc = quake({ source: "emsc" });

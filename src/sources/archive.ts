@@ -13,8 +13,10 @@ const EMSC_QUERY = "https://www.seismicportal.eu/fdsnws/event/1/query";
  * comes back at exactly this length is reported as truncated rather than presented as a complete day. */
 export const ARCHIVE_LIMIT = 1_500;
 
-/** FDSN wants seconds precision and no zone suffix; both services accept this form. */
-const stamp = (at: number): string => new Date(at).toISOString().slice(0, 19);
+const DAY_MS = 86_400_000;
+const stamp = (at: number): string => new Date(at).toISOString().slice(0, -1);
+const timeQuery = (from: number, through: number): string =>
+  `starttime=${stamp(from)}&endtime=${stamp(through)}`;
 
 export interface ArchiveAnswer {
   count: number;
@@ -22,9 +24,12 @@ export interface ArchiveAnswer {
   truncated: boolean;
 }
 
-export interface Archive {
+interface DaySpan {
   from: number;
   to: number;
+}
+
+export interface Archive extends DaySpan {
   readings: Reading[];
   /** What each agency actually answered. Null when the request failed, which is not the same as zero. */
   answered: Record<SourceId, ArchiveAnswer | null>;
@@ -39,15 +44,13 @@ export async function fetchArchive(
   get: (url: string) => Promise<Response> = fetch,
 ): Promise<Archive> {
   const at = Date.now();
-  const usgsUrl =
-    `${USGS_QUERY}?format=geojson&limit=${ARCHIVE_LIMIT}` +
-    `&starttime=${stamp(from)}&endtime=${stamp(to)}&minmagnitude=${minMagnitude}`;
-  const emscUrl =
-    `${EMSC_QUERY}?format=json&limit=${ARCHIVE_LIMIT}` +
-    `&starttime=${stamp(from)}&endtime=${stamp(to)}&minmag=${minMagnitude}`;
+  const span = { from, to };
+  const usgsUrl = `${USGS_QUERY}?format=geojson&limit=${ARCHIVE_LIMIT}&${timeQuery(from, to - 1)}&minmagnitude=${minMagnitude}`;
+  // EMSC can report submillisecond origins. Request through midnight and filter to the day after parsing.
+  const emscUrl = `${EMSC_QUERY}?format=json&limit=${ARCHIVE_LIMIT}&${timeQuery(from, to)}&minmag=${minMagnitude}`;
   const [usgs, emsc] = await Promise.all([
-    readArchive(usgsUrl, get, (payload) => parseUsgs(payload, at).readings),
-    readArchive(emscUrl, get, (payload) =>
+    readArchive(usgsUrl, span, get, (payload) => parseUsgs(payload, at).readings),
+    readArchive(emscUrl, span, get, (payload) =>
       payload.features.flatMap((feature) => {
         const parsed = parseEmscFrame({ action: "create", data: feature }, at);
         return parsed ? [parsed.reading] : [];
@@ -55,8 +58,7 @@ export async function fetchArchive(
     ),
   ]);
   return {
-    from,
-    to,
+    ...span,
     readings: [...(usgs?.readings ?? []), ...(emsc?.readings ?? [])],
     answered: { usgs: usgs?.answer ?? null, emsc: emsc?.answer ?? null },
   };
@@ -64,6 +66,7 @@ export async function fetchArchive(
 
 async function readArchive(
   url: string,
+  { from, to }: DaySpan,
   get: (url: string) => Promise<Response>,
   parse: (payload: { features: unknown[] }) => Reading[],
 ) {
@@ -73,8 +76,9 @@ async function readArchive(
     if (response.status === 204) return { readings: [], answer: { count: 0, truncated: false } };
     const payload = (await response.json()) as { features?: unknown } | null;
     if (!Array.isArray(payload?.features)) return null;
-    const readings = parse({ features: payload.features });
-    if (payload.features.length > 0 && readings.length === 0) return null;
+    const parsed = parse({ features: payload.features });
+    if (payload.features.length > 0 && parsed.length === 0) return null;
+    const readings = parsed.filter(({ time }) => time >= from && time < to);
     return {
       readings,
       answer: { count: readings.length, truncated: payload.features.length >= ARCHIVE_LIMIT },
@@ -94,12 +98,13 @@ export async function countForDay(
   minMagnitude: number,
   get: typeof fetch = fetch,
 ): Promise<number | null> {
+  const span = dayRange(iso);
+  if (!span) return null;
   try {
-    const url =
-      `${USGS_COUNT}?format=geojson&starttime=${iso}T00:00:00` +
-      `&endtime=${iso}T23:59:59&minmagnitude=${minMagnitude}`;
+    const url = `${USGS_COUNT}?format=geojson&${timeQuery(span.from, span.to - 1)}&minmagnitude=${minMagnitude}`;
     const response = await get(url);
     if (!response.ok) return null;
+    if (response.status === 204) return 0;
     const body = (await response.json()) as { count?: unknown };
     return typeof body.count === "number" ? body.count : null;
   } catch {
@@ -108,8 +113,8 @@ export async function countForDay(
 }
 
 /** The 24 hours ending at midnight after the chosen day, in UTC so a shared link means one day. */
-export function dayRange(iso: string): { from: number; to: number } | null {
+export function dayRange(iso: string): DaySpan | null {
   const from = Date.parse(`${iso}T00:00:00Z`);
-  if (!Number.isFinite(from)) return null;
-  return { from, to: from + 86_400_000 };
+  if (!Number.isFinite(from) || new Date(from).toISOString().slice(0, 10) !== iso) return null;
+  return { from, to: from + DAY_MS };
 }

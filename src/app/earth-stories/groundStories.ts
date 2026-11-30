@@ -87,46 +87,49 @@ export async function faultStory(): Promise<EarthStoryData> {
 }
 
 export async function fireStory(): Promise<EarthStoryData> {
-  const data = await archive("fire");
-  const detections = data.detections as number[][];
-  const steps = [...new Set(detections.map((r) => r[0]!))];
-  const first = new Map<string, number[]>();
+  const { detections } = await archive("fire");
+  const passes = new Map<number, { from: number; to: number; seen: number }>();
+  const cells = new Set<string>();
+  const first: number[][] = [];
   const frames: StoryFrame[] = [];
-  let head = 0;
-  for (const at of steps) {
-    const current: number[][] = [];
-    while (head < detections.length && detections[head]![0]! <= at) {
-      const row = detections[head++]!;
+  // The archive generator keeps each acquisition contiguous.
+  for (let to = 0; to < detections.length;) {
+    const from = to;
+    const at = detections[from]![0]!;
+    while (detections[to]?.[0] === at) {
+      const row = detections[to++]!;
       const key = `${row[1]!.toFixed(2)},${row[2]!.toFixed(2)}`;
-      if (!first.has(key)) first.set(key, row);
-      current.push(row);
+      if (cells.has(key)) continue;
+      cells.add(key);
+      first.push(row);
     }
+    passes.set(at, { from, to, seen: first.length });
     frames.push({
       at,
       caption: "A satellite pass reveals detected heat",
       raster: { url: asset("fire-relief.webp"), bounds: [-121.7, 39.7, -120.2, 40.9], opacity: 1 },
       measurements: [
-        { label: "Detections in this pass", value: current.length.toLocaleString() },
+        { label: "Detections in this pass", value: (to - from).toLocaleString() },
         {
           label: "Locations observed so far",
-          value: `${first.size.toLocaleString()} · grouped at 0.01°`,
+          value: `${first.length.toLocaleString()} · grouped at 0.01°`,
         },
       ],
     });
   }
   return {
     frames,
-    geometry: (frame) => ({
-      ...frame,
-      marks: [...first.values()]
-        .filter((r) => r[0]! <= frame.at)
-        .map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 3, color: 0x784e46 }))
-        .concat(
-          detections
-            .filter((r) => r[0] === frame.at)
-            .map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 5, color: 0xffcc7b })),
-        ),
-    }),
+    geometry: (frame) => {
+      const pass = passes.get(frame.at);
+      const observed = pass ? first.slice(0, pass.seen) : first.filter(([at]) => at! <= frame.at);
+      const current = pass ? detections.slice(pass.from, pass.to) : [];
+      return {
+        ...frame,
+        marks: observed
+          .map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 3, color: 0x784e46 }))
+          .concat(current.map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 5, color: 0xffcc7b }))),
+      };
+    },
     target: { lon: -120.9, lat: 40.25, zoom: 2.1 },
     lens: { globe: 13, map: 26 },
     chapters: [

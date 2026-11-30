@@ -357,7 +357,7 @@ export function Globe({
       },
       marks: (next) => {
         globe.setMarks(next);
-        redraw();
+        wake();
       },
       depthSink: (on) => {
         globe.setDepthSink(on);
@@ -446,8 +446,7 @@ export function Globe({
       for (const quake of fronts) {
         globe.rings.spawn(quake.primary.lon, quake.primary.lat, quake.primary.magnitude, quake.key);
       }
-      if (fronts.length > 0) wake();
-      else redraw();
+      wake();
     };
     const inspectionInput = attachMarkerInspection(
       el,
@@ -460,7 +459,6 @@ export function Globe({
         hovered = next;
         el.style.cursor = next ? "pointer" : "";
         globe.setMarkHover(next?.kind === "mark" ? next.id : null);
-        redraw();
         wake();
       },
       (key) => live.current.onSelect(key),

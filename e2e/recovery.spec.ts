@@ -405,6 +405,41 @@ test("an archive response cannot undo returning to live", async ({ page }) => {
   await expect(page.locator(".stamp").getByText("2011-03-11 UTC · Full day", { exact: true })).toBeHidden();
 });
 
+test("adjacent UTC archives count each report on its own day", async ({ page }) => {
+  await installFeeds(page, { empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const midnight = Date.parse("2011-03-11T00:00:00Z");
+  const features = ["Before UTC midnight", "At UTC midnight"].map((place, i) => ({
+    id: `midnight-${i}`,
+    geometry: { coordinates: [142, 39, 33] },
+    properties: { mag: 5, place, time: midnight - 1 + i, type: "earthquake" },
+  }));
+  await page.route(
+    (url) => url.pathname === "/fdsnws/event/1/query" && url.searchParams.has("starttime"),
+    (route) =>
+      route.fulfill({
+        json: { features: new URL(route.request().url()).hostname === "earthquake.usgs.gov" ? features : [] },
+      }),
+  );
+  await page.goto("/#v=explore&d=2011-03-10");
+  await openLayer(page);
+  const rail = page.getByRole("complementary", { name: "Map layers and recent activity" });
+  const headline = rail.locator("[data-event-count]");
+  const recent = rail.getByRole("region", { name: "Recent earthquakes" });
+  await expect(page.getByText("2011-03-10 UTC · Full day", { exact: true })).toBeVisible();
+  await expect(headline).toHaveText("1");
+  await expect(recent.getByRole("button", { name: /Before UTC midnight/ })).toBeVisible();
+  await expect(recent.getByRole("button", { name: /At UTC midnight/ })).toHaveCount(0);
+  await expect(rail.getByText(/USGS · 1 reports/)).toBeVisible();
+
+  await rail.getByRole("button", { name: "2011-03-11 ›", exact: true }).click();
+  await expect(page.getByText("2011-03-11 UTC · Full day", { exact: true })).toBeVisible();
+  await expect(headline).toHaveText("1");
+  await expect(recent.getByRole("button", { name: /At UTC midnight/ })).toBeVisible();
+  await expect(recent.getByRole("button", { name: /Before UTC midnight/ })).toHaveCount(0);
+  await expect(rail.getByText(/USGS · 1 reports/)).toBeVisible();
+});
+
 test("the shared URL follows a held cursor and returning to live", async ({ page }) => {
   await installFeeds(page);
   await page.goto("/");
@@ -415,4 +450,69 @@ test("the shared URL follows a held cursor and returning to live", async ({ page
   await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).has("c")).toBe(true);
   await cursor.press("End");
   await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).has("c")).toBe(false);
+});
+
+test("an unchanged USGS poll removes expired markers with one buffer update @dev", async ({ page }) => {
+  const now = Date.UTC(2026, 0, 1);
+  await page.clock.install({ time: now });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, {
+    empty: true,
+    now,
+    usgs: [
+      {
+        id: "us-window-edge",
+        geometry: { coordinates: [142, 39, 33] },
+        properties: { mag: 4, place: "Window edge", time: now - 86_400_000 + 30_000, type: "earthquake" },
+      },
+    ],
+  });
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => (release = resolve));
+  let pollStarted = false;
+  await page.route(/all_hour\.geojson/, async (route) => {
+    pollStarted = true;
+    await hold;
+    await route.fallback();
+  });
+  const geometry = () =>
+    page.evaluate(() => {
+      const world = window as unknown as {
+        __events?: {
+          object: {
+            geometry: { drawRange: { count: number }; attributes: { position: { version: number } } };
+          };
+        };
+        __feed?: { snapshot: () => { revision: number; checked: { usgs?: number } } };
+      };
+      const drawn = world.__events?.object.geometry;
+      const snapshot = world.__feed?.snapshot();
+      return {
+        count: drawn?.drawRange.count ?? 0,
+        version: drawn?.attributes.position.version ?? 0,
+        revision: snapshot?.revision ?? 0,
+        checked: snapshot?.checked.usgs ?? 0,
+      };
+    });
+  try {
+    await page.goto("/#v=explore&w=24&s=usgs&at=142,39,2.6&layers=earthquakes");
+    await expect.poll(async () => (await geometry()).count).toBe(1);
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.clock.fastForward(60_000);
+    await expect.poll(() => pollStarted).toBe(true);
+    await page.clock.runFor(100);
+    const before = await geometry();
+    expect(before.count).toBe(1);
+
+    release();
+    await expect.poll(async () => (await geometry()).checked).toBeGreaterThan(before.checked);
+    await page.clock.runFor(100);
+    expect(await geometry()).toMatchObject({
+      count: 0,
+      version: before.version + 1,
+      revision: before.revision,
+    });
+  } finally {
+    release();
+  }
 });

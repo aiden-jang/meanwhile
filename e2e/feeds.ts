@@ -134,6 +134,8 @@ const usgsFeature = (q: Quake, now: number) => ({
  * EMSC's own numbers, not a copy of USGS's. A fixture where both agencies agree exactly would make the
  * association logic look correct while exercising none of it. Offsets are the size the real feeds show.
  */
+const EMSC_ORIGIN_OFFSET_MS = 7_000;
+
 const emscFeature = (q: Quake, now: number) => ({
   properties: {
     unid: `e${q.id}`,
@@ -144,8 +146,8 @@ const emscFeature = (q: Quake, now: number) => ({
     magtype: "mb",
     // The authority EMSC relays, so a corroborated event names two different networks in the panel.
     auth: "BMKG",
-    time: new Date(now - q.ago + 7_000).toISOString(),
-    lastupdate: new Date(now - q.ago + 7_000).toISOString(),
+    time: new Date(now - q.ago + EMSC_ORIGIN_OFFSET_MS).toISOString(),
+    lastupdate: new Date(now - q.ago + EMSC_ORIGIN_OFFSET_MS).toISOString(),
     flynn_region: q.place.toUpperCase(),
     evtype: "ke",
   },
@@ -309,18 +311,18 @@ export async function installFeeds(page: Page, options: FeedOptions = {}): Promi
       await route.fallback();
       return;
     }
-    const span = { from: start, to: end };
-    // Spread across the day, oldest first, so the newest sits just inside its end.
+    // Leave room for EMSC's later origin so both fixture reports stay on the requested day.
+    const last = Math.min(end, start + 86_400_000 - 1) - EMSC_ORIGIN_OFFSET_MS;
     const spread = quakes.map((q, i) => ({
       ...q,
       id: `arc${i}`,
-      ago: Math.round(((quakes.length - 1 - i) / Math.max(1, quakes.length - 1)) * (span.to - span.from)),
+      ago: Math.round(((quakes.length - 1 - i) / Math.max(1, quakes.length - 1)) * (last - start)),
     }));
     const emsc = /seismicportal/.test(url.host);
     route.fulfill({
       json: emsc
-        ? { features: spread.map((q) => emscFeature(q, span.to)) }
-        : { features: spread.map((q) => usgsFeature(q, span.to)) },
+        ? { features: spread.map((q) => emscFeature(q, last)) }
+        : { features: spread.map((q) => usgsFeature(q, last)) },
     });
   });
 

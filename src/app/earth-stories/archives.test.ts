@@ -42,6 +42,56 @@ test("fire playback shows only detections available by the selected acquisition"
   );
 });
 
+test("Fire Front reproduces every recorded pass and serves fresh geometry during scrubbing", async () => {
+  const { detections } = JSON.parse(fireData) as { detections: number[][] };
+  const data = await fireStory();
+  const geometry = data.geometry!;
+  const times = [...new Set(detections.map(([at]) => at!))];
+  expect(times).toHaveLength(255);
+  expect(data.frames.map(({ at }) => at)).toEqual(times);
+
+  const cells = new Map<string, number[]>();
+  const mark = ([, lon, lat]: number[], size: number, color: number) => ({
+    lon,
+    lat,
+    lift: 0.0095,
+    size,
+    color,
+  });
+  for (const frame of data.frames) {
+    const active = detections.filter(([at]) => at === frame.at);
+    for (const row of active) {
+      const cell = `${row[1]!.toFixed(2)},${row[2]!.toFixed(2)}`;
+      if (!cells.has(cell)) cells.set(cell, row);
+    }
+    expect(geometry(frame), new Date(frame.at).toISOString()).toEqual({
+      ...frame,
+      marks: [
+        ...Array.from(cells.values(), (row) => mark(row, 3, 0x784e46)),
+        ...active.map((row) => mark(row, 5, 0xffcc7b)),
+      ],
+    });
+    expect(frame.measurements).toEqual([
+      { label: "Detections in this pass", value: active.length.toLocaleString() },
+      { label: "Locations observed so far", value: `${cells.size.toLocaleString()} · grouped at 0.01°` },
+    ]);
+  }
+
+  const first = data.frames[0]!;
+  const last = data.frames.at(-1)!;
+  const original = geometry(first);
+  for (const at of [last.at + 1, first.at + 1, first.at - 1]) {
+    const frame = { ...first, at };
+    expect(geometry(frame)).toEqual({
+      ...frame,
+      marks: [...cells.values()].filter(([time]) => time! <= at).map((row) => mark(row, 3, 0x784e46)),
+    });
+  }
+  const revisited = geometry(first);
+  expect(revisited.marks).not.toBe(original.marks);
+  expect(revisited).toEqual(original);
+});
+
 test("daily sea ice reaches the v4 2012 minimum with a matching-date reference outline", async () => {
   const data = await satelliteStory("ice", "");
   expect(data.frames).toHaveLength(181);
