@@ -1,5 +1,5 @@
 import { EarthquakeDiscovery } from "./app/EarthquakeDiscovery";
-import { searchStories } from "./app/storyIndex";
+import { storyById } from "./app/storyIndex";
 import { FijiLocator } from "./app/FijiDescent";
 import { fijiFocus } from "./app/recordedCutaway";
 import { useFijiDescent } from "./app/useFijiDescent";
@@ -10,12 +10,10 @@ import { useWorldSelection } from "./app/useWorldSelection";
 import { CityWeatherReading } from "./app/tonight/CityWeatherReading";
 import { ExplorerFold, ExplorerSidebar } from "./app/ExplorerSidebar";
 import { StoryNavigation } from "./app/journeys/StoryNavigation";
-import { EarthquakeComparisons } from "./app/EarthquakeComparisons";
 import { layerFieldVisit } from "./app/field/layerFieldVisit";
 import { LayerWindow } from "./app/LayerWindow";
-import { EarthquakeContext, NearbyEarthquake } from "./app/EarthquakeContext";
 import { EarthquakeOptions } from "./app/EarthquakeOptions";
-import { EarthquakeInspector } from "./app/EarthquakeInspector";
+import { EarthquakeRail } from "./app/EarthquakeRail";
 import { usePlaceInspection } from "./app/discovery/usePlaceInspection";
 import { explorerEntrances, useExplorerView } from "./app/useExplorerView";
 import { useExplorerHistory } from "./app/useExplorerHistory";
@@ -59,7 +57,7 @@ import { cloneElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, 
 const Globe = lazy(() => import("./globe/Globe").then((m) => ({ default: m.Globe })));
 import { createFeed, DEFAULT_FILTERS } from "./app/feed";
 import { countByRegion } from "./app/regions";
-import { search, type Hit } from "./app/search";
+import type { Hit } from "./app/search";
 import { useRolling } from "./app/roll";
 import { useStoredFlag, useStoredName, useStoredNumber } from "./app/useStored";
 import { newestEpisode } from "./sources/volcanoes";
@@ -70,21 +68,20 @@ import { depthBands } from "./data/depth";
 import { findSubject, isReportLayer, MarkCard } from "./app/MarkCard";
 import { outsideWindowNote } from "./app/hazards";
 import { useHazardSummary, useHazardWindow } from "./app/useHazardSummary";
-import { sizesOf } from "./app/gutenberg";
 import { SizeChart } from "./app/Sizes";
 import { useNewsSound } from "./app/useNewsSound";
 import { lunarEclipse, solarEclipse } from "./geo/eclipse";
 import { closestTo, localZone, viewerPlace } from "./app/viewer";
-import { comparableCount, rankDay, type Span as BaselineSpan } from "./data/baseline";
 import { boundarySegments, nearestBoundaryKm } from "./geo/boundaryDistance";
 import { boundarySummary } from "./app/boundarySummary";
 import { useExploreKeys } from "./app/useExploreKeys";
 import { ExploreSheet } from "./app/ExploreSheet";
 import { ExploreNotices } from "./app/ViewNotices";
 import { useLiveStorm } from "./app/storm/useLiveStorm";
-import { earthquakeCoverage, earthquakeEmpty, earthquakeReach } from "./app/earthquakeStatus";
+import { useEarthquakeAnalysis } from "./app/useEarthquakeAnalysis";
 import { feedStatus } from "./app/feedStatus";
 import { useHazardLayers } from "./app/useHazardLayers";
+import { useQuakeSelection } from "./app/useQuakeSelection";
 import { DetailPanel } from "./app/DetailPanel";
 import { MagnitudeFilter } from "./app/MagnitudeFilter";
 import { Timeline } from "./app/Timeline";
@@ -92,16 +89,13 @@ import { clamp as clampScrub, dragTo, fractionOf, LIVE, nudge, togglePlay, type 
 import { Resizer } from "./app/Resizer";
 import { CrossSection } from "./app/CrossSection";
 import { buildSection, type SectionHinge, type SectionLine } from "./app/section";
-import { BUCKETS, histogram, totalIn } from "./app/histogram";
-import { diurnal } from "./app/diurnal";
+import { BUCKETS } from "./app/histogram";
 import { decode } from "./app/permalink";
 import { replaceViewLocation } from "./app/viewLocation";
-import { versusReference } from "./app/versus";
-import { superlativeFor } from "./app/superlative";
 import { type RampName } from "./globe/ramp";
-import { matches, windowStart } from "./data/filter";
+import { matches } from "./data/filter";
 import type { Filters, Quake, SourceId } from "./data/types";
-import { clock, corroborationNote, compactSpan } from "./app/format";
+import { clock } from "./app/format";
 
 /* Built here and not in an effect. In an effect, StrictMode mounts twice and you get two WebSockets. */
 const feed = createFeed();
@@ -129,9 +123,8 @@ export function App(): JSX.Element {
     () => (archive ? { ...liveFilters, windowMs: archive.to - archive.from } : liveFilters),
     [archive, liveFilters],
   );
-  const partialArchive =
-    archive?.answered && Object.values(archive.answered).some((answer) => !answer || answer.truncated);
-  const [selected, setSelected] = useState<string | null>(null);
+  const quakeSelection = useQuakeSelection(feed, snapshot, shared);
+  const { selected, missingShared, select: setSelected } = quakeSelection;
   const [query, setQuery] = useState("");
   const [replay, setReplay] = useState<{ at: number; revealed: number } | null>(null);
   const receiveReplay = useReplayAnalytics(setReplay);
@@ -139,7 +132,6 @@ export function App(): JSX.Element {
     shared.cursor === undefined ? LIVE : { at: shared.cursor, playing: false },
   );
   const [pendingRev, setPendingRev] = useState<number | null>(null);
-  const [missingShared, setMissingShared] = useState<string | null>(shared.event ?? null);
   const [focusHour, setFocusHour] = useState<number | null>(null);
   const { aurora, cyclones, recordedCyclone, fires, floods, volcanoes, answered, checked, retry } =
     useHazardLayers();
@@ -148,7 +140,7 @@ export function App(): JSX.Element {
   const initialArchiveMark = useRef(shared.day ? (shared.mark ?? null) : null);
   const archiveState = useArchive(feed, snapshot.archive, shared.day, (returnedToLive) => {
     const archive = feed.snapshot().archive;
-    setSelected(null);
+    quakeSelection.resetForArchive(returnedToLive ? undefined : archive?.from);
     setMarkId(
       !returnedToLive && archive?.from === Date.parse(shared.day ?? "") ? initialArchiveMark.current : null,
     );
@@ -165,12 +157,7 @@ export function App(): JSX.Element {
       if (key) selectQuake(key);
     }
   });
-  const { archiveHazards, backToLive, stepDay, archiveBusy, archiveDay, loadedDay } = archiveState;
-  const earthquakeFeedsDown =
-    !archived &&
-    !archiveBusy &&
-    snapshot.statuses.usgs.kind === "failing" &&
-    snapshot.statuses.emsc.kind === "failing";
+  const { archiveHazards, backToLive, stepDay, archiveBusy, loadedDay } = archiveState;
   const explorerView = useExplorerView(shared);
   const { mapOn, setFlat, railOpen, setRailOpen, chromeFloats } = explorerView;
   const flat = observatory.observing ? observatory.observations.map : mapOn;
@@ -275,7 +262,7 @@ export function App(): JSX.Element {
     // The writer only writes while the hash is the one it last wrote, which is what protects a pasted
     // link. Emptying it without saying so leaves the writer refusing to write again.
     lastWritten.current = window.location.hash;
-  }, [backToLive, flyTo, home]);
+  }, [backToLive, flyTo, home, setSelected]);
   const [farSideOf, setFarSideOf] = useState<string | null>(null);
   const [keyOpen, setKeyOpen] = useStoredFlag("legendKey", false);
   const [motionOn, setMotionOn] = useStoredFlag("motion", false);
@@ -381,16 +368,6 @@ export function App(): JSX.Element {
     () => observatoryCaption(observatory, litAt ?? Date.now()),
     { ready: observatory.canCapture && mapLayers.canCapture, key: observatory.navigation.key },
   );
-  const revealedNow = ((): number | null => {
-    if (view.at === null) return null;
-    const limit = view.at;
-    let n = 0;
-    feed.store.forEach((quake) => {
-      if (quake.primary.time > limit) return;
-      if (matches(quake, filters, now)) n += 1;
-    });
-    return n;
-  })();
   const regions = useMemo(
     () => countByRegion(feed.store, filters, clockAt()).filter((r) => r.count > 0),
     // Arrivals change regional counts without replacing the external store.
@@ -426,7 +403,7 @@ export function App(): JSX.Element {
     setQuery("");
     enterObserve();
     beginTour();
-  }, [beginTour, chooseScene, enterObserve]);
+  }, [beginTour, chooseScene, enterObserve, setSelected]);
   const entrances = explorerEntrances(explorerView, observatory, globeCamera, stopTour, readings, () => {
     if (archived || archiveBusy) backToLive();
     setScrub(LIVE);
@@ -476,16 +453,6 @@ export function App(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [feed.store, sectionLine, filters, snapshot.revision, slabOn, slabData, mapLayers.suspended],
   );
-  useEffect(() => {
-    if (!missingShared) return;
-    const [source, id] = missingShared.split(":") as [SourceId, string];
-    const found = feed.store.findByReading(source, id);
-    if (found) {
-      setSelected(found.key);
-      setMissingShared(null);
-    }
-  }, [missingShared, snapshot.revision]);
-
   const pinned = selected ? feed.store.get(selected) : undefined;
   const lastPinned = useRef(pinned);
   if (pinned) lastPinned.current = pinned;
@@ -518,7 +485,7 @@ export function App(): JSX.Element {
     }
   }, [explorerView.destination]);
   const nearbyOrigin = explorerView.nearby?.record,
-    reportOpen = explorerView.destination === "report";
+    reportOpen = markId !== null && explorerView.destination === "report";
   const { selectMark, selectRecorded, selectWorldMark, selectQuake } = useWorldSelection({
     onGlobe,
     openReport: entrances.report,
@@ -538,11 +505,6 @@ export function App(): JSX.Element {
       }),
     [onGlobe, farSide, motionOn, motionData, here, observatory.observing, mapLayers.suspended],
   );
-  useEffect(() => {
-    // A refresh must not clear a selection still in the buffer.
-    if (selected && !feed.store.get(selected)) setSelected(null);
-  }, [selected, snapshot.revision]);
-
   useTimelinePlayback(
     scrub.playing && !mapLayers.suspended && !chase.frame && !observatory.observing,
     filters.windowMs,
@@ -577,37 +539,29 @@ export function App(): JSX.Element {
     });
   };
 
-  /* The store hands events back in arrival order, which is right for eviction and wrong for a list headed
-     "newest first". See ARCHITECTURE.md#srcapptsx. */
-  const recent = useMemo(
-    () => feed.store.newest(60, (q) => matches(q, filters, clockAt())),
-    // A revision invalidates this selection of the newest arrivals.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters, snapshot.revision, clockAt],
-  );
-
-  // The later of the two feed edges, not the earlier: a corroboration rate needs the span where both
-  // agencies had eyes on it.
-  const overlapFrom =
-    snapshot.covered.usgs !== null && snapshot.covered.emsc !== null
-      ? Math.max(snapshot.covered.usgs, snapshot.covered.emsc)
-      : null;
-
-  const coverage = earthquakeCoverage(snapshot, filters, now);
-  const { bars, strongest, bucketMs, energyShare, energyTotal, overlap, reported } = useMemo(
-    () => histogram(feed.store.forEach, filters, now, coverage.from, overlapFrom),
-    // `now` is absent on purpose: it ticks every second and the bars only move on a bucket boundary.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters.minMagnitude, filters.sources, filters.windowMs, snapshot.revision, coverage.from, overlapFrom],
-  );
-
-  // `now` is absent on purpose: a second passing does not change what matches a query, and depending on
-  // it re-walks fifty thousand events every second.
-  const results = useMemo(
-    () => search(query, feed.store, filters, clockAt()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [query, filters.minMagnitude, filters.sources, filters.windowMs, snapshot.revision],
-  );
+  const analysis = useEarthquakeAnalysis(feed.store, snapshot, filters, {
+    clockAt,
+    now,
+    query,
+    revealAt: view.at,
+    replaying: replay !== null,
+    focusHour,
+    archiveBusy,
+  });
+  const {
+    bars,
+    bucketMs,
+    coverage,
+    emptyEarthquakes,
+    focusSpan,
+    hours,
+    reaches,
+    results,
+    revealedNow,
+    shown,
+    sizes,
+    timelineNotes,
+  } = analysis;
 
   const pick = (hit: Hit): void => {
     if (hit.kind === "region") {
@@ -618,52 +572,13 @@ export function App(): JSX.Element {
     flyTo.current(hit.strongest.primary.lon, hit.strongest.primary.lat, 2.2);
   };
 
-  const clockBins = useMemo(
-    () => diurnal(feed.store.forEach, filters, clockAt()),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [filters.minMagnitude, filters.sources, filters.windowMs, snapshot.revision],
-  );
-
-  /* A bucket is `windowMs / 24`, not an hour. Multiplying the index by an hour lit the same recent hour
-  for every bar at a month. */
-  const focusSpan = useMemo(
-    () =>
-      focusHour === null ? null : { from: now - (focusHour + 1) * bucketMs, to: now - focusHour * bucketMs },
-    // `now` is absent for the reason the bars exclude it: it would re-sync the marker layer every second.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [focusHour, bucketMs],
-  );
-
-  const sizes = useMemo(
-    () => sizesOf(feed.store, filters, now),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [feed.store, filters, snapshot.revision],
-  );
-  const hours = Math.round(filters.windowMs / 3_600_000);
-  // Counts what is on the globe, not what is in the buffer: dragging magnitude to 5.0 emptied the globe
-  // and `stats.quakes` beside it stayed put. The strip spans exactly the window, so its total is the
-  // window's total - one walk, one number, and the strip and the headline cannot disagree.
-  const shown = totalIn(bars);
-  const emptyEarthquakes = earthquakeEmpty({
-    waiting: coverage.waiting || (archiveBusy && !archived),
-    unavailable:
-      !archived &&
-      !archiveBusy &&
-      [...filters.sources].every((id) => snapshot.statuses[id].kind === "failing"),
-    reported,
-    earlierUnavailable: !archived && !archiveBusy && coverage.from === null && !coverage.waiting,
-    archived,
-    partial: coverage.partial,
-    hasSources: filters.sources.size > 0,
-  });
-
   // `useRolling` is handed the animate-or-jump distinction rather than inferring it, because the two
   // cases look identical from the value alone.
   const driven = replay !== null || view.at !== null;
   const headline = useRolling(replay ? replay.revealed : (revealedNow ?? shown), !driven);
 
   const storyId = observatory.getMoment()?.id;
-  const storyTitle = searchStories.find(({ id }) => id === storyId)?.title;
+  const storyTitle = storyById(storyId)?.title;
   useEffect(() => {
     const base = "meanwhile.";
     const day = snapshot.archive ? `${new Date(snapshot.archive.from).toISOString().slice(0, 10)} · ` : "";
@@ -684,7 +599,6 @@ export function App(): JSX.Element {
   /* A shared cursor the window cannot hold, or the recipient sees the present with no reason why. See ARCHITECTURE.md#srcapptsx. */
   const staleCursor = shared.cursor !== undefined && scrub.at === shared.cursor && view.at !== shared.cursor;
 
-  const edge = windowStart(now, filters.windowMs, partialArchive ? null : snapshot.coveredSince);
   const near = useMemo(() => {
     if (replay || here === null) return null;
     return closestTo(feed.store, here, filters, clockAt(), view.at ?? clockAt());
@@ -700,40 +614,6 @@ export function App(): JSX.Element {
   const hidePlacePin = observatory.observing || (mapLayers.suspended && !explorerView.world);
   const headShown = observatory.observing || headOpen || chromeFloats;
 
-  const versus = useMemo(() => versusReference(energyTotal), [energyTotal]);
-
-  const ceiling = useMemo(
-    // As of the day on screen: an archived day must not be handed a record from its own future.
-    () => superlativeFor(strongest, snapshot.archive ? snapshot.archive.from : clockAt()),
-    [strongest, snapshot.archive, clockAt],
-  );
-
-  const baselineSpan: BaselineSpan | null =
-    filters.windowMs === 24 * 3_600_000 ? "day" : filters.windowMs === 7 * 24 * 3_600_000 ? "week" : null;
-  const baseline = useMemo(() => {
-    if (replay) return null;
-    if (snapshot.archive) {
-      const { from, to } = snapshot.archive;
-      return rankDay(comparableCount(feed.store, from, to), true, "day");
-    }
-    if (baselineSpan === null || !edge.complete) return null;
-    /* The ranking ignores the magnitude filter on purpose - one a reader can change by dragging a slider is
-       worse than none - but it must still stand down when the filter empties the screen. See ARCHITECTURE.md#srcapptsx. */
-    if ((revealedNow ?? shown) <= 0) return null;
-    return rankDay(comparableCount(feed.store, edge.at, now), true, baselineSpan);
-    // Catalogue revisions affect the rank even when filters have not changed.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    snapshot.archive,
-    snapshot.revision,
-    baselineSpan,
-    edge.complete,
-    edge.at,
-    now,
-    replay,
-    shown,
-    revealedNow,
-  ]);
   const feeds = feedStatus(snapshot.statuses, answered, { ...snapshot.checked, ...checked }, mapLayers.feeds);
   const marksFilter = (
     <MagnitudeFilter
@@ -785,10 +665,6 @@ export function App(): JSX.Element {
       ? cloneElement(marksFilter, { part: "embedded-key", earthquakeMarks: mapLayers.visible.earthquakes })
       : null;
 
-  const { rows: reaches, note: sourceNote } = earthquakeReach(snapshot, now, filters.windowMs);
-  const timelineNotes = [sourceNote, corroborationNote(overlap, overlapFrom, now, filters.windowMs)].filter(
-    (n): n is string => n !== null,
-  );
   const changeWindow = (h: number) => {
     const windowMs = h * 3_600_000;
     setFilters((f) => ({ ...f, windowMs }));
@@ -1150,106 +1026,57 @@ export function App(): JSX.Element {
                   />
                 }
               >
-                {archived && mapLayers.inspector === "earthquakes" && archiveControls}
-                {mapLayers.enabled.earthquakes && (
-                  <EarthquakeInspector
-                    stats={snapshot.stats}
-                    discovery={<EarthquakeDiscovery context={observatoryProps} />}
-                    options={
-                      <EarthquakeOptions ramp={ramp} setRamp={setRamp} sound={sound} setSound={setSound} />
-                    }
-                    headline={{
-                      time: archived
-                        ? `Archive · ${loadedDay ?? archiveDay} UTC`
-                        : view.at === null
-                          ? "Live"
-                          : view.playing
-                            ? "Replaying"
-                            : `Paused at ${viewClock}`,
-                      loading:
-                        snapshot.coveredSince !== null
-                          ? null
-                          : earthquakeFeedsDown
-                            ? "Neither feed is answering yet."
-                            : archiveBusy && archiveDay
-                              ? `Asking USGS and EMSC for ${archiveDay}.`
-                              : `Loading earthquake reports for the last ${compactSpan(filters.windowMs)}…`,
-                      count: headline,
-                      coverage: coverage.label,
-                      moment: replay ? clock(replay.at) : viewClock,
-                      replaying: !!replay || view.playing,
-                    }}
-                    filters={marksFilter}
-                    timeline={timeline}
-                    query={{
-                      value: query,
-                      change: setQuery,
-                      pickFirst: () => {
-                        const first = results.hits[0];
-                        if (first) pick(first);
-                      },
-                    }}
-                    clockBins={clockBins}
-                    regionalResults={regionalResults}
-                    list={{
-                      quakes: recent,
-                      selected: selected,
-                      onSelect: selectQuake,
-                      announceAbove: announceAbove,
-                      onAnnounceAboveChange: setAnnounceAbove,
-                      onNews: onNews,
-                      empty: emptyEarthquakes,
-                      now: now,
-                      archived: archived,
-                      onClearFilters: () => {
-                        setFilters((current) => ({
-                          ...current,
-                          minMagnitude: DEFAULT_FILTERS.minMagnitude,
-                          sources: new Set(DEFAULT_FILTERS.sources),
-                        }));
-                        document.getElementById("mag")?.focus();
-                      },
-                    }}
-                  />
-                )}
-                {(!query || !mapLayers.enabled.earthquakes) && regionalResults}
-                {!archived && archiveControls}
-                <details className="context-fold" hidden={!mapLayers.enabled.earthquakes}>
-                  <summary className="disclose text-dim">More context</summary>
-                  {!replay && !flat && (
-                    <EarthquakeContext
-                      strongest={strongest}
-                      percent={quiet.parts?.percent ?? null}
-                      shown={shown}
-                      empty={emptyEarthquakes.short}
-                      now={now}
-                      archived={archived}
-                      ramp={ramp}
-                      onLargest={() => {
-                        if (!strongest) return;
-                        setSelected(strongest.key);
-                        flyTo.current(strongest.primary.lon, strongest.primary.lat, 1.9);
-                        setScrub(clampScrub({ at: strongest.primary.time, playing: false }, span));
-                      }}
-                    />
-                  )}
-                  {!replay && quiet.note ? (
-                    <div className="tb-notes">
-                      <span className="label">Notes</span>
-                      <p className="text-[11px] leading-relaxed text-faint">{quiet.note}</p>
-                    </div>
-                  ) : null}
-                  <EarthquakeComparisons
-                    energyShare={strongest && !replay && edge.complete ? energyShare : null}
-                    baseline={baseline}
-                    baselineSpan={baselineSpan}
-                    ceiling={
-                      strongest && !replay && edge.complete && (revealedNow ?? shown) > 0 ? ceiling : null
-                    }
-                    versus={!replay && edge.complete ? versus : null}
-                  />
-                  {near && here && <NearbyEarthquake near={near} label={here.label} />}
-                </details>
+                <EarthquakeRail
+                  {...{
+                    analysis,
+                    snapshot,
+                    archiveControls,
+                    flat,
+                    now,
+                    ramp,
+                    view,
+                    viewClock,
+                    timeline,
+                    regionalResults,
+                    query,
+                    setQuery,
+                    pick,
+                    quiet,
+                    near,
+                  }}
+                  archive={archiveState}
+                  archiveInspector={mapLayers.inspector === "earthquakes"}
+                  enabled={mapLayers.enabled.earthquakes}
+                  replayAt={replay?.at ?? null}
+                  count={headline}
+                  windowMs={filters.windowMs}
+                  discovery={<EarthquakeDiscovery context={observatoryProps} />}
+                  options={
+                    <EarthquakeOptions ramp={ramp} setRamp={setRamp} sound={sound} setSound={setSound} />
+                  }
+                  filters={marksFilter}
+                  list={{
+                    selected,
+                    onSelect: selectQuake,
+                    announceAbove,
+                    onAnnounceAboveChange: setAnnounceAbove,
+                    onNews,
+                    onClearFilters: () => {
+                      setFilters((current) => ({
+                        ...current,
+                        minMagnitude: DEFAULT_FILTERS.minMagnitude,
+                        sources: new Set(DEFAULT_FILTERS.sources),
+                      }));
+                      document.getElementById("mag")?.focus();
+                    },
+                  }}
+                  hereLabel={here?.label ?? null}
+                  onLargest={(quake) => {
+                    setSelected(quake.key);
+                    flyTo.current(quake.primary.lon, quake.primary.lat, 1.9);
+                    setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
+                  }}
+                />
               </MapLayers>
             </ExplorerSidebar>
           </aside>

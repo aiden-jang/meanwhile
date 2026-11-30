@@ -2,11 +2,9 @@ import { isLandingPresentation } from "../app/weatherLayers";
 import { overlayPlacement } from "./overlayPlacement";
 import { exposeScene } from "./debugScene";
 import { watchGraphics, restoreGraphics } from "./graphicsRecovery";
-import type { InspectionRun } from "../app/useEventInspection";
-import { useGlobeLayers } from "./useGlobeLayers";
+import { applyGlobeLayers, useGlobeLayers, type GlobeLayerBindings } from "./useGlobeLayers";
 import { createFlightTarget } from "./cameraTarget";
 import { createOrbitReadout } from "./orbitReadout";
-import { type CutawayFocus } from "./cutaway";
 import type { CameraGuidance } from "./cameraGuidance";
 import { GlobeOverlays } from "./GlobeOverlays";
 import { GlobeUnavailable } from "./GlobeUnavailable";
@@ -19,16 +17,12 @@ import { useLandingRotation } from "./useLandingRotation";
 import { attachSectionDrawing } from "./sectionDrawing";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { matches } from "../data/filter";
-import { loadStars, type FigureTable } from "../geo/stars";
-import { createGlobe, type GlobeMoment } from "./scene";
-import { isRecordedFlight, isShadowChase, type GlobePresentation } from "./scenePresentation";
+import { loadStars } from "../geo/stars";
+import { createGlobe } from "./scene";
+import { isRecordedFlight, isShadowChase } from "./scenePresentation";
 import { frontsFor, type FeedSnapshot } from "../app/feed";
 import { createReplay, replayFrom, REPLAY_FRONT_MIN_MAG, type Replay } from "../app/replay";
-import type { RampName } from "./ramp";
 import { type SectionLine } from "../app/section";
-import type { Aurora } from "../sources/aurora";
-import type { SlabPoint } from "../geo/slab";
-import type { Mark } from "./marks";
 import type { GlobeProps } from "./GlobeProps";
 
 /* The canvas, and the smallest possible amount of React around it. three.js owns everything inside it. See ARCHITECTURE.md#srcglobeglobetsx. */
@@ -76,57 +70,36 @@ export function Globe({
   const scaleText = useRef<HTMLSpanElement>(null);
   const redrawRef = useRef<() => void>(() => {});
   const wakeRef = useRef<() => void>(() => {});
-  const rampRef = useRef<(name: RampName) => void>(() => {});
-  const cutawayRef = useRef<(focus: CutawayFocus | null) => void>(() => {});
-  const sinkRef = useRef<(on: boolean) => void>(() => {});
-  const figuresRef = useRef<(table: FigureTable | null) => void>(() => {});
-  const presentationRef = useRef<(mode: GlobePresentation) => void>(() => {});
-  const inspectionRef = useRef<(run: InspectionRun | null) => void>(() => {});
-  const momentRef = useRef<(at: GlobeMoment) => void>(() => {});
-  const slabRef = useRef<(points: readonly SlabPoint[] | null) => void>(() => {});
-  const auroraRef = useRef<(next: Aurora | null) => void>(() => {});
-  const markRef = useRef<(next: readonly Mark[]) => void>(() => {});
-  // The frame loop reads current props without rebuilding the scene or its feed subscriptions.
-  const live = useRef({
-    filters,
-    onFrame,
-    onPlace,
-    selected,
-    focus,
-    scrubAt,
-    flat,
-    globePresentation,
-    landing,
+  const layers = useRef<GlobeLayerBindings | null>(null);
+  const layerValues = {
+    ramp,
     depthSink,
     cutaway,
-    slab,
     figures,
     moment,
-    inspection,
-    section,
+    slab,
     aurora,
     marks,
-  });
-  live.current = {
-    filters,
-    onFrame,
-    onPlace,
-    selected,
-    focus,
-    scrubAt,
-    flat,
     globePresentation,
-    landing,
-    depthSink,
-    cutaway,
-    slab,
-    figures,
-    moment,
     inspection,
-    section,
-    aurora,
-    marks,
   };
+  // The frame loop reads current props without rebuilding the scene or its feed subscriptions.
+  const input = {
+    ...layerValues,
+    filters,
+    onFrame,
+    onPlace,
+    onSelect,
+    onSelectMark,
+    selected,
+    focus,
+    scrubAt,
+    flat,
+    landing,
+    section,
+  };
+  const live = useRef(input);
+  live.current = input;
   const clearInspection = useRef<() => void>(() => {});
   useLayoutEffect(() => {
     if (!landing) clearInspection.current();
@@ -176,9 +149,10 @@ export function Globe({
     let archiveTo = feed.snapshot().archive?.to;
     const clockAt = () => archiveTo ?? Date.now();
     let contextLost = false;
+    let gone = false;
     onCapture?.(() => {
       const el2 = canvas.current;
-      if (!el2 || contextLost) return null;
+      if (!el2 || contextLost || gone) return null;
       // Apply wavefront visibility before the synchronous capture.
       if (redrawPending) syncReadings();
       else globe.rings.step(0, visibleRing);
@@ -325,13 +299,13 @@ export function Globe({
       wakeRef.current(),
     );
 
-    /* The sky, once its own chunk lands. `stars.json` is 88kB and arrives a beat after the first frame. See ARCHITECTURE.md#srcglobeglobetsx. */
-    let gone = false;
-    void loadStars().then((table) => {
-      if (gone) return;
-      globe.setStars(table);
-      wakeRef.current();
-    });
+    void loadStars()
+      .then((table) => {
+        if (gone) return;
+        globe.setStars(table);
+        wakeRef.current();
+      })
+      .catch(() => {});
 
     const wake = (): void => {
       if (document.hidden || contextLost) return;
@@ -375,51 +349,57 @@ export function Globe({
       wake();
     };
     redrawRef.current = redraw;
-    auroraRef.current = globe.setAurora;
-    markRef.current = (next) => {
-      globe.setMarks(next);
-    };
     globe.setMarkZoom(globe.controls.state().zoom);
-    // Seed layers that arrived before scene creation; unchanged props will not rerun their effects.
-    auroraRef.current(live.current.aurora);
-    markRef.current(live.current.marks);
-    sinkRef.current = (on) => {
-      globe.setDepthSink(on);
-      redraw();
-    };
-    slabRef.current = (points) => {
-      globe.setSlab(points);
-      redraw();
-    };
-    momentRef.current = (at) => {
-      globe.setMoment(at);
-      if (!isShadowChase(live.current.globePresentation) && !isRecordedFlight(live.current.globePresentation))
+    const bindings: GlobeLayerBindings = {
+      aurora: (grid) => {
+        globe.setAurora(grid);
+        wake();
+      },
+      marks: (next) => {
+        globe.setMarks(next);
         redraw();
+      },
+      depthSink: (on) => {
+        globe.setDepthSink(on);
+        redraw();
+      },
+      slab: (points) => {
+        globe.setSlab(points);
+        redraw();
+      },
+      moment: (at) => {
+        globe.setMoment(at);
+        if (isShadowChase(live.current.globePresentation) || isRecordedFlight(live.current.globePresentation))
+          wake();
+        else redraw();
+      },
+      inspection: (run) => {
+        globe.setInspection(run);
+        wake();
+      },
+      cutaway: (next) => {
+        globe.setCutaway(next);
+        wake();
+      },
+      globePresentation: (mode) => {
+        globe.setPresentation(mode);
+        wake();
+      },
+      ramp: (name) => {
+        globe.events.setRamp(name);
+        globe.rings.setRamp(name);
+        globe.setGeography(name);
+        redraw();
+      },
+      figures: (table) => {
+        if (table !== null) globe.setFigures(table);
+        globe.setFiguresOn(table !== null);
+        globe.stepPresentation(0, reduced.matches);
+        redraw();
+      },
     };
-    globe.setMoment(live.current.moment ?? null);
-    inspectionRef.current = globe.setInspection;
-    globe.setInspection(live.current.inspection);
-    figuresRef.current = (table) => {
-      if (table !== null) globe.setFigures(table);
-      globe.setFiguresOn(table !== null);
-      globe.stepPresentation(0, reduced.matches);
-      redraw();
-    };
-    presentationRef.current = globe.setPresentation;
-    cutawayRef.current = (next) => {
-      globe.setCutaway(next);
-      wake();
-    };
-    globe.setCutaway(live.current.cutaway);
-    presentationRef.current(live.current.globePresentation);
-    globe.setSlab(live.current.slab ?? null);
-    globe.setDepthSink(live.current.depthSink);
-    rampRef.current = (name) => {
-      globe.events.setRamp(name);
-      globe.rings.setRamp(name);
-      globe.setGeography(name);
-      redraw();
-    };
+    layers.current = bindings;
+    applyGlobeLayers(bindings, live.current);
 
     const redrawFromData = (snapshot: FeedSnapshot): void => {
       if (archiveTo !== snapshot.archive?.to) {
@@ -483,8 +463,8 @@ export function Globe({
         redraw();
         wake();
       },
-      onSelect,
-      onSelectMark,
+      (key) => live.current.onSelect(key),
+      (id) => live.current.onSelectMark?.(id),
       () => {
         if (!replay || replay.done()) return;
         replay.skip();
@@ -493,7 +473,6 @@ export function Globe({
       },
     );
     clearInspection.current = inspectionInput.clear;
-    presentationRef.current = globe.setPresentation;
     const detach = globe.controls.attach(() => {
       readout.show();
       wake();
@@ -524,9 +503,12 @@ export function Globe({
     );
 
     return () => {
+      gone = true;
+      layers.current = null;
       detachGraphics();
       animation.cancel();
       wakeRef.current = () => {};
+      redrawRef.current = () => {};
       window.clearTimeout(revealFallback);
       detachViewport();
       detachRotation();
@@ -535,30 +517,14 @@ export function Globe({
       clearInspection.current = () => {};
       inspectionInput.dispose();
       detachSection();
-      gone = true; // Reject late table writes before disposing the scene.
       readout.dispose();
       globe.dispose();
     };
-  }, [feed, onReady, onSelect, onCapture, onSelectMark, attempt, rotation]);
+  }, [feed, onReady, onCapture, attempt, rotation]);
   useLayoutEffect(() => {
     redrawRef.current();
   }, [filters, selected, focus, scrubAt, flat, placePin]);
-  useGlobeLayers(
-    { ramp, depthSink, cutaway, figures, moment, slab, aurora, marks, globePresentation, inspection },
-    {
-      ramp: rampRef,
-      depthSink: sinkRef,
-      cutaway: cutawayRef,
-      figures: figuresRef,
-      moment: momentRef,
-      inspection: inspectionRef,
-      slab: slabRef,
-      aurora: auroraRef,
-      marks: markRef,
-      globePresentation: presentationRef,
-    },
-    { wake: wakeRef, redraw: redrawRef },
-  );
+  useGlobeLayers(layerValues, layers, wakeRef);
 
   const inspectable = landing && !unavailable;
   return (

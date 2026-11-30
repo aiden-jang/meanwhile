@@ -56,18 +56,26 @@ export const defaultMapLayers: MapLayers = {
   lightning: false,
 };
 
-export function readMapLayers(raw: string | null, target?: string): MapLayers {
+export function readMapLayers(raw: string | null): MapLayers {
+  return { ...defaultMapLayers, ...readMapLayerPreferences(raw) };
+}
+
+export function readMapLayerPreferences(raw: string | null): Partial<MapLayers> {
   let saved: unknown;
   try {
     saved = raw ? JSON.parse(raw) : null;
   } catch {
     saved = null;
   }
-  const layers = { ...defaultMapLayers };
-  for (const key of Object.keys(layers) as MapLayer[]) {
+  const layers: Partial<MapLayers> = {};
+  for (const key of Object.keys(defaultMapLayers) as MapLayer[]) {
     const value = saved && typeof saved === "object" ? (saved as Record<string, unknown>)[key] : undefined;
     if (typeof value === "boolean") layers[key] = value;
   }
+  return layers;
+}
+
+export function withTargetLayer(layers: MapLayers, target?: string): MapLayers {
   // A shared event must stay visible even when this device previously hid its layer.
   const kind = target?.split(":")[0];
   const layer = {
@@ -77,8 +85,7 @@ export function readMapLayers(raw: string | null, target?: string): MapLayers {
     flood: "floods",
     volcano: "volcanoes",
   }[kind ?? ""];
-  if (layer) layers[layer as MapLayer] = true;
-  return layers;
+  return layer ? { ...layers, [layer]: true } : layers;
 }
 
 export function visibleHazards<T>(

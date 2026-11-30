@@ -1,0 +1,71 @@
+.projection-switch {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 9px;
+}
+.projection-current {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 62px;
+  min-height: 36px;
+  padding-inline: 12px;
+  border-radius: 6px;
+  background: var(--color-raised);
+  color: var(--color-ink);
+  font-size: 13px;
+}
+.projection-switch[data-flat="true"] .projection-current {
+  order: 1;
+}
+.zone-head .projection-switch button {
+  width: 56px;
+  height: 36px;
+  border: 0;
+  font-size: 13px;
+  padding-inline: 0;
+}
+.zone-head .projection-current {
+  width: 56px;
+  padding-inline: 0;
+}
+@media (max-width: 767px) {
+  .frame[data-presentation="explore"] .zone-canvas {
+    margin-block-start: var(--scene-top-bleed);
+  }
+  .frame[data-presentation="explore"] .globe-scene {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: var(--world-tools-space, 12px);
+    height: auto;
+    --scene-hud-top: 8px;
+  }
+  .frame[data-presentation="explore"] .zone-canvas:has(.canvas-information > .explore-world-controls) {
+    --world-tools-space: calc(80px + var(--explorer-reopen-clearance, 0px));
+  }
+  .projection-switch {
+    gap: 2px;
+    padding: 2px;
+    background: var(--color-deck);
+  }
+  .projection-switch :is(.projection-current, button) {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  .zone-head .projection-switch button {
+    height: 44px;
+    border: 1px solid var(--color-hairline);
+  }
+}
+@media (min-width: 1280px) {
+  .zone-head .projection-switch button,
+  .projection-current {
+    font-size: 14px;
+  }
+}

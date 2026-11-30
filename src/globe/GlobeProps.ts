@@ -25,8 +25,8 @@ export interface GlobeProps {
   onSelect: (key: string | null) => void;
   /** Returns true when a shared Explore view is already framed. */
   onReady: (flyTo: FlyTo | null, read?: () => CameraState, world?: PassageCamera) => boolean;
-  /** Hands out a function that renders and returns the canvas, for the still. See ARCHITECTURE.md#srcglobeglobepropsts. */
   onFrame?: (source: HTMLCanvasElement) => void;
+  /** Registers the synchronous still capture. See ARCHITECTURE.md#srcglobeglobepropsts. */
   onCapture?: (capture: () => HTMLCanvasElement | null) => void;
   placePin?: { lon: number; lat: number; name?: string | undefined } | null;
   onPlace?: ((point: { lon: number; lat: number }) => void) | undefined;

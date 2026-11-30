@@ -88,6 +88,30 @@ test("a missing local Markdown link fails verification", () => {
   assert.match(result.stderr, /no local link target `missing-guide.md`/);
 });
 
+test("a Markdown fragment must name a heading in its target document", () => {
+  const result = check("Read [the guide](ARCHITECTURE.md#missing-heading).\n");
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /no heading for `ARCHITECTURE\.md#missing-heading`/);
+});
+
+test("the architecture index must link to a real heading", () => {
+  const path = join(root, "ARCHITECTURE.md");
+  writeFileSync(path, "# Architecture\n- [src/example.ts](#missing-heading)\n");
+  try {
+    const result = check("");
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, /indexes `src\/example.ts` at missing heading/);
+  } finally {
+    writeFileSync(path, "# Architecture\n");
+  }
+});
+
+test("a qualified path cannot resolve through an unrelated file with the same name", () => {
+  const result = check("Use `src/wrong/example.ts`.\n");
+  assert.equal(result.status, 1, result.stderr);
+  assert.match(result.stderr, /no such file `src\/wrong\/example.ts`/);
+});
+
 test("external HTML pages are not local files while adjacent source paths still are checked", () => {
   const link = "[Provider terms](https://www.rainviewer.com/api.html)";
   assert.equal(check(`${link} and src/example.ts.\n`).status, 0);

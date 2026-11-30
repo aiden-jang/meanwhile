@@ -109,6 +109,13 @@ async function provider(source: Source, fetcher: Fetcher, now: number): Promise<
   }
 }
 
+async function readPacket(response: Response): Promise<Packet> {
+  return {
+    body: await response.arrayBuffer(),
+    init: { status: response.status, headers: Object.fromEntries(response.headers) },
+  };
+}
+
 export async function relayObservation(
   request: Request,
   cache: Store,
@@ -125,13 +132,20 @@ export async function relayObservation(
   let work = pending.get(key);
   if (!work) {
     work = (async () => {
-      const hit = await cache.match(key);
-      const result = hit ?? (await provider(source as Source, fetcher, now));
       // Worker streams belong to their request; coalesced readers share only buffered data.
-      const body = await result.arrayBuffer();
-      const init = { status: result.status, headers: Object.fromEntries(result.headers) };
-      if (!hit) await cache.put(key, new Response(body, init));
-      return { body, init };
+      try {
+        const hit = await cache.match(key);
+        if (hit) return await readPacket(hit);
+      } catch {
+        // A cache read failure is a miss; the provider may still have the observation.
+      }
+      const packet = await readPacket(await provider(source as Source, fetcher, now));
+      try {
+        await cache.put(key, new Response(packet.body, packet.init));
+      } catch {
+        // The response remains usable when the cache rejects it.
+      }
+      return packet;
     })();
     pending.set(key, work);
   }

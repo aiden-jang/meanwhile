@@ -6,7 +6,8 @@ The globe needs no API key, account or database. A small Worker
 serves static assets, anonymous aggregate events and fixed observation routes.
 The observation relay supplies GFS transport and surface wind, Coral Reef Watch heat stress and the Florida Keys
 temperature pixel. It accepts no parameters, caps responses at 4 MB, coalesces concurrent requests
-and caches successes for an hour or provider failures for 30 seconds.
+and caches successes for an hour or provider failures for 30 seconds. Valid provider data stays
+available when the cache fails.
 
 ## Data flow
 
@@ -14,7 +15,8 @@ and caches successes for an hour or provider failures for 30 seconds.
    and NOAA aurora into typed readings. Fixtures settle parsing; live tests check provider contracts.
 2. `src/data/store.ts` bounds retained events and revisions. `src/data/reconcile.ts` associates
    accounts from different agencies while preserving their published magnitude and scale.
-3. `src/app/feed.ts` owns source lifecycle, coverage, retention, and switching between live and archive.
+3. `src/app/feed.ts` owns source lifecycle and coverage and applies live and archive transitions to the
+   store. `src/app/useArchive.ts` owns the archive request, cancellation, and which response can apply.
 4. `src/App.tsx` composes the view, filters, selected event, timeline, and shared URL.
    It passes data and callbacks into the observatory, rail, detail sheet, and globe.
 5. `src/globe/scene.ts` owns WebGL resources and scene layers. `src/globe/controls.ts` owns geographic
@@ -26,7 +28,8 @@ and caches successes for an hour or provider failures for 30 seconds.
 `src/data/reconcile.ts` associates different agencies' readings when origin times
 are within 30 seconds, epicentres within 150 km and finite magnitudes within 1.0.
 A missing magnitude does not prevent association. Within one agency, an identical
-provider ID identifies a revision rather than a second event.
+provider ID identifies a revision. An already paired earthquake cannot absorb another ID from either
+agency. An EMSC catalogue result can replace a socket report only with a newer provider revision.
 
 These thresholds express a matching policy, not proof of physical identity. Nearby
 ruptures can still be confused. Preserve each agency's original magnitude, scale,
@@ -40,9 +43,11 @@ accounts and the rail distinguishes raw readings from distinct events.
 | --- | --- |
 | `worker/index.ts` | Static-asset fallback, bounded anonymous analytics ingestion, approximate location, and fixed observation-route dispatch |
 | `worker/location.ts` | Uncached rounded location from Cloudflare metadata; no storage or external request; local development returns no estimate |
-| `worker/observations.ts` and `worker/development.ts` | Three cached read-only NOAA / NSF Unidata subsets, shared by the Worker and local Vite servers |
+| `worker/observations.ts` and `worker/development.ts` | Four cached read-only NOAA / NSF Unidata routes, shared by the Worker and local Vite servers |
 | `analytics/` | Closed event schema, privacy-aware browser transport and aggregate dataset writes |
 | `src/app/useArchive.ts` | Archive request ownership, stale-response protection, date navigation, source coverage |
+| `src/app/useEarthquakeAnalysis.ts` and `src/app/EarthquakeRail.tsx` | Earthquake queries, coverage, and rail composition. Catalogue revisions and a sampled display clock govern store scans. |
+| `src/app/useQuakeSelection.ts` | Selected earthquake and pending shared ID, which yields to a user's newer selection |
 | `src/app/ArchiveControls.tsx` | Date entry, calendar, notable days, and eclipse controls |
 | `src/app/useEclipsePlayback.ts` | Eclipse replay clock, scrubbing and interruption |
 | `src/geo/aprilEclipse.ts` | Interpolation of NASA’s April 2024 path samples |
@@ -68,7 +73,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `src/app/{ExplorerSidebar,MapLayers,LayerCatalogue,LayerSources,LayerReadout,WeatherLayer}.tsx`, `useMapLayers.ts`, and `weatherLayers.ts` | Layer/story navigation, independent inspectors, weather clocks, feed health and scene composition |
 | `src/app/Observatory.tsx` | Intro, scene choices, captured-story narration and tour controls |
 | `src/app/GlobeHeader.tsx` | Shared masthead, capture, source status and explorer tools |
-| `src/app/HeaderNavigation.tsx`, `visitor/SavedCollection.tsx` | Persistent search and lazy-loaded local evidence collection over the shared world |
+| `src/app/HeaderNavigation.tsx`, `src/app/visitor/SavedCollection.tsx` | Persistent search and lazy-loaded local evidence collection over the shared world |
 | `src/app/panelReturn.ts`, `usePanelReturn.ts` | Cancellable scroll and visible-focus restoration for story and browser returns |
 | `src/app/visitor/visitEvidence.ts`, `exportEvidence.ts` | Source-specific saved evidence descriptions and local PNG cards without private notes |
 | `src/app/CanvasFooter.tsx`, `MapLegend.tsx` | Explorer credit, input hints and responsive map legend |
@@ -437,6 +442,7 @@ detour, archive visit or disabled layer releases data resources without losing t
 Returning reopens paused; following latest remains distinct from holding a timestamp. An expired
 selection reports its fallback rather than silently presenting it as the same scan.
 The URL carries the enabled layer set and held weather times independently of device preferences.
+Changing a layer in a linked view saves only the layer the visitor changed.
 Shared coverage metadata drives the layer list and per-layer source disclosure. Event sources remain checked when their
 markers are hidden; optional weather sources leave the feed total when off. Live weather retries on
 reconnection, retaining existing data with its original time while recovery is pending.
@@ -518,8 +524,8 @@ separate origins. Daily live checks are informational and separate from merge ch
 [ARCHITECTURE.md](ARCHITECTURE.md) indexes non-obvious constraints referenced by source and tests.
 
 Story discovery uses `src/app/storyCuration.ts` for editorial order and the first-visit invitation.
-`journeys/findings.ts` supplies source-grounded completion context, while Float Dive derives its
-conclusion from the selected samples. `observations/storyShare.ts` builds isolated moment links
-and native share metadata. `globe/observationTransition.ts` compares geographic targets by value;
-`globe/frameBudget.ts` and `renderResolution.ts` adapt high-density drawing under sustained load
+`src/app/journeys/findings.ts` supplies source-grounded completion context, while Float Dive derives its
+conclusion from the selected samples. `src/app/observations/storyShare.ts` builds isolated moment links
+and native share metadata. `src/globe/observationTransition.ts` compares geographic targets by value;
+`src/globe/frameBudget.ts` and `renderResolution.ts` adapt high-density drawing under sustained load
 without changing scientific content or camera timing.

@@ -1,3 +1,6 @@
 /* One CSS module preserves cascade order during cold loads and live updates. */
-@import "./explorer.css";
+@import "./explorer-shell.css";
+@import "./explorer-layers.css";
+@import "./explorer-stories.css";
+@import "./explorer-world.css";
 @import "./discovery-layout.css";

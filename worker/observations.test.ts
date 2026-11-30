@@ -74,6 +74,16 @@ test("concurrent readers share one fetch, bodies remain readable and the next ho
   expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ redirect: "manual", signal: expect.any(AbortSignal) });
 });
 
+test.each(["match", "put"] as const)("returns the observation when cache %s fails", async (operation) => {
+  const cache = store();
+  cache[operation].mockRejectedValueOnce(new Error("cache unavailable"));
+  const fetcher = vi.fn(async () => netcdf());
+  const first = await relayObservation(request("wind"), cache, fetcher, now);
+  expect(first.status).toBe(200);
+  expect(await first.arrayBuffer()).toEqual(await netcdf().arrayBuffer());
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
 test("provider errors, HTML and oversized streams become short-lived explicit failures", async () => {
   for (const upstream of [
     new Response("offline", { status: 503 }),

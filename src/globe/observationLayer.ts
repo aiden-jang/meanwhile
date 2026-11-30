@@ -334,7 +334,13 @@ export function createObservationLayer(morph: { value: number }) {
     },
     foldCurtain: curtain.fold,
     dispose() {
-      set(null);
+      object.removeFromParent();
+      prior = null;
+      raster.material.map?.dispose();
+      for (const layer of [raster, line, dot]) {
+        layer.geometry.dispose();
+        layer.material.dispose();
+      }
       wind.dispose();
       curtain.dispose();
       terrain.dispose();

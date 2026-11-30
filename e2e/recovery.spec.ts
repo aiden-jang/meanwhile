@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openLayer, installFeeds, waitForData } from "./feeds";
 
 test("archived earthquakes stay visible and selectable through projection and zoom @dev", async ({
@@ -124,7 +124,85 @@ test("a lost graphics context restores the same scene and view @dev", async ({ p
   );
 });
 
-test("WebGL failure leaves events usable and can recover", async ({ page }) => {
+test("a delayed linked earthquake cannot replace a manual selection", async ({ page }) => {
+  await installFeeds(page, { empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const time = Date.now() - 60_000;
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route(/all_week\.geojson/, async (route) => {
+    await held;
+    await route.fulfill({
+      json: {
+        features: [
+          {
+            id: "us-late",
+            geometry: { coordinates: [142, 39, 33] },
+            properties: { mag: 5, place: "Delayed Japan report", time, type: "earthquake" },
+          },
+        ],
+      },
+    });
+  });
+  await page.route(/seismicportal\.eu.*[?&]start=/, (route) =>
+    route.fulfill({
+      json: {
+        features: [
+          {
+            properties: {
+              unid: "em-first",
+              lon: -72,
+              lat: -13,
+              depth: 21,
+              mag: 4.5,
+              magtype: "mb",
+              flynn_region: "Manual Peru report",
+              time: new Date(time).toISOString(),
+            },
+          },
+        ],
+      },
+    }),
+  );
+  await page.goto("/#v=explore&e=usgs:us-late");
+  await openLayer(page);
+  const recent = page.getByRole("region", { name: "Recent earthquakes" });
+  await recent.getByRole("button", { name: /Manual Peru report/ }).click();
+  const selected = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("e");
+  await expect.poll(selected).toBe("emsc:em-first");
+  release();
+  await expect(recent.getByRole("button", { name: /Delayed Japan report/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Manual Peru report/ })).toBeVisible();
+});
+
+test("a fresh search excludes reports that aged out without a feed update", async ({ page }) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, {
+    empty: true,
+    usgs: [
+      {
+        id: "us-expiring",
+        geometry: { coordinates: [142, 39, 33] },
+        properties: { mag: 5, place: "Window Edge Test", time: now - 86_400_000 + 1_000, type: "earthquake" },
+      },
+    ],
+  });
+  await page.goto("/#v=explore&w=24");
+  await openLayer(page);
+  const list = page.getByRole("region", { name: "Recent earthquakes" });
+  await expect(list.getByRole("button", { name: /Window Edge Test/ })).toBeVisible();
+  await page.getByRole("slider", { name: "Time in the window", exact: true }).press("ArrowLeft");
+  const count = page.locator("[data-event-count]");
+  await expect(count).toHaveText("1");
+  await page.clock.setFixedTime(now + 2_000);
+  await page.getByLabel("Find earthquake reports").fill("Window Edge Test");
+  await expect(page.getByText(/No matching earthquake reports in this view/)).toBeVisible();
+  await expect(count).toHaveText("0");
+});
+
+async function blockStartupGraphics(page: Page) {
   await page.addInitScript(() => {
     const original = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (...args: Parameters<typeof original>) {
@@ -135,6 +213,16 @@ test("WebGL failure leaves events usable and can recover", async ({ page }) => {
       HTMLCanvasElement.prototype.getContext = original;
     };
   });
+}
+
+async function retryGraphics(page: Page) {
+  await page.evaluate(() => (window as unknown as { restoreGraphics: () => void }).restoreGraphics());
+  await page.getByRole("button", { name: "Try the globe again", exact: true }).click();
+  await expect(page.getByText("The globe could not start.", { exact: true })).toBeHidden();
+}
+
+test("WebGL failure leaves events usable and can recover", async ({ page }) => {
+  await blockStartupGraphics(page);
   await installFeeds(page);
   await page.goto("/");
   await expect(page.getByText("The globe could not start.", { exact: true })).toBeVisible();
@@ -144,10 +232,40 @@ test("WebGL failure leaves events usable and can recover", async ({ page }) => {
   await expect(event).toBeVisible();
   await event.click();
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
-  await page.evaluate(() => (window as unknown as { restoreGraphics: () => void }).restoreGraphics());
-  await page.getByRole("button", { name: "Try the globe again", exact: true }).click();
-  await expect(page.getByText("The globe could not start.", { exact: true })).toBeHidden();
+  await retryGraphics(page);
   await expect(page.locator("canvas").first()).toBeVisible();
+});
+
+test("WebGL startup retry applies saved colors and loaded constellations @dev", async ({ page }) => {
+  await installFeeds(page, { empty: true });
+  await blockStartupGraphics(page);
+  await page.addInitScript(() => {
+    localStorage.setItem("eif.ramp", "cividis");
+    localStorage.setItem("eif.figures", "1");
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const figureTable = page.waitForResponse((response) =>
+    new URL(response.url()).pathname.endsWith("/figures.json"),
+  );
+  await page.goto("/#v=explore");
+  await expect(page.getByText("The globe could not start.", { exact: true })).toBeVisible();
+  await (await figureTable).finished();
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+  await retryGraphics(page);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const world = window as unknown as {
+          __events?: {
+            object: { material: { uniforms: { uRamp: { value: { image: { data: Uint8Array } } } } } };
+          };
+          __figuresVisible?: () => boolean;
+        };
+        const ramp = world.__events?.object.material.uniforms.uRamp.value.image.data;
+        return { firstColor: ramp && [...ramp.slice(0, 3)], figures: world.__figuresVisible?.() };
+      }),
+    )
+    .toEqual({ firstColor: [0, 34, 78], figures: true });
 });
 
 test("an archive response cannot undo returning to live", async ({ page }) => {

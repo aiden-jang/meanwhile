@@ -20,14 +20,14 @@ install command ensures the WebKit build matches the project's lockfile.
 
 - The release project uses port 31600 and the ordinary production bundle.
 - The development project uses port 31601 for tests tagged `@dev` that inspect camera/store state.
-- Each test belongs to one project. The normal suite retains every journey without a second copy
-  of the whole suite or production skips. `pnpm run test:e2e:build` deliberately selects release only.
+- Chromium routes cases by the `@dev` tag, which keeps one copy of each Chromium case.
+  `pnpm run test:e2e:build` selects the release project.
 - Both servers belong to the test run. An occupied port fails instead of reusing an unknown preview.
 - Recorded feeds replace the external agency calls and EMSC socket. These tests do not establish
   current provider availability; `pnpm run test:live` is an explicit, separate check.
-- The production WebKit smoke test runs inside the existing core CI job. It holds a story download,
-  returns a failed response, retries it, and checks that playback and return to search work with
-  earthquake feeds down. Run it separately with `pnpm run test:e2e:webkit`.
+- The core CI job also runs WebKit against production. Its phone project repeats selected Chromium
+  journeys for shared links, recovery, and recorded readings, and includes a failed-download smoke
+  test with earthquake feeds down. Run it separately with `pnpm run test:e2e:webkit`.
 
 One software-rendered globe runs per runner. `tools/browser-shards.mjs` balances estimated runtime
 across isolated shards, placing expensive cases first. `tools/browser-costs.json` holds rounded

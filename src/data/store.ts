@@ -137,8 +137,9 @@ export function createStore(capacity: number = DEFAULT_CAPACITY): Store {
       if (!set) continue;
       for (const key of set) {
         const candidate = byKey.get(key);
-        if (!candidate) continue;
-        if (candidate.readings.some((r) => sameEvent(r, reading))) return candidate;
+        if (!candidate || candidate.readings.length !== 1) continue;
+        const other = candidate.readings[0]!;
+        if (other.source !== reading.source && sameEvent(other, reading)) return candidate;
       }
     }
     return undefined;
@@ -148,7 +149,7 @@ export function createStore(capacity: number = DEFAULT_CAPACITY): Store {
     const existing = findExisting(reading);
 
     if (existing) {
-      const at = existing.readings.findIndex((r) => r.source === reading.source);
+      const at = existing.readings.findIndex((r) => r.source === reading.source && r.id === reading.id);
       let corroboratedNow = false;
       if (at >= 0) {
         // A revision from an agency that already reported. Replace rather than append, or a busy event
@@ -186,7 +187,6 @@ export function createStore(capacity: number = DEFAULT_CAPACITY): Store {
           // A redelivery of an already-revised reading keeps the history rather than dropping it.
           stored = { ...reading, revision: old.revision };
         }
-        byReadingId.delete(readingKey(old));
         const oldBucket = bucketOf(old.time);
         if (oldBucket !== bucketOf(reading.time)) {
           const set = buckets.get(oldBucket);

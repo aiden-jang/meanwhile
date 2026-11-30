@@ -191,4 +191,23 @@ describe("asking EONET for a day it will not give", () => {
     expect(out.answered).toBe(true);
     expect(out.cyclones).toEqual([]);
   });
+
+  it("rejects malformed successful responses and keeps valid rows in a mixed response", async () => {
+    for (const payload of [{ error: "unavailable" }, { events: [null, {}] }]) {
+      expect((await fetchHistory(DAY, TO, async () => Response.json(payload))).answered).toBe(false);
+    }
+    const payload = {
+      events: [
+        { id: "bad", categories: "wildfires" },
+        {
+          id: "good",
+          categories: [null, { id: "wildfires" }],
+          geometry: [null, point("2024-08-02T00:00:00Z", -103, 34)],
+        },
+      ],
+    };
+    const result = await fetchHistory(DAY, TO, async () => Response.json(payload));
+    expect(result.answered).toBe(true);
+    expect(result.fires.map(({ id }) => id)).toEqual(["good"]);
+  });
 });

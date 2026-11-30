@@ -5,11 +5,22 @@ it("distinguishes an unexpected successful response from a genuinely empty list"
   const answer = vi.fn();
   for (const [payload, valid] of [
     [{ error: "unavailable" }, false],
+    [{ features: [{}, null] }, false],
     [{ features: [] }, true],
   ] as const) {
     expect(await fetchList("unused", events, async () => Response.json(payload), answer)).toEqual([]);
     expect(answer).toHaveBeenLastCalledWith(valid);
   }
+});
+
+it("keeps valid features beside malformed rows", async () => {
+  const feature = { geometry: { coordinates: [-103, 34] }, properties: { eventid: 1 } };
+  const answer = vi.fn();
+  const get = async () => Response.json({ features: [null, {}, feature] });
+  expect(await fetchList("unused", events, get, answer)).toEqual([
+    { lon: -103, lat: 34, props: feature.properties },
+  ]);
+  expect(answer).toHaveBeenCalledWith(true);
 });
 
 describe("who reported it", () => {

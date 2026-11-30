@@ -136,8 +136,7 @@ export function useSharedLocation({
     lastWritten,
   ]);
 
-  /* Somebody pasting a link into an open tab. A fragment change does not reload, and the permalink is
-  read once at module load, so the address bar and the globe would disagree. */
+  // A pasted fragment does not reload the page, and App decodes the permalink only when it mounts.
   useEffect(() => {
     const onHashChange = (): void => {
       if (window.location.hash !== lastWritten.current) window.location.reload();

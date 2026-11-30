@@ -1,12 +1,9 @@
 import { isSkyStory, readSkyMoment, writeSkyMoment, type SkyPosition } from "../tonight/skyMoment";
-import { observations } from "./catalogue";
-import { replays } from "./replays";
-import { earthStories } from "../earth-stories/catalogue";
+import { storyById } from "../storyIndex";
 import { readFloatMoment } from "../float/floatMoment";
 import { journeys } from "../journeys/catalogue";
 import type { SkyLook } from "../../geo/tonight";
 import { readTongaPosition, writeTongaPosition } from "../tonga/tongaPosition";
-import { pacificId } from "../pacific/pacificMoment";
 import type { TongaPhase } from "../tonga/TongaWorld";
 
 export interface StoryMoment {
@@ -30,28 +27,12 @@ export interface StoryMoment {
   };
 }
 
-const ids = new Set([
-  ...Object.keys(observations),
-  ...Object.keys(replays),
-  ...Object.keys(earthStories),
-  "lights",
-  "shadow",
-  "kilauea",
-  "float",
-  "sky",
-  "moonfall",
-  "meteors",
-  "aurora",
-  "sun",
-  "radar",
-  pacificId,
-]);
 const safe = (value: string | null) =>
   value && /^[\p{L}\p{N} .,:_+/-]{1,80}$/u.test(value) ? value : undefined;
 
 export function readStoryMoment(params: URLSearchParams): StoryMoment | undefined {
   const id = params.get("story");
-  if (!id || !ids.has(id)) return;
+  if (!id || !storyById(id)) return;
   const result: StoryMoment = { id, map: params.get("p") === "map" };
   const journey = journeys.find((entry) => entry.id === params.get("journey"));
   const stop = params.get("stop");

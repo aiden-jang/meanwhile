@@ -7,22 +7,18 @@ const MAX_STATE = 12;
 
 // Existing exceptions are pinned and must shrink with their files.
 const ALREADY_OVER = {
-  "src/App.tsx": { lines: 1374, state: 11 },
-  "src/globe/Globe.tsx": { lines: 601 },
-  "src/globe/scene.ts": { lines: 590 },
+  "src/App.tsx": { lines: 1201, state: 9 },
+  "src/globe/Globe.tsx": { lines: 567 },
+  "src/globe/scene.ts": { lines: 589 },
   "src/app/MagnitudeFilter.tsx": { lines: 530 },
   "src/geo/land.ts": { lines: 477 },
   "src/app/Timeline.tsx": { lines: 442 },
   "src/app/format.ts": { lines: 433 },
 };
 
-/*
- * Tests are left out. They declare fixtures and mount throwaway components, so length there says
- * something different. `e2e/interaction.spec.ts` is the long one and splitting it costs a browser
- * context per file.
- */
+// Test cases include fixtures and exercise several call paths together, so their length has a different purpose.
 const files = globSync("{src,tools,worker,analytics}/**/*.{ts,tsx,mjs}").filter(
-  (f) => !/\.(test|spec)\.tsx?$/.test(f),
+  (f) => !/\.(test|spec)\.(?:tsx?|mjs)$/.test(f),
 );
 const problems = [];
 

@@ -12,15 +12,24 @@ const slug = (heading) =>
     .toLowerCase()
     .replace(/[^a-z0-9 -]/g, "")
     .replace(/ /g, "-");
-const headings = new Set(
-  doc
-    .split("\n")
-    .map((line) => /^#{1,6}\s+(.*?)\s*$/.exec(line))
-    .filter(Boolean)
-    .map((m) => slug(m[1])),
-);
+function anchors(markdown) {
+  const found = new Set();
+  let fenced = false;
+  for (const line of markdown.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced;
+    const heading = !fenced && /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(line);
+    if (!heading) continue;
+    const base = slug(heading[1]);
+    let anchor = base;
+    for (let suffix = 1; found.has(anchor); suffix++) anchor = `${base}-${suffix}`;
+    found.add(anchor);
+  }
+  return found;
+}
+const headings = anchors(doc);
+const markdownAnchors = new Map([[resolve(DOC), headings]]);
 
-const indexed = new Set([...doc.matchAll(/^- \[([\w/.-]+)\]\(#([\w-]+)\)$/gm)].map((m) => m[1]));
+const indexed = new Map([...doc.matchAll(/^- \[([\w/.-]+)\]\(#([\w-]+)\)$/gm)].map((m) => [m[1], m[2]]));
 const files = globSync("{src,e2e}/**/*.{ts,tsx}");
 const problems = [];
 
@@ -39,8 +48,9 @@ for (const file of files) {
   if (!indexed.has(file)) problems.push(`${file} carries notes and the ${DOC} index does not list it`);
 }
 
-for (const listed of indexed) {
+for (const [listed, anchor] of indexed) {
   if (!files.includes(listed)) problems.push(`${DOC} indexes \`${listed}\`, which does not exist`);
+  if (!headings.has(anchor)) problems.push(`${DOC} indexes \`${listed}\` at missing heading \`#${anchor}\``);
 }
 
 /* The counts this index used to carry went stale the first time a note was deleted. */
@@ -76,10 +86,16 @@ for (const doc of LIVE) {
   const frontmatter = /^---\r?\n[\s\S]*?\r?\n(?:---|\.\.\.)(?:\r?\n|$)/.exec(source)?.[0];
   const metadataLines = frontmatter?.split("\n").length ?? 0;
   for (const match of source.matchAll(/\]\((?:<([^>]+)>|([^\s)]+))\)/g)) {
-    const target = (match[1] ?? match[2]).split(/[?#]/)[0];
-    if (!target || /^[a-z][a-z\d+.-]*:/i.test(target)) continue;
-    if (!existsSync(resolve(dirname(doc), decodeURIComponent(target)))) {
+    const [base, fragment] = (match[1] ?? match[2]).split("#", 2);
+    const target = base.split("?")[0];
+    if (/^(?:[a-z][a-z\d+.-]*:|\/\/)/i.test(target)) continue;
+    const path = target ? resolve(dirname(doc), decodeURIComponent(target)) : resolve(doc);
+    if (!existsSync(path)) {
       problems.push(`${doc}: no local link target \`${target}\``);
+    } else if (fragment && path.endsWith(".md")) {
+      if (!markdownAnchors.has(path)) markdownAnchors.set(path, anchors(readFileSync(path, "utf8")));
+      if (!markdownAnchors.get(path).has(decodeURIComponent(fragment)))
+        problems.push(`${doc}: no heading for \`${target}#${fragment}\``);
     }
   }
   let fenced = false;
@@ -90,8 +106,10 @@ for (const doc of LIVE) {
     const localPaths = line.replace(/https?:\/\/[^\s<>`)]+/g, "");
     for (const m of localPaths.matchAll(/[\w./@-]*\w+\.(?:ts|tsx|css|mjs|toml|yml|html)\b/g)) {
       const bare = m[0].replace(/^`|`$/g, "");
-      const tail = bare.split("/").pop();
-      if (!onDisk.some((f) => f.endsWith(bare) || f.endsWith(`/${tail}`))) {
+      const found = bare.includes("/")
+        ? existsSync(resolve(bare)) || existsSync(resolve(dirname(doc), bare))
+        : onDisk.some((f) => f === bare || f.endsWith(`/${bare}`));
+      if (!found) {
         problems.push(`${at}: no such file \`${bare}\``);
       }
     }

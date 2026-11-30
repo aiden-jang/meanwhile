@@ -16,6 +16,9 @@ index to the matching implementation note.
 - [src/app/capture/clipRecorder.ts](#srcappcapturecliprecorderts)
 - [src/app/visitor/useVisitMemory.ts](#srcappvisitorusevisitmemoryts)
 - [src/App.tsx](#srcapptsx)
+- [src/app/useEarthquakeAnalysis.ts](#srcappuseearthquakeanalysists)
+- [src/app/useQuakeSelection.ts](#srcappusequakeselectionts)
+- [src/app/EarthquakeRail.tsx](#srcappearthquakerailtsx)
 - [src/app/CrossSection.tsx](#srcappcrosssectiontsx)
 - [src/app/useSectionFold.ts](#srcappusesectionfoldts)
 - [src/app/DetailPanel.tsx](#srcappdetailpaneltsx)
@@ -334,147 +337,37 @@ also checks the map ruler clears the footer.
 
 ### src/App.tsx
 
-**Keep this above every memo that calls it. Below them it is a temporal dead zone: tsc passe**
+**Display time and shared links.** Use the archived day's UTC end when displaying archive data.
+A held cursor takes precedence for the displayed light and caption. The live scene gets a null
+moment so its own clock can update on a minute boundary. An expired shared cursor may be
+clamped to the start of the window, so detect expiry by comparing the result with the linked value.
 
-Keep this above every memo that calls it. Below them it is a temporal dead zone: tsc passes, the
-build passes, and the page renders nothing.
+**Archive hazards.** Live GDACS reports never mix with an archive. Daily hazard overlays come
+from EONET, and their failure is reported separately from earthquake coverage.
 
-The memos call this rather than depending on `now`, which changes every render and would re-sweep
-fifty thousand events a second.
+**Panel ownership.** Earthquake and hazard pins share the detail position. Escape dismisses the
+innermost active view. The compact map legend stays anchored to the rail, while the cross-section
+keeps an inset when a detail sheet would cover its plot.
 
-**Hidden while an archived day is up, or today's storms are drawn over July's earthquakes**
+### src/app/useEarthquakeAnalysis.ts
 
-Hidden while an archived day is up, or today's storms are drawn over July's earthquakes.
+Catalogue summaries share a clock sample and are invalidated by a feed revision or changed filters.
+A fresh search uses the current clock. Held counts and comparisons query sorted origin times as
+the window moves, so reports age out without another full store scan. The newest list filters
+before applying its cap. Corroboration uses only the interval both agencies covered. Comparisons
+use a fixed catalogue threshold and stand down when the active view is empty or coverage is incomplete.
 
-Hidden and not backdated because there is nothing to backdate to: GDACS lists cannot be queried by
-date. So this is an earthquake archive, which is what the banner says.
+### src/app/useQuakeSelection.ts
 
-**In archive mode this is the end of the archived day, not the wall clock**
+A pending shared ID can resolve only in the linked live or archive view. User selection and
+dismissal supersede that pending intent. Eviction clears a displayed key that is no longer
+in the store. An archive request may retain the linked intent when it loads its matching day.
 
-In archive mode this is the end of the archived day, not the wall clock.
+### src/app/EarthquakeRail.tsx
 
-Everything here filters on "the last N hours before now", so against the wall clock an archived day
-filtered to nothing: 702 events in the store and a headline of 0. The cost is that "3h ago" means
-that day, which is why the banner naming the date matters.
-
-**How far above the middle a pinned event should sit, so the sheet describing it does not co**
-
-How far above the middle a pinned event should sit, so the sheet describing it does not cover it.
-
-Zero on a desktop, measured rather than assumed: the rail takes 356px on the left and the panel 360
-on the right, so the free middle and the canvas middle are two pixels apart.
-
-**Where the sheet's top edge will be, worked out rather than measured: the first pin is the **
-
-Where the sheet's top edge will be, worked out rather than measured: the first pin is the one that
-opens it, so there is nothing to measure yet. Lifting by half the height it covers puts the middle
-of what is left where the camera's middle was.
-
-Do not go back to a fraction of the canvas. Twice tried: the bar is the same size on every phone
-and the canvas is not, so a quarter of a short one put the event 6px under the bar.
-
-**Twenty ticks a second, not one a frame: every tick re-renders the rail and re-syncs the ev**
-
-Twenty ticks a second, not one a frame: every tick re-renders the rail and re-syncs the event layer.
-
-Step by measured time, never by the interval asked for. Each tick drags a React render behind it, so
-it fires late and a twelve second window took past fourteen.
-
-**Both panels on one rung, cleared without being read**
-
-Both panels on one rung, cleared without being read.
-
-They share a slot, so at most one is open and clearing both is exact. Reading `markId` here
-instead would need it in the dependency list, and the listener would go on closing over the
-value it was armed with: escape did nothing to a mark card for exactly that reason.
-
-**The store hands events back in arrival order, which is right for eviction and wrong for a **
-
-The store hands events back in arrival order, which is right for eviction and wrong for a list
-headed "newest first". Sorting the 400 most recently arrived was silently wrong once a month's seed
-became eleven thousand: USGS lists newest first, so the last 400 to arrive are the oldest.
-
-The store takes the filter too, so a cap can never throw away the answer before filtering.
-
-**The count in the tab, so leaving the page open is worth something. Not during the replay: **
-
-The count in the tab, so leaving the page open is worth something.
-
-Not during the replay: the count climbs through a whole day in 2.8 seconds, which is a flickering tab
-rather than a readout, and it is showing yesterday anyway.
-
-An archived day says which day, or the tab reads as a live figure for a date chosen hours ago.
-
-Number first, because a tab is truncated from the right.
-
-**A shared cursor the window cannot hold, or the recipient sees the present with no reason w**
-
-A shared cursor the window cannot hold, or the recipient sees the present with no reason why.
-
-Compare against the shared value, not `view.at === null`. That test catches only the future branch;
-a moment older than the window is pinned to `span.from`, still held, just not where the link asked -
-which is the common case and the silent one.
-
-**The ranking ignores the magnitude filter on purpose - one a reader can change by dragging **
-
-The ranking ignores the magnitude filter on purpose - one a reader can change by dragging a slider
-is worse than none - but it must still stand down when the filter empties the screen. M7 against a
-largest of 4.9 left the headline at 0 and this line claiming "5 at M4.5+".
-
-On `revealedNow ?? shown`, which is what the headline itself prints, or a parked cursor put "103 at
-M4.5+" under a headline reading 0.
-
-**Sized to their labels, not to the panel. flex-1 gave each half the key's width, making two**
-
-Sized to their labels, not to the panel. `flex-1` gave each half the key's width,
-making two secondary filters the heaviest things in it.
-
-Pressed is `border-faint`, matching the detail panel and the window buttons. On
-hover instead, the state you were about to enter looked like the state you were in.
-
-**Counts what is on the globe, so during the replay it climbs as the day plays in**
-
-Counts what is on the globe, so during the replay it climbs as the day plays in.
-
-Rolled only when the change is discrete. The replay and a parked cursor already climb it a frame at a
-time and there it has to be exactly what is drawn; what was left snapping is a live arrival and a
-window change from 872 to 11,363.
-
-**Which moment the light is of. clockAt is the app's answer to what time is on screen, and a**
-
-Which moment the light is of. `clockAt` is the app's answer to what time is on screen, and a
-held cursor overrides it with the same precedence `stillMoment` uses, so the terminator and the
-caption cannot disagree.
-
-Null on the live view rather than a timestamp, so the scene keeps its minute throttle instead
-of re-aiming the sun every render for a change no eye could see.
-
-**Fixed to the rail's edge, and never moved by a panel**
-
-Fixed to the rail's edge, and never moved by a panel.
-
-It used to inset its right edge whenever one opened, which kept it clear but slid every piece
-of it sideways each time somebody pinned an event. Pinning the width alone would not do: the
-band was right-aligned, so a 380px panel covered the legend outright.
-
-So the contents sit against the left edge instead - which is the rail, and a panel opening does
-not move the rail. Nothing overlaps, and nothing shifts.
-
-**The one thing in this band that still yields to a panel**
-
-The one thing in this band that still yields to a panel.
-
-The band is pinned so the legend and the hints never slide, and everything else in it is
-left-aligned and narrow enough that a panel cannot reach it. This is a drawing that spans
-the full width, and a panel over it hides a fifth of the section - so it keeps the inset the
-band gave up, as padding of its own.
-
-**Both keep the same py-1.5, or their two lines of text sit on different baselines**
-
-Both keep the same `py-1.5`, or their two lines of text sit on different baselines.
-
-Below `md` the credit stays in the flow: the chip is the full width of the band there, and out
-of the flow the two are drawn on top of each other.
+The rail assembles the reporting status, list, and context around the same analysis as the
+timeline and globe. The headline follows the held or revealed count directly during playback.
+The archive controls sit inside the earthquake inspector while the archive is active.
 
 ### src/app/CrossSection.tsx
 
@@ -1041,7 +934,7 @@ GDACS files every flood as severity 0, so nothing ranks them.
 
 The count is what GDACS currently flags, not a census. Its list is capped at 100 like the others - though
 every *current* flood measured through the cap - and it lags: a Nepal flood on 2026-08-27 was in no GDACS
-type at all two days later. See `sources/gdacs.ts`.
+type at all two days later. See `src/sources/gdacs.ts`.
 
 ### src/app/gutenberg.ts
 
@@ -1834,16 +1727,13 @@ Checked by making it fail: one retained three-field object per ingest costs 2.30
 
 ### src/data/store.ts
 
-**Holds the events and lets go of them**
+**Agency identity.** Only an exact agency and provider ID can revise a retained reading. A
+new report looks for an unpaired reading from the other agency and cannot replace either
+account of an existing pair.
 
-Holds the events and lets go of them.
-
-Evict by arrival order, never by origin time. With no backend the window really does start when the page
-loads, which is why the rail says "since 21:40". Arrival order is exactly that window and it is O(1);
-origin time would need a heap to describe a window the app does not have.
-
-Delete from every index as carefully as you write to it. A Map that only grows is how a live view leaks,
-and nothing on screen changes while it happens.
+**Retention.** Evict by arrival order, which keeps eviction constant time and reflects when
+readings reached the page. Remove each evicted event from the ID and time indexes so a live
+session remains bounded.
 
 ### src/data/types.ts
 
@@ -2208,7 +2098,7 @@ its 5,819 steps, so `tools/make-plate-motion.mjs` samples and rounds and nothing
 The velocity is relative - one side against the other, not motion over the mantle - and the legend has to
 say so, because an arrow cannot.
 
-The samples are not imported here. This is reached from `app/marks.ts`, which App imports at the top
+The samples are not imported here. This is reached from `src/app/marks.ts`, which App imports at the top
 level, so a static import would put 7.1kB in the eager bundle for a toggle that is off.
 
 ### src/geo/plates.test.ts
@@ -2383,7 +2273,7 @@ months and a band read off the hour would say the opposite.
 
 Seismic wave speeds, and the one number that decides how they are played back.
 
-Split out of `globe/rings.ts` because these are facts about rock rather than about rendering, and that
+Split out of `src/globe/rings.ts` because these are facts about rock rather than about rendering, and that
 module imports three. Importing them from the ring layer dragged the whole of three.js into the eager
 bundle for the sake of two floats.
 
@@ -2434,68 +2324,26 @@ the header's measured height with a ResizeObserver, including narrow-phone wrapp
 
 ### src/globe/Globe.tsx
 
-Marker filtering, picking, hover labels and the entrance replay share the feed's reference clock:
-the archived day's end while browsing an archive, otherwise the current time. The renderer caches
-the archive boundary on feed announcements, so camera frames do not allocate feed snapshots. Picking also respects the event layer’s drawn time boundary,
-so pausing the timeline cannot select earthquakes that have not appeared yet.
+**Scene lifetime.** Marker drawing, picking, hover labels, and entrance replay share the feed
+clock and drawn time boundary. Camera frames reuse the last archive boundary instead of
+allocating feed snapshots. Selection handlers read current callbacks through the attached
+scene. Changing a callback or camera state does not rebuild the renderer or subscribe again.
 
-**The canvas, and the smallest possible amount of React around it. three.js owns everything **
+**Attach and recovery.** Startup and retry apply the same current layer settings as an
+attached scene. Context restoration redraws the existing scene. Stop drawing and capturing
+when the context is unavailable, and detach listeners and discard late asset completions
+before disposing a scene. Optional stars wake the loop when they arrive; a failed download
+leaves the world usable. Development-only inspection lives in `src/globe/debugScene.ts`.
 
-The canvas, and the smallest possible amount of React around it. three.js owns everything inside it.
+**Capture and overlays.** Render and read the still image synchronously because browser
+compositing can clear its drawing buffer. Project tooltip, selection, section and scale
+overlays from the frame loop without re-rendering the rail. A pinned event can retain its
+excluded-filter notice while a filtered hover target disappears.
 
-The pinned ring and the hover tooltip are plain DOM written from the frame loop, not state: they move
-every frame the camera does, and state would re-render the rail sixty times a second.
-
-`overlayPlacement.ts` owns geographic positioning of tooltip, selection, section and map-scale overlays.
-Filtered hover targets disappear, while a deliberately pinned event can retain its excluded-filter notice.
-`graphicsRecovery.ts` watches context loss without replacing the shared scene. Drawing and capture stop
-while graphics are unavailable; context restoration redraws current state and resumes the existing loop.
-Listeners are detached with the renderer. Startup failure retains its separate retry path.
-Development-only scene inspection is isolated in `debugScene.ts`.
-
-The landing rotation shares this loop and the geographic camera. It starts only after camera motion
-settles, pauses on steering, and resumes 1.5 idle seconds after the gesture and momentum end.
-It never moves the data clock. Its transient camera angles bypass the
-shared-location writer until it stops, avoiding URL and analytics churn. `useLandingRotation` owns
-the idle deadline and input listeners; `observeViewport` releases frames while the tab is hidden.
-The lasting rotation preference lives in View options. `tapGesture` rejects cancelled, multi-pointer
-and out-and-back drags before hit testing, while preserving finger-sized tap targets.
-
-**Hands out a function that renders and returns the canvas, for the still**
-
-Hands out a function that renders and returns the canvas, for the still.
-
-The caller receives the canvas directly. Browser compositing clears its drawing
-buffer, so rendering and reading must happen synchronously in the same tick.
-
-**Two traps in one line. Use degForPx, not degPerPx  px: the second is the flat map's straig**
-
-Two traps in one line.
-
-Use `degForPx`, not `degPerPx * px`: the second is the flat map's straight line, and this camera is
-about two radii out, so the sphere's curve is what decides. It ran 34% long. And ask at `toZoom`,
-because distance is inversely proportional to zoom - asked at the start of a 1 to 1.9 flight the
-answer is nearly twice too big.
-
-They pull opposite ways, so wrong in both directions nearly cancelled and looked deliberate.
-
-The clamp is a backstop and should not bind. If it ever does it lands the event low, towards the
-sheet, which is the safe direction to be wrong in.
-
-**The sky, once its own chunk lands. stars.json is 88kB and arrives a beat after the first f**
-
-The sky, once its own chunk lands. `stars.json` is 88kB and arrives a beat after the first frame.
-
-And it wakes the loop: a table landing after the entrance settles would fill buffers nobody draws,
-and the sky would stay black until the reader touched something.
-
-**The corridor first, so the centre line and its caps paint over it. Undashed: two more dash**
-
-The corridor first, so the centre line and its caps paint over it. Undashed: two more dashed
-lines would read as three sections rather than one with a width.
-
-`coast`, not `hairline`. The corridor exists to answer "why is that quake not in the plot", and
-an edge you have to hunt for cannot answer it.
+**Landing and input.** Landing rotation shares the frame loop and geographic camera. It
+pauses on steering and resumes after the idle deadline. Transient rotation bypasses the
+shared-location writer, and hidden tabs release frames. Hit testing rejects cancelled,
+multi-pointer and out-and-back drags before reading a marker.
 
 ### src/globe/auroraTexture.ts
 
@@ -2586,11 +2434,9 @@ angle directly. Explore's cutaway and the tour use their existing framing.
 
 ### src/globe/useGlobeLayers.ts
 
-Layer effects write through stable scene bindings and wake or redraw the existing renderer when
-necessary. Their dependencies are individual values and refs, so a camera preset or a lazy table
-does not recreate WebGL resources or feed subscriptions. Scene construction restores current values
-before these effects run, including on graphics retry. Planetarium framing commits before paint so
-reduced motion does not wait for a deferred layer update.
+Initial attach and later updates use the same layer setters. Effects track individual values to
+avoid reapplying unchanged layers; layout effects commit presentation and displayed time before
+paint. The setters wake or redraw the loop according to what changed.
 
 ### src/globe/cameraInput.ts
 
@@ -2870,7 +2716,7 @@ reader who pressed a button labelled "figures" has asked to see figures.
 
 Every mark that is not an earthquake, in one layer. It knows nothing about storms or volcanoes: it draws
 achromatic polylines in lon/lat, above the boundaries and below the markers. `shapes.ts` decides what a
-phenomenon looks like, `app/marks.ts` decides which exist.
+phenomenon looks like, `src/app/marks.ts` decides which exist.
 
 A glyph holds its size on screen; a track does not. Built in degrees, a flame was five pixels of thin grey
 line at the framing zoom. A cyclone track is measured geography and scales with the coastline.

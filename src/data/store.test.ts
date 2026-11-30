@@ -241,6 +241,28 @@ describe("association", () => {
     expect(quake.primary.source).toBe("usgs");
   });
 
+  it("keeps a nearby report from replacing either account of an already paired earthquake", () => {
+    const store = createStore(10);
+    const first = reading();
+    const counterpart = reading({ source: "emsc", id: "e1", magnitude: 5, scale: "mb" });
+    const second = reading({ id: "a2", magnitude: 5.4, time: first.time + 4_000 });
+    const { quake: paired } = store.ingest(first);
+    store.ingest(counterpart);
+    const { quake: nearby, isNew } = store.ingest(second);
+
+    expect(isNew).toBe(true);
+    expect(store.stats()).toMatchObject({ quakes: 2, corroborated: 1, revised: 0 });
+    expect(store.findByReading("usgs", first.id)).toBe(paired);
+    expect(store.findByReading("emsc", counterpart.id)).toBe(paired);
+    expect(store.findByReading("usgs", second.id)).toBe(nearby);
+    expect(paired.readings).toEqual([first, counterpart]);
+
+    const next = reading({ source: "emsc", id: "e2", magnitude: 5.3, time: second.time, scale: "mb" });
+    expect(store.ingest(next).quake).toBe(nearby);
+    expect(nearby.readings).toEqual([second, next]);
+    expect(store.stats()).toMatchObject({ quakes: 2, corroborated: 2, revised: 0 });
+  });
+
   it("chooses the same primary whichever order the feeds arrive in", () => {
     const emsc = reading({ source: "emsc", id: "e9", magnitude: 4.9, scale: "mb" });
     const first = createStore(10);

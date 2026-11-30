@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { readStoryMoment, writeStoryMoment } from "./storyMoment";
 import { findStories, searchStories } from "../storyIndex";
+import { initialScene } from "../observatoryState";
 
 test("every story has a unique address across catalogues", () => {
   const ids = searchStories.map(({ id }) => id);
@@ -8,6 +9,15 @@ test("every story has a unique address across catalogues", () => {
   expect(findStories("River Pulse").map(({ id }) => id)).toEqual(["river"]);
   expect(findStories("Atmospheric River").map(({ id }) => id)).toEqual(["atmospheric-river"]);
   for (const id of ids) expect(readStoryMoment(new URLSearchParams({ story: id }))?.id).toBe(id);
+});
+
+test("story links keep the existing scene defaults and shared scene overrides", () => {
+  const link = (id: string) => ({ id, map: false });
+  expect(initialScene({ story: link("orbit"), scene: "live" })).toBe("night");
+  expect(initialScene({ story: link("rupture") })).toBe("depth");
+  expect(initialScene({ story: link("radar"), scene: "night" })).toBe("live");
+  expect(initialScene({ story: link("deep") })).toBe("live");
+  expect(initialScene({ story: link("deep"), scene: "depth" })).toBe("depth");
 });
 
 test("story links preserve a subsecond sample, city, projection, selection and chapter", () => {

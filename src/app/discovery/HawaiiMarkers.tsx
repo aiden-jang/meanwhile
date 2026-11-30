@@ -1,4 +1,5 @@
 import { hawaiiPlaces } from "./hawaiiPlaces";
+import { loadKilauea } from "../kilauea/loadKilauea";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { pacificMoment } from "../pacific/pacificMoment";
 import type { StoryMoment } from "../observations/storyMoment";
@@ -11,11 +12,7 @@ export function HawaiiMarkers({ map }: { map: boolean }) {
     <div className="hawaii-markers" role="group" aria-label="Readings around Hawaiʻi">
       {hawaiiPlaces.map(({ id, trigger, title, reading }) => {
         const prepare = () =>
-          void (
-            id === "pacific"
-              ? import("../pacific/PacificDescent")
-              : import("../kilauea/loadKilauea").then((m) => m.loadKilauea())
-          ).catch(() => {});
+          void (id === "pacific" ? import("../pacific/PacificDescent") : loadKilauea()).catch(() => {});
         return (
           <div className="island-anchor" data-island-place={id} key={id} hidden>
             <i className="island-pin" aria-hidden="true" />

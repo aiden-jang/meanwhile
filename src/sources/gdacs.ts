@@ -2,8 +2,9 @@
 
 const ENDPOINT = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH";
 
-export function hasGdacsFeatures(payload: unknown): boolean {
-  return Array.isArray((payload as { features?: unknown } | null)?.features);
+export function hasUsableGdacsList(payload: unknown): boolean {
+  const features = featuresOf(payload);
+  return features !== null && (features.length === 0 || features.some(eventOf));
 }
 
 /** Every alert level, which is the right default: a Green fire can be the biggest one burning. */
@@ -21,6 +22,23 @@ export interface Event {
 interface Feature {
   geometry?: { coordinates?: unknown };
   properties?: Record<string, unknown>;
+}
+
+function featuresOf(payload: unknown): unknown[] | null {
+  const features = (payload as { features?: unknown } | null)?.features;
+  return Array.isArray(features) ? features : null;
+}
+
+function eventOf(raw: unknown): Event | null {
+  const feature = raw as Feature | null;
+  const props = feature?.properties;
+  const coords = feature?.geometry?.coordinates;
+  if (!props || typeof props !== "object" || Array.isArray(props) || !Array.isArray(coords)) return null;
+  const [lon, lat] = coords as [unknown, unknown];
+  if (typeof lon !== "number" || typeof lat !== "number") return null;
+  if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lon) > 180 || Math.abs(lat) > 90)
+    return null;
+  return { lon, lat, props };
 }
 
 /**
@@ -42,24 +60,14 @@ export function num(value: unknown): number | null {
 /** The usable features of a payload, positions parsed. A feature with no readable coordinates is dropped
  * rather than placed at 0,0, which is in the Gulf of Guinea. */
 export function events(payload: unknown): Event[] {
-  const features = (payload as { features?: unknown })?.features;
-  if (!Array.isArray(features)) return [];
   const out: Event[] = [];
-  for (const raw of features as Feature[]) {
-    const p = raw.properties;
-    const coords = raw.geometry?.coordinates;
-    if (!p || !Array.isArray(coords) || coords.length < 2) continue;
-    const [lon, lat] = coords as [unknown, unknown];
-    if (typeof lon !== "number" || typeof lat !== "number") continue;
-    if (!Number.isFinite(lon) || !Number.isFinite(lat)) continue;
-    out.push({ lon, lat, props: p });
+  for (const raw of featuresOf(payload) ?? []) {
+    const event = eventOf(raw);
+    if (event) out.push(event);
   }
   return out;
 }
 
-/** Whether GDACS considers the event live, which it writes as the string "true". The one field that decides
- * whether a layer may claim the present tense: none of the volcanoes are flagged, all hundred wildfires are,
- * and floods split 19 to 81. */
 /**
  * Which agency reported it: `JTWC` for a Pacific typhoon, and so on. GDACS carries this on every event and
  * it was being dropped, while earthquakes have carried their provenance from the beginning. See
@@ -90,7 +98,7 @@ export async function fetchList<T>(
       return [];
     }
     const payload = await res.json();
-    if (!hasGdacsFeatures(payload)) throw new Error("Unexpected GDACS event list");
+    if (!hasUsableGdacsList(payload)) throw new Error("Unexpected GDACS event list");
     const rows = parse(payload);
     onAnswer?.(true);
     return rows;

@@ -18,11 +18,12 @@ export interface History {
   volcanoes: Volcano[];
   fires: Wildfire[];
   floods: Flood[];
-  /** Null when the request failed, so "nothing happened" and "nobody answered" stay different facts. */
+  /** False when no usable response was received. */
   answered: boolean;
 }
 
 const ENDPOINT = "https://eonet.gsfc.nasa.gov/api/v3/events";
+const emptyHistory = (): History => ({ cyclones: [], volcanoes: [], fires: [], floods: [], answered: false });
 
 /**
  * A day of the four layers, or `answered: false`. `status=closed` deliberately: an event still open today is
@@ -31,14 +32,12 @@ const ENDPOINT = "https://eonet.gsfc.nasa.gov/api/v3/events";
  */
 export async function fetchHistory(from: number, to: number, get: typeof fetch = fetch): Promise<History> {
   const day = (t: number): string => new Date(t).toISOString().slice(0, 10);
-  const empty: History = { cyclones: [], volcanoes: [], fires: [], floods: [], answered: false };
   try {
     const url = `${ENDPOINT}?start=${day(from)}&end=${day(to)}&status=closed&limit=${LIMIT}`;
     const response = await get(url);
-    if (!response.ok) return empty;
-    return { ...parseHistory(await response.json(), from, to), answered: true };
+    return response.ok ? parseHistory(await response.json(), from, to) : emptyHistory();
   } catch {
-    return empty;
+    return emptyHistory();
   }
 }
 
@@ -52,10 +51,11 @@ const KTS_TO_KMH = 1.852;
 /** Acres, as IRWIN publishes burned area, into the hectares `Wildfire` carries. */
 const ACRES_TO_HECTARES = 0.404686;
 
-export function parseHistory(payload: unknown, from: number, to: number): Omit<History, "answered"> {
-  const out: Omit<History, "answered"> = { cyclones: [], volcanoes: [], fires: [], floods: [] };
+export function parseHistory(payload: unknown, from: number, to: number): History {
+  const out = emptyHistory();
   const events = (payload as { events?: unknown })?.events;
   if (!Array.isArray(events)) return out;
+  out.answered = events.length === 0;
 
   for (const event of events) {
     // A null in the array reads every guard below it as a property access on nothing.
@@ -64,37 +64,45 @@ export function parseHistory(payload: unknown, from: number, to: number): Omit<H
       id?: unknown;
       title?: unknown;
       closed?: unknown;
-      categories?: { id?: unknown }[];
+      categories?: unknown;
       geometry?: unknown;
     };
     const id = typeof e.id === "string" ? e.id : null;
     const title = typeof e.title === "string" ? e.title : "";
-    if (id === null) continue;
-    const category = e.categories?.find((c) => typeof c.id === "string" && c.id in KINDS);
-    const kind = category ? KINDS[category.id as keyof typeof KINDS] : null;
-    if (kind === null) continue;
+    if (!id || !Array.isArray(e.categories) || !Array.isArray(e.geometry)) continue;
+    const categories = e.categories.map((c) => (c as { id?: unknown } | null)?.id);
+    const category = categories.find((key) => typeof key === "string" && Object.hasOwn(KINDS, key));
+    const geometry = e.geometry.filter((g) => Array.isArray(g?.coordinates) && g.coordinates.length >= 2) as {
+      date?: unknown;
+      coordinates: unknown[];
+      magnitudeValue?: unknown;
+    }[];
+    if (!category) {
+      if (categories.some((key) => typeof key === "string" && key.length > 0) && geometry.length > 0)
+        out.answered = true;
+      continue;
+    }
+    const kind = KINDS[category as keyof typeof KINDS];
 
     /*
      * Points inside the day, oldest first. A storm's geometry is its whole track, and clipping to the
      * requested window is what makes it the track as of that day: without this an archived Tuesday would
      * show where a hurricane went on Friday.
      */
-    const points = (Array.isArray(e.geometry) ? e.geometry : [])
-      .map(
-        (g) =>
-          g as { date?: unknown; coordinates?: unknown; magnitudeValue?: unknown; magnitudeUnit?: unknown },
+    const points = geometry.flatMap(({ coordinates: [lon, lat], date, magnitudeValue }) => {
+      if (
+        typeof lon !== "number" ||
+        typeof lat !== "number" ||
+        !Number.isFinite(lon) ||
+        !Number.isFinite(lat)
       )
-      .filter((g) => Array.isArray(g.coordinates) && g.coordinates.length >= 2)
-      .map((g) => ({
-        at: typeof g.date === "string" ? Date.parse(g.date) : Number.NaN,
-        lon: Number((g.coordinates as number[])[0]),
-        lat: Number((g.coordinates as number[])[1]),
-        magnitude: typeof g.magnitudeValue === "number" ? g.magnitudeValue : null,
-        unit: typeof g.magnitudeUnit === "string" ? g.magnitudeUnit : null,
-      }))
-      .filter((p) => Number.isFinite(p.lon) && Number.isFinite(p.lat))
-      .filter((p) => !Number.isFinite(p.at) || (p.at >= from && p.at <= to))
-      .sort((a, b) => a.at - b.at);
+        return [];
+      out.answered = true;
+      const at = typeof date === "string" ? Date.parse(date) : Number.NaN;
+      if (Number.isFinite(at) && (at < from || at > to)) return [];
+      return [{ at, lon, lat, magnitude: typeof magnitudeValue === "number" ? magnitudeValue : null }];
+    });
+    points.sort((a, b) => a.at - b.at);
     if (points.length === 0) continue;
 
     const last = points[points.length - 1]!;

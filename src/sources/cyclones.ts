@@ -1,7 +1,5 @@
-import { hasGdacsFeatures, parseUtc, reportedBy } from "./gdacs";
-/* Tropical cyclones, as tracks rather than dots. A storm drawn as a point is a dot that happens to be a
-   hurricane; drawn as a track it explains itself, curving poleward as every cyclone does. Only what is
-   happening now. GDACS lists 99 and flags 3 `iscurrent`; the other 96 are dead storms. See ARCHITECTURE.md#srcsourcescyclonests. */
+import { events, hasUsableGdacsList, parseUtc, reportedBy } from "./gdacs";
+/* GDACS storm reports and observed tracks. See ARCHITECTURE.md#srcsourcescyclonests. */
 
 const LIST =
   "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH" +
@@ -38,17 +36,12 @@ interface Feature {
   properties?: Record<string, unknown>;
 }
 
-/** The current storms out of the event list, without their tracks. */
 export function parseCycloneList(
   payload: unknown,
   recent: boolean | "recorded" = false,
 ): Omit<Cyclone, "track">[] {
-  const features = (payload as { features?: unknown })?.features;
-  if (!Array.isArray(features)) return [];
   const out: Omit<Cyclone, "track">[] = [];
-  for (const raw of features as Feature[]) {
-    const p = raw.properties;
-    if (!p) continue;
+  for (const { props: p, lon, lat } of events(payload)) {
     const active = String(p["iscurrent"]) === "true";
     const endedAt = parseUtc(p["todate"]);
     if (
@@ -59,10 +52,6 @@ export function parseCycloneList(
         (recent !== "recorded" && Date.now() - endedAt > 7 * 86_400_000))
     )
       continue;
-    const coords = raw.geometry?.coordinates;
-    if (!Array.isArray(coords) || coords.length < 2) continue;
-    const [lon, lat] = coords as [unknown, unknown];
-    if (typeof lon !== "number" || typeof lat !== "number") continue;
     const severity = (p["severitydata"] as { severity?: unknown } | undefined)?.severity;
     out.push({
       id: String(p["eventid"] ?? ""),
@@ -134,11 +123,7 @@ export function category(kmh: number | null): string | null {
   return "tropical storm";
 }
 
-/**
- * Current storms with their tracks, or an empty list on any failure. One request for the list and one per
- * current storm, which is three. Each is 370kB for the 28kB of track inside it, which is the price of an
- * endpoint that returns cones and wind rings with the line. Ninety-nine would not have been worth it.
- */
+// Track requests are limited to the storms the view can show. GDACS also returns cones and wind rings.
 export async function fetchCyclones(
   get: (url: string) => Promise<Response> = fetch,
   onAnswer?: (ok: boolean) => void,
@@ -151,7 +136,7 @@ export async function fetchCyclones(
       return [];
     }
     const payload = await res.json();
-    if (!hasGdacsFeatures(payload)) throw new Error("Unexpected GDACS cyclone list");
+    if (!hasUsableGdacsList(payload)) throw new Error("Unexpected GDACS cyclone list");
     const active = parseCycloneList(payload);
     const current = active.length
       ? active

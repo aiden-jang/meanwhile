@@ -235,6 +235,40 @@ describe("push-specific behaviour", () => {
     source.stop();
   });
 
+  it.each([
+    ["older", "2026-01-01T00:01:00Z", "2026-01-01T00:02:00Z", [5]],
+    ["unversioned", undefined, "2026-01-01T00:02:00Z", [5]],
+    ["uncomparable", "2026-01-01T00:01:00Z", undefined, [5]],
+    ["newer", "2026-01-01T00:03:00Z", "2026-01-01T00:02:00Z", [5, 4]],
+  ] as const)("handles a delayed %s catalogue report after the socket", async (_, catalogue, live, want) => {
+    const properties = { ...pair.emsc.data.properties, time: "2026-01-01T00:00:00Z" };
+    let socket: FakeSocket | undefined;
+    const runtime = createFakeRuntime({
+      onSocket: (opened) => (socket = opened),
+      respond: async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({ features: [{ properties: { ...properties, mag: 4, lastupdate: catalogue } }] }),
+      }),
+    });
+    const source = createEmscSource(runtime);
+    const mags: number[] = [];
+    source.start({
+      onReadings: (b) => mags.push(...b.map((r) => r.magnitude)),
+      onStatus() {},
+      onSeeded() {},
+    });
+    socket!.emit("message", {
+      data: JSON.stringify({
+        action: "update",
+        data: { properties: { ...properties, mag: 5, lastupdate: live } },
+      }),
+    });
+    await runtime.flush();
+    expect(mags).toEqual(want);
+    source.stop();
+  });
+
   it("does not treat its own teardown as a dropped connection", async () => {
     const runtime = makeRuntime("healthy");
     const source = createEmscSource(runtime, "wss://example.invalid/socket");

@@ -8,6 +8,8 @@ export interface SearchStory {
   title: string;
   summary: string;
   scene: EarthScene;
+  /** Some stories use the scene from the link instead of their catalogue grouping. */
+  openInScene?: true;
   keywords: string;
   location?: string;
   topics?: readonly EarthScene[];
@@ -18,11 +20,13 @@ export const searchStories: readonly SearchStory[] = [
     title: value.title,
     summary: value.summary,
     scene: (id === "orbit" ? "night" : id === "deep" ? "depth" : "live") as EarthScene,
+    ...(id === "orbit" && { openInScene: true as const }),
     keywords: `${value.group} ${value.source}`,
   })),
   ...Object.entries(earthStories).map(([id, value]) => ({
     id,
     ...value,
+    openInScene: true as const,
     keywords: `${value.location} ${value.source}`,
   })),
   {
@@ -30,6 +34,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Rupture Reveal",
     summary: "Explore Tōhoku’s fault and recorded shaking.",
     scene: "depth",
+    openInScene: true,
     location: "Tōhoku, Japan · 2011",
     keywords: "Tohoku Japan earthquake 2011",
   },
@@ -68,6 +73,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Lights Return",
     summary: "Compare Puerto Rico’s lights after Hurricane Maria.",
     scene: "night",
+    openInScene: true,
     keywords: "Black Marble NASA 2017",
   },
   {
@@ -75,6 +81,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Shadow Chase",
     summary: "Follow the 2027 eclipse and see it from your city.",
     scene: "night",
+    openInScene: true,
     keywords: "eclipse sun 2027",
   },
   {
@@ -82,6 +89,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Tonight’s Sky",
     summary: "Find the Moon and planets above your city.",
     scene: "night",
+    openInScene: true,
     keywords: "astronomy planets stargazing",
   },
   {
@@ -89,6 +97,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Moonfall",
     summary: "Descend to Apollo 17 and follow the rover route.",
     scene: "night",
+    openInScene: true,
     keywords: "moon landing lunar Apollo astronaut NASA 1972",
   },
   {
@@ -96,6 +105,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Meteor Nights",
     summary: "Find dark windows for meteor showers.",
     scene: "night",
+    openInScene: true,
     keywords: "shooting stars Perseids Geminids",
   },
   {
@@ -103,6 +113,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Aurora Overflight",
     summary: "Fly through NOAA’s current aurora forecast.",
     scene: "night",
+    openInScene: true,
     keywords: "northern southern lights polar oval live",
   },
   {
@@ -110,6 +121,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Sun Watch",
     summary: "Inspect current solar wind and X-rays.",
     scene: "night",
+    openInScene: true,
     keywords: "NOAA solar live",
   },
   {
@@ -117,6 +129,7 @@ export const searchStories: readonly SearchStory[] = [
     title: "Storm Radar",
     summary: "Scrub recent radar from around the world on the globe.",
     scene: "live",
+    openInScene: true,
     keywords: "rain weather live",
   },
   {
@@ -136,6 +149,12 @@ export const searchStories: readonly SearchStory[] = [
     keywords: "ocean water underwater diving submarine temperature depth",
   },
 ];
+const byId = new Map(searchStories.map((story) => [story.id, story]));
+
+export function storyById(id: string | null | undefined): SearchStory | undefined {
+  return id ? byId.get(id) : undefined;
+}
+
 export const normalizeStoryQuery = (query: string) =>
   query
     .normalize("NFD")

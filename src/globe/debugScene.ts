@@ -15,6 +15,7 @@ export function exposeScene(
     __globe: globe.controls,
     __feed: feed,
     __events: globe.events,
+    __figuresVisible: globe.figuresVisible,
     __rings: globe.rings,
     __slab: globe.slab,
     __marks: () => read().marks.filter((m) => m.id !== undefined),

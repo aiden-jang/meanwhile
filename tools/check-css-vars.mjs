@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+const ROOT = process.cwd();
 const SRC = join(ROOT, "src");
 
 /* Properties set by something this scan cannot see. An entry here is a promise that some runtime
@@ -27,26 +27,22 @@ const references = [];
 for (const file of walk(SRC)) {
   const source = readFileSync(file, "utf8");
   const isStyleSheet = file.endsWith(".css");
+  const comments = isStyleSheet ? /\/\*[\s\S]*?\*\//g : /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
+  const live = source.replace(comments, (comment) => " ".repeat(comment.length));
 
   if (isStyleSheet) {
     // `--x:` opening a declaration, and `@property --x { }` which registers one.
-    for (const m of source.matchAll(/(?:^|[;{}\s])(--[\w-]+)\s*:/g)) declared.add(m[1]);
-    for (const m of source.matchAll(/@property\s+(--[\w-]+)/g)) declared.add(m[1]);
+    for (const m of live.matchAll(/(?:^|[;{}\s])(--[\w-]+)\s*:/g)) declared.add(m[1]);
+    for (const m of live.matchAll(/@property\s+(--[\w-]+)/g)) declared.add(m[1]);
   } else {
     /* In TS a property is declared as a style key or a setProperty argument, both bare string
        literals. Match the whole literal, or `'var(--chip-edge)'` counts as a declaration. */
-    for (const m of source.matchAll(/['"`](--[\w-]+)['"`]/g)) declared.add(m[1]);
+    for (const m of live.matchAll(/['"`](--[\w-]+)['"`]/g)) declared.add(m[1]);
   }
 
   /* Tailwind sets one inline from a class: `[--pad:1rem]` on the element that needs it. Scanned in
      stylesheets too, since a utility can carry the same syntax. */
-  for (const m of source.matchAll(/\[(--[\w-]+)\s*:/g)) declared.add(m[1]);
-
-  /*
-   * Comments masked first. A note explaining what `var(--x)` does is prose, and counting it as a
-   * reference means the gate reports a property nobody meant to use.
-   */
-  const live = source.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, (m) => " ".repeat(m.length));
+  for (const m of live.matchAll(/\[(--[\w-]+)\s*:/g)) declared.add(m[1]);
 
   for (const m of live.matchAll(/var\(\s*(--[\w-]+)/g)) {
     /*

@@ -226,6 +226,7 @@ export function createObservationCurtain(morph: { value: number }) {
       material.uniforms.map!.value?.dispose();
       material.uniforms.map!.value = null;
       object.geometry.dispose();
+      material.dispose();
     },
     step(dt: number, reduced: boolean, elapsed = dt) {
       if (finish) {

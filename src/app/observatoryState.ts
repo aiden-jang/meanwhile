@@ -1,4 +1,4 @@
-import { earthStories, isEarthStory } from "./earth-stories/catalogue";
+import { storyById } from "./storyIndex";
 import { DEFAULT_CAMERA } from "../globe/framing";
 import type { Permalink } from "./permalink";
 import { stored } from "./stored";
@@ -12,14 +12,8 @@ export function linkedPose({ lon, lat, zoom }: Partial<Permalink>) {
 }
 
 export function initialScene(shared: Partial<Permalink>): EarthScene {
-  const id = shared.story?.id;
-  if (id && isEarthStory(id)) return earthStories[id].scene;
-  if (id === "rupture") return "depth";
-  return ["lights", "shadow", "orbit", "sky", "moonfall", "meteors", "aurora", "sun"].includes(id ?? "")
-    ? "night"
-    : id === "radar"
-      ? "live"
-      : (shared.scene ?? "live");
+  const story = storyById(shared.story?.id);
+  return story?.openInScene ? story.scene : (shared.scene ?? "live");
 }
 
 export function initialPresentation(shared: Partial<Permalink>, read = stored): Presentation {

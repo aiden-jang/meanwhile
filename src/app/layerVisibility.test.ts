@@ -5,6 +5,7 @@ import {
   isolateLayer,
   markBelongsToLayer,
   readMapLayers,
+  withTargetLayer,
   visibleHazards,
 } from "./layerVisibility";
 
@@ -21,9 +22,10 @@ describe("independent map layers", () => {
     expect(readMapLayers('{"radar":true}').radar).toBe(true);
     expect(readMapLayers("broken")).toEqual(defaultMapLayers);
     expect(readMapLayers('{"fires":false,"floods":"false"}')).toEqual({ ...defaultMapLayers, fires: false });
-    expect(readMapLayers('{"earthquakes":false}', "quake:one").earthquakes).toBe(true);
-    expect(readMapLayers('{"cyclones":false}', "cyclone:one").cyclones).toBe(true);
-    expect(readMapLayers('{"fires":false}', "cyclone:one").fires).toBe(false);
+    const saved = readMapLayers('{"earthquakes":false,"cyclones":false,"fires":false}');
+    expect(withTargetLayer(saved, "quake:one").earthquakes).toBe(true);
+    expect(withTargetLayer(saved, "cyclone:one")).toMatchObject({ cyclones: true, fires: false });
+    expect(saved).toMatchObject({ earthquakes: false, cyclones: false });
   });
   it("hides only the requested layer without discarding cached observations", () => {
     const data = { cyclones: [], fires: [], floods: [], volcanoes: [], aurora: { peak: 42 } };

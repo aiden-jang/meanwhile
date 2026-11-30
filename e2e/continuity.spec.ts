@@ -625,6 +625,16 @@ test("Moonfall opens with the rover traverse and playback reachable in landscape
 
 test("Explore opens Layers and nearby Fiji reports keep the same world and reading", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (...args: Parameters<typeof original>) {
+      if (String(args[0]).startsWith("webgl") && this.closest("#globe-view")) {
+        const attempts = Number(this.dataset.worldContexts ?? 0);
+        this.dataset.worldContexts = String(attempts + 1);
+      }
+      return original.apply(this, args);
+    } as typeof original;
+  });
   const now = Date.now();
   await installFeeds(page, {
     presentation: "fresh",
@@ -706,6 +716,8 @@ test("Explore opens Layers and nearby Fiji reports keep the same world and readi
   await depth.getByRole("button", { name: "Map", exact: true }).click();
   const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
   await expect.poll(pose).toBe("-176,-18.3,1.95");
+  const contexts = await canvas!.getAttribute("data-world-contexts");
+  expect(Number(contexts)).toBeGreaterThan(0);
   const nearby = button("Explore nearby earthquakes");
   await nearby.click();
   await expect(page.getByRole("heading", { name: "Nearby earthquakes" })).toBeFocused();
@@ -714,6 +726,7 @@ test("Explore opens Layers and nearby Fiji reports keep the same world and readi
   ).toBeVisible();
   await expect(globe).toHaveAttribute("aria-label", "Map");
   await expect.poll(pose).toBe("-176,-18.3,1.95");
+  await expect(globe.locator("canvas")).toHaveAttribute("data-world-contexts", contexts!);
   await expect(page.getByRole("region", { name: "Nearby earthquake reports" })).toContainText(
     "670.8 km deep",
   );
@@ -740,6 +753,7 @@ test("Explore opens Layers and nearby Fiji reports keep the same world and readi
   await expect.poll(pose).toBe("-176,-18.3,1.95");
   expect(await page.evaluate(() => localStorage.getItem("eif.flat"))).toBeNull();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
+  await expect(globe.locator("canvas")).toHaveAttribute("data-world-contexts", contexts!);
 });
 
 test("a pinned phone reading leaves room for its own controls while Layers is folded", async ({ page }) => {

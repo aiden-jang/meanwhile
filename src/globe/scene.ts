@@ -98,7 +98,6 @@ const COLOR_RIM = new Color(0x7896be);
 const COLOR_GLINT = new Color(0xa8c4e4);
 
 const FOV = 32;
-/** Fraction of the smaller viewport dimension the globe fills. */
 
 export interface Globe {
   passageWorld: { spin: Group; morph: { value: number }; optics: PassageOptics };
@@ -117,6 +116,7 @@ export interface Globe {
   setStars: (table: StarTable) => void;
   setFigures: (table: FigureTable) => void;
   setFiguresOn: (on: boolean) => void;
+  figuresVisible: () => boolean;
   setMarks: (marks: readonly Mark[]) => void;
   setGeography: (ramp: RampName) => void;
   /** Ask the shader how big it drew a marker. No fixed number works: the scale grows with zoom. */
@@ -187,7 +187,6 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
 
   const land = buildLand();
 
-  // Land fill has depth testing off so the ocean cannot poke through flat-degree triangles.
   const fillGeom = new BufferGeometry();
   fillGeom.setAttribute("position", new BufferAttribute(land.position, 3));
   fillGeom.setIndex(new BufferAttribute(land.index, 1));
@@ -220,7 +219,6 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   grat.renderOrder = 0.5;
   spin.add(grat);
 
-  /* Over the land, not under it: the faults people recognise are the ones on land. */
   const plateGeom = new BufferGeometry();
   const plateBuilt = buildPlates();
   let plateData = plateBuilt.position;
@@ -312,17 +310,11 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   const starfield = createStarfield();
   scene.add(starfield.object);
 
-  // The moon needs no table and so needs no loading: its position is six lines of trigonometry. Aimed from
-  // the same clock as the sun, which is also what lights it.
   const moon = createMoon();
   scene.add(moon.object);
 
-  // Off until asked for. The only layer up here that interprets rather than reports, so it gets a toggle
-  // for the same reason the slab and the plate motions do.
   const figures = createFigures();
   scene.add(figures.object);
-  // Six Kepler solutions is cheaper than fetching anything, so there is nothing to load. Rebuilt whenever
-  // the sun is aimed, from the same clock.
   const planets = createPlanets();
   scene.add(planets.object);
 
@@ -506,6 +498,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
     },
     setStars: (t: StarTable) => starfield.setStars(t),
     setFigures: (t: FigureTable) => figures.setFigures(t),
+    figuresVisible: () => figures.object.visible,
     setFiguresOn: (on: boolean) => {
       figures.setOn(on);
       if (on) lights.begin();
@@ -561,21 +554,27 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
     dispose: () => {
       canvas.removeEventListener("prepare-observation-raster", prepareRaster);
       presentation.dispose();
-      inspection.dispose();
-      eclipseTrack.dispose();
       atlas.dispose();
-      regroup.dispose();
-      events.dispose();
-      slab.dispose();
       cutaway.dispose();
-      starfield.dispose();
-      moon.dispose();
-      figures.dispose();
-      planets.dispose();
-      glint.geometry.dispose();
-      (glint.material as ShaderMaterial).dispose();
-      rings.dispose();
-      marks.dispose();
+      for (const layer of [
+        inspection,
+        regroup,
+        events,
+        slab,
+        starfield,
+        moon,
+        figures,
+        planets,
+        rings,
+        marks,
+      ]) {
+        layer.object.removeFromParent();
+        layer.dispose();
+      }
+      marks.highlight.removeFromParent();
+      cutaway.reading.removeFromParent();
+      eclipseTrack.path.removeFromParent();
+      eclipseTrack.dispose();
       scene.traverse((o) => {
         if (o instanceof Mesh || o instanceof LineSegments) {
           o.geometry.dispose();

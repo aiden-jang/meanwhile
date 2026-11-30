@@ -1,9 +1,9 @@
 // Check referenced classes against the built CSS, including generated utilities.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import ts from "typescript";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const ROOT = process.cwd();
 const DIST = join(ROOT, "dist");
 
 /*
@@ -38,28 +38,54 @@ function sources(dir) {
   });
 }
 
-const used = new Map();
-for (const file of sources(join(ROOT, "src"))) {
-  const src = readFileSync(file, "utf8");
-  for (const m of src.matchAll(/className=(?:"([^"]*)"|\{`([^`]*)`\}|\{'([^']*)'\})/g)) {
-    const raw = m[1] ?? m[2] ?? m[3] ?? "";
-    // The literal text, plus every quoted string inside a ${...} — that is where the conditional
-    // classes live. Operands of a comparison are skipped: `x === 'helpful'` is not a class list.
-    const chunks = [raw.replace(/\$\{[^}]*\}/g, " ")];
-    for (const lit of raw.matchAll(/(!==|===)?\s*'([^']*)'/g)) if (!lit[1]) chunks.push(lit[2]);
-    for (const chunk of chunks) {
-      for (const token of chunk.split(/\s+/)) {
-        if (!token || token.includes("$") || token.includes("{")) continue;
-        if (!used.has(token)) used.set(token, new Set());
-        used.get(token).add(file.slice(ROOT.length + 1));
-      }
+function* classText(expression) {
+  if (!expression) return;
+  if (ts.isStringLiteralLike(expression)) yield expression.text;
+  else if (ts.isJsxExpression(expression)) yield* classText(expression.expression);
+  else if (ts.isParenthesizedExpression(expression)) yield* classText(expression.expression);
+  else if (ts.isConditionalExpression(expression)) {
+    yield* classText(expression.whenTrue);
+    yield* classText(expression.whenFalse);
+  } else if (ts.isTemplateExpression(expression)) {
+    yield expression.head.text;
+    for (const span of expression.templateSpans) {
+      yield* classText(span.expression);
+      yield span.literal.text;
+    }
+  } else if (ts.isBinaryExpression(expression)) {
+    const op = expression.operatorToken.kind;
+    if (op === ts.SyntaxKind.AmpersandAmpersandToken) yield* classText(expression.right);
+    if (op === ts.SyntaxKind.BarBarToken || op === ts.SyntaxKind.QuestionQuestionToken) {
+      yield* classText(expression.left);
+      yield* classText(expression.right);
     }
   }
 }
 
+const used = new Map();
+const files = sources(join(ROOT, "src"));
+for (const file of files) {
+  const src = readFileSync(file, "utf8");
+  if (!src.includes("className")) continue;
+  const tree = ts.createSourceFile(file, src, ts.ScriptTarget.Latest);
+  function visit(node) {
+    if (ts.isJsxAttribute(node) && node.name.getText(tree) === "className") {
+      for (const chunk of classText(node.initializer)) {
+        for (const token of chunk.split(/\s+/)) {
+          if (!token || token.includes("$") || token.includes("{")) continue;
+          if (!used.has(token)) used.set(token, new Set());
+          used.get(token).add(file.slice(ROOT.length + 1));
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+}
+
 const dead = [...used].filter(([token]) => !emitted.has(token)).sort();
 if (dead.length === 0) {
-  console.log(`No dead classes. ${used.size} tokens used, all present in ${href}.`);
+  console.log(`No dead classes. ${used.size} tokens from ${files.length} files, all present in ${href}.`);
   process.exit(0);
 }
 console.error(`${dead.length} class name(s) produce no CSS:\n`);

@@ -1,71 +1,59 @@
 import { useEffect, useLayoutEffect } from "react";
 import type { GlobeProps } from "./GlobeProps";
 
-type Values = Pick<
-  GlobeProps,
-  | "ramp"
-  | "depthSink"
-  | "cutaway"
-  | "figures"
-  | "moment"
-  | "slab"
-  | "aurora"
-  | "marks"
-  | "globePresentation"
-  | "inspection"
+type Values = Required<
+  Pick<
+    GlobeProps,
+    | "ramp"
+    | "depthSink"
+    | "cutaway"
+    | "figures"
+    | "moment"
+    | "slab"
+    | "aurora"
+    | "marks"
+    | "globePresentation"
+    | "inspection"
+  >
 >;
 type Slot<T> = { readonly current: T };
-type Bindings = {
-  [K in keyof Values]-?: Slot<
-    (value: NonNullable<Values[K]> | (null extends Values[K] ? null : never)) => void
-  >;
+export type GlobeLayerBindings = {
+  [K in keyof Values]: (value: Values[K]) => void;
 };
+
+export function applyGlobeLayers(bindings: GlobeLayerBindings, values: Values): void {
+  const apply = <K extends keyof Values>(key: K) => bindings[key](values[key]);
+  for (const key of Object.keys(bindings) as (keyof Values)[]) apply(key);
+}
 
 export function useGlobeLayers(
   values: Values,
-  bindings: Bindings,
-  draw: { wake: Slot<() => void>; redraw: Slot<() => void> },
+  bindings: Slot<GlobeLayerBindings | null>,
+  wake: Slot<() => void>,
 ): void {
   const { ramp, depthSink, cutaway, figures, moment, slab, aurora, marks, globePresentation, inspection } =
     values;
-  const {
-    ramp: rampRef,
-    depthSink: sinkRef,
-    cutaway: cutawayRef,
-    figures: figuresRef,
-    moment: momentRef,
-    inspection: inspectionRef,
-    slab: slabRef,
-    aurora: auroraRef,
-    marks: marksRef,
-    globePresentation: presentationRef,
-  } = bindings;
-  const { wake, redraw } = draw;
   useEffect(() => {
-    rampRef.current(ramp);
-  }, [ramp, rampRef]);
+    bindings.current?.ramp(ramp);
+  }, [ramp, bindings]);
   useEffect(() => {
-    sinkRef.current(depthSink ?? false);
-  }, [depthSink, sinkRef]);
+    bindings.current?.depthSink(depthSink);
+  }, [depthSink, bindings]);
   useLayoutEffect(() => {
-    cutawayRef.current(cutaway ?? null);
-  }, [cutaway, cutawayRef]);
+    bindings.current?.cutaway(cutaway);
+  }, [cutaway, bindings]);
   // Lazy tables and displayed-time changes must wake the sleeping renderer.
   useEffect(() => {
-    figuresRef.current(figures ?? null);
-    wake.current();
-  }, [figures, figuresRef, wake]);
+    bindings.current?.figures(figures);
+  }, [figures, bindings]);
   useLayoutEffect(() => {
-    auroraRef.current(aurora ?? null);
-    wake.current();
-  }, [aurora, auroraRef, wake]);
+    bindings.current?.aurora(aurora);
+  }, [aurora, bindings]);
   useLayoutEffect(() => {
-    momentRef.current(moment ?? null);
-    wake.current();
-  }, [moment, momentRef, wake]);
+    bindings.current?.moment(moment);
+  }, [moment, bindings]);
   useLayoutEffect(() => {
-    inspectionRef.current(inspection ?? null);
-    wake.current();
+    bindings.current?.inspection(inspection);
     if (!inspection) return;
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const onChange = () => wake.current();
@@ -75,17 +63,15 @@ export function useGlobeLayers(
       unsubscribe();
       motion.removeEventListener("change", onChange);
     };
-  }, [inspection, inspectionRef, wake]);
+  }, [inspection, bindings, wake]);
   useEffect(() => {
-    slabRef.current(slab ?? null);
-  }, [slab, slabRef]);
+    bindings.current?.slab(slab);
+  }, [slab, bindings]);
   useEffect(() => {
-    marksRef.current(marks ?? []);
-    redraw.current();
-  }, [marks, marksRef, redraw]);
+    bindings.current?.marks(marks);
+  }, [marks, bindings]);
   useLayoutEffect(() => {
-    presentationRef.current(globePresentation ?? null);
-    wake.current();
+    bindings.current?.globePresentation(globePresentation);
     if (
       globePresentation &&
       typeof globePresentation === "object" &&
@@ -101,5 +87,5 @@ export function useGlobeLayers(
         motion.removeEventListener("change", onChange);
       };
     }
-  }, [globePresentation, presentationRef, wake]);
+  }, [globePresentation, bindings, wake]);
 }

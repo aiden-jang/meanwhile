@@ -77,8 +77,8 @@ const parseTime = (v: unknown): number | null => {
 
 export interface EmscParsed {
   reading: Reading;
-  /** `lastupdate`, used for deduplication. EMSC revises an event by resending it. */
-  revision: number;
+  /** `lastupdate`, when the provider supplies it. */
+  revision: number | null;
 }
 
 /**
@@ -115,7 +115,7 @@ export function parseEmscFrame(raw: unknown, receivedAt: number): EmscParsed | n
   const depth = num(p?.depth);
 
   return {
-    revision: parseTime(p?.lastupdate) ?? time,
+    revision: parseTime(p?.lastupdate),
     reading: {
       source: "emsc",
       id,
@@ -159,14 +159,23 @@ export function createEmscSource(
   let liveSince: number | null = null;
 
   /** Insertion-ordered, so the oldest key is simply the first one. */
-  const seen = new Map<string, number>();
+  const seen = new Map<string, { revision: number | null; time: number }>();
 
-  const remember = (id: string, revision: number): void => {
-    seen.set(id, revision);
+  const accept = ({ reading: { id, time }, revision }: EmscParsed, fromCatalogue = false): boolean => {
+    const before = seen.get(id);
+    if (before) {
+      if (before.revision !== null) {
+        if (revision === null || revision <= before.revision) return false;
+      } else if (fromCatalogue || (revision === null && before.time === time)) {
+        return false;
+      }
+    }
+    seen.set(id, { revision, time });
     if (seen.size > SEEN_LIMIT) {
       const oldest = seen.keys().next().value;
       if (oldest !== undefined) seen.delete(oldest);
     }
+    return true;
   };
 
   const clearTimer = (): void => {
@@ -206,11 +215,7 @@ export function createEmscSource(
   const onMessage = (event: { data?: unknown }): void => {
     if (!handlers) return;
     const parsed = parseEmscFrame(event.data, runtime.now());
-    if (!parsed) return;
-
-    const before = seen.get(parsed.reading.id);
-    if (before === parsed.revision) return;
-    remember(parsed.reading.id, parsed.revision);
+    if (!parsed || !accept(parsed)) return;
     handlers.onReadings([parsed.reading]);
   };
 
@@ -248,10 +253,7 @@ export function createEmscSource(
         const parsed = parseEmscFrame({ action: "create", data: feature }, runtime.now());
         if (!parsed) continue;
         oldestOnPage = Math.min(oldestOnPage, parsed.reading.time);
-        // Remembered, so the socket does not re-announce an event the seed already delivered.
-        if (seen.get(parsed.reading.id) === parsed.revision) continue;
-        remember(parsed.reading.id, parsed.revision);
-        readings.push(parsed.reading);
+        if (accept(parsed, true)) readings.push(parsed.reading);
       }
       if (readings.length > 0) handlers.onReadings(readings);
       /* How far back this seed actually reaches, which is not always the whole window. The request is

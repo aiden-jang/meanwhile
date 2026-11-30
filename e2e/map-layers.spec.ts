@@ -1,6 +1,27 @@
 import { expect, test } from "@playwright/test";
 import { installFeeds, openLayer, selectScene } from "./feeds";
 
+test("editing a linked layer saves just that device preference", async ({ page }) => {
+  await installFeeds(page, { empty: true });
+  await page.route("**/api/observations/wind", (route) => route.fulfill({ status: 503 }));
+  const saved = { earthquakes: true, radar: true, floods: false };
+  await page.addInitScript((layers) => localStorage.setItem("eif.mapLayers", JSON.stringify(layers)), saved);
+  await page.goto("/#v=explore&layers=floods");
+  const layers = page.getByRole("region", { name: "Map layers", exact: true });
+  const wind = layers.getByRole("button", { name: "Surface wind", exact: true });
+  await expect(wind).toHaveAttribute("aria-pressed", "false");
+  await wind.click();
+  await expect(wind).toHaveAttribute("aria-pressed", "true");
+  await expect(layers.getByRole("button", { name: "Floods", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("eif.mapLayers") ?? "null"))).toEqual({
+    ...saved,
+    wind: true,
+  });
+});
+
 test("phone navigation follows the visible layers and the guide explains empty coverage", async ({
   page,
 }) => {

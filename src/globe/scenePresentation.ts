@@ -390,6 +390,7 @@ export function createPresentation(
       islands.dispose();
       radar?.setImage(null);
       observations?.dispose();
+      shadow?.object.removeFromParent();
       shadow?.dispose();
       dive?.dispose();
       picking.dispose();

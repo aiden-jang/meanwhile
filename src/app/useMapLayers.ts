@@ -2,7 +2,15 @@ import type { LiveStorm } from "./storm/useLiveStorm";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Filters } from "../data/types";
 import { stored, store } from "./stored";
-import { isolateLayer, mapLayerNames, readMapLayers, type MapLayer } from "./layerVisibility";
+import {
+  defaultMapLayers,
+  isolateLayer,
+  mapLayerNames,
+  readMapLayerPreferences,
+  withTargetLayer,
+  type MapLayer,
+  type MapLayers,
+} from "./layerVisibility";
 import { layerTime } from "./layerTime";
 import type { RadarLayerView, RadarReveal, RadarView } from "./radar/radarCamera";
 import type { CityWeatherLayers } from "./tonight/cityWeather";
@@ -30,7 +38,7 @@ export function useMapLayers(
   stormReading?: LiveStorm | null,
   visit?: {
     inspectingQuake?: boolean;
-    layers?: Partial<ReturnType<typeof readMapLayers>>;
+    layers?: Partial<MapLayers>;
     change: (layer: MapLayer, on: boolean) => void;
   },
 ) {
@@ -52,19 +60,21 @@ export function useMapLayers(
     return () => window.clearTimeout(timer);
   }, [catalogue]);
   const fading = catalogue && !catalogueSettled && !matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [savedLayers, setEnabled] = useState(() =>
-    readMapLayers(shared.layers ? JSON.stringify(shared.layers) : stored("mapLayers"), target),
-  );
+  const [choices, setChoices] = useState(() => {
+    const saved = readMapLayerPreferences(stored("mapLayers"));
+    return { saved, shown: withTargetLayer(shared.layers ?? { ...defaultMapLayers, ...saved }, target) };
+  });
+  const { shown } = choices;
   const [isolated, setIsolated] = useState<MapLayer | null>(null);
   const enabled = useMemo(
     () =>
       cityLayers
-        ? { ...isolateLayer(savedLayers, "radar"), ...cityLayers }
+        ? { ...isolateLayer(shown, "radar"), ...cityLayers }
         : isolateLayer(
-            overrides ? { ...savedLayers, ...overrides } : savedLayers,
+            overrides ? { ...shown, ...overrides } : shown,
             nearby ? "earthquakes" : archived ? null : isolated,
           ),
-    [savedLayers, archived, isolated, cityLayers, nearby, overrides],
+    [shown, archived, isolated, cityLayers, nearby, overrides],
   );
   const [rewind, setRewind] = useState<{
     point: NonNullable<SharedLayers["radarPlace"]>;
@@ -132,13 +142,16 @@ export function useMapLayers(
         : null,
     [radarActive, radarView, rewind?.reveal, cityLayers, followingStorm],
   );
-  const latest = useRef(savedLayers);
+  const latest = useRef(choices);
   const change = useCallback((layer: MapLayer, on: boolean) => {
     setIsolated(null);
-    const next = { ...latest.current, [layer]: on };
+    const next = {
+      saved: { ...latest.current.saved, [layer]: on },
+      shown: { ...latest.current.shown, [layer]: on },
+    };
     latest.current = next;
-    store("mapLayers", JSON.stringify(next));
-    setEnabled(next);
+    store("mapLayers", JSON.stringify(next.saved));
+    setChoices(next);
   }, []);
   const globeFilters = useMemo(
     () => (rendered.earthquakes ? filters : { ...filters, sources: new Set<"usgs" | "emsc">() }),

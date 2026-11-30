@@ -54,16 +54,21 @@ const named = (text) => [...text.matchAll(/pnpm (run )?([\w:-]+)/g)];
 /* Neither installs anything nor gates anything: they are how a runner gets to the point of gating. */
 const PLUMBING = new Set(["install", "exec", "dlx", "add"]);
 
-const stepsIn = (text) =>
-  named(text)
-    .map((m) => m[2])
-    .filter((n) => !PLUMBING.has(n));
+const stepsIn = (text) => named(text).flatMap(([, run, name]) => (run || !PLUMBING.has(name) ? [name] : []));
 
 /*
  * Deployment consumes the verified build; its release commands are not verification gates.
  */
-const gateJobs = ci.slice(0, ci.indexOf("\n  deploy:") === -1 ? undefined : ci.indexOf("\n  deploy:"));
-const ciSteps = new Set([...gateJobs.matchAll(/^\s*- run: (pnpm .+)$/gm)].flatMap((m) => stepsIn(m[1])));
+const ciSteps = new Set();
+for (const job of ci.split(/^ {2}(?=[\w-]+:\s*$)/m).slice(1)) {
+  const [settings, steps] = job.split(/^ {4}steps:\s*$/m);
+  if (settings.startsWith("deploy:") || /^ {4}if:/m.test(settings) || !steps) continue;
+  for (const step of steps.split(/^ {6}- /m).slice(1)) {
+    if (/^(?: {8})?if:/m.test(step)) continue;
+    const command = /^(?: {8})?run: (pnpm .+)$/m.exec(step)?.[1];
+    if (command) for (const script of stepsIn(command)) ciSteps.add(script);
+  }
+}
 const verifySteps = new Set(stepsIn(scripts.verify ?? ""));
 
 for (const name of stepsIn(scripts["verify:core"] ?? "")) {
