@@ -236,7 +236,7 @@ export function App(): JSX.Element {
     Math.min(RAIL_MAX, Math.max(RAIL_MIN, n)),
   );
   /* 0 leaves the sheet at its default position until the visitor chooses a height. */
-  const [sheetCanvas, setSheetCanvas] = useStoredNumber("sheet", 0, (n) => Math.max(0, n));
+  const [sheetCanvas, setSheetCanvas, restoreSheet] = useStoredNumber("sheet", 0, (n) => Math.max(0, n));
   const [regionsHeight, setRegionsHeight] = useStoredNumber("regions", 132);
   const [sectionLine, setSectionLine] = useState<(SectionLine & { hinge?: SectionHinge }) | null>(
     shared.section ?? null,
@@ -299,7 +299,7 @@ export function App(): JSX.Element {
     lastWritten,
     readings,
     pacific.history,
-    [sheetCanvas, setSheetCanvas],
+    [sheetCanvas, restoreSheet],
   );
   useSharedLocation({
     feed,
@@ -730,7 +730,7 @@ export function App(): JSX.Element {
     world: globeCamera.world.current,
     explorer: {
       radarAt: mapLayers.radarAt,
-      ...explorerCamera(readCamera, flyTo, flat, setFlat),
+      ...explorerCamera(readCamera, flyTo, flat, explorerView.restoreFlat),
       radarTime: (at) => mapLayers.selectTime("radar", at),
     },
     discoveries: {

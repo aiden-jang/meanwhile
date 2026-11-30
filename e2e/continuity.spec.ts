@@ -10,6 +10,46 @@ async function openRecordedCutaway(page: Page) {
     .click();
 }
 
+test("Back restores projection and sheet height without saving the old choices", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { empty: true });
+  await page.goto("/#v=explore&p=map");
+
+  const world = page.locator("#globe-view");
+  const sheet = page.getByRole("separator", { name: "Sheet height", exact: true });
+  const layers = page.getByRole("tab", { name: "Layers", exact: true });
+  const preferences = () =>
+    page.evaluate(() => [localStorage.getItem("eif.flat"), localStorage.getItem("eif.sheet")]);
+
+  await expect(world).toHaveAttribute("aria-label", "Map");
+  expect(await preferences()).toEqual([null, null]);
+  await sheet.press("Home");
+  const before = (await sheet.getAttribute("aria-valuemin"))!;
+  await expect(sheet).toHaveAttribute("aria-valuenow", before);
+
+  const stories = page.getByRole("tab", { name: "Stories", exact: true });
+  await stories.click();
+  await expect(stories).toHaveAttribute("aria-selected", "true");
+  await page.locator("#view-projection").click();
+  await expect(world).toHaveAttribute("aria-label", "Globe");
+  await sheet.press("End");
+  const after = (await sheet.getAttribute("aria-valuemax"))!;
+  await expect(sheet).toHaveAttribute("aria-valuenow", after);
+  expect(Number(after)).toBeGreaterThan(Number(before));
+  expect(await preferences()).toEqual(["0", after]);
+
+  await page.goBack();
+  await expect(layers).toHaveAttribute("aria-selected", "true");
+  await expect(world).toHaveAttribute("aria-label", "Map");
+  await expect(sheet).toHaveAttribute("aria-valuenow", before);
+  expect(await preferences()).toEqual(["0", after]);
+
+  await page.goto("/?view=preferences");
+  await expect(world).toHaveAttribute("aria-label", "Globe");
+  await expect(sheet).toHaveAttribute("aria-valuenow", after);
+});
+
 test("quiet Layers open recorded reports and restore the live window and view", async ({ page }) => {
   const now = new Date("2026-11-30T12:00:00Z");
   await page.clock.setFixedTime(now);

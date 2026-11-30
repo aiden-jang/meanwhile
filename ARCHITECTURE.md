@@ -352,7 +352,8 @@ keeps an inset when a detail sheet would cover its plot.
 
 ### src/app/useEarthquakeAnalysis.ts
 
-Catalogue summaries share a clock sample and are invalidated by a feed revision or changed filters.
+The live globe and catalogue use the same time from each feed announcement. Unchanged polls
+advance the window, and redraws between polls keep that cutoff. Archived days use their UTC end.
 A fresh search uses the current clock. Held counts and comparisons query sorted origin times as
 the window moves, so reports age out without another full store scan. The newest list filters
 before applying its cap. Corroboration uses only the interval both agencies covered. Comparisons

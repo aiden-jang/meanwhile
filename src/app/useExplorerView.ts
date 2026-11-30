@@ -41,7 +41,8 @@ type ExploreSnapshot = {
 };
 
 export function useExplorerView(shared: Partial<Permalink>) {
-  const [preferredMap, setPreferredMap] = useStoredFlag("flat", false, shared.section ? true : shared.flat);
+  const linkedMap = shared.section ? true : shared.flat;
+  const [preferredMap, saveMap, restoreMap] = useStoredFlag("flat", false, linkedMap);
   const [railOpen, saveRailOpen] = useStoredFlag(
     "railOpen",
     true,
@@ -51,9 +52,18 @@ export function useExplorerView(shared: Partial<Permalink>) {
   const findEntries = useRef(0);
   const lastFree = useRef<ExploreSnapshot>();
   const chromeFloats = useFloatingChrome();
-  const nearby = visit.nearby;
-  const city = visit.city;
-  const world = visit.world;
+  const { nearby, city, world } = visit;
+  function setFlat(map: SetStateAction<boolean>, update = saveMap) {
+    if (world || nearby || city) {
+      setVisit((current) => {
+        const key = current.world ? "world" : current.nearby ? "nearby" : "city";
+        const scope = current[key];
+        return scope
+          ? { ...current, [key]: { ...scope, map: typeof map === "function" ? map(scope.map) : map } }
+          : current;
+      });
+    } else update(map);
+  }
   return {
     nearby,
     layerReport: visit.layerReport,
@@ -78,17 +88,8 @@ export function useExplorerView(shared: Partial<Permalink>) {
     chromeFloats,
     railOpen: visit.panel ?? railOpen,
     mapOn: world?.map ?? nearby?.map ?? city?.map ?? preferredMap,
-    setFlat(map: SetStateAction<boolean>) {
-      if (world || nearby || city) {
-        setVisit((current) => {
-          const key = current.world ? "world" : current.nearby ? "nearby" : "city";
-          const scope = current[key];
-          return scope
-            ? { ...current, [key]: { ...scope, map: typeof map === "function" ? map(scope.map) : map } }
-            : current;
-        });
-      } else setPreferredMap(map);
-    },
+    setFlat,
+    restoreFlat: (map: boolean) => setFlat(map, restoreMap),
     setRailOpen(open: boolean) {
       if (visit.panel !== undefined) setVisit((current) => ({ ...current, panel: open }));
       else saveRailOpen(open);
@@ -100,7 +101,7 @@ export function useExplorerView(shared: Partial<Permalink>) {
       setVisit({ panel: true, destination, findEntry: ++findEntries.current, backToFind });
     },
     openLayers(map?: boolean) {
-      if (map !== undefined && map !== preferredMap) setPreferredMap(map);
+      if (map !== undefined && map !== preferredMap) restoreMap(map);
       setVisit({});
       saveRailOpen(true);
     },
@@ -133,7 +134,7 @@ export function useExplorerView(shared: Partial<Permalink>) {
     },
     capture: () => ({ preferredMap, visit }),
     restore(saved: { preferredMap: boolean; visit: Visit }) {
-      if (saved.preferredMap !== preferredMap) setPreferredMap(saved.preferredMap);
+      if (saved.preferredMap !== preferredMap) restoreMap(saved.preferredMap);
       setVisit(saved.visit);
     },
   };

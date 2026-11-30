@@ -1,3 +1,4 @@
+import type { BufferAttribute } from "three";
 import { describe, expect, it } from "vitest";
 import {
   createRingLayer,
@@ -12,6 +13,9 @@ import {
 } from "./rings";
 import { S_WAVE_KM_PER_S } from "../geo/waves";
 import { EARTH_RADIUS_KM } from "../geo/sphere";
+
+const attributes = (layer: ReturnType<typeof createRingLayer>) =>
+  Object.values(layer.object.geometry.attributes) as BufferAttribute[];
 
 describe("the rate is derived, not typed in", () => {
   it("advances at the P-wave velocity in real time", () => {
@@ -46,6 +50,37 @@ describe("the rate is derived, not typed in", () => {
 });
 
 describe("the ring layer", () => {
+  it("leaves buffers untouched while empty", () => {
+    const layer = createRingLayer();
+    const buffers = attributes(layer);
+    const versions = buffers.map(({ version }) => version);
+
+    expect(layer.step(1)).toBe(0);
+    expect(layer.step(0)).toBe(0);
+    expect(buffers.map(({ version }) => version)).toEqual(versions);
+    expect(layer.object.geometry.drawRange.count).toBe(0);
+    expect(layer.object.visible).toBe(false);
+    layer.dispose();
+  });
+
+  it("makes a newly spawned front visible for a still with independent upload ranges", () => {
+    const layer = createRingLayer();
+    const { geometry } = layer.object;
+    layer.spawn(140, 35, 5);
+
+    expect(layer.step(0)).toBe(1);
+    expect(layer.object.visible).toBe(true);
+    const count = geometry.drawRange.count;
+    expect(count).toBeGreaterThan(0);
+    for (const buffer of attributes(layer))
+      expect(buffer.updateRanges).toEqual([{ start: 0, count: count * buffer.itemSize }]);
+
+    (geometry.getAttribute("aRamp") as BufferAttribute).clearUpdateRanges();
+    expect((geometry.getAttribute("aFade") as BufferAttribute).updateRanges).toEqual([{ start: 0, count }]);
+    expect(geometry.boundingSphere?.center.toArray()).toEqual([0, 0, 0]);
+    layer.dispose();
+  });
+
   it("removes filtered fronts immediately while preserving the age of visible fronts", () => {
     const layer = createRingLayer();
     layer.spawn(140, 35, 5, "visible");
@@ -83,16 +118,18 @@ describe("the ring layer", () => {
     layer.dispose();
   });
 
-  it("draws nothing at all once every front has gone", () => {
+  it("clears the last expired front without dirtying its buffers", () => {
     const layer = createRingLayer();
     layer.spawn(0, 0, 5);
     layer.step(0.5);
     expect(layer.object.geometry.drawRange.count).toBeGreaterThan(0);
+    const buffers = attributes(layer);
+    const versions = buffers.map(({ version }) => version);
 
-    layer.step(RING_LIFETIME_S);
-    // Not merely faded to invisible: the draw range collapses, so an idle globe issues no
-    // geometry for a layer with nothing in it.
+    expect(layer.step(RING_LIFETIME_S)).toBe(0);
     expect(layer.object.geometry.drawRange.count).toBe(0);
+    expect(buffers.map(({ version }) => version)).toEqual(versions);
+    expect(layer.object.visible).toBe(false);
     layer.dispose();
   });
 

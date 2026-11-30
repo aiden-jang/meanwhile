@@ -496,13 +496,31 @@ test("an unchanged USGS poll removes expired markers with one buffer update @dev
     });
   try {
     await page.goto("/#v=explore&w=24&s=usgs&at=142,39,2.6&layers=earthquakes");
+    await openLayer(page);
+    const headline = page.locator("[data-event-count]");
+    const row = page
+      .getByRole("region", { name: "Recent earthquakes" })
+      .getByRole("button", { name: /Window edge/ });
+    await expect(headline).toHaveText("1");
+    await expect(row).toBeVisible();
     await expect.poll(async () => (await geometry()).count).toBe(1);
     await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
     await page.clock.fastForward(60_000);
     await expect.poll(() => pollStarted).toBe(true);
     await page.clock.runFor(100);
+    const previousVersion = (await geometry()).version;
+    await page.getByRole("button", { name: "Map", exact: true }).click();
+    await expect
+      .poll(async () => {
+        await page.clock.runFor(32);
+        return (await geometry()).version;
+      })
+      .toBeGreaterThan(previousVersion);
+    await page.clock.runFor(100);
     const before = await geometry();
     expect(before.count).toBe(1);
+    await expect(headline).toHaveText("1");
+    await expect(row).toBeVisible();
 
     release();
     await expect.poll(async () => (await geometry()).checked).toBeGreaterThan(before.checked);
@@ -512,6 +530,8 @@ test("an unchanged USGS poll removes expired markers with one buffer update @dev
       version: before.version + 1,
       revision: before.revision,
     });
+    await expect(headline).toHaveText("0");
+    await expect(row).toHaveCount(0);
   } finally {
     release();
   }

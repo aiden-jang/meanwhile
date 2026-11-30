@@ -59,12 +59,11 @@ export function useEarthquakeAnalysis(
     archiveBusy: boolean;
   },
 ) {
-  const { archive, revision, covered, coveredSince, statuses } = snapshot;
+  const { archive, windowAt, revision, covered, coveredSince, statuses } = snapshot;
   const archived = archive !== null;
-  // Share one sampled instant across store scans. The wall clock can update labels without invalidating them.
   const catalogue = useMemo(
-    () => ({ revision, at: clockAt(), store, filters }),
-    [revision, clockAt, store, filters],
+    () => ({ revision, at: windowAt, store, filters }),
+    [revision, windowAt, store, filters],
   );
   const recent = useMemo(
     () => catalogue.store.newest(60, (q) => matches(q, catalogue.filters, catalogue.at)),

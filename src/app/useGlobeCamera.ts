@@ -70,13 +70,13 @@ export function explorerCamera(
   read: { readonly current: () => CameraState },
   flyTo: { readonly current: FlyTo },
   flat: boolean,
-  setFlat: (flat: boolean) => void,
+  restoreFlat: (flat: boolean) => void,
 ) {
   return {
     flat,
     read: () => read.current(),
     restore: (saved: CameraState, map?: boolean) => {
-      if (map !== undefined && map !== flat) setFlat(map);
+      if (map !== undefined && map !== flat) restoreFlat(map);
       flyTo.current(saved.lon, saved.lat, saved.zoom);
     },
   };

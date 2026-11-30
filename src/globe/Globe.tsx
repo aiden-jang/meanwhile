@@ -146,8 +146,8 @@ export function Globe({
       globe.controls.state,
       { ...globe.passageWorld, controls: globe.controls, afterRender, wake: () => wakeRef.current() },
     );
-    let archiveTo = feed.snapshot().archive?.to;
-    const clockAt = () => archiveTo ?? Date.now();
+    let { archive, windowAt } = feed.snapshot();
+    const clockAt = () => (archive || live.current.scrubAt === null ? windowAt : Date.now());
     let contextLost = false;
     let gone = false;
     onCapture?.(() => {
@@ -402,11 +402,11 @@ export function Globe({
     applyGlobeLayers(bindings, live.current);
 
     const redrawFromData = (snapshot: FeedSnapshot): void => {
-      if (archiveTo !== snapshot.archive?.to) {
+      if (archive?.to !== snapshot.archive?.to) {
         replay?.skip();
         onReplayRef.current?.(null);
       }
-      archiveTo = snapshot.archive?.to;
+      ({ archive, windowAt } = snapshot);
       globe.cancelRegroup();
       if (snapshot.seeding && snapshot.arrived.length > 0 && !replay && !reduced.matches) {
         let oldest = Infinity;

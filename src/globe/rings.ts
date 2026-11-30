@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, LineSegments, NormalBlending, ShaderMaterial } from "three";
+import { BufferAttribute, BufferGeometry, LineSegments, NormalBlending, ShaderMaterial, Sphere } from "three";
 import { DEG, EARTH_RADIUS_KM } from "../geo/sphere";
 import { PLAYBACK, P_WAVE_KM_PER_S, S_OVER_P } from "../geo/waves";
 import { MAG_MIN, rampTexture, type RampName } from "./ramp";
@@ -79,7 +79,7 @@ export interface RingLayer {
   object: LineSegments<BufferGeometry, ShaderMaterial>;
   /** Starts a front at an epicentre. Ignored once MAX_RINGS are already running. */
   spawn: (lon: number, lat: number, magnitude: number, key?: string) => void;
-  /** Advances every front and rewrites the buffer. Returns how many are still alive. */
+  /** Advances the fronts and returns how many are still active. */
   step: (dt: number, visible?: (key: string | undefined) => boolean) => number;
   active: () => number;
   setRamp: (name: RampName) => void;
@@ -107,13 +107,15 @@ export function createRingLayer(ramp: RampName = "thermal", morph = { value: 0 }
   const rampAttr = new BufferAttribute(ramps, 1);
   const fadeAttr = new BufferAttribute(fades, 1);
   const lonLatAttr = new BufferAttribute(lonLats, 2);
-  for (const a of [posAttr, rampAttr, fadeAttr, lonLatAttr]) a.setUsage(35048 /* DynamicDrawUsage */);
+  const attributes = [posAttr, rampAttr, fadeAttr, lonLatAttr];
+  for (const attribute of attributes) attribute.setUsage(35048 /* DynamicDrawUsage */);
   geometry.setAttribute("position", posAttr);
   geometry.setAttribute("aRamp", rampAttr);
   geometry.setAttribute("aFade", fadeAttr);
   geometry.setAttribute("aLonLat", lonLatAttr);
   geometry.setDrawRange(0, 0);
-  geometry.boundingSphere = null;
+  // Keep transparent sorting centered on Earth even when the first render contains a front.
+  geometry.boundingSphere = new Sphere(undefined, RADIUS);
 
   let texture = rampTexture(ramp);
   const material = new ShaderMaterial({
@@ -130,6 +132,7 @@ export function createRingLayer(ramp: RampName = "thermal", morph = { value: 0 }
   const object = new LineSegments(geometry, material);
   object.frustumCulled = false;
   object.renderOrder = 6;
+  object.visible = false;
 
   // Scratch, reused across frames. Allocating a basis per ring per frame is the same mistake the event
   // layer's inlined projection exists to avoid.
@@ -222,6 +225,7 @@ export function createRingLayer(ramp: RampName = "thermal", morph = { value: 0 }
     },
 
     step: (dt, visible) => {
+      if (rings.length === 0) return 0;
       let written = 0;
       for (let i = rings.length - 1; i >= 0; i -= 1) {
         const ring = rings[i]!;
@@ -249,15 +253,13 @@ export function createRingLayer(ramp: RampName = "thermal", morph = { value: 0 }
       }
 
       geometry.setDrawRange(0, written);
-      const spans = [{ start: 0, count: written }];
-      posAttr.updateRanges = [{ start: 0, count: written * 3 }];
-      rampAttr.updateRanges = spans;
-      fadeAttr.updateRanges = spans;
-      lonLatAttr.updateRanges = [{ start: 0, count: written * 2 }];
-      lonLatAttr.needsUpdate = true;
-      posAttr.needsUpdate = true;
-      rampAttr.needsUpdate = true;
-      fadeAttr.needsUpdate = true;
+      object.visible = written > 0;
+      if (!written) return 0;
+      for (const attribute of attributes) {
+        attribute.clearUpdateRanges();
+        attribute.addUpdateRange(0, written * attribute.itemSize);
+        attribute.needsUpdate = true;
+      }
       return rings.length;
     },
 

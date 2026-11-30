@@ -12,6 +12,7 @@ type ArchiveSpan = { from: number; to: number; answered?: Archive["answered"] };
 export interface FeedSnapshot {
   /** The archived span being shown, or null when live. See ARCHITECTURE.md#srcappfeedts. */
   archive: ArchiveSpan | null;
+  windowAt: number;
   stats: StoreStats;
   statuses: Record<SourceId, SourceStatus>;
   checked: Partial<Record<SourceId, number>>;
@@ -108,9 +109,11 @@ export function createFeed(capacity = 50_000): Feed {
   ];
   let sources: GeoEventSource[] = build(seededMs);
   let archive: ArchiveSpan | null = null;
+  let windowAt = Date.now();
 
   const snapshot = (): FeedSnapshot => ({
     archive,
+    windowAt,
     stats: store.stats(),
     statuses: { ...statuses },
     checked: { ...checked },
@@ -133,6 +136,7 @@ export function createFeed(capacity = 50_000): Feed {
    * rAF, so an archived day loaded and no subscriber heard.
    */
   const announceNow = (): void => {
+    windowAt = archive?.to ?? Date.now();
     const s = snapshot();
     if (s.arrived.length > 0) announced = true;
     arrived = [];
@@ -142,11 +146,7 @@ export function createFeed(capacity = 50_000): Feed {
     if (pending) return;
     pending = requestAnimationFrame(() => {
       pending = 0;
-      const s = snapshot();
-      // Only a delivery counts as having seeded. An empty status announcement leaves it unspent.
-      if (s.arrived.length > 0) announced = true;
-      arrived = [];
-      for (const fn of listeners) fn(s);
+      announceNow();
     });
   };
 
