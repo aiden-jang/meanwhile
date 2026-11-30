@@ -16,11 +16,12 @@ import type { HazardLayer } from "./format";
 import type { FeedStatus } from "./feedStatus";
 import { weatherLayers, type WeatherLayerId } from "./weatherLayers";
 import type { Aurora } from "../sources/aurora";
-import { layerTime } from "./layerTime";
+import { AuroraSummary } from "./field/AuroraSummary";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { LayerCatalogue } from "./LayerCatalogue";
 import { LayerInspectorHeading } from "./LayerInspectorHeading";
 import { LayerSources } from "./LayerSources";
+import { latestRecordedReport, type RecordedReports } from "./field/recordedReports";
 import { ReportedLayer } from "./field/ReportedLayer";
 import { LayerExample, hasLayerExample } from "./LayerExample";
 import { CutawayReports } from "./CutawayReports";
@@ -58,6 +59,8 @@ export function MapLayers({
   storm,
   onCloseStorm,
   reportReading,
+  recorded,
+  recordedStorm,
 }: {
   controls: ReturnType<typeof useMapLayers>;
   field: ReturnType<typeof layerFieldVisit>;
@@ -87,6 +90,8 @@ export function MapLayers({
   storm: LiveStorm | null;
   onCloseStorm: () => void;
   reportReading?: ReactNode;
+  recorded: RecordedReports;
+  recordedStorm: boolean;
 }) {
   const navigation = useStoryNavigation();
   const rewindPoint = controls.radar && !cityWeather && !storm ? controls.rewindPoint : undefined;
@@ -104,6 +109,14 @@ export function MapLayers({
     layer,
     aurora,
   );
+  const latest =
+    !archived &&
+    layer &&
+    controls.enabled[layer] &&
+    !groups.length &&
+    feeds.rows.some(({ id, state }) => id === layer && state === "ok")
+      ? latestRecordedReport(recorded, layer, places.now)
+      : null;
   const inspectingPlace = !!place.point;
   const findReturn = navigation?.findReturn;
   const findBack = findReturn?.destination === (layer ?? place.point?.name) ? findReturn?.back : undefined;
@@ -196,7 +209,9 @@ export function MapLayers({
       )}
       <div hidden={!!field.report}>
         {storm && !stormRadar?.open && (
-          <LiveStormReading {...{ ...storm, feeds, retryHazard, back: onCloseStorm }} />
+          <LiveStormReading
+            {...{ ...storm, feeds, retryHazard, back: onCloseStorm, recorded: recordedStorm }}
+          />
         )}
         {place.point && !rewindPoint && !storm && (
           <PlaceInspection
@@ -246,7 +261,7 @@ export function MapLayers({
             ) : layer !== "radar" &&
               !(layer in weatherLayers) &&
               layer !== "aurora" &&
-              (!reportLayer || (!health && !quietCyclones)) &&
+              (!reportLayer || (!health && !quietCyclones && !latest)) &&
               quiet(layer) ? (
               <p role="status">{quiet(layer)}</p>
             ) : null}
@@ -327,6 +342,8 @@ export function MapLayers({
               layer={reportLayer}
               {...{ groups, feeds, archived, markId, retryHazard, quietCyclones, flat, readCamera, onHazard }}
               reading={reportReading}
+              recorded={latest}
+              onRecorded={recorded.onOpen}
               enabled={controls.enabled[reportLayer]}
               at={controls.radarAt}
             >
@@ -334,27 +351,7 @@ export function MapLayers({
             </ReportedLayer>
           )}
           {layer === "aurora" && controls.enabled.aurora && !archived && (
-            <p className="layer-note">
-              {aurora ? (
-                <>
-                  {aurora.estimatedTime ? (
-                    "Forecast time not supplied by NOAA."
-                  ) : (
-                    <>
-                      <span>Forecast valid for </span>
-                      <time dateTime={new Date(aurora.forecastAt).toISOString()}>
-                        {layerTime(aurora.forecastAt)}
-                      </time>
-                      .
-                    </>
-                  )}{" "}
-                  Peak modeled probability: {aurora.peak}%. This is a forecast, not an observation of visible
-                  aurora.
-                </>
-              ) : (
-                (health ?? "No forecast is available yet.")
-              )}
-            </p>
+            <AuroraSummary {...{ aurora, health }} />
           )}
           {controls.active &&
             (Object.keys(weatherLayers) as WeatherLayerId[]).map(

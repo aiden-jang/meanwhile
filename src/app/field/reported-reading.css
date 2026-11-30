@@ -87,3 +87,47 @@
     transform: none;
   }
 }
+
+.recorded-report {
+  margin-block: 12px 16px;
+}
+.recorded-report > p {
+  color: var(--color-dim);
+  font-size: 13px;
+  margin-block: 0 8px;
+}
+.recorded-report .layer-story-link {
+  position: relative;
+  text-align: start;
+  width: 100%;
+  padding: 10px 34px 10px 12px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 7px;
+}
+.recorded-report strong {
+  font-size: 15px;
+  font-weight: 550;
+}
+.recorded-report time {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.recorded-report svg {
+  position: absolute;
+  right: 12px;
+  top: calc(50% - 8px);
+  color: var(--color-dim);
+}
+.reported-location[data-recorded] {
+  display: grid;
+  place-items: center;
+  transform: translate(-50%, -50%);
+}
+.reported-location[data-recorded]::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  background: #f7a975;
+  border: 1px solid var(--color-void);
+  border-radius: 50%;
+}

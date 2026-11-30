@@ -159,9 +159,10 @@ export interface MarkCardProps {
   onClose: () => void;
   inline?: boolean;
   fromWorld?: boolean;
+  recorded?: boolean;
 }
 
-function ReportAnchor({ lon, lat }: { lon: number; lat: number }) {
+function ReportAnchor({ lon, lat, recorded }: { lon: number; lat: number; recorded: boolean }) {
   useLayoutEffect(() => refreshAnnotations(), [lon, lat]);
   const stage = document.getElementById("globe-view");
   return (
@@ -169,6 +170,7 @@ function ReportAnchor({ lon, lat }: { lon: number; lat: number }) {
     createPortal(
       <span
         className="reported-location"
+        data-recorded={recorded || undefined}
         data-observation-anchor=""
         data-priority-anchor=""
         data-compact-anchor=""
@@ -189,6 +191,7 @@ export function MarkCard({
   onClose,
   inline = false,
   fromWorld = false,
+  recorded = false,
 }: MarkCardProps): JSX.Element {
   const { title, note, lines } = linesFor(found, now, archived);
   if (inline) {
@@ -211,7 +214,7 @@ export function MarkCard({
     const facts = lines.filter((line) => !["Episode ended", "Since", "Burning"].includes(line.label));
     return (
       <section className="report-reading" aria-label="Pinned event">
-        <ReportAnchor {...subject} />
+        <ReportAnchor {...subject} recorded={recorded} />
         <div className="report-reading-nav">
           <button id="close-report-reading" type="button" onClick={onClose}>
             {fromWorld ? "‹ Back to previous view" : "‹ Back to reports"}

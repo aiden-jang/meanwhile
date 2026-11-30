@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { fetchAurora, type Aurora } from "../sources/aurora";
 import { fetchCyclones, type Cyclone } from "../sources/cyclones";
 import { fetchFloods, type Flood } from "../sources/floods";
@@ -16,6 +16,7 @@ export interface HazardLayers {
   retry: (layer: HazardLayer) => void;
   aurora: Aurora | null;
   cyclones: readonly Cyclone[];
+  recordedCyclone: Cyclone | undefined;
   fires: readonly Wildfire[];
   floods: readonly Flood[];
   volcanoes: readonly Volcano[];
@@ -33,7 +34,7 @@ export function useHazardLayers(): HazardLayers {
     floods: readHazardReports("floods"),
     volcanoes: readHazardReports("volcanoes"),
   }));
-  const [cyclones, setCyclones] = useState<readonly Cyclone[]>(cached.cyclones?.reports ?? []);
+  const [storms, setCyclones] = useState<readonly Cyclone[]>(cached.cyclones?.reports ?? []);
   const [fires, setFires] = useState<readonly Wildfire[]>(cached.fires?.reports ?? []);
   const [floods, setFloods] = useState<readonly Flood[]>(cached.floods?.reports ?? []);
   const [volcanoes, setVolcanoes] = useState<readonly Volcano[]>(cached.volcanoes?.reports ?? []);
@@ -117,7 +118,7 @@ export function useHazardLayers(): HazardLayers {
     }
     const requests = [
       poll("aurora", fetchAurora, setAurora),
-      poll("cyclones", fetchCyclones, publishCyclones),
+      poll("cyclones", (get, answered) => fetchCyclones(get, answered, true), publishCyclones),
       poll("fires", fetchWildfires, (reports, at) => {
         storeHazardReports("fires", at, reports);
         setFires(reports);
@@ -146,5 +147,7 @@ export function useHazardLayers(): HazardLayers {
     if (health.answered[layer] !== "failed" || !retries.current[layer]?.()) return;
     setHealth((old) => ({ ...old, answered: { ...old.answered, [layer]: "pending" } }));
   }
-  return { aurora, cyclones, fires, floods, volcanoes, ...health, retry };
+  const cyclones = useMemo(() => storms.filter((storm) => !storm.recordedOnly), [storms]);
+  const recordedCyclone = storms.find((storm) => storm.recordedOnly);
+  return { aurora, cyclones, recordedCyclone, fires, floods, volcanoes, ...health, retry };
 }

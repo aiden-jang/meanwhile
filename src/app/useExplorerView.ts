@@ -13,6 +13,7 @@ import type { ExploreTarget } from "./visitor/observatorySearch";
 import { restorePanel } from "./panelReturn";
 import type { SkyCity } from "../geo/tonight";
 import { returnToScene, sceneEntry } from "./continuity/sceneEntry";
+import type { RecordedSubject } from "./field/recordedReports";
 import type { MapLayer } from "./layerVisibility";
 import type { WorldSubject, WorldVisit } from "./continuity/worldSubject";
 import type { CityWeatherLayers, CityWeatherVisit } from "./tonight/cityWeather";
@@ -28,6 +29,7 @@ type Visit = {
   city?: CityWeatherVisit;
   destination?: string | undefined;
   reportFromWorld?: boolean;
+  recordedReport?: RecordedSubject | undefined;
   findEntry?: number;
   backToFind?: () => void;
 };
@@ -66,8 +68,9 @@ export function useExplorerView(shared: Partial<Permalink>) {
     world,
     destination: visit.destination,
     reportFromWorld: visit.reportFromWorld === true,
-    openReport(fromWorld: boolean) {
-      setVisit({ panel: true, destination: "report", reportFromWorld: fromWorld });
+    recordedReport: visit.recordedReport,
+    openReport(destination: string, reportFromWorld: boolean, recordedReport?: RecordedSubject) {
+      setVisit({ panel: true, destination, reportFromWorld, recordedReport });
     },
     findEntry: visit.findEntry,
     backToFind: visit.backToFind,
@@ -174,7 +177,7 @@ export function explorerEntrances(
     }
     requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
-  function report(id: string, layer: MapLayer, fromWorld: boolean, storm: boolean) {
+  function report(id: string, layer: MapLayer, fromWorld: boolean, storm: boolean, past?: RecordedSubject) {
     const destination = storm ? "storm" : "report";
     if (explorer.destination !== destination) {
       if (fromWorld) document.getElementById("globe-view")?.focus({ preventScroll: true });
@@ -184,11 +187,8 @@ export function explorerEntrances(
       readings.clear();
       readings.closeRadarRewind();
       readings.selectHazard(id);
-      if (storm) explorer.open(true, "storm");
-      else {
-        readings.inspect(layer);
-        explorer.openReport(fromWorld);
-      }
+      if (!storm) readings.inspect(layer);
+      explorer.openReport(destination, fromWorld, past);
     };
     const focus = storm ? "live-storm-title" : "close-report-reading";
     observatory.browser.show("layers");

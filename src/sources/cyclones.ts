@@ -16,6 +16,7 @@ export interface Cyclone {
   id: string;
   episode?: string;
   ended?: true;
+  recordedOnly?: true;
   /** The agency that reported it, or null when the feed did not say. */
   source: string | null;
   name: string;
@@ -38,7 +39,10 @@ interface Feature {
 }
 
 /** The current storms out of the event list, without their tracks. */
-export function parseCycloneList(payload: unknown, recent = false): Omit<Cyclone, "track">[] {
+export function parseCycloneList(
+  payload: unknown,
+  recent: boolean | "recorded" = false,
+): Omit<Cyclone, "track">[] {
   const features = (payload as { features?: unknown })?.features;
   if (!Array.isArray(features)) return [];
   const out: Omit<Cyclone, "track">[] = [];
@@ -49,7 +53,10 @@ export function parseCycloneList(payload: unknown, recent = false): Omit<Cyclone
     const endedAt = parseUtc(p["todate"]);
     if (
       !active &&
-      (!recent || endedAt === null || endedAt > Date.now() || Date.now() - endedAt > 7 * 86_400_000)
+      (!recent ||
+        endedAt === null ||
+        endedAt > Date.now() ||
+        (recent !== "recorded" && Date.now() - endedAt > 7 * 86_400_000))
     )
       continue;
     const coords = raw.geometry?.coordinates;
@@ -135,6 +142,7 @@ export function category(kmh: number | null): string | null {
 export async function fetchCyclones(
   get: (url: string) => Promise<Response> = fetch,
   onAnswer?: (ok: boolean) => void,
+  includeRecorded = false,
 ): Promise<Cyclone[]> {
   try {
     const res = await get(LIST);
@@ -151,8 +159,18 @@ export async function fetchCyclones(
           .filter((storm) => storm.startedAt !== storm.endedAt)
           .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
           .slice(0, 2);
+    const latest =
+      includeRecorded && current.length === 0
+        ? parseCycloneList(payload, "recorded")
+            .filter(
+              (storm) =>
+                storm.startedAt !== null && storm.endedAt !== null && storm.startedAt < storm.endedAt,
+            )
+            .sort((a, b) => b.endedAt! - a.endedAt!)[0]
+        : undefined;
+    const available = latest ? [{ ...latest, recordedOnly: true as const }] : current;
     const storms = await Promise.all(
-      current.map(async (storm) => {
+      available.map(async (storm) => {
         const episode = storm.episode ?? "";
         try {
           const geo = await get(`${GEOMETRY}?eventtype=TC&eventid=${storm.id}&episodeid=${episode}`);

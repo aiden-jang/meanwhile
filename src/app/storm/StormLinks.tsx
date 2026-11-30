@@ -26,11 +26,19 @@ export function StormStoryLink({ trigger }: { trigger: KatrinaTrigger }) {
   );
 }
 
-export function QuietCycloneLinks({ at, map }: { at: number | undefined; map: boolean }) {
+export function QuietCycloneLinks({
+  at,
+  map,
+  showStatus,
+}: {
+  at: number | undefined;
+  map: boolean;
+  showStatus: boolean;
+}) {
   const navigation = useStoryNavigation();
   return (
     <div className="quiet-cyclone-links">
-      <p role="status">No active cyclones reported in this window.</p>
+      {showStatus && <p role="status">No active cyclones reported in this window.</p>}
       <button
         id="quiet-cyclones-radar"
         type="button"

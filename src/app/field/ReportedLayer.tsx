@@ -6,6 +6,8 @@ import type { FeedStatus } from "../feedStatus";
 import type { HazardGroup } from "../hazards";
 import { HazardList } from "../HazardList";
 import { mapLayerNames } from "../layerVisibility";
+import { RecordedReportAction } from "./RecordedReportAction";
+import type { RecordedSubject } from "./recordedReports";
 import { ReportSourceState } from "./ReportSourceState";
 import { QuietCycloneLinks } from "../storm/StormLinks";
 
@@ -25,6 +27,8 @@ export function ReportedLayer({
   reading,
   readCamera,
   children,
+  recorded,
+  onRecorded,
 }: {
   layer: ReportLayer;
   groups: HazardGroup[];
@@ -39,6 +43,8 @@ export function ReportedLayer({
   retryHazard: (layer: ReportLayer) => void;
   children: ReactNode;
   reading?: ReactNode;
+  recorded: RecordedSubject | null;
+  onRecorded: (report: RecordedSubject) => void;
   readCamera: () => CameraState;
 }) {
   const open = !!reading;
@@ -59,8 +65,9 @@ export function ReportedLayer({
       {open && sourceState}
       <section hidden={open} aria-label={mapLayerNames[layer] + " reports"} className="layer-reports">
         {children}
-        <p>This time window also applies to earthquake reports.</p>
+        {!recorded && <p>This time window also applies to earthquake reports.</p>}
         {!open && sourceState}
+        {recorded && <RecordedReportAction report={recorded} onOpen={onRecorded} />}
         {groups.length ? (
           <HazardList
             hazards={ranked}
@@ -72,7 +79,7 @@ export function ReportedLayer({
             inline
           />
         ) : quietCyclones ? (
-          <QuietCycloneLinks at={at} map={flat} />
+          <QuietCycloneLinks at={at} map={flat} showStatus={!recorded} />
         ) : null}
       </section>
     </>

@@ -10,6 +10,82 @@ async function openRecordedCutaway(page: Page) {
     .click();
 }
 
+test("quiet Layers open recorded reports and restore the live window and view", async ({ page }) => {
+  const now = new Date("2026-11-30T12:00:00Z");
+  await page.clock.setFixedTime(now);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { presentation: "explore", now: now.getTime() });
+  let cyclonesUnavailable = true;
+  await page.route(/gdacsapi\/api\/events\/geteventlist/, (route) => {
+    const eventtype = new URL(route.request().url()).searchParams.get("eventlist");
+    if (eventtype !== "VO" && eventtype !== "TC") return route.fallback();
+    const cyclone = eventtype === "TC";
+    if (cyclone && cyclonesUnavailable) return route.abort();
+    return route.fulfill({
+      json: {
+        type: "FeatureCollection",
+        features: [
+          {
+            type: "Feature",
+            geometry: { type: "Point", coordinates: cyclone ? [132, 14] : [123.685, 13.257] },
+            properties: {
+              eventtype,
+              eventid: cyclone ? 9001 : 9002,
+              episodeid: 23,
+              eventname: cyclone ? "Xavier" : "Mayon",
+              country: "Philippines",
+              fromdate: cyclone ? "2026-11-17T12:00:00Z" : "2026-10-30T18:05:00Z",
+              todate: cyclone ? "2026-11-23T00:00:00Z" : "2026-10-30T18:05:00Z",
+              iscurrent: "false",
+              alertlevel: "Green",
+              severitydata: { severity: 65 },
+            },
+          },
+        ],
+      },
+    });
+  });
+  await page.route("**/gdacsapi/api/events/getepisodedata?**", (route) => route.fulfill({ json: {} }));
+  await page.goto("/#v=explore&at=157,-14,12&w=168&p=map&layers=volcanoes,cyclones");
+  const canvas = await page.locator("#globe-view canvas[data-engine]").elementHandle();
+  const rail = page.locator("#chrome-rail");
+  const view = () => {
+    const hash = new URLSearchParams(new URL(page.url()).hash.slice(1));
+    return { at: hash.get("at"), projection: hash.get("p"), window: hash.get("w") };
+  };
+
+  for (const { layer, title, action, date } of [
+    { layer: "Volcanoes", title: "Mayon", action: /Latest recorded report/, date: "30 Oct 2026" },
+    { layer: "Tropical cyclones", title: "Xavier", action: /Latest recorded track/, date: "23 Nov 2026" },
+  ]) {
+    await openLayer(page, layer);
+    const recorded = rail.getByRole("button", { name: action });
+    if (layer === "Tropical cyclones") {
+      await expect(rail.getByText("GDACS didn’t respond.")).toBeVisible();
+      await expect(recorded).toHaveCount(0);
+      await expect(rail.getByText("No reports in this time window.")).toHaveCount(0);
+      cyclonesUnavailable = false;
+      await rail.getByRole("button", { name: "Check again" }).click();
+    }
+    await expect(recorded).toContainText(date);
+    await expect(rail.getByText("No reports in this time window.")).toBeVisible();
+    const before = view();
+    await recorded.click();
+    await expect(rail.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await expect.poll(() => view().at).not.toBe(before.at);
+    expect(view().window).toBe(before.window);
+    await page.locator("#view-projection").click();
+    await expect.poll(() => view().projection).toBe("globe");
+    await expect(rail.getByRole("heading", { name: title, exact: true })).toBeVisible();
+    await rail.getByRole("button", { name: /Back to reports/ }).click();
+    await expect(recorded).toBeFocused();
+    await expect.poll(view).toEqual(before);
+    expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
+      true,
+    );
+  }
+});
+
 for (const [id, title] of [
   ["aurora", "Aurora Overflight"],
   ["sun", "Sun Watch"],

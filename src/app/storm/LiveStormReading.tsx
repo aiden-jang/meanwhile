@@ -21,16 +21,24 @@ export function LiveStormReading({
   back,
   feeds,
   retryHazard,
-}: LiveStorm & { back: () => void; feeds: FeedStatus; retryHazard: (layer: "cyclones") => void }) {
+  recorded,
+}: LiveStorm & {
+  back: () => void;
+  feeds: FeedStatus;
+  retryHazard: (layer: "cyclones") => void;
+  recorded: boolean;
+}) {
   const label = point.at === null ? geographicCoordinates(point) : layerTime(point.at);
   const missing = loading || failed ? "—" : "Not reported";
   return (
     <section className="live-storm" aria-labelledby="live-storm-title">
       <button className="reading-back" type="button" onClick={back}>
-        Back to previous view
+        {recorded ? "Back to reports" : "Back to previous view"}
       </button>
 
-      <p className="live-storm-kicker">{storm.ended ? "Recently ended cyclone" : "Tropical cyclone"}</p>
+      <p className="live-storm-kicker">
+        {recorded ? "Recorded cyclone" : storm.ended ? "Recently ended cyclone" : "Tropical cyclone"}
+      </p>
       <h2 id="live-storm-title" tabIndex={-1}>
         {storm.name}
       </h2>

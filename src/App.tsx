@@ -24,7 +24,7 @@ import { explorerReadings } from "./app/explorerReadings";
 import { MapLayers } from "./app/MapLayers";
 import { observatoryBackdrop } from "./app/storyBackdrop";
 import { useMapLayers } from "./app/useMapLayers";
-import { hazardsInWindow, hasLegendMarks, visibleHazards } from "./app/layerVisibility";
+import { hasLegendMarks, visibleHazards } from "./app/layerVisibility";
 import { SourceFilter } from "./app/SourceFilter";
 import { observatoryCaption } from "./app/observatoryCaption";
 import { useSharedLocation } from "./app/useSharedLocation";
@@ -63,12 +63,13 @@ import { search, type Hit } from "./app/search";
 import { useRolling } from "./app/roll";
 import { useStoredFlag, useStoredName, useStoredNumber } from "./app/useStored";
 import { newestEpisode } from "./sources/volcanoes";
-import { summarise, FEED_CAP } from "./sources/wildfires";
+import { FEED_CAP } from "./sources/wildfires";
 import { countries } from "./sources/floods";
 import { marksFor } from "./app/marks";
 import { depthBands } from "./data/depth";
 import { findSubject, isReportLayer, MarkCard } from "./app/MarkCard";
-import { hazardCounts, hazardGroups, outsideWindowNote } from "./app/hazards";
+import { outsideWindowNote } from "./app/hazards";
+import { useHazardSummary, useHazardWindow } from "./app/useHazardSummary";
 import { sizesOf } from "./app/gutenberg";
 import { SizeChart } from "./app/Sizes";
 import { useNewsSound } from "./app/useNewsSound";
@@ -140,7 +141,8 @@ export function App(): JSX.Element {
   const [pendingRev, setPendingRev] = useState<number | null>(null);
   const [missingShared, setMissingShared] = useState<string | null>(shared.event ?? null);
   const [focusHour, setFocusHour] = useState<number | null>(null);
-  const { aurora, cyclones, fires, floods, volcanoes, answered, checked, retry } = useHazardLayers();
+  const { aurora, cyclones, recordedCyclone, fires, floods, volcanoes, answered, checked, retry } =
+    useHazardLayers();
   const clockAt = useCallback(() => feed.snapshot().archive?.to ?? Date.now(), []);
   const archived = snapshot.archive !== null;
   const initialArchiveMark = useRef(shared.day ? (shared.mark ?? null) : null);
@@ -190,38 +192,26 @@ export function App(): JSX.Element {
   // Hourly hazard feeds advance in timeline buckets rather than on every playback frame.
   const revealStep = filters.windowMs / BUCKETS;
   const revealAt = view.at === null ? null : Math.floor(view.at / revealStep) * revealStep;
-  const inWindow = useMemo(() => {
-    return {
-      ...hazardsInWindow(
-        {
-          cyclones: archived ? (archiveHazards?.cyclones ?? []) : cyclones,
-          volcanoes: archived ? (archiveHazards?.volcanoes ?? []) : volcanoes,
-          fires: archived ? (archiveHazards?.fires ?? []) : fires,
-          floods: archived ? (archiveHazards?.floods ?? []) : floods,
-        },
-        minuteClock,
-        filters.windowMs,
-        revealAt,
-        archived,
-      ),
-      aurora: archived ? null : aurora,
-    };
-  }, [
-    archived,
+  const liveHazards = { cyclones, volcanoes, fires, floods };
+  const inWindow = useHazardWindow(
+    liveHazards,
     archiveHazards,
-    cyclones,
-    volcanoes,
-    fires,
-    floods,
+    archived,
     aurora,
+    minuteClock,
     filters.windowMs,
     revealAt,
-    minuteClock,
-  ]);
+  );
   const [markId, setMarkId] = useState<string | null>(shared.day ? null : (shared.mark ?? null));
+  const report = explorerView.recordedReport;
+  const recorded = report && markId === `${report.kind}:${report.subject.id}` ? report : undefined;
   const followEnabled = !archived && !archiveBusy && !explorerView.nearby && !explorerView.city;
   const storm = useLiveStorm(
-    followEnabled ? cyclones.find(({ id }) => markId === `cyclone:${id}`) : undefined,
+    followEnabled
+      ? recorded?.kind === "cyclone"
+        ? recorded.subject
+        : cyclones.find(({ id }) => markId === `cyclone:${id}`)
+      : undefined,
     !observatory.observing && observatory.browser.pane === "layers",
   );
   const mapLayers = useMapLayers(
@@ -240,18 +230,14 @@ export function App(): JSX.Element {
     },
   );
   const onGlobe = useMemo(() => visibleHazards(inWindow, mapLayers.rendered), [inWindow, mapLayers.rendered]);
-  const hazardTally = useMemo(() => {
-    const held = archived
-      ? {
-          cyclones: archiveHazards?.cyclones ?? [],
-          volcanoes: archiveHazards?.volcanoes ?? [],
-          fires: archiveHazards?.fires ?? [],
-          floods: archiveHazards?.floods ?? [],
-        }
-      : { cyclones, volcanoes, fires, floods };
-    return hazardCounts(held, inWindow);
-  }, [archived, archiveHazards, cyclones, volcanoes, fires, floods, inWindow]);
-  const fireSummary = useMemo(() => summarise(onGlobe.fires), [onGlobe.fires]);
+  const { hazardTally, hazards, fireSummary } = useHazardSummary(
+    liveHazards,
+    inWindow,
+    onGlobe,
+    archiveHazards ?? undefined,
+    archived,
+    minuteClock,
+  );
   // Keyed on the revision, not the clock: the rail re-renders every second and these only move when an
   // earthquake arrives. Same reason everywhere else in this file that keys on `snapshot.revision`.
   const depth = useMemo(
@@ -352,7 +338,7 @@ export function App(): JSX.Element {
     ramp,
     sectionLine,
     archive: snapshot.archive,
-    markId,
+    markId: recorded ? null : markId,
     at: view.at,
     playing: view.playing,
     mapOn,
@@ -523,11 +509,7 @@ export function App(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [snapshot.revision, filters, segments, boundaryKmOf, clockAt],
   );
-  const hazards = useMemo(
-    () => hazardGroups(onGlobe, minuteClock, archived),
-    [onGlobe, archived, minuteClock],
-  );
-  const markSubject = !storm && !observatory.observing ? findSubject(markId, onGlobe) : null;
+  const markSubject = !storm && !observatory.observing ? (recorded ?? findSubject(markId, onGlobe)) : null;
   const closeStorm = useCallback(() => {
     if (explorerView.destination === "storm") history.back();
     else {
@@ -537,7 +519,7 @@ export function App(): JSX.Element {
   }, [explorerView.destination]);
   const nearbyOrigin = explorerView.nearby?.record,
     reportOpen = explorerView.destination === "report";
-  const { selectMark, selectWorldMark, selectQuake } = useWorldSelection({
+  const { selectMark, selectRecorded, selectWorldMark, selectQuake } = useWorldSelection({
     onGlobe,
     openReport: entrances.report,
     reportOpen,
@@ -1009,6 +991,7 @@ export function App(): JSX.Element {
   const reading = markSubject && (
     <MarkCard
       {...{ found: markSubject, now, archived, inline: inlineMark, fromWorld: explorerView.reportFromWorld }}
+      recorded={recorded?.kind === "volcano"}
       onClose={() => (reportOpen ? history.back() : closeReading("hazard"))}
     />
   );
@@ -1117,6 +1100,14 @@ export function App(): JSX.Element {
               <MapLayers
                 {...{ storm, feeds, markId, flat }}
                 reportReading={inlineMark && reading}
+                recorded={{
+                  volcanoes,
+                  cyclones,
+                  recordedCyclone,
+                  onOpen: selectRecorded,
+                  allowed: view.at === null && followEnabled,
+                }}
+                recordedStorm={recorded?.kind === "cyclone"}
                 onCloseStorm={closeStorm}
                 cityWeather={!!explorerView.city}
                 places={{

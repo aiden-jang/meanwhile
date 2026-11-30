@@ -4,7 +4,8 @@ import type { DepthRecord } from "../data/depthRecords";
 import type { visibleHazards } from "./layerVisibility";
 import type { createFeed } from "./feed";
 import type { useGlobeCamera } from "./useGlobeCamera";
-import { findSubject, reportLayerFor } from "./MarkCard";
+import type { RecordedSubject } from "./field/recordedReports";
+import { findSubject, reportLayerFor, type MarkSubject } from "./MarkCard";
 import { stormCamera } from "./storm/stormCamera";
 import { liftForPanel } from "./panelLift";
 import { tick } from "./touch";
@@ -35,6 +36,7 @@ export function useWorldSelection({
     layer: ReturnType<typeof reportLayerFor>,
     fromWorld: boolean,
     storm: boolean,
+    recorded?: RecordedSubject,
   ) => void;
   setMarkId: (id: string | null) => void;
   setSelected: (key: string | null) => void;
@@ -50,6 +52,21 @@ export function useWorldSelection({
   follow.current = followStorm;
   const report = useRef(openReport);
   report.current = openReport;
+  const openMark = useCallback(
+    (found: MarkSubject, fromWorld: boolean, recorded?: RecordedSubject) => {
+      const openStorm = found.kind === "cyclone" && follow.current;
+      const id = `${found.kind}:${found.subject.id}`;
+      report.current(id, reportLayerFor(found), fromWorld, openStorm, recorded);
+      reportAnalytics({ name: "event_opened" });
+      if (fromWorld) return;
+      const target =
+        openStorm && (recorded || camera.current.zoom < 11.9)
+          ? stormCamera(found.subject)
+          : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
+      flyTo.current(target.lon, target.lat, target.zoom, openStorm ? liftForPanel() : 0);
+    },
+    [camera, flyTo],
+  );
   const selectMark = useCallback(
     (id: string | null, fromWorld = false) => {
       if (id === null) {
@@ -57,19 +74,11 @@ export function useWorldSelection({
         return;
       }
       const found = findSubject(id, onGlobeRef.current);
-      if (!found) return;
-      const openStorm = found.kind === "cyclone" && follow.current;
-      report.current(id, reportLayerFor(found), fromWorld, openStorm);
-      reportAnalytics({ name: "event_opened" });
-      if (fromWorld) return;
-      const target =
-        openStorm && camera.current.zoom < 11.9
-          ? stormCamera(found.subject)
-          : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
-      flyTo.current(target.lon, target.lat, target.zoom, openStorm ? liftForPanel() : 0);
+      if (found) openMark(found, fromWorld);
     },
-    [camera, flyTo, setMarkId],
+    [openMark, setMarkId],
   );
+  const selectRecorded = (report: RecordedSubject) => openMark(report, false, report);
   const selectWorldMark = useCallback((id: string | null) => selectMark(id, true), [selectMark]);
   const selectQuake = useCallback(
     (key: string | null) => {
@@ -94,5 +103,5 @@ export function useWorldSelection({
     },
     [enterExplore, camera, flyTo, nearbyOrigin, feed, setMarkId, setSelected],
   );
-  return { selectMark, selectWorldMark, selectQuake };
+  return { selectMark, selectRecorded, selectWorldMark, selectQuake };
 }
