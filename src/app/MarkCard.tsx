@@ -54,8 +54,12 @@ export function findSubject(
 
 const reportLayers = { cyclone: "cyclones", fire: "fires", flood: "floods", volcano: "volcanoes" } as const;
 
+export function reportLayerFor(found: MarkSubject) {
+  return reportLayers[found.kind];
+}
+
 export function isReportLayer(found: MarkSubject | null, inspector: string | null) {
-  return !!found && inspector === reportLayers[found.kind];
+  return !!found && inspector === reportLayerFor(found);
 }
 
 interface Line {
@@ -154,6 +158,7 @@ export interface MarkCardProps {
   archived?: boolean;
   onClose: () => void;
   inline?: boolean;
+  fromWorld?: boolean;
 }
 
 function ReportAnchor({ lon, lat }: { lon: number; lat: number }) {
@@ -183,6 +188,7 @@ export function MarkCard({
   archived = false,
   onClose,
   inline = false,
+  fromWorld = false,
 }: MarkCardProps): JSX.Element {
   const { title, note, lines } = linesFor(found, now, archived);
   if (inline) {
@@ -207,8 +213,8 @@ export function MarkCard({
       <section className="report-reading" aria-label="Pinned event">
         <ReportAnchor {...subject} />
         <div className="report-reading-nav">
-          <button type="button" onClick={onClose}>
-            ‹ Back to reports
+          <button id="close-report-reading" type="button" onClick={onClose}>
+            {fromWorld ? "‹ Back to previous view" : "‹ Back to reports"}
           </button>
         </div>
         <h2>

@@ -27,6 +27,7 @@ type Visit = {
   world?: WorldVisit;
   city?: CityWeatherVisit;
   destination?: string | undefined;
+  reportFromWorld?: boolean;
   findEntry?: number;
   backToFind?: () => void;
 };
@@ -64,6 +65,10 @@ export function useExplorerView(shared: Partial<Permalink>) {
     city,
     world,
     destination: visit.destination,
+    reportFromWorld: visit.reportFromWorld === true,
+    openReport(fromWorld: boolean) {
+      setVisit({ panel: true, destination: "report", reportFromWorld: fromWorld });
+    },
     findEntry: visit.findEntry,
     backToFind: visit.backToFind,
     lastFree,
@@ -169,18 +174,29 @@ export function explorerEntrances(
     }
     requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
-  function storm(id: string) {
+  function report(id: string, layer: MapLayer, fromWorld: boolean, storm: boolean) {
+    const destination = storm ? "storm" : "report";
+    if (explorer.destination !== destination) {
+      if (fromWorld) document.getElementById("globe-view")?.focus({ preventScroll: true });
+      observatory.checkpoint.current();
+    }
     const prepare = () => {
       readings.clear();
+      readings.closeRadarRewind();
       readings.selectHazard(id);
-      explorer.open(true, "storm");
+      if (storm) explorer.open(true, "storm");
+      else {
+        readings.inspect(layer);
+        explorer.openReport(fromWorld);
+      }
     };
-    if (explorer.destination !== "storm") observatory.checkpoint.current();
+    const focus = storm ? "live-storm-title" : "close-report-reading";
+    observatory.browser.show("layers");
     if (observatory.observing) {
-      observatory.navigation.requestExploreFocus("live-storm-title");
-      observatory.browser.show("layers");
+      observatory.navigation.requestExploreFocus(focus);
       present(true, prepare);
     } else prepare();
+    if (!storm) requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
   function find(target: ExploreTarget) {
     const place = target.kind === "place";
@@ -359,7 +375,7 @@ export function explorerEntrances(
     resume,
     hasPreviousView: () => explorer.lastFree.current !== undefined,
     find,
-    storm,
+    report,
     nearby,
     back,
     allLayers,

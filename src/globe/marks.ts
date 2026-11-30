@@ -37,6 +37,7 @@ export interface Mark {
    * because the globe knows about polylines and deliberately nothing about cyclones. */
   label?: string;
   caption?: string;
+  choice?: { title: string; detail: string };
   observationTime?: string;
 }
 

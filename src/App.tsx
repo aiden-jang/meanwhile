@@ -535,14 +535,16 @@ export function App(): JSX.Element {
       document.getElementById("globe-view")?.focus({ preventScroll: true });
     }
   }, [explorerView.destination]);
-  const nearbyOrigin = explorerView.nearby?.record;
-  const { selectMark, selectQuake } = useWorldSelection({
+  const nearbyOrigin = explorerView.nearby?.record,
+    reportOpen = explorerView.destination === "report";
+  const { selectMark, selectWorldMark, selectQuake } = useWorldSelection({
     onGlobe,
-    inspector: mapLayers.inspector,
+    openReport: entrances.report,
+    reportOpen,
     observing: observatory.observing,
     enterExplore,
     ...{ camera, flyTo, nearbyOrigin, setMarkId, setSelected, feed },
-    followStorm: followEnabled ? entrances.storm : undefined,
+    followStorm: followEnabled,
   });
   const marks = useMemo(
     () =>
@@ -580,7 +582,7 @@ export function App(): JSX.Element {
       setMarkId(null);
       setSelected(null);
     },
-    closeStorm: storm ? closeStorm : undefined,
+    closeReport: storm ? closeStorm : reportOpen ? () => history.back() : undefined,
   });
 
   const toggleSource = (id: SourceId): void => {
@@ -1006,10 +1008,8 @@ export function App(): JSX.Element {
     railShown && browser.pane === "layers" && isReportLayer(markSubject, mapLayers.inspector);
   const reading = markSubject && (
     <MarkCard
-      found={markSubject}
-      {...{ now, archived }}
-      inline={inlineMark}
-      onClose={() => closeReading("hazard")}
+      {...{ found: markSubject, now, archived, inline: inlineMark, fromWorld: explorerView.reportFromWorld }}
+      onClose={() => (reportOpen ? history.back() : closeReading("hazard"))}
     />
   );
   const localSky = tonight.active && !tonight.orbit && !observations.map && !tonight.view?.moonfall;
@@ -1324,7 +1324,7 @@ export function App(): JSX.Element {
                 onReady={onReady}
                 onCapture={onCapture}
                 {...(clip.recording ? { onFrame: clip.onFrame } : {})}
-                onSelectMark={selectMark}
+                onSelectMark={selectWorldMark}
                 placePin={hidePlacePin ? null : (placePin ?? null)}
                 onPlace={
                   !observatory.observing &&

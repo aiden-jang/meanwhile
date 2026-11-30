@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import { distanceKm } from "../../geo/sphere";
 import type { CameraState } from "../../globe/controls";
 import { useReadingArea } from "./useReadingArea";
@@ -41,15 +41,7 @@ export function ReportedLayer({
   reading?: ReactNode;
   readCamera: () => CameraState;
 }) {
-  const reportScroll = useRef<number | null>(null);
   const open = !!reading;
-  useLayoutEffect(() => {
-    const panel = document.getElementById("chrome-rail");
-    if (!panel || reportScroll.current === null) return;
-    panel.scrollTop = open ? 0 : reportScroll.current;
-    if (open) panel.querySelector<HTMLElement>(".report-reading-nav button")?.focus({ preventScroll: true });
-    else reportScroll.current = null;
-  }, [open]);
   const { area, hold } = useReadingArea(readCamera, !!markId);
   const ranked = groups.map((group) => ({
     ...group,
@@ -74,7 +66,6 @@ export function ReportedLayer({
             hazards={ranked}
             markId={markId}
             onHazard={(id) => {
-              reportScroll.current = document.getElementById("chrome-rail")?.scrollTop ?? null;
               hold();
               onHazard(id);
             }}

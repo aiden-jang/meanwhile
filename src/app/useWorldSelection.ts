@@ -4,7 +4,7 @@ import type { DepthRecord } from "../data/depthRecords";
 import type { visibleHazards } from "./layerVisibility";
 import type { createFeed } from "./feed";
 import type { useGlobeCamera } from "./useGlobeCamera";
-import { findSubject, isReportLayer } from "./MarkCard";
+import { findSubject, reportLayerFor } from "./MarkCard";
 import { stormCamera } from "./storm/stormCamera";
 import { liftForPanel } from "./panelLift";
 import { tick } from "./touch";
@@ -12,63 +12,68 @@ import { revealReadingInWorld } from "../globe/annotationInput";
 
 export function useWorldSelection({
   onGlobe,
-  inspector,
+  reportOpen,
   observing,
   enterExplore,
   camera,
   flyTo,
   nearbyOrigin,
   followStorm,
+  openReport,
   setMarkId,
   setSelected,
   feed,
 }: Pick<ReturnType<typeof useGlobeCamera>, "camera" | "flyTo"> & {
   onGlobe: ReturnType<typeof visibleHazards>;
-  inspector: string | null;
+  reportOpen: boolean;
   observing: boolean;
   enterExplore: () => void;
   nearbyOrigin: DepthRecord | undefined;
-  followStorm: ((id: string) => void) | undefined;
+  followStorm: boolean;
+  openReport: (
+    id: string,
+    layer: ReturnType<typeof reportLayerFor>,
+    fromWorld: boolean,
+    storm: boolean,
+  ) => void;
   setMarkId: (id: string | null) => void;
   setSelected: (key: string | null) => void;
   feed: ReturnType<typeof createFeed>;
 }) {
-  const inspectorRef = useRef(inspector);
-  inspectorRef.current = inspector;
+  const reportOpenRef = useRef(reportOpen);
+  reportOpenRef.current = reportOpen;
   const onGlobeRef = useRef(onGlobe);
   onGlobeRef.current = onGlobe;
   const observingRef = useRef(observing);
   observingRef.current = observing;
   const follow = useRef(followStorm);
   follow.current = followStorm;
+  const report = useRef(openReport);
+  report.current = openReport;
   const selectMark = useCallback(
-    (id: string | null) => {
-      const found = findSubject(id, onGlobeRef.current);
-      const openStorm = found?.kind === "cyclone" ? follow.current : undefined;
-      if (openStorm && id) openStorm(id);
-      else setMarkId(id);
-      // A quake hit clears the mark without clearing the quake.
-      if (id === null) return;
-      if (!openStorm && observingRef.current) enterExplore();
-      setSelected(null);
-      if (found) {
-        reportAnalytics({ name: "event_opened" });
-        const target =
-          found.kind === "cyclone" && openStorm && camera.current.zoom < 11.9
-            ? stormCamera(found.subject)
-            : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
-        flyTo.current(
-          target.lon,
-          target.lat,
-          target.zoom,
-          isReportLayer(found, inspectorRef.current) ? 0 : liftForPanel(),
-        );
+    (id: string | null, fromWorld = false) => {
+      if (id === null) {
+        if (!reportOpenRef.current) setMarkId(null);
+        return;
       }
+      const found = findSubject(id, onGlobeRef.current);
+      if (!found) return;
+      const openStorm = found.kind === "cyclone" && follow.current;
+      report.current(id, reportLayerFor(found), fromWorld, openStorm);
+      reportAnalytics({ name: "event_opened" });
+      if (fromWorld) return;
+      const target =
+        openStorm && camera.current.zoom < 11.9
+          ? stormCamera(found.subject)
+          : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
+      flyTo.current(target.lon, target.lat, target.zoom, openStorm ? liftForPanel() : 0);
     },
-    [enterExplore, camera, flyTo, setMarkId, setSelected],
+    [camera, flyTo, setMarkId],
   );
+  const selectWorldMark = useCallback((id: string | null) => selectMark(id, true), [selectMark]);
   const selectQuake = useCallback(
     (key: string | null) => {
+      if (key === null && reportOpenRef.current) return;
       if (key !== null) tick();
       setMarkId(null);
       setSelected(key);
@@ -89,5 +94,5 @@ export function useWorldSelection({
     },
     [enterExplore, camera, flyTo, nearbyOrigin, feed, setMarkId, setSelected],
   );
-  return { selectMark, selectQuake };
+  return { selectMark, selectWorldMark, selectQuake };
 }

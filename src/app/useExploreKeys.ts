@@ -13,7 +13,7 @@ interface Controls {
   sectionOpen: boolean;
   closeSection: () => void;
   clearPins: () => void;
-  closeStorm: (() => void) | undefined;
+  closeReport: (() => void) | undefined;
 }
 
 export function useExploreKeys(controls: Controls) {
@@ -38,13 +38,13 @@ export function useExploreKeys(controls: Controls) {
         windowMs,
         stepDay,
         clearPins,
-        closeStorm,
+        closeReport,
       } = latest.current;
       if (e.key === "Escape" && !document.querySelector(":popover-open")) {
         // One rung at a time, innermost first: closing the pin and the section together undoes two decisions
         // with one press.
         if (e.defaultPrevented || e.cancelBubble) return;
-        if (closeStorm) closeStorm();
+        if (closeReport) closeReport();
         else if (hasQuery) clearQuery();
         else if (sectionOpen) closeSection();
         else if (scrubAt !== null) setScrub(LIVE);

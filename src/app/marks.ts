@@ -1,4 +1,5 @@
 import { antipodeCross, antipodeOf, FRONT_ARCS, smallCircle } from "../geo/antipode";
+import { latLon } from "./format";
 import { layerTime } from "./layerTime";
 import { motionArrow, type MotionSample } from "../geo/plateMotion";
 import type { Mark } from "../globe/marks";
@@ -73,6 +74,11 @@ export function marksFor({
       anchor: at(storm),
       id: `cyclone:${storm.id}`,
       caption: storm.name,
+      choice: {
+        title: storm.name,
+        detail:
+          storm.endedAt === null ? latLon(storm.lon, storm.lat) : `Last report · ${layerTime(storm.endedAt)}`,
+      },
       observationTime:
         storm.startedAt === null ? "Start time unavailable" : `Started ${layerTime(storm.startedAt)}`,
       label: by(
@@ -86,6 +92,10 @@ export function marksFor({
       points: volcano(v.lon, v.lat),
       anchor: at(v),
       id: `volcano:${v.id}`,
+      choice: {
+        title: v.name,
+        detail: v.endedAt === null ? v.country : `Recorded episode · ${layerTime(v.endedAt)}`,
+      },
       observationTime:
         v.endedAt === null ? "Episode end time unavailable" : `Episode ended ${layerTime(v.endedAt)}`,
       label: by(v.country ? `${v.name} · ${v.country}` : v.name, v.source),
@@ -96,6 +106,13 @@ export function marksFor({
       points: flame(f.lon, f.lat),
       anchor: at(f),
       id: `fire:${f.id}`,
+      choice: {
+        title:
+          f.hectares === null
+            ? "Wildfire"
+            : `Wildfire · ${Math.round(f.hectares / 100).toLocaleString("en")} km²`,
+        detail: f.endedAt === null ? latLon(f.lon, f.lat) : `Last detection · ${layerTime(f.endedAt)}`,
+      },
       observationTime: f.startedAt === null ? "Start time unavailable" : `Started ${layerTime(f.startedAt)}`,
       // Area in km2 to match the legend's unit, from hectares, and omitted rather than guessed at zero.
       label: by(
@@ -108,6 +125,11 @@ export function marksFor({
   }
   // Three strokes each, all sharing one anchor and one id, so a flood is one mark and not three.
   for (const f of floods) {
+    const reportAt = f.endedAt ?? f.startedAt;
+    const choice = {
+      title: f.country ? `Flood · ${f.country}` : "Flood",
+      detail: reportAt === null ? latLon(f.lon, f.lat) : `Reported · ${layerTime(reportAt)}`,
+    };
     for (const row of waves(f.lon, f.lat)) {
       // No measure: every flood in this feed is filed as magnitude zero, so the label says where and nothing
       // about how bad, exactly as the legend refuses to.
@@ -115,6 +137,7 @@ export function marksFor({
         points: row,
         anchor: at(f),
         id: `flood:${f.id}`,
+        choice,
         observationTime:
           f.startedAt === null ? "Start time unavailable" : `Started ${layerTime(f.startedAt)}`,
         label: by(f.country || "Flood", f.source),

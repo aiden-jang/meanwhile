@@ -256,14 +256,16 @@ test("an unavailable hazard feed can be retried without leaving the current regi
 test("a pinned flood report stays in Layers at full zoom in both projections", async ({ page }) => {
   await installFeeds(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/#v=explore&at=100.5,13.7,12&p=globe&layers=floods");
+  await page.goto("/#v=explore&at=100.4,13.6,12&p=globe&layers=floods");
   await openLayer(page, "Floods");
   const row = page.locator('#chrome-rail [data-hazard-row="flood:9004"]');
+  const hash = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+  const departure = hash().get("at");
   await row.click();
   const reading = page.locator("#chrome-rail .report-reading");
   await expect(reading).toContainText("Fixtureland");
   const text = await reading.innerText();
-  const hash = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+  await expect.poll(() => hash().get("at")).not.toBe(departure);
   const pose = hash().get("at");
   expect(Number(pose?.split(",")[2])).toBe(12);
   for (const projection of ["map", "globe"]) {
@@ -274,7 +276,8 @@ test("a pinned flood report stays in Layers at full zoom in both projections", a
     await expect(page.locator(".reported-location")).toBeVisible();
   }
   await reading.getByRole("button", { name: /Back to reports/ }).click();
-  await expect(row).toBeVisible();
+  await expect(row).toBeFocused();
+  await expect.poll(() => hash().get("at")).toBe(departure);
 });
 
 test("GDACS reports survive an outage and reload with their original fetch time", async ({ page }) => {
@@ -313,7 +316,7 @@ test("GDACS reports survive an outage and reload with their original fetch time"
     await section.locator(`[data-hazard-row="${id}"]`).click();
     const reading = page.locator("#chrome-rail .report-reading");
     await expect(reading).toBeVisible();
-    const text = await reading.innerText();
+    const position = await reading.locator("dd").first().innerText();
     const cachedAt = await page.locator(".report-source-state:visible time").getAttribute("datetime");
     expect(cachedAt).toBeTruthy();
     const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
@@ -326,10 +329,76 @@ test("GDACS reports survive an outage and reload with their original fetch time"
     await retry.click();
     await expect(retry).toBeHidden();
     await expect(page.locator(".report-source-state:visible")).toHaveCount(0);
-    expect(await reading.innerText()).toBe(text);
+    await expect(reading.getByRole("heading")).toHaveText("Fixtureland flood");
+    await expect(reading.locator("dd").first()).toHaveText(position);
     expect(pose()).toBe(start);
     unavailable = true;
     await reading.getByRole("button", { name: /Back to reports/ }).click();
     await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   }
+});
+
+test("the world picker opens a reported fire in Layers and Back restores the world @dev", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1360, height: 820 });
+  await installFeeds(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const coords = [
+    [125.2833, -15.4412],
+    [125.4068, -15.468],
+  ] as const;
+  await page.route(/geteventlist.*eventlist=WF/, (route) =>
+    route.fulfill({
+      json: {
+        type: "FeatureCollection",
+        features: coords.map((coordinates, index) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates },
+          properties: {
+            eventid: index + 1,
+            country: "Australia",
+            severitydata: { severity: index === 0 ? 7132 : 7716 },
+            iscurrent: "true",
+            todate: new Date().toISOString(),
+          },
+        })),
+      },
+    }),
+  );
+  await page.goto("/#v=explore&at=125.345,-15.455,12&w=168&p=globe&layers=fires");
+  const rail = page.locator("#chrome-rail");
+  await expect(page.getByRole("button", { name: /^Feed status,/ })).toHaveAccessibleName(
+    /All feeds available/,
+  );
+  await page.getByRole("button", { name: "Hide Layers" }).click();
+  await expect(rail).toBeHidden();
+  await page.waitForFunction(() => {
+    const world = window as unknown as { __marks?: () => { id: string }[] };
+    return world.__marks?.().filter(({ id }) => id.startsWith("fire:")).length === 2;
+  });
+  const scene = await page.evaluate((points) => {
+    const world = window as unknown as {
+      __globe: { project: (lon: number, lat: number) => { x: number; y: number } };
+    };
+    const [a, b] = points.map(([lon, lat]) => world.__globe.project(lon, lat));
+    return { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 };
+  }, coords);
+  const hash = () => new URLSearchParams(new URL(page.url()).hash.slice(1));
+  const departure = hash().get("at");
+  await page.mouse.click(scene.x, scene.y);
+  const picker = page.getByRole("group", { name: "Nearby observations" });
+  await expect(picker.getByRole("button", { name: /Wildfire · 71 km²/ })).toBeVisible();
+  await picker.getByRole("button", { name: /Wildfire · 77 km²/ }).click();
+  const reading = rail.getByRole("region", { name: "Pinned event" });
+  await expect(reading).toContainText("7,716 ha");
+  await expect(page.locator(".reported-location")).toBeVisible();
+  expect(hash().get("at")).toBe(departure);
+  await page.locator("#view-projection").click();
+  await expect.poll(() => hash().get("p")).toBe("map");
+  await expect(reading).toContainText("7,716 ha");
+  await reading.getByRole("button", { name: /Back to previous view/ }).click();
+  await expect(rail).toBeHidden();
+  await expect.poll(() => hash().get("p")).toBe("globe");
+  expect(hash().get("at")).toBe(departure);
 });

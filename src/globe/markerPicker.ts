@@ -72,6 +72,17 @@ export function createMarkerPicker(
     },
     show(event: PointerEvent, choices: readonly MarkerChoice[]) {
       if (!panel.isConnected || typeof panel.showPopover !== "function") return false;
+      const family = choices[0]?.target.id.split(":")[0];
+      const titles = {
+        cyclone: "Choose a cyclone",
+        fire: "Choose a wildfire",
+        flood: "Choose a flood",
+        volcano: "Choose a volcano",
+      };
+      const sameFamily = choices.every(
+        ({ target }) => target.kind === "mark" && target.id.startsWith(family + ":"),
+      );
+      title.textContent = (sameFamily && titles[family as keyof typeof titles]) || "Nearby observations";
       const options = choices.map(({ target, place, time }) => {
         const button = document.createElement("button");
         button.type = "button";
@@ -95,7 +106,11 @@ export function createMarkerPicker(
       canvas.setAttribute("data-marker-picker", "");
       const { width, height } = panel.getBoundingClientRect();
       const left = Math.max(GAP, Math.min(window.innerWidth - width - GAP, event.clientX + GAP));
-      const top = Math.max(GAP, Math.min(window.innerHeight - height - GAP, event.clientY + GAP));
+      const bounds = canvas.getBoundingClientRect();
+      const below = event.clientY + GAP;
+      const above = event.clientY - height - GAP;
+      const fitsAbove = event.pointerType === "touch" && above > bounds.top + 55;
+      const top = Math.max(GAP, Math.min(window.innerHeight - height - GAP, fitsAbove ? above : below));
       panel.style.left = `${left}px`;
       panel.style.top = `${top}px`;
       // Safari focuses the tapped canvas after pointerup. Let touch keep that focus until the next tap.

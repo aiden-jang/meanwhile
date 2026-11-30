@@ -1,5 +1,5 @@
 import { openHawaiiPin } from "./hawaiiDiscovery";
-import { magnitude } from "../app/format";
+import { latLon, magnitude } from "../app/format";
 import { layerTime } from "../app/layerTime";
 import { HIT_SLOP_PX, type MarkerHit } from "./quakePicking";
 import { createMarkerPicker, type MarkerChoice } from "./markerPicker";
@@ -73,6 +73,7 @@ export function attachMarkerInspection(
         : null;
     }
     const mark = read().marks.find((candidate) => candidate.id === target.id && candidate.anchor);
+    if (mark?.choice) return { target, place: mark.choice.title, time: mark.choice.detail };
     const place = mark?.caption ?? mark?.label;
     if (!place) return null;
     return { target, place, time: mark?.observationTime ?? "" };
@@ -97,7 +98,19 @@ export function attachMarkerInspection(
     }
     if (choices.length < 2) return false;
     display(null);
-    return picker.show(e, choices);
+    return picker.show(
+      e,
+      choices.map((choice) => {
+        const sameLabel = choices.some(
+          (other) => other !== choice && other.place === choice.place && other.time === choice.time,
+        );
+        if (!sameLabel || choice.target.kind !== "mark") return choice;
+        const anchor = read().marks.find(({ id }) => id === choice.target.id)?.anchor;
+        return anchor
+          ? { ...choice, time: [choice.time, latLon(anchor.lon, anchor.lat)].filter(Boolean).join(" · ") }
+          : choice;
+      }),
+    );
   };
   const move = (e: PointerEvent) => {
     const dragging = tap.move(e);
