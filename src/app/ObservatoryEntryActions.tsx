@@ -20,7 +20,7 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
         disabled={!ready}
         onClick={(event) => pacific.open(event.currentTarget)}
       >
-        <img className="story-thumbnail" src={waterline} alt="" width="58" height="46" />
+        <img className="story-thumbnail" src={waterline} alt="" width="86" height="54" />
         <span className="landing-story-text">
           <strong id="landing-story-title">Through the Pacific</strong>
           <small id="landing-story-summary" role="status">

@@ -17,7 +17,7 @@
 }
 .landing-story {
   display: grid;
-  grid-template-columns: 58px minmax(0, 1fr);
+  grid-template-columns: 86px minmax(0, 1fr);
   align-items: center;
   column-gap: 12px;
   flex: 1;
@@ -31,8 +31,8 @@
   cursor: default;
 }
 .landing-story .story-thumbnail {
-  width: 58px;
-  height: 46px;
+  width: 100%;
+  height: 54px;
   border-radius: 4px;
   object-fit: cover;
   object-position: 49% 52%;
@@ -43,12 +43,11 @@
   gap: 3px;
 }
 .landing-story-text strong {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  line-height: 1.15;
-  font-weight: 610;
+  font-family: "Alumni Sans", var(--font-sans);
+  font-size: 28px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 .landing-story-text small {
   color: var(--color-dim);
@@ -82,15 +81,14 @@
     margin-block-start: -5px;
   }
   .landing-story {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: 8px;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px;
   }
   .landing-story .story-thumbnail {
-    width: 44px;
-    height: 38px;
+    height: 42px;
   }
   .landing-story-text strong {
-    font-size: 14px;
+    font-size: 23px;
   }
   .landing-story-text small {
     font-size: 11px;
@@ -124,6 +122,12 @@
   .landing-story {
     min-height: 44px;
   }
+  .landing-story .story-thumbnail {
+    height: 38px;
+  }
+  .landing-story-text strong {
+    font-size: 22px;
+  }
 }
 @media (max-width: 360px) {
   .landing-stories {
@@ -131,6 +135,7 @@
     padding-top: 6px;
   }
   .landing-story {
+    grid-template-columns: 56px minmax(0, 1fr);
     gap: 7px;
     padding-inline-end: 2px;
   }

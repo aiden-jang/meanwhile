@@ -35,6 +35,19 @@
   padding: 0;
   pointer-events: none;
 }
+@media (min-width: 900px) and (forced-colors: none) {
+  .frame[data-landing] .observatory-sidebar::before {
+    position: absolute;
+    inset: 0 54% 0 0;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-void) 58%, transparent),
+      color-mix(in srgb, var(--color-void) 46%, transparent) 56%,
+      transparent
+    );
+    content: "";
+  }
+}
 .frame[data-landing] .observatory-intro {
   position: absolute;
   inset: 0;
@@ -42,7 +55,7 @@
   grid-template-columns: minmax(0, 42%) minmax(0, 1fr);
   grid-template-rows: auto auto;
   align-content: center;
-  gap: 26px 32px;
+  gap: 22px 32px;
   padding: 90px 34px 64px;
   overflow: clip;
   max-height: none;
@@ -391,7 +404,7 @@
     height: var(--landing-height);
   }
   .frame[data-landing] .observatory-intro {
-    padding-block: 64px 46px;
+    padding-block: 64px 62px;
     align-content: center;
   }
   .frame[data-landing] .observatory-story h2 br {
