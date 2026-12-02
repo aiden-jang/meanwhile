@@ -77,6 +77,7 @@ export function openStoryCatalogue(
 export function storyReturnLabel(source: BrowseOrigin | null, active: string | null, trigger: string | null) {
   if (trigger === passageRecord) return "Back to Honolulu";
   if (source?.trigger === "open-layer-wind-story") return "Back to Surface wind";
+  if (source?.trigger === "open-layer-lightning-story") return "Back to Lightning";
   if (source) return source.label;
   return active && !trigger?.startsWith("event-story-") && !trigger?.startsWith("archive-story-")
     ? "Back to stories"

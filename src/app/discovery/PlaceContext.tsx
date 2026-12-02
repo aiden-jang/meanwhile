@@ -1,3 +1,4 @@
+import { CitySkyLink } from "./CitySkyLink";
 import { StationCastLink } from "./StationCastLink";
 import { alohaStation } from "../pacific/pacificMoment";
 import { useMemo, useState } from "react";
@@ -11,7 +12,6 @@ import { distanceKm } from "../../geo/sphere";
 import { layerTime } from "../layerTime";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import { DeviceLocation } from "../location/DeviceLocation";
-import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import type { ExplorePoint } from "./usePlaceInspection";
 
@@ -118,7 +118,6 @@ export function PlaceInspection({
   hasContext?: boolean;
 }) {
   const coordinates = geographicCoordinates(point);
-  const navigation = useStoryNavigation();
   const city = skyCities.find(({ lon, lat }) => distanceKm(point.lon, point.lat, lon, lat) <= 35);
   return (
     <section className="place-context place-inspection" aria-labelledby="place-title">
@@ -140,6 +139,7 @@ export function PlaceInspection({
       {point.name === alohaStation.name &&
         point.lat === alohaStation.lat &&
         point.lon === alohaStation.lon && <StationCastLink />}
+      {city && <CitySkyLink city={city} now={props.now} />}
       <NearbyReports
         {...props}
         point={point}
@@ -147,17 +147,6 @@ export function PlaceInspection({
         selectHazard={selectHazard}
         compact={hasContext}
       />
-      {city && navigation && (
-        <button
-          type="button"
-          id="place-open-sky"
-          className="place-sky-link"
-          onClick={() => navigation.openSkyAt(city.name, "place-open-sky")}
-          disabled={!!navigation.unavailable("sky")}
-        >
-          View the sky in {city.name}
-        </button>
-      )}
       {onRewind && (
         <button type="button" id="rewind-place-radar" className="place-sky-link" onClick={onRewind}>
           Rewind radar

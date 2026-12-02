@@ -35,7 +35,7 @@ export function StoryPreviewButton({
   const navigation = useStoryNavigation();
   const place = storyPlace(id);
   if (!place || !preview) return null;
-  const active = preview.active === place;
+  const active = preview.active?.lon === place.lon && preview.active?.lat === place.lat;
   const projection = navigation?.previewMap ? "map" : "globe";
   const label = active ? `On ${projection}` : locateLabel ? `Locate on ${projection}` : "Preview";
   return (
@@ -73,6 +73,8 @@ export function StoryPreview({
   latest.current = navigation;
   const [pinned, setPinned] = useState(false);
   const trigger = useRef<HTMLElement | null>(null);
+  const restoredTrigger = useRef("");
+  const restoredStory = useRef("");
   const openAction = useRef<HTMLButtonElement>(null);
   const handoffFocus = useRef(false);
   const restoringFocus = useRef(false);
@@ -87,6 +89,19 @@ export function StoryPreview({
   const [place, setPlace] = useState<StoryPlace | null>(null);
   const browsing = navigation?.browsingStories;
   useLayoutEffect(() => {
+    const restored = browsing ? latest.current?.claimPin(scope) : null;
+    if (restored) {
+      const rail = document.getElementById("chrome-rail");
+      if (rail) scroll.current = { rail, top: restored.listScroll };
+      restoredStory.current = restored.story;
+      restoredTrigger.current = restored.trigger;
+      trigger.current = document.getElementById(restored.trigger);
+      handoffFocus.current = true;
+      setPlace(restored.place);
+      setPinned(true);
+      return;
+    }
+    restoredStory.current = "";
     setPinned(false);
     setPlace(null);
     latest.current?.preview(undefined, !!browsing);
@@ -94,7 +109,7 @@ export function StoryPreview({
   useLayoutEffect(() => refreshAnnotations(), [place]);
   const scroll = useRef<{ rail: HTMLElement; top: number }>();
   useLayoutEffect(() => {
-    if (pinned) return;
+    if (pinned || (restoredStory.current && handoffFocus.current)) return;
     const held = scroll.current;
     scroll.current = undefined;
     if (held && browsing) held.rail.scrollTop = held.top;
@@ -105,11 +120,14 @@ export function StoryPreview({
     openAction.current?.focus({ preventScroll: true });
   }, [pinned]);
   const dismiss = (restoreFocus = false) => {
+    restoredStory.current = "";
     setPinned(false);
     setPlace(null);
     navigation?.preview();
-    if (restoreFocus && trigger.current?.isConnected) {
-      const button = trigger.current;
+    const button = trigger.current?.isConnected
+      ? trigger.current
+      : document.getElementById(restoredTrigger.current);
+    if (restoreFocus && button) {
       requestAnimationFrame(() => {
         restoringFocus.current = true;
         button.focus({ preventScroll: true });
@@ -122,6 +140,7 @@ export function StoryPreview({
     if (rail && !pinned) scroll.current = { rail, top: rail.scrollTop };
     if (button) {
       trigger.current = button;
+      restoredTrigger.current = button.id;
       if (button.hasAttribute("data-story-locator")) handoffFocus.current = true;
       else button.focus({ preventScroll: true });
     } else handoffFocus.current = true;
@@ -138,7 +157,8 @@ export function StoryPreview({
     trigger.current = previewed && button instanceof HTMLElement ? button : null;
     setPlace(previewed ?? null);
   };
-  const story = storyPlaceId(trigger.current?.dataset["storyPreview"] ?? trigger.current?.id ?? "");
+  const opener = trigger.current ?? document.getElementById(restoredTrigger.current);
+  const story = storyPlaceId(opener?.dataset["storyPreview"] ?? opener?.id ?? restoredStory.current);
   const stage = document.querySelector(".zones");
   return (
     <Preview.Provider
@@ -276,9 +296,18 @@ export function StoryPreview({
                 {pinned && story ? (
                   <button
                     ref={openAction}
+                    id="catalogue-pin-open"
                     type="button"
                     disabled={!!navigation?.unavailable(story)}
-                    onClick={() => navigation?.open(story, trigger.current?.id)}
+                    onClick={(event) => {
+                      event.currentTarget.focus({ preventScroll: true });
+                      navigation?.openPinned(
+                        story,
+                        scope,
+                        opener?.id ?? restoredTrigger.current,
+                        scroll.current?.top ?? 0,
+                      );
+                    }}
                   >
                     Open story
                   </button>

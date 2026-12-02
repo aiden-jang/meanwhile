@@ -1,3 +1,4 @@
+import { LightningLocation } from "./LightningLocation";
 import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
 import { SharedStory } from "./SharedStory";
@@ -102,8 +103,11 @@ export function ObservationDeck({
           </div>
         )}
         <StoryDeparture />
-        {deck.view?.layerWindLocation && (
-          <WindLocation point={deck.view.layerWindLocation} frame={deck.view.frame} />
+        {id === "lightning" && deck.view?.layerLocation && (
+          <LightningLocation point={deck.view.layerLocation} frame={deck.view.frame} />
+        )}
+        {id === "wind" && deck.view?.layerLocation && (
+          <WindLocation point={deck.view.layerLocation} frame={deck.view.frame} />
         )}
         {wave && <CoastWorldReading frame={deck.view?.frame} />}
         <div className="stage-corners" aria-hidden="true">
@@ -183,7 +187,9 @@ export function ObservationDeck({
             <p className="observation-note observation-introduction">
               {id === "wind" && deck.trigger === "open-layer-wind-story"
                 ? "Follow the surface wind here through the forecast."
-                : meta.description}
+                : id === "lightning" && deck.trigger === "open-layer-lightning-story"
+                  ? "Scrub the scans to see where flashes were detected nearby."
+                  : meta.description}
             </p>
             {id === "rain" && loaded?.id !== id && (
               <WaterSourceRecord id="rain" forecastVisible={showingForecast} />
@@ -196,6 +202,12 @@ export function ObservationDeck({
                   key={id}
                   id={id}
                   source={loaded.source}
+                  lightningPlace={id === "lightning" ? deck.view?.layerLocation : undefined}
+                  layerScan={
+                    id === "lightning" && deck.trigger === "open-layer-lightning-story"
+                      ? deck.layerScan
+                      : undefined
+                  }
                   map={deck.map}
                   update={deck.update}
                   showingForecast={showingForecast}

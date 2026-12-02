@@ -140,7 +140,7 @@ export interface ObservationView {
   cameraKey?: string;
   holdGeography?: boolean;
   showPlateBoundaries?: boolean;
-  layerWindLocation?: { lon: number; lat: number };
+  layerLocation?: { lon: number; lat: number };
   localSurveyProjection?: boolean;
   frame: ObservationFrame;
   target: CameraState;
@@ -184,6 +184,7 @@ export interface ObservationOption {
 }
 
 export interface ObservationSource {
+  readCached?: (option: string) => ObservationData | undefined;
   options?: readonly ObservationOption[];
   refreshMs?: number;
   load: (option: string, signal: AbortSignal, restoreAt?: number) => Promise<ObservationData>;

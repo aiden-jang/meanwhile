@@ -12,7 +12,7 @@ import { createProjectionTravel } from "./projectionTravel";
 import { animationDelta } from "./animation";
 import { createAnimationFrame } from "./animationFrame";
 import { attachMarkerInspection, type MarkerTarget } from "./markerInspection";
-import { observeViewport } from "./observeViewport";
+import { drawLayerResize, observeViewport } from "./observeViewport";
 import { useLandingRotation } from "./useLandingRotation";
 import { attachSectionDrawing } from "./sectionDrawing";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -480,8 +480,8 @@ export function Globe({
     redraw();
     if (!restoredCamera && !isLandingPresentation(live.current.globePresentation)) globe.controls.enter();
     wake();
-
-    const detachViewport = observeViewport(el, globe, redraw, wake, () => {
+    const repaint = () => drawLayerResize(live.current.globePresentation, draw, redraw);
+    const detachViewport = observeViewport(el, globe, repaint, wake, () => {
       animation.cancel();
       running = false;
     });

@@ -45,3 +45,8 @@ it("matches natural punctuation and places while preserving a single Float Dive 
   expect(findStories("Gulf of Mexico").map(({ id }) => id)).toContain("katrina");
   expect(findStories("Float Dive", "depth").map(({ id }) => id)).toEqual(["float"]);
 });
+
+it("named map regions lead back to their stories", () => {
+  expect(findStories("Scotia Sea").map(({ id }) => id)).toContain("iceberg");
+  expect(findStories("Canadian Arctic").map(({ id }) => id)).toContain("north");
+});

@@ -1,7 +1,7 @@
 import type { BrowseOrigin, StoryNavigationValue } from "./storyNavigationTypes";
 import { usePanelReturn } from "../usePanelReturn";
 import { visitAction, restartVisit } from "../visitor/visitAction";
-import { useStoryPreviewControls } from "../discovery/useStoryPreviewControls";
+import { pinnedStoryActions, useStoryPreviewControls } from "../discovery/useStoryPreviewControls";
 import { useJourneyAnalytics } from "../visitor/useJourneyAnalytics";
 import {
   createContext,
@@ -19,7 +19,7 @@ import { activeStory } from "../continuity/activeStory";
 import { worldContinuation } from "../continuity/worldContinuation";
 import { pacificId } from "../pacific/pacificMoment";
 import { captureCollection } from "../visitor/collectionReturn";
-import { storyPlace } from "../discovery/places";
+import { storyArrivalPlace } from "../discovery/places";
 import { featuredStoryId, storyButtonId } from "../storyBrowse";
 import type { StoryId } from "../observations/useObservationDeck";
 import { currentRadarRegion, isGlobalRadar } from "../radar/radarCamera";
@@ -46,7 +46,6 @@ import { isWorldStoryMarker } from "../discovery/worldStoryMarker";
 const Navigation = createContext<StoryNavigationValue | null>(null);
 
 export const useStoryNavigation = () => useContext(Navigation);
-
 export function StoryNavigation({ children, ...props }: ObservatoryProps & { children: ReactNode }) {
   const panelReturn = usePanelReturn();
   const [restoredCollection, setRestoredCollection] = useState<CollectionPosition | null>(null);
@@ -57,13 +56,10 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       previous?.id === id && previous.complete === complete ? previous : { id, complete },
     );
   }, []);
-  const {
-    origin: previewOrigin,
-    open: previewOpen,
-    preview,
-    clear: closePreview,
-  } = useStoryPreviewControls(props.explorer);
+  const previewControls = useStoryPreviewControls(props.explorer);
+  const { origin: previewOrigin, open: previewOpen, preview, clear: closePreview } = previewControls;
   const origin = useRef<BrowseOrigin | null>(null);
+  const { returningPin, openingPin } = previewControls;
   const { observations: deck, tonight, floatDive } = props.views;
   const active = activeStory(props);
   const openingPacific = useRef<CollectionPosition>();
@@ -103,21 +99,24 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       capture() {
         const search = find.departure.current ?? find.position;
         const collection = openingPacific.current;
+        const pin = openingPin.current;
         const restoreJourney = journey.capture();
         return () => {
           origin.current = source;
           restoreJourney();
           find.restore(search);
           if (collection) setRestoredCollection(collection);
+          if (pin) returningPin.current = pin;
         };
       },
       journey: () => (journey.route ? { id: journey.route.id, step: journey.route.step } : undefined),
     };
   });
-  function rememberOrigin(trigger: string) {
+  function rememberOrigin(trigger: string, city?: string) {
     origin.current = captureBrowseOrigin(props, trigger, active, origin.current, previewOrigin.current);
     const search = find.departure.current;
     if (search && origin.current) origin.current = { ...origin.current, find: search, label: "Back to Find" };
+    if (city && origin.current) origin.current = { ...origin.current, label: `Back to ${city}` };
   }
   function navigate(
     id: string,
@@ -138,14 +137,10 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     }
     panelReturn.cancel();
     props.views.checkpoint.current();
-    rememberOrigin(trigger);
+    rememberOrigin(trigger, trigger === "place-open-sky" ? nightfall?.city : undefined);
     setRestoredCollection(null);
-    const previewed = previewOrigin.current?.place;
-    const destination = storyPlace(id);
-    const previewedPlace =
-      previewed && previewed.lon === destination?.lon && previewed.lat === destination.lat
-        ? previewed
-        : undefined;
+    const entryPlace = storyArrivalPlace(id, previewOrigin.current?.place, find.departure.current?.result);
+    const openingCamera = entryPlace ? props.explorer.read() : undefined;
     closePreview();
     reportCompletion(id, false);
     const standalone = ["sky", "meteors", "moonfall", "aurora", "sun", "radar", "float"].includes(id);
@@ -156,7 +151,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     const resuming = saved !== undefined;
     if (!fresh) saved ??= memory.library.recent.find((visit) => visit.id === id);
     const map = arrival?.map ?? (!resuming && !props.views.observing ? props.explorer.flat : undefined);
-    if (id === "wind" && trigger === "open-layer-wind-story") {
+    if ((id === "wind" || id === "lightning") && trigger === `open-layer-${id}-story`) {
       arrival = { ...arrival, map: props.explorer.flat, pose: props.explorer.read() };
     }
     const openReplay = () => {
@@ -167,7 +162,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         id as StoryId,
         trigger,
         saved?.position.moment ?? (fresh ? null : undefined),
-        map === undefined ? arrival : { ...arrival, map, preview: previewedPlace },
+        map === undefined ? arrival : { ...arrival, map, preview: entryPlace, openingCamera },
       );
     };
     props.views.navigation.prepareStory(
@@ -242,6 +237,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     props.views.visitCheckpoint.current();
     if (active === "radar" && props.radar.view && isGlobalRadar(props.radar.view.region))
       props.explorer.radarTime(props.radar.view.selectedAt ?? null);
+    returningPin.current = saved.cataloguePin ?? null;
     props.views.navigation.restore(saved.route);
     props.explorer.restore(saved.camera, saved.flat);
     if (saved.collection || saved.find) {
@@ -253,8 +249,8 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     panelReturn.restore({
       scrollTarget: saved.scrollTarget,
       scroll: saved.scroll,
-      rowOffset: saved.rowOffset,
-      focus: saved.trigger,
+      rowOffset: saved.cataloguePin ? undefined : saved.rowOffset,
+      focus: saved.cataloguePin ? "catalogue-pin-open" : saved.trigger,
       fallback: saved.trigger.startsWith("journey-")
         ? "journeys-toggle"
         : active
@@ -297,6 +293,10 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         browsingStories: props.views.observing
           ? props.views.browser.open
           : props.views.browser.pane === "stories",
+        ...pinnedStoryActions(previewControls, props.explorer, origin, (id, trigger) => {
+          journey.leave();
+          navigate(id, trigger);
+        }),
         previewMap: props.explorer.flat,
         previewOpen,
         previewCity: props.views.skyCity.city,
@@ -365,11 +365,11 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
           journey.leave();
           navigate("sky", trigger, undefined, false, true, position);
         },
-        openSkyAt(city, trigger) {
+        openSkyAt(position, trigger) {
           if (unavailable("sky")) return;
           journey.leave();
-          props.views.skyCity.select(city);
-          navigate("sky", trigger, undefined, false, true);
+          props.views.skyCity.select(position.city);
+          navigate("sky", trigger, undefined, false, true, position);
         },
         open(id, trigger, keepScene) {
           journey.leave();

@@ -1,3 +1,5 @@
+import { ScanMeasurements } from "./ScanMeasurements";
+import { nearbyFlashes } from "./lightningNearby";
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
 import { ObservationSourceNotes } from "./ObservationSourceNotes";
 import { ObservationTransport } from "./ObservationTransport";
@@ -31,6 +33,8 @@ const clock = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", dateStyle: "me
 export function ObservationPlayer({
   id,
   source,
+  layerScan,
+  lightningPlace,
   map,
   update,
   picker,
@@ -39,6 +43,8 @@ export function ObservationPlayer({
 }: {
   id: ObservationId;
   source: ObservationSource;
+  layerScan?: ObservationFrame | undefined;
+  lightningPlace?: { lon: number; lat: number } | undefined;
   map: boolean;
   update: (view: ObservationView | null, release?: boolean) => void;
   picker?: { value: string; select: (value: string) => void };
@@ -67,9 +73,18 @@ export function ObservationPlayer({
       : id === "tide" && option === initial?.choice
         ? (selectedAt ?? undefined)
         : undefined;
-  const { data, state, reason, retry } = useObservationData(source, option, restoreAt);
+  const { data, state, reason, retry } = useObservationData(source, option, restoreAt, !!layerScan);
   useReportStorySource(id, state, retry);
-  const frames = data?.frames ?? EMPTY;
+  const frames = useMemo(() => {
+    const fresh = data?.frames ?? EMPTY;
+    return layerScan && !fresh.some((frame) => frame.at === layerScan.at)
+      ? [...fresh, layerScan].sort((a, b) => a.at - b.at)
+      : fresh;
+  }, [data?.frames, layerScan]);
+  const nearbyCounts = useMemo(
+    () => (lightningPlace ? frames.map((f) => nearbyFlashes(lightningPlace, f).count) : undefined),
+    [lightningPlace, frames],
+  );
   const seek = useCallback(
     (at: number) => {
       if (id === "drifter") refreshAnnotations({ camera: "hold" });
@@ -275,6 +290,7 @@ export function ObservationPlayer({
             {...{ frame, frames, index, time, playing, seek }}
             label={id === "lightning" && frame === latest ? "Latest available scan" : metadata.time}
             sliderLabel={metadata.time}
+            nearbyCounts={nearbyCounts}
             toggle={() => {
               if (!playing && index === frames.length - 1) setSelectedAt(frames[0]!.at);
               setPlaying(!playing);
@@ -289,37 +305,7 @@ export function ObservationPlayer({
               {(frame.modeledArrival.at - frames[0]!.at) / HOUR} h
             </p>
           )}
-          {frame.measurements?.length ? (
-            <dl className="observation-values">
-              {frame.measurements.map(({ label, value }) => (
-                <div key={label}>
-                  <dt>{label}</dt>
-                  <dd>{value}</dd>
-                </div>
-              ))}
-            </dl>
-          ) : null}
-          {wave && frame.modeledArrival?.sampleAt !== undefined && (
-            <p className="coast-buoy-time">
-              Buoy sample ·{" "}
-              <time dateTime={new Date(frame.modeledArrival.sampleAt).toISOString()}>
-                {clock.format(frame.modeledArrival.sampleAt)} UTC
-              </time>
-            </p>
-          )}
-          {frame.details && (
-            <details className="observation-details">
-              <summary>{frame.details.title}</summary>
-              <dl className="observation-values">
-                {frame.details.rows.map(({ label, value }, key) => (
-                  <div key={key}>
-                    <dt>{label}</dt>
-                    <dd>{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </details>
-          )}
+          <ScanMeasurements frame={frame} localLightning={!!lightningPlace} wave={wave} />
           {data.series &&
             (frame.gauges ? (
               <RiverReading
@@ -346,7 +332,12 @@ export function ObservationPlayer({
           {(id === "air" || id === "tide") && (
             <PlaceComparison source={source} option={option} data={data} frame={frame} tide={id === "tide"} />
           )}
-          <FrameComparison frames={frames} index={index} select={(next) => seek(frames[next]!.at)} />
+          <FrameComparison
+            label={lightningPlace ? "Compare scans" : undefined}
+            frames={frames}
+            index={index}
+            select={(next) => seek(frames[next]!.at)}
+          />
           {id === "tide" && state === "ready" && frame.tide && (
             <MeasurementSound
               key={option}

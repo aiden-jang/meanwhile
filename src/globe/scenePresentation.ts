@@ -173,7 +173,7 @@ export function createPresentation(
     const observation = local?.kind === "observation" ? local : null;
     const hold = observation?.holdGeography === true;
     controls.setLocalSurveyProjection(observation?.localSurveyProjection === true);
-    controls.setLayerProjection(!!(observation?.layerWindLocation || (mapLayers && !mode && !cutawayCamera)));
+    controls.setLayerProjection(!!(observation?.layerLocation || (mapLayers && !mode && !cutawayCamera)));
     if (hold && !holdingGeography) controls.setView(controls.state());
     const nextStorm = mapLayers?.storm?.cameraKey;
     if (nextStorm !== stormKey) {

@@ -1,5 +1,10 @@
 import { File } from "jsfive";
-import type { ObservationFrame, ObservationMark, ObservationSource } from "../../app/observations/types";
+import type {
+  ObservationData,
+  ObservationFrame,
+  ObservationMark,
+  ObservationSource,
+} from "../../app/observations/types";
 import { HOUR, MINUTE, nearest, request, utc } from "./common";
 
 const S3 = "https://noaa-goes19.s3.amazonaws.com";
@@ -70,9 +75,17 @@ export async function radarLightning(at: number, signal: AbortSignal) {
   return flashes(scan, signal);
 }
 
+let recentScans: { checked: number; data: ObservationData } | undefined;
 export const lightning: ObservationSource = {
   refreshMs: 5 * MINUTE,
+  readCached: () => {
+    const now = Date.now();
+    return recentScans && now >= recentScans.checked && now - recentScans.checked < MINUTE
+      ? recentScans.data
+      : undefined;
+  },
   async load(_option, signal) {
+    signal.throwIfAborted();
     const now = Date.now();
     const result = await Promise.allSettled([catalogue(now - HOUR, signal), catalogue(now, signal)]);
     signal.throwIfAborted();
@@ -92,10 +105,12 @@ export const lightning: ObservationSource = {
     const batches = await Promise.allSettled(selected.map((scan) => flashes(scan, signal)));
     const frames = batches.flatMap((result) => (result.status === "fulfilled" ? [result.value] : []));
     if (selected.length && !frames.length) throw new Error("GOES scans unavailable");
-    return {
+    const data = {
       target: { lon: -78, lat: 14, zoom: 1.35 },
       frames,
       note: "GOES-East optical flash centroids. Each step shows a selected 20-second scan. Dots represent detected flashes in GOES-East coverage.",
     };
+    if (frames.length) recentScans = { checked: now, data };
+    return data;
   },
 };

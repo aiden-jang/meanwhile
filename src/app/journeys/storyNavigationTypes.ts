@@ -10,7 +10,18 @@ import type { useJourneyNavigation } from "./useJourneyNavigation";
 import type { ExploreTarget } from "../visitor/observatorySearch";
 import type { FindPosition } from "../visitor/findPosition";
 
+export interface CataloguePin {
+  story: string;
+  place: StoryPlace;
+  scope: string;
+  trigger: string;
+  listScroll: number;
+  sourceCamera: ReturnType<ObservatoryProps["explorer"]["read"]>;
+  sourceFlat: boolean;
+}
+
 export interface BrowseOrigin {
+  cataloguePin?: CataloguePin;
   route: ReturnType<ObservatoryProps["views"]["navigation"]["capture"]>;
   camera: ReturnType<ObservatoryProps["explorer"]["read"]>;
   scroll: number;
@@ -35,7 +46,7 @@ export type StoryNavigationValue = {
   launchFromFind: (position: FindPosition, next: () => void) => void;
   dismissFind: () => void;
   dismissRestoration: () => void;
-  openSkyAt: (city: string, trigger: string) => void;
+  openSkyAt: (position: SkyPosition, trigger: string) => void;
   openNightfall: (position: SkyPosition, trigger: string) => void;
   openRadar: (at: number | undefined, map: boolean, trigger?: string) => void;
   returnToBrowse: () => boolean;
@@ -55,6 +66,8 @@ export type StoryNavigationValue = {
     restore?: boolean,
     keepProjection?: boolean,
   ) => void;
+  openPinned: (story: string, scope: string, trigger: string, listScroll: number) => void;
+  claimPin: (scope: string) => CataloguePin | null;
   previewMap: boolean;
   previewOpen: boolean;
   moonAboveHorizon?: boolean | undefined;

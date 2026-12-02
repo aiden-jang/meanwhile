@@ -340,6 +340,13 @@ export function FindObservatory({
           <h3>Stories</h3>
           {stories.map((story) => {
             const reason = unavailable(story.id);
+            const region = storyPlace(story.id)?.label;
+            const detail =
+              region && term && normalizeStoryQuery(region).includes(term)
+                ? region
+                : story.id === "pacific"
+                  ? "Descend the December 2024 cast"
+                  : (story.location ?? story.summary);
             return (
               <button
                 key={story.id}
@@ -349,12 +356,7 @@ export function FindObservatory({
                   undefined
                 }
                 aria-label={story.title}
-                aria-description={
-                  reason ??
-                  (story.id === "pacific"
-                    ? "Descend the December 2024 cast"
-                    : (story.location ?? story.summary))
-                }
+                aria-description={reason ?? detail}
                 data-find-result={`story:${story.id}`}
                 type="button"
                 className="find-result find-story-result"
@@ -365,10 +367,7 @@ export function FindObservatory({
                 <span>
                   {story.title}
                   <small className={tonga && story.id === "tonga" ? "find-tonga-location" : undefined}>
-                    {reason ??
-                      (story.id === "pacific"
-                        ? "Descend the December 2024 cast"
-                        : (story.location ?? story.summary))}
+                    {reason ?? detail}
                   </small>
                   {tonga && story.id === "tonga" && (
                     <small className="find-unseen">South Pacific · outside this view</small>

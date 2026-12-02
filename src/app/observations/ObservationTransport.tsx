@@ -8,6 +8,7 @@ export function ObservationTransport({
   index,
   label,
   sliderLabel = label,
+  nearbyCounts,
   time,
   playing,
   seek,
@@ -18,11 +19,13 @@ export function ObservationTransport({
   index: number;
   label: string;
   sliderLabel?: string;
+  nearbyCounts?: readonly number[] | undefined;
   time: string;
   playing: boolean;
   seek: (at: number) => void;
   toggle: () => void;
 }) {
+  const peak = nearbyCounts ? Math.max(1, ...nearbyCounts) : 1;
   return (
     <StoryDock>
       <div className="observation-transport">
@@ -32,6 +35,20 @@ export function ObservationTransport({
         </span>
         {frames.length > 1 && (
           <>
+            {nearbyCounts && (
+              <div className="lightning-scan-strip" aria-hidden="true">
+                <small>Flashes within 160 km</small>
+                <div>
+                  {nearbyCounts.map((count, i) => (
+                    <i
+                      key={frames[i]!.at}
+                      data-active={i === index || undefined}
+                      style={{ height: 2 + (14 * count) / peak + "px" }}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
             <input
               className="scrub-slider observation-scrub"
               aria-label={sliderLabel}

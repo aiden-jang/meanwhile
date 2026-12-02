@@ -9,7 +9,7 @@ import type { AuroraRun } from "../../sources/auroraRoute";
 export interface JourneyArrival {
   map: boolean;
   crossing?: boolean | undefined;
-  windFrame?: ObservationFrame | undefined;
+  layerFrame?: ObservationFrame | undefined;
   keepForecast?: boolean | undefined;
   skyDeparture?: boolean | undefined;
   pose?: CameraState | undefined;
@@ -17,6 +17,7 @@ export interface JourneyArrival {
   floatState?: FloatRestore | undefined;
   departure?: StoryPlace | undefined;
   preview?: StoryPlace | undefined;
+  openingCamera?: CameraState | undefined;
   aurora?: AuroraRun | undefined;
   city?: string | undefined;
 }

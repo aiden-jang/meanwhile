@@ -364,3 +364,40 @@ test("a regional wind reading holds its scale and forecast time across projectio
     expect(await reading.innerText()).toEqual(value);
   }
 });
+
+test("Lightning Live starts at the selected scan and Back restores the inspector @dev", async ({ page }) => {
+  await installFeeds(page);
+  const source = await sources(page);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=explore&p=map&layers=lightning&at=-85,33,7.5");
+  await openLayer(page, "Lightning");
+  const scan = page.getByRole("region", { name: "Lightning playback" }).getByRole("slider");
+  await scan.press("Home");
+  await expect(scan).toHaveAttribute("aria-valuetext", /15:50/);
+  const link = page.locator("#open-layer-lightning-story");
+  const canvas = page.locator("#globe-view canvas[data-engine]");
+  const original = await canvas.elementHandle();
+  const position = await camera(page);
+  const requests = source.calls.lightning;
+
+  await link.click();
+  const story = page.getByRole("region", { name: "Lightning Live", exact: true });
+  const slider = story.getByRole("slider", { name: "Scan time" });
+  await expect(slider).toHaveAttribute("aria-valuetext", /15:50/);
+  await expect(story.locator("[data-lightning-location]")).toContainText("Within 160 km");
+  await expect.poll(() => camera(page)).toEqual(position);
+  expect(source.calls.lightning).toBe(requests);
+
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", /16:00/);
+  await story.getByRole("button", { name: "Globe", exact: true }).click();
+  await expect.poll(() => camera(page)).toEqual({ ...position, morph: 0 });
+  await expect(slider).toHaveAttribute("aria-valuetext", /16:00/);
+  await story.getByRole("button", { name: "Back to Lightning" }).click();
+  await expect(scan).toHaveAttribute("aria-valuetext", /15:50/);
+  await expect(link).toBeFocused();
+  await expect.poll(() => camera(page)).toEqual(position);
+  expect(
+    await original!.evaluate((node) => node === document.querySelector("#globe-view canvas[data-engine]")),
+  ).toBe(true);
+});

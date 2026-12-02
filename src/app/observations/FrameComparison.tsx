@@ -17,11 +17,13 @@ export function comparableFrames(frames: readonly ObservationFrame[]): boolean {
 
 export function FrameComparison({
   frames,
+  label = "Compare dates",
   index,
   select,
 }: {
   frames: readonly ObservationFrame[];
   index: number;
+  label?: string | undefined;
   select: (index: number) => void;
 }) {
   const [pair, setPair] = useState<{
@@ -44,7 +46,7 @@ export function FrameComparison({
         else setPair(null);
       }}
     >
-      <summary>Compare dates</summary>
+      <summary>{label}</summary>
       <p>Switch between two available times at the same framing.</p>
       <div className="observatory-actions">
         <button

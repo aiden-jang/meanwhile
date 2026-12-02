@@ -36,11 +36,13 @@ export function useObservationDeck(
   const journeyCamera = useRef(linkedCamera);
   const crossing = useRef(false);
   const folding = useRef(false);
+  const layerScan = useRef<JourneyArrival["layerFrame"]>();
   const runningCameraKey = useRef<string>();
   const published = useRef<StoryId | null>(null);
   const departure = useRef<StoryPlace>();
   const destination = useRef<StoryPlace>();
   const preview = useRef<StoryPlace>();
+  const openingView = useRef<ObservationView>();
   const setMap = useCallback((next: boolean) => {
     queuedProjection.current = undefined;
     setProjection(next);
@@ -65,8 +67,11 @@ export function useObservationDeck(
         if (queuedProjection.current !== undefined) setMap(map);
       }
       const pose = journeyCamera.current;
-      const windPoint = pose && entry === "wind" && trigger === "open-layer-wind-story" ? pose : undefined;
-      const surface = windPoint && next?.frame.windGrid ? { ...next.frame } : undefined;
+      const localPoint =
+        pose && (entry === "wind" || entry === "lightning") && trigger === `open-layer-${entry}-story`
+          ? pose
+          : undefined;
+      const surface = localPoint && next?.frame.windGrid ? { ...next.frame } : undefined;
       if (surface) delete surface.paths;
       setView((previous) =>
         next
@@ -75,7 +80,10 @@ export function useObservationDeck(
               ...(crossing.current ? { crossing: true } : {}),
               ...(folding.current ? { departing: true } : {}),
               ...(pose ? { target: pose, holdGeography: false } : {}),
-              ...(windPoint ? { layerWindLocation: windPoint } : {}),
+              ...(localPoint ? { layerLocation: localPoint } : {}),
+              ...(localPoint && entry === "lightning"
+                ? { frame: { ...next.frame, lightningAt: next.frame.at } }
+                : {}),
               ...(surface ? { frame: surface } : {}),
               cameraKey: [entry ?? "observation", next.cameraKey].filter(Boolean).join(":"),
             }
@@ -133,6 +141,7 @@ export function useObservationDeck(
     entry,
     revision,
     preview: preview.current,
+    sceneView: view ?? (pending.current ? openingView.current : undefined),
     capture: (camera?: CameraState) => ({ ...snapshot, moment: current(), camera }),
     restore(saved: typeof snapshot & { moment?: StoryMoment | undefined; camera?: CameraState | undefined }) {
       recipient.current = saved.recipient;
@@ -180,6 +189,7 @@ export function useObservationDeck(
     session,
     getMoment: current,
     query,
+    layerScan: layerScan.current,
     setQuery(next: string) {
       rememberHistoryQuery(next);
       setQuery(next);
@@ -195,10 +205,23 @@ export function useObservationDeck(
       if (resume?.id === next) memory.current.set(next, resume);
       pending.current = true;
       journeyCamera.current = arrival?.pose;
+      layerScan.current = arrival?.layerFrame;
       crossing.current = arrival?.crossing === true;
       folding.current = false;
       runningCameraKey.current = undefined;
       preview.current = arrival?.preview;
+      const camera = arrival?.openingCamera;
+      openingView.current = camera
+        ? {
+            kind: "observation",
+            holdGeography: true,
+            layerLocation: camera,
+            target: camera,
+            frame: { at: Date.now() },
+            image: null,
+            capture: false,
+          }
+        : undefined;
       const buoy =
         next === "tide" && published.current === "tsunami" ? view?.frame.modeledArrival : undefined;
       const fromPlace =
@@ -220,16 +243,22 @@ export function useObservationDeck(
           : undefined;
       active.current = next;
       setTrigger(from);
-      const windPose = next === "wind" && from === "open-layer-wind-story" ? arrival?.pose : undefined;
-      const windFrame = arrival?.windFrame;
+      const localPose =
+        (next === "wind" || next === "lightning") && from === `open-layer-${next}-story`
+          ? arrival?.pose
+          : undefined;
+      const layerFrame = arrival?.layerFrame;
       setView((previous) =>
-        windPose && windFrame
+        localPose && layerFrame
           ? {
               kind: "observation",
               holdGeography: true,
-              layerWindLocation: windPose,
-              target: windPose,
-              frame: { at: windFrame.at, ...(windFrame.windGrid ? { windGrid: windFrame.windGrid } : {}) },
+              layerLocation: localPose,
+              target: localPose,
+              frame:
+                next === "wind"
+                  ? { at: layerFrame.at, ...(layerFrame.windGrid ? { windGrid: layerFrame.windGrid } : {}) }
+                  : { ...layerFrame, lightningAt: layerFrame.at },
               image: null,
               capture: false,
             }

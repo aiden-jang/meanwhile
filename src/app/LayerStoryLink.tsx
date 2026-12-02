@@ -1,26 +1,30 @@
+import { useEffect } from "react";
 import type { ObservationFrame } from "./observations/types";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 
 const labels = {
   aurora: "Fly through this forecast",
   wind: "Trace this wind in Wind Atlas",
-  lightning: "Open Lightning Live",
+  lightning: "Follow these lightning scans",
 };
 
 export function LayerStoryLink({
   id,
   at,
   map,
-  windFrame,
+  layerFrame,
 }: {
   id: keyof typeof labels;
-  windFrame?: ObservationFrame | undefined;
+  layerFrame?: ObservationFrame | undefined;
   at: number | null | undefined;
   map: boolean;
 }) {
+  useEffect(() => {
+    if (id === "lightning") void import("./observations/ObservationDeck").catch(() => {});
+  }, [id]);
   const navigation = useStoryNavigation();
   const trigger = `open-layer-${id}-story`;
-  const time = windFrame?.at ?? at;
+  const time = layerFrame?.at ?? at;
   return (
     <button
       type="button"
@@ -36,7 +40,7 @@ export function LayerStoryLink({
           },
           trigger,
           false,
-          windFrame && { map, windFrame },
+          layerFrame && { map, layerFrame },
         )
       }
     >
@@ -46,7 +50,7 @@ export function LayerStoryLink({
           ? "NOAA forecast · magnetic poles"
           : id === "wind"
             ? "Keep this place and forecast time"
-            : "View the wider coverage and timeline"}
+            : "Keep this place and scan time"}
       </span>
     </button>
   );

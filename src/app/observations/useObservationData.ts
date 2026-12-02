@@ -11,7 +11,12 @@ type Result = {
   lastCheck?: number | undefined;
 };
 
-export function useObservationData(source: ObservationSource, option: string, restoreAt?: number) {
+export function useObservationData(
+  source: ObservationSource,
+  option: string,
+  restoreAt?: number,
+  fromLayer = false,
+) {
   const restoreTime = useRef(restoreAt);
   restoreTime.current = restoreAt;
   const cache = useRef(new Map<string, ObservationData>());
@@ -19,13 +24,16 @@ export function useObservationData(source: ObservationSource, option: string, re
   const [revision, retry] = useState(0);
   const [result, setResult] = useState<{ option: string; result: Result } | null>(null);
   useEffect(() => {
+    let initial = fromLayer && revision === 0 ? source.readCached?.(option) : undefined;
     return pollVisible(async (signal) => {
       const deadline = new AbortController();
       // Keep the deadline active through body reads and decoding, including multi-request sources.
       const timer = window.setTimeout(() => deadline.abort(), OBSERVATION_TIMEOUT_MS);
       const attempt = AbortSignal.any([signal, deadline.signal]);
       try {
-        const data = await source.load(option, attempt, restoreTime.current);
+        const snapshot = initial;
+        initial = undefined;
+        const data = snapshot ?? (await source.load(option, attempt, restoreTime.current));
         attempt.throwIfAborted();
         if (data.frames.length) cache.current.set(option, data);
         checked.current.set(option, Date.now());
@@ -53,13 +61,14 @@ export function useObservationData(source: ObservationSource, option: string, re
         window.clearTimeout(timer);
       }
     }, source.refreshMs);
-  }, [source, option, revision]);
+  }, [source, option, revision, fromLayer]);
+  const cached = fromLayer && revision === 0 ? source.readCached?.(option) : undefined;
   const state =
     result?.option === option
       ? result.result
       : {
-          data: cache.current.get(option) ?? null,
-          state: "loading" as const,
+          data: cached ?? cache.current.get(option) ?? null,
+          state: cached ? ("ready" as const) : ("loading" as const),
           reason: undefined,
           lastCheck: checked.current.get(option),
         };

@@ -22,10 +22,14 @@ test("a picked place keeps its reading and reticle across the shared globe and m
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(pin).toBeVisible();
   await expect(reports.locator(".place-coordinates")).toHaveText(location!);
-  const openSky = reports.getByRole("button", { name: "View the sky in Tokyo" });
+  const openSky = reports.getByRole("button", { name: /^(Trace|Look up)/ });
+  const nightAt = await openSky.getAttribute("data-sky-at");
   await openSky.click();
   await expect(page.getByRole("combobox", { name: "City" })).toHaveValue("Tokyo");
-  await page.getByRole("button", { name: "Back to layers", exact: true }).click();
+  await expect(
+    page.locator(`time[datetime="${new Date(Number(nightAt)).toISOString()}"]`).first(),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Back to Tokyo", exact: true }).click();
   await expect(openSky).toBeFocused();
   await expect(reports.locator(".place-coordinates")).toHaveText(location!);
   await expect(page.getByRole("region", { name: "Map", exact: true })).toBeVisible();
@@ -104,6 +108,7 @@ test("keyboard previews do not move the camera, and date comparisons preserve fr
   await expect(preview.locator(".preview-connector")).toBeVisible();
   const openInPreview = preview.getByRole("button", { name: "Open story", exact: true });
   await expect(openInPreview).toBeFocused();
+  const pinned = await camera(page);
   await openInPreview.press("Enter");
   const panel = page.getByRole("region", { name: "Vanishing Sea", exact: true });
   const time = panel.getByRole("slider");
@@ -121,6 +126,10 @@ test("keyboard previews do not move the camera, and date comparisons preserve fr
   await expect(panel.getByText("Last available moment", { exact: true })).toBeVisible();
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   await panel.getByRole("button", { name: "Back to stories", exact: true }).click();
+  await expect(openInPreview).toBeFocused();
+  await expect.poll(() => camera(page)).toEqual(pinned);
+  await preview.getByRole("button", { name: "Dismiss location preview" }).click();
+  await expect.poll(() => camera(page)).toEqual(before);
   await story.click();
   await expect(time).toHaveValue("20");
   await expect(panel.getByText(/Opened at a saved moment/)).toBeVisible();

@@ -6,6 +6,7 @@ export function DetailPanelHeading({
   title,
   backLabel,
   backRef,
+  showBackLabel = false,
   onBack,
   children,
 }: {
@@ -13,6 +14,7 @@ export function DetailPanelHeading({
   title: string;
   backLabel: string;
   backRef?: RefObject<HTMLButtonElement>;
+  showBackLabel?: boolean;
   onBack: () => void;
   children?: ReactNode;
 }) {
@@ -22,7 +24,7 @@ export function DetailPanelHeading({
         {title}
       </h2>
       <button type="button" ref={backRef} className="reading-back" aria-label={backLabel} onClick={onBack}>
-        Back
+        {showBackLabel ? backLabel : "Back"}
       </button>
       {children}
     </header>

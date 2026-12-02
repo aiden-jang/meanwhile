@@ -200,6 +200,11 @@ changing stored layer choices. Radar and weather players remain mounted while br
 story releases the background players so the story owns its data. Returning to Layers restores the
 inspector, layer selections, scan positions, camera and projection. The canvas stays mounted throughout.
 
+The Lightning inspector opens the timeline on its selected scan and coordinates. The city place
+panel opens Tonight’s Sky on the predicted object and minute it displays. Find also matches the
+locations used by story pins. A pinned catalogue story returns to its callout first, and dismissing
+that callout restores the earlier catalogue camera and list position.
+
 The shared header keeps Explore, Find and Saved reachable during search and playback on desktop and phones.
 The evidence collection is loaded on demand. The version-two library reads
 legacy records, writes a separate `eif.visits-v2` key only on changes, and bounds both record count

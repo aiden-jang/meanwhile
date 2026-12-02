@@ -287,7 +287,10 @@ export function TonightSky({
       detail={mode === "sky" && (!!tabs || (observing && !guided))}
     />
   );
-  if (tabs && mode === "sky")
+  if (
+    (tabs || (initialPosition?.direct && returnLabel === `Back to ${initialPosition.city}`)) &&
+    mode === "sky"
+  )
     return (
       <>
         {heading}

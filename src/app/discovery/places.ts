@@ -40,3 +40,13 @@ export function storyPlaceId(id: string): string {
 export function storyPlace(id: string): StoryPlace | undefined {
   return storyPlaces[storyPlaceId(id)];
 }
+
+export function storyArrivalPlace(
+  id: string,
+  preview: StoryPlace | undefined,
+  findResult: string | undefined,
+) {
+  const destination = storyPlace(id);
+  if (preview && preview.lon === destination?.lon && preview.lat === destination.lat) return preview;
+  return findResult === `story:${id}` ? destination : undefined;
+}

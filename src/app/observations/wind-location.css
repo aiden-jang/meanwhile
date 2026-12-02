@@ -22,3 +22,28 @@
   font-size: 0.6875rem;
   font-weight: 400;
 }
+
+.lightning-scan-strip {
+  grid-column: 1 / -1;
+  padding-top: 5px;
+}
+.lightning-scan-strip small {
+  color: var(--color-dim);
+  font-size: 11px;
+}
+.lightning-scan-strip > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 18px;
+  margin: 2px 6px -10px;
+}
+.lightning-scan-strip i {
+  display: block;
+  width: 3px;
+  background: #ac8c5d;
+  border-radius: 1px 1px 0 0;
+}
+.lightning-scan-strip i[data-active] {
+  background: #ffdcaa;
+}

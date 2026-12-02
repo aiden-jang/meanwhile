@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import type { SkyCity } from "../../geo/tonight";
+import { skyCities } from "./cities";
 import { DetailPanelHeading } from "../DetailPanelHeading";
 
 export function skyTimeFormats(timeZone: string) {
@@ -35,6 +36,7 @@ export function SkyHeading({
         id="local-sky-title"
         title={title}
         backLabel={label}
+        showBackLabel={skyCities.some((city) => label === `Back to ${city.name}`)}
         backRef={back}
         onBack={onBack}
       />

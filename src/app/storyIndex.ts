@@ -1,3 +1,4 @@
+import { storyPlace } from "./discovery/places";
 import { observations } from "./observations/catalogue";
 import { earthStories } from "./earth-stories/catalogue";
 import { pacificId, pacificTitle } from "./pacific/pacificMoment";
@@ -167,12 +168,11 @@ export const inStoryTopic = (story: SearchStory, topic: EarthScene | null) =>
 export function findStories(query: string, scene: EarthScene | null = null): readonly SearchStory[] {
   const terms = normalizeStoryQuery(query).split(/\s+/).filter(Boolean);
   return terms.length
-    ? searchStories.filter(
-        (story) =>
-          inStoryTopic(story, scene) &&
-          terms.every((term) =>
-            normalizeStoryQuery(`${story.title} ${story.summary} ${story.keywords}`).includes(term),
-          ),
-      )
+    ? searchStories.filter((story) => {
+        if (!inStoryTopic(story, scene)) return false;
+        const label = storyPlace(story.id)?.label ?? "";
+        const text = normalizeStoryQuery(`${story.title} ${story.summary} ${story.keywords} ${label}`);
+        return terms.every((term) => text.includes(term));
+      })
     : [];
 }
