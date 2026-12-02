@@ -182,8 +182,9 @@ test("catalogue entry and Find keep their purpose after a journey", async ({ pag
   await page.getByRole("button", { name: "Back to Find", exact: true }).click();
   await globalSearch.fill("Fiji");
   await globalSearch.press("Enter");
-  await expect(page.getByRole("region", { name: "Earthquake cutaway" })).toBeVisible();
-  await page.getByRole("button", { name: "Back to Find", exact: true }).click();
+  const fiji = page.getByRole("region", { name: "Beneath Fiji", exact: true });
+  await expect(fiji).toBeVisible();
+  await fiji.getByRole("button", { name: "Back to previous view", exact: true }).click();
   await expect(globalSearch).toHaveValue("Fiji");
   await globalSearch.fill("Ice in Motion");
   await globalSearch.press("Enter");
