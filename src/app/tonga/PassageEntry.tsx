@@ -21,6 +21,9 @@ export function PassageEntry({
   const navigation = useStoryNavigation();
   const source = navigation?.returnView;
   const fromFind = deck.trigger === "open-observatory-find" && navigation?.returnLabel === "Back to Find";
+  const saved = deck.session.initial;
+  const otherStation = saved?.chapter === "pressure" && saved.choice && saved.choice !== honolulu.id;
+  if (otherStation) return <>{children}</>;
   if (!world || !source || deck.entry !== "tonga" || (!fromFind && !passageEntrance(deck.trigger)))
     return <>{children}</>;
   return (

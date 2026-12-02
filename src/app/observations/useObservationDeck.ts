@@ -65,6 +65,9 @@ export function useObservationDeck(
         if (queuedProjection.current !== undefined) setMap(map);
       }
       const pose = journeyCamera.current;
+      const windPoint = pose && entry === "wind" && trigger === "open-layer-wind-story" ? pose : undefined;
+      const surface = windPoint && next?.frame.windGrid ? { ...next.frame } : undefined;
+      if (surface) delete surface.paths;
       setView((previous) =>
         next
           ? {
@@ -72,6 +75,8 @@ export function useObservationDeck(
               ...(crossing.current ? { crossing: true } : {}),
               ...(folding.current ? { departing: true } : {}),
               ...(pose ? { target: pose, holdGeography: false } : {}),
+              ...(windPoint ? { layerWindLocation: windPoint } : {}),
+              ...(surface ? { frame: surface } : {}),
               cameraKey: [entry ?? "observation", next.cameraKey].filter(Boolean).join(":"),
             }
           : pending.current
@@ -81,7 +86,7 @@ export function useObservationDeck(
       const id = active.current;
       if (id && next) memory.current.set(id, { ...memory.current.get(id), id, map, at: next.frame.at });
     },
-    [entry, setMap],
+    [entry, setMap, trigger],
   );
   const remember = useCallback(
     (part: Partial<StoryMoment>) => {
@@ -215,21 +220,33 @@ export function useObservationDeck(
           : undefined;
       active.current = next;
       setTrigger(from);
+      const windPose = next === "wind" && from === "open-layer-wind-story" ? arrival?.pose : undefined;
+      const windFrame = arrival?.windFrame;
       setView((previous) =>
-        previous && retain
-          ? { ...previous, follow: undefined, holdGeography: true, capture: false }
-          : previous
-            ? {
-                kind: "observation",
-                ...(previous.cameraKey ? { cameraKey: previous.cameraKey } : {}),
-                holdGeography: true,
-                target: previous.target,
-                frame: { at: previous.frame.at },
-                image: null,
-                capture: false,
-                ...(previous.lens ? { lens: previous.lens } : {}),
-              }
-            : null,
+        windPose && windFrame
+          ? {
+              kind: "observation",
+              holdGeography: true,
+              layerWindLocation: windPose,
+              target: windPose,
+              frame: { at: windFrame.at, ...(windFrame.windGrid ? { windGrid: windFrame.windGrid } : {}) },
+              image: null,
+              capture: false,
+            }
+          : previous && retain
+            ? { ...previous, follow: undefined, holdGeography: true, capture: false }
+            : previous
+              ? {
+                  kind: "observation",
+                  ...(previous.cameraKey ? { cameraKey: previous.cameraKey } : {}),
+                  holdGeography: true,
+                  target: previous.target,
+                  frame: { at: previous.frame.at },
+                  image: null,
+                  capture: false,
+                  ...(previous.lens ? { lens: previous.lens } : {}),
+                }
+              : null,
       );
       const nextMap = arrival?.map ?? memory.current.get(next)?.map ?? projection.current;
       if (view) queuedProjection.current = nextMap;

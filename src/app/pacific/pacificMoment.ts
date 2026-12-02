@@ -3,6 +3,7 @@ import type { StoryMoment } from "../observations/storyMoment";
 export const pacificId = "pacific";
 export const pacificTitle = "Through the Pacific";
 export const alohaStation = { lon: -158, lat: 22.75, name: "Station ALOHA" };
+export const stationCastTrigger = "place-open-cast";
 export const castAt = Date.UTC(2024, 11, 19);
 export const underwaterStart = 482;
 

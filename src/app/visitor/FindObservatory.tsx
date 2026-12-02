@@ -9,7 +9,11 @@ import { findObservatory, type ExploreTarget } from "./observatorySearch";
 import type { EarthScene } from "../useObservatory";
 import type { FindPosition } from "./findPosition";
 import { loadKilauea } from "../kilauea/loadKilauea";
-import { FindTongaPin } from "./FindTongaPin";
+import { savedStationPoint } from "./savedStationPoint";
+import { FindPlacePin } from "./FindPlacePin";
+import { storyPlace } from "../discovery/places";
+import { alohaStation } from "../pacific/pacificMoment";
+import { ORIGIN } from "../tonga/tongaTimeline";
 import type { ObservatoryProps } from "../observatoryProps";
 import { prepareLavaRelief } from "../kilauea/lavaRelief";
 
@@ -93,6 +97,19 @@ export function FindObservatory({
   const typing = !!query.trim();
   const selected = hovered ?? focused ?? (typing ? primary : undefined);
   const tonga = selected === "story:tonga";
+  const foundPlace = places.find(({ name }) => selected === `place:${name}`);
+  const savedResult =
+    results.saved.find((visit) => selected === `Saved readings:${savedVisitKey(visit)}`) ??
+    results.recent.find((visit) => selected === `Recent visits:${savedVisitKey(visit)}`);
+  const location = savedResult
+    ? savedStationPoint(savedResult)
+    : foundPlace
+      ? { ...foundPlace, label: foundPlace.name }
+      : tonga
+        ? { ...ORIGIN, label: "Hunga Tonga" }
+        : selected?.startsWith("story:")
+          ? storyPlace(selected.slice(6))
+          : undefined;
   const count =
     entrances.length +
     places.length +
@@ -134,7 +151,9 @@ export function FindObservatory({
         onClose();
       }}
     >
-      {tonga && world && <FindTongaPin world={world} />}
+      {location && world && (
+        <FindPlacePin key={location.label} world={world} place={location} eruption={tonga} />
+      )}
       <div className="find-toolbar">
         <div className="saved-collection-heading">
           <h2 id="observatory-find-title">Find</h2>
@@ -307,7 +326,10 @@ export function FindObservatory({
                 <path d="M15.5 8c0 3.8-5.5 8-5.5 8S4.5 11.8 4.5 8a5.5 5.5 0 1 1 11 0Z" />
                 <circle cx="10" cy="8" r="1.6" />
               </svg>
-              <span>{place.name}</span>
+              <span>
+                {place.name}
+                {place.name === alohaStation.name && <small>Live reports and the recorded ocean cast</small>}
+              </span>
               <span aria-hidden="true">→</span>
             </button>
           ))}
@@ -327,7 +349,12 @@ export function FindObservatory({
                   undefined
                 }
                 aria-label={story.title}
-                aria-description={reason ?? story.location ?? story.summary}
+                aria-description={
+                  reason ??
+                  (story.id === "pacific"
+                    ? "Descend the December 2024 cast"
+                    : (story.location ?? story.summary))
+                }
                 data-find-result={`story:${story.id}`}
                 type="button"
                 className="find-result find-story-result"
@@ -338,7 +365,10 @@ export function FindObservatory({
                 <span>
                   {story.title}
                   <small className={tonga && story.id === "tonga" ? "find-tonga-location" : undefined}>
-                    {reason ?? story.location ?? story.summary}
+                    {reason ??
+                      (story.id === "pacific"
+                        ? "Descend the December 2024 cast"
+                        : (story.location ?? story.summary))}
                   </small>
                   {tonga && story.id === "tonga" && (
                     <small className="find-unseen">South Pacific · outside this view</small>

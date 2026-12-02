@@ -1,4 +1,6 @@
 import { alohaReading } from "../pacific/aloha";
+import { timeLabel } from "../tonga/tongaTimeline";
+import { savedPressure } from "./savedStationPoint";
 import { pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
 import { lunarTraverses } from "../../sources/moonfall/traverses";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
@@ -21,6 +23,9 @@ export function visitNote(visit: Visit) {
     return `${lunarTraverses[lunar.eva]?.stations[lunar.station ?? -1] ?? `Traverse ${lunar.eva + 1}`} · Apollo 17, 1972`;
   if (visit.position.sky) return `${visit.position.sky.city} · saved sky`;
   const moment = visit.position.moment;
+  const pressure = savedPressure(visit);
+  if (pressure)
+    return `${pressure.station.name} · ${pressure.reading.toFixed(2)} hPa · ${timeLabel(pressure.minute)} UTC`;
   if (visit.id === "rupture" && moment?.chapter === "waves" && moment.at !== undefined)
     return `Recorded waves · ${new Date(moment.at).toISOString().slice(11, 19)} UTC`;
   if (visit.id === "megaflash" && moment?.chapter === "inspect" && moment.at !== undefined)

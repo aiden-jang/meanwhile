@@ -375,6 +375,7 @@ export function MapLayers({
           {destination && !archived && (
             <LayerStoryLink
               id={destination}
+              windFrame={destination === "wind" ? controls.weather.wind?.frame : undefined}
               at={destination === "aurora" ? aurora?.forecastAt : controls.selectedTimes[destination]}
               map={flat}
             />

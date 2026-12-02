@@ -1,0 +1,47 @@
+.place-inspection .station-cast-link {
+  display: grid;
+  grid-template-columns: clamp(54px, 20%, 84px) minmax(0, 1fr) 16px;
+  width: 100%;
+  gap: 10px;
+  align-items: center;
+  text-align: left;
+  border-block: 1px solid var(--color-hairline);
+  padding: 13px 0;
+  margin-block: 13px 9px;
+  background: transparent;
+  color: var(--color-ink);
+}
+.place-inspection .station-cast-link:hover {
+  text-decoration: none;
+}
+.station-cast-trace {
+  width: 100%;
+  color: #a1dada;
+}
+.station-cast-copy {
+  display: grid;
+  gap: 4px;
+  line-height: 1.36;
+}
+.station-cast-copy strong {
+  font-size: 14px;
+}
+.station-cast-copy > span {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.station-cast-copy small {
+  font-size: 11px;
+  color: var(--color-dim);
+}
+.station-cast-arrow {
+  color: var(--color-dim);
+}
+.station-cast-link:is(:hover, :focus-visible) .station-cast-copy strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.frame:has(#explorer-layers:not([hidden]) .map-layers:not([hidden]) > div:not([hidden]) .station-cast-link)
+  :is(.world-story-markers, .fiji-locator) {
+  display: none;
+}

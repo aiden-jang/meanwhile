@@ -156,6 +156,9 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     const resuming = saved !== undefined;
     if (!fresh) saved ??= memory.library.recent.find((visit) => visit.id === id);
     const map = arrival?.map ?? (!resuming && !props.views.observing ? props.explorer.flat : undefined);
+    if (id === "wind" && trigger === "open-layer-wind-story") {
+      arrival = { ...arrival, map: props.explorer.flat, pose: props.explorer.read() };
+    }
     const openReplay = () => {
       const city = saved?.position.moment?.city ?? arrival?.city;
       if ((id === "orbit" || id === "north") && city) props.views.skyCity.restore(city);
@@ -317,19 +320,14 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         worldContinuation: () => worldContinuation(props, active, memory.current),
         continueAt: props.explorePaths.continueAt,
         openEntrance(id) {
-          const trigger = "open-observatory-find";
           journey.leave();
           if (id === "live") {
             props.explorePaths.resume();
             leaveStory();
           } else if (id === "night") {
-            navigate("sky", trigger, undefined, false, true);
+            navigate("sky", "open-observatory-find", undefined, false, true);
           } else {
-            rememberOrigin(trigger);
-            props.views.navigation.prepareStory("depth", false, () => {
-              props.onScene("depth", true);
-              deck.setTrigger("observatory-entry-depth");
-            });
+            props.onFiji();
           }
         },
         findTarget(target) {
@@ -348,7 +346,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         },
         returnToBrowse,
         ...memory,
-        resume(visit, trigger = "observatory-scenes", smart = false) {
+        resume(visit, trigger = "observatory-scenes", smart = false, arrival) {
           journey.leave();
           const action = smart ? visitAction(visit) : "Continue";
           navigate(
@@ -357,6 +355,8 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
             action === "Continue" ? visit : restartVisit(visit),
             false,
             action !== "Continue",
+            undefined,
+            arrival,
           );
         },
         ...journey,

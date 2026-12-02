@@ -26,6 +26,11 @@ export function showsSatellite(view?: SurfaceView) {
   return (
     mode === null ||
     mode === "landing" ||
+    (typeof mode === "object" &&
+      mode &&
+      "kind" in mode &&
+      mode.kind === "observation" &&
+      !!mode.layerWindLocation) ||
     (mode === "dayline" && view.landing) ||
     (typeof mode === "object" &&
       "kind" in mode &&

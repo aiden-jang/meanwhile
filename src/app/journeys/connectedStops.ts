@@ -1,3 +1,4 @@
+import type { ObservationFrame } from "../observations/types";
 import type { CameraState } from "../../globe/controls";
 import type { StoryPlace } from "../discovery/places";
 import type { FloatCheckpoint, FloatRestore } from "../float/floatPlayback";
@@ -8,6 +9,7 @@ import type { AuroraRun } from "../../sources/auroraRoute";
 export interface JourneyArrival {
   map: boolean;
   crossing?: boolean | undefined;
+  windFrame?: ObservationFrame | undefined;
   keepForecast?: boolean | undefined;
   skyDeparture?: boolean | undefined;
   pose?: CameraState | undefined;

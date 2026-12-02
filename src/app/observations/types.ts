@@ -140,6 +140,7 @@ export interface ObservationView {
   cameraKey?: string;
   holdGeography?: boolean;
   showPlateBoundaries?: boolean;
+  layerWindLocation?: { lon: number; lat: number };
   localSurveyProjection?: boolean;
   frame: ObservationFrame;
   target: CameraState;

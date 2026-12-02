@@ -1,3 +1,4 @@
+import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
 import { SharedStory } from "./SharedStory";
 import { StoryLoading } from "../StoryLoading";
@@ -101,6 +102,9 @@ export function ObservationDeck({
           </div>
         )}
         <StoryDeparture />
+        {deck.view?.layerWindLocation && (
+          <WindLocation point={deck.view.layerWindLocation} frame={deck.view.frame} />
+        )}
         {wave && <CoastWorldReading frame={deck.view?.frame} />}
         <div className="stage-corners" aria-hidden="true">
           <span />
@@ -176,7 +180,11 @@ export function ObservationDeck({
                 </button>
               </div>
             </div>
-            <p className="observation-note observation-introduction">{meta.description}</p>
+            <p className="observation-note observation-introduction">
+              {id === "wind" && deck.trigger === "open-layer-wind-story"
+                ? "Follow the surface wind here through the forecast."
+                : meta.description}
+            </p>
             {id === "rain" && loaded?.id !== id && (
               <WaterSourceRecord id="rain" forecastVisible={showingForecast} />
             )}

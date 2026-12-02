@@ -28,6 +28,7 @@ const stops = [
 ];
 
 export function PacificDescent({
+  fromStation,
   origin,
   originMap,
   map,
@@ -40,6 +41,7 @@ export function PacificDescent({
   onProgress,
   onSurface,
 }: {
+  fromStation: boolean;
   origin: CameraState;
   originMap: boolean;
   map: boolean;
@@ -89,6 +91,7 @@ export function PacificDescent({
     "--pacific-address": ease(0.12, 0.41, p),
   } as CSSProperties;
 
+  const initialApproach = useRef(animateTo);
   useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -97,6 +100,7 @@ export function PacificDescent({
     if (node && world.current) {
       cast.current = attachPacificCast(world.current, node, origin);
       cast.current.seek(initial.position);
+      if (fromStation && initial.position === 0) initialApproach.current(530);
     }
     return () => {
       cancelAnimationFrame(motionFrame.current);
@@ -104,7 +108,7 @@ export function PacificDescent({
       cast.current = null;
       node?.close();
     };
-  }, [initial, origin, world]);
+  }, [fromStation, initial, origin, world]);
 
   function seek(next: number) {
     livePosition.current = Math.round(clamp(next / 1000) * 1000);
@@ -229,7 +233,7 @@ export function PacificDescent({
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
           <path d="m11 5-5 5 5 5m-5-5h10" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
-        Back
+        {fromStation ? "Back to Station ALOHA" : "Back"}
       </button>
       <StoryProjection
         map={map}
@@ -292,7 +296,9 @@ export function PacificDescent({
             {exit === "surface"
               ? "Surfacing at Station ALOHA"
               : returning
-                ? "Returning to your globe"
+                ? fromStation
+                  ? "Returning to Station ALOHA"
+                  : "Returning to your globe"
                 : position === 0
                   ? `${gestureVerb} down to descend`
                   : position === 1000

@@ -5,7 +5,13 @@ import type { useObservatory } from "../useObservatory";
 import type { StoryMoment } from "../observations/storyMoment";
 import type { WorldSubject } from "../continuity/worldSubject";
 import { sceneEntry } from "../continuity/sceneEntry";
-import { pacificId, pacificMoment, readPacificPosition, type PacificPosition } from "./pacificMoment";
+import {
+  pacificId,
+  pacificMoment,
+  readPacificPosition,
+  stationCastTrigger,
+  type PacificPosition,
+} from "./pacificMoment";
 import type { PacificDescent as Descent } from "./PacificDescent";
 
 type Visit = {
@@ -14,6 +20,7 @@ type Visit = {
   map: boolean;
   position: PacificPosition;
   Scene: typeof Descent;
+  fromStation: boolean;
 };
 export interface PacificEntry {
   visible: boolean;
@@ -57,7 +64,14 @@ export function usePacificDescent(
         if (entry?.id !== sceneEntry()?.id || surface !== world.current) return;
         progress.current = readPacificPosition(at);
         setReturnMap(undefined);
-        setVisit({ origin, originMap: map, map: at?.map ?? map, position: progress.current, Scene });
+        setVisit({
+          origin,
+          originMap: map,
+          map: at?.map ?? map,
+          position: progress.current,
+          fromStation: button?.id === stationCastTrigger,
+          Scene,
+        });
       } catch {
         setFailed(true);
       } finally {
@@ -96,6 +110,7 @@ export function usePacificDescent(
       visit && (
         <visit.Scene
           world={world}
+          fromStation={visit.fromStation}
           origin={visit.origin}
           originMap={visit.originMap}
           map={returnMap ?? visit.map}

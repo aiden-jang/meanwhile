@@ -1,6 +1,41 @@
 import { expect, test } from "@playwright/test";
 import { installFeeds } from "./feeds";
 
+for (const projection of ["map", "globe"] as const) {
+  test(`Find opens Fiji in ${projection} and Back restores the selected result`, async ({ page }) => {
+    await installFeeds(page, { presentation: "fresh", empty: true });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(`/#v=explore&p=${projection}&at=159,-12,1.74`);
+    const world = page.locator("#globe-view");
+    const canvas = await world.locator("canvas[data-engine]").elementHandle();
+    const name = projection === "map" ? "Map" : "Globe";
+    const other = projection === "map" ? "Globe" : "Map";
+    await page.getByRole("button", { name: "Find", exact: true }).click();
+    const find = page.getByRole("dialog", { name: "Find", exact: true });
+    const query = find.getByRole("searchbox");
+    const result = find.getByRole("button", { name: /Below the Surface/ });
+    await query.fill("Fiji");
+    const departure = page.url();
+    await result.click();
+    const fiji = page.getByRole("region", { name: "Beneath Fiji", exact: true });
+    await expect(fiji).toBeVisible();
+    await expect(world).toHaveAttribute("aria-label", name);
+    const depth = fiji.getByRole("slider");
+    await depth.press("End");
+    await fiji.getByRole("button", { name: other, exact: true }).click();
+    await expect(world).toHaveAttribute("aria-label", other);
+    await expect(depth).toHaveValue("670.8");
+    await fiji.getByRole("button", { name: "Back to previous view" }).click();
+    await expect(query).toHaveValue("Fiji");
+    await expect(result).toBeFocused();
+    await expect(world).toHaveAttribute("aria-label", name);
+    await expect(page).toHaveURL(departure);
+    expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
+      true,
+    );
+  });
+}
+
 test("Fiji enters from the landing and Back returns the same globe", async ({ page }) => {
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.addInitScript(() => localStorage.setItem("eif.landingRotation", "0"));

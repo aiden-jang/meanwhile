@@ -2,8 +2,10 @@ import { journeys } from "../journeys/catalogue";
 import type { Library, Visit } from "./library";
 import { visitNote } from "./VisitShelf";
 import { mapLayerNames, type MapLayer } from "../layerVisibility";
-import { findStories, normalizeStoryQuery, searchStories } from "../storyIndex";
-import { alohaStation } from "../pacific/pacificMoment";
+import { findStories, normalizeStoryQuery, storyById } from "../storyIndex";
+import { layerTime } from "../layerTime";
+import { alohaReading } from "../pacific/aloha";
+import { alohaStation, pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
 import { skyCities } from "../tonight/cities";
 
 export type ExploreTarget =
@@ -26,6 +28,12 @@ const layers = (Object.keys(mapLayerNames) as MapLayer[]).map((id) => ({
   name: mapLayerNames[id],
 }));
 
+function stationSampleKey(visit: Visit) {
+  const moment = visit.position.moment;
+  if ((visit.id === "tonga" || visit.id === pacificId) && moment?.choice && moment.at !== undefined)
+    return `${visit.id}/${moment.choice}/${moment.at}/${moment.chapter ?? ""}`;
+}
+
 export function findObservatory(query: string, library?: Library) {
   const terms = normalizeStoryQuery(query).split(/\s+/).filter(Boolean);
   const matches = (text: string) => {
@@ -34,9 +42,25 @@ export function findObservatory(query: string, library?: Library) {
   };
   const stories = findStories(query);
   const matchesVisit = (visit: Visit) => {
-    const story = searchStories.find(({ id }) => id === visit.id);
-    return matches(`${visit.id} ${story?.title ?? ""} ${visitNote(visit)} ${visit.note ?? ""}`);
+    const story = storyById(visit.id);
+    const { moment } = visit.position;
+    const time = moment?.at ?? visit.observation?.at ?? visit.position.river?.at ?? visit.position.radar?.at;
+    const fields = [visit.id, story?.title, visitNote(visit), visit.note, visit.observation?.note];
+    if (time !== undefined) fields.push(layerTime(time), new Date(time).toISOString().slice(0, 10));
+    if (visit.id === "tonga" && moment?.choice) fields.push(moment.choice);
+    if (visit.id === pacificId && moment) {
+      const { position } = readPacificPosition(moment);
+      if (position >= underwaterStart) {
+        const { reading } = alohaReading(position);
+        fields.push("North Pacific", "Hawaii Ocean Time-series", `${reading[0]} dbar`);
+      }
+    }
+    const text = fields.filter(Boolean).join(" ");
+    return matches(`${text} ${text.replace(/(\d),(?=\d{3}\b)/g, "$1")}`);
   };
+  const saved = library?.saved.filter(matchesVisit) ?? [];
+  const kept = new Set(saved.map(stationSampleKey).filter((key) => key !== undefined));
+  const recent = library?.recent ?? [];
   return {
     entrances: findEntrances.filter(({ terms: aliases }) =>
       aliases.some((alias) => alias === terms.join(" ")),
@@ -46,8 +70,10 @@ export function findObservatory(query: string, library?: Library) {
       .map(({ name, lon, lat }) => ({ kind: "place" as const, name, lon, lat })),
     stories,
     journeys: journeys.filter(({ title, summary }) => matches(`${title} ${summary}`)),
-    saved: library?.saved.filter(matchesVisit) ?? [],
-    recent: (terms.length ? library?.recent.filter(matchesVisit) : library?.recent.slice(0, 3)) ?? [],
+    saved,
+    recent: terms.length
+      ? recent.filter((visit) => matchesVisit(visit) && !kept.has(stationSampleKey(visit) ?? ""))
+      : recent.slice(0, 3),
     layers: layers.filter(({ id, name }) => matches(normalizeStoryQuery(`${name} ${id}`))),
   };
 }

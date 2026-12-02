@@ -227,11 +227,16 @@ export function ObservationPlayer({
           forecastVisible={showingForecast}
         />
       )}
-      {initial?.at !== undefined && frame && frame.at !== initial.at && selectedAt === initial.at && (
-        <p className="observation-note" role="status">
-          The linked time is outside the available observations. Showing the nearest available moment.
-        </p>
-      )}
+      {frame &&
+        selectedAt !== null &&
+        frame.at !== selectedAt &&
+        (id === "wind" || selectedAt === initial?.at) && (
+          <p className="observation-note" role="status">
+            {id === "wind"
+              ? "This forecast run has no step at the selected time. Showing its nearest available step."
+              : "The linked time is outside the available observations. Showing the nearest available moment."}
+          </p>
+        )}
       {source.options && (
         <label className="observation-picker">
           <span>{metadata.picker}</span>

@@ -43,6 +43,7 @@
 }
 .frame:has(.find-tonga-pin) :is(.world-story-markers, [data-fiji-locator], [data-story-locator]),
 .frame:has(.find-tonga-pin) [data-eruption-locator],
+.frame:has(.find-tonga-pin) .hawaii-markers,
 .frame:has(.find-tonga-pin:not([hidden])) .find-unseen,
 .frame:not(:has(.find-tonga-pin:not([hidden]))) .find-tonga-location {
   display: none;

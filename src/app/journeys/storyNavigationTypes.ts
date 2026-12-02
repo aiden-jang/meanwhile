@@ -1,3 +1,4 @@
+import type { JourneyArrival } from "./connectedStops";
 import type { WorldSubject } from "../continuity/worldSubject";
 import type { StoryPlace } from "../discovery/places";
 import type { ObservatoryProps } from "../observatoryProps";
@@ -48,7 +49,7 @@ export type StoryNavigationValue = {
   active: string | null;
   library: ReturnType<typeof useVisitMemory>["library"];
   current: () => Visit | null;
-  resume: (visit: Visit, trigger?: string, smart?: boolean) => void;
+  resume: (visit: Visit, trigger?: string, smart?: boolean, arrival?: JourneyArrival) => void;
   preview: (
     place?: Pick<StoryPlace, "lon" | "lat"> & { zoom?: number },
     restore?: boolean,

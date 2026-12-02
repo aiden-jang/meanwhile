@@ -1,3 +1,5 @@
+import { StationCastLink } from "./StationCastLink";
+import { alohaStation } from "../pacific/pacificMoment";
 import { useMemo, useState } from "react";
 import type { Feed } from "../feed";
 import type { Filters, Quake } from "../../data/types";
@@ -135,6 +137,9 @@ export function PlaceInspection({
           </button>
         )}
       </header>
+      {point.name === alohaStation.name &&
+        point.lat === alohaStation.lat &&
+        point.lon === alohaStation.lon && <StationCastLink />}
       <NearbyReports
         {...props}
         point={point}
