@@ -384,7 +384,10 @@ test("place radar rewinds in the shared canvas and copies a held scan @dev", asy
   const samePlace = await longitude(page);
   await page.getByRole("button", { name: "Back to live", exact: true }).click();
   await expect(place.locator(".place-coordinates")).toHaveText(coordinates!);
-  await expect(place.locator("time")).toHaveAttribute("datetime", new Date(source.at).toISOString());
+  await expect(place.locator(".place-radar-time time")).toHaveAttribute(
+    "datetime",
+    new Date(source.at).toISOString(),
+  );
   await expect(place.getByRole("button", { name: "Rewind radar" })).toBeFocused();
   expect(await longitude(page)).toBeCloseTo(samePlace, 3);
   const params = new URL(page.url()).hash;
