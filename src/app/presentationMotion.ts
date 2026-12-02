@@ -39,10 +39,10 @@ export function revealReadings(
       ? [{ opacity: from?.opacity ?? 0.72 }, { opacity: 1 }]
       : [
           from ?? {
-            opacity: 0.55,
+            opacity: 0.8,
             transform: matchMedia("(max-width: 899px) and (min-height: 621px), (max-width: 599px)").matches
-              ? "translateY(16px)"
-              : "translateX(-18px)",
+              ? "translateY(10px)"
+              : "translateX(-12px)",
           },
           { opacity: 1, transform: "translate(0, 0)" },
         ],

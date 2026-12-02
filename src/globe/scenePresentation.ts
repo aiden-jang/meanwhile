@@ -1,4 +1,4 @@
-import type { Group, Object3D, PerspectiveCamera, WebGLRenderer } from "three";
+import type { Group, PerspectiveCamera, WebGLRenderer } from "three";
 import type { AuroraRun } from "../sources/auroraRoute";
 import { isGlobalRadar, type RadarView } from "../app/radar/radarCamera";
 import type { LayerEmphasis } from "../app/weatherLayers";
@@ -23,6 +23,7 @@ import { createDaylineLabel } from "./daylineLabel";
 import { createHawaiiRelief } from "./hawaiiRelief";
 import { createSurveyZoom } from "./surveyZoom";
 import { isLocalView, liveLayerView, type GlobePresentation, type PassageOptics } from "./presentationMode";
+import { presentGeography, type SurfaceGeography } from "./presentationGeography";
 export { isLocalView, isRecordedFlight, isShadowChase } from "./presentationMode";
 export type { GlobePresentation, PassageOptics } from "./presentationMode";
 export type { LunarDeparture, TonightPresentation } from "./skyPresentation";
@@ -162,7 +163,7 @@ export function createPresentation(
       approaching
     );
   }
-  function set(mode: GlobePresentation, geography: readonly Object3D[], cutawayCamera = false) {
+  function set(mode: GlobePresentation, geography: SurfaceGeography, cutawayCamera = false) {
     const mapLayers = liveLayerView(mode);
     forecastReading = !!mapLayers && !mapLayers.base && mapLayers.reading === "aurora";
     if (mapLayers) mode = mapLayers.base ?? null;
@@ -271,7 +272,7 @@ export function createPresentation(
       shadow.object.visible = !!chase;
       if (chase && observation) shadow.set(observation.frame.at, chase.point);
     }
-    for (const layer of geography) layer.visible = !observation?.frame.reconstruction;
+    presentGeography(geography, observation);
     catalogue.visible = local === null;
     if (weather) {
       returnCamera ??= controls.state();

@@ -9,6 +9,8 @@ import { findObservatory, type ExploreTarget } from "./observatorySearch";
 import type { EarthScene } from "../useObservatory";
 import type { FindPosition } from "./findPosition";
 import { loadKilauea } from "../kilauea/loadKilauea";
+import { FindTongaPin } from "./FindTongaPin";
+import type { ObservatoryProps } from "../observatoryProps";
 import { prepareLavaRelief } from "../kilauea/lavaRelief";
 
 export function FindObservatory({
@@ -22,7 +24,9 @@ export function FindObservatory({
   resume,
   position,
   launch,
+  world,
 }: {
+  world: ObservatoryProps["world"];
   onClose: () => void;
   open: (id: string) => void;
   explore: (target: ExploreTarget) => void;
@@ -36,6 +40,15 @@ export function FindObservatory({
 }) {
   const [query, setQuery] = useState(position?.query ?? "");
   const arrival = useRef(position);
+  const [heldRecent, setHeldRecent] = useState(position?.recent);
+  const [hovered, setHovered] = useState<string>();
+  const [focused, setFocused] = useState<string>();
+  const edit = (value: string) => {
+    setQuery(value);
+    setHeldRecent(undefined);
+    setHovered(undefined);
+    setFocused(undefined);
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
@@ -49,7 +62,8 @@ export function FindObservatory({
     panel.scrollTop = restored?.scroll ?? 0;
     return () => panel.close();
   }, []);
-  const results = findObservatory(query, library);
+  const recent = heldRecent ?? library.recent;
+  const results = findObservatory(query, { ...library, recent });
   const { entrances, places, stories, layers, journeys } = results;
   const term = normalizeStoryQuery(query);
   const ranked = [
@@ -77,6 +91,8 @@ export function FindObservatory({
     document.querySelector("#globe-view canvas")?.dispatchEvent(new Event("prepare-observation-raster"));
   }, [offersKilauea]);
   const typing = !!query.trim();
+  const selected = hovered ?? focused ?? (typing ? primary : undefined);
+  const tonga = selected === "story:tonga";
   const count =
     entrances.length +
     places.length +
@@ -89,7 +105,7 @@ export function FindObservatory({
     const panel = dialog.current!;
     const scroll = panel.scrollTop;
     panel.close();
-    launch({ query, result, scroll }, next);
+    launch({ query, result, scroll, recent }, next);
   };
   return createPortal(
     <dialog
@@ -97,6 +113,16 @@ export function FindObservatory({
       id="observatory-find"
       className="saved-collection"
       aria-labelledby="observatory-find-title"
+      onPointerOver={(event) => {
+        if (event.pointerType === "mouse")
+          setHovered(
+            (event.target as Element).closest<HTMLElement>("[data-find-result]")?.dataset.findResult,
+          );
+      }}
+      onPointerLeave={() => setHovered(undefined)}
+      onFocusCapture={(event) =>
+        setFocused(event.target.closest<HTMLElement>("[data-find-result]")?.dataset.findResult)
+      }
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
@@ -108,6 +134,7 @@ export function FindObservatory({
         onClose();
       }}
     >
+      {tonga && world && <FindTongaPin world={world} />}
       <div className="find-toolbar">
         <div className="saved-collection-heading">
           <h2 id="observatory-find-title">Find</h2>
@@ -124,7 +151,7 @@ export function FindObservatory({
             placeholder="Try Tokyo, Tonga or radar…"
             value={query}
             onInput={(event) => {
-              setQuery(event.currentTarget.value);
+              edit(event.currentTarget.value);
               dialog.current?.scrollTo(0, 0);
             }}
             onKeyDown={(event) => {
@@ -154,7 +181,7 @@ export function FindObservatory({
                 key={example}
                 type="button"
                 onClick={() => {
-                  setQuery(example);
+                  edit(example);
                   search.current?.focus();
                 }}
               >
@@ -295,6 +322,10 @@ export function FindObservatory({
               <button
                 key={story.id}
                 data-find-primary={primary === `story:${story.id}` || undefined}
+                data-find-recovered={
+                  (arrival.current?.result === `story:${story.id}` && query === arrival.current?.query) ||
+                  undefined
+                }
                 aria-label={story.title}
                 aria-description={reason ?? story.location ?? story.summary}
                 data-find-result={`story:${story.id}`}
@@ -306,7 +337,12 @@ export function FindObservatory({
                 <StoryThumbnail id={story.id} />
                 <span>
                   {story.title}
-                  <small>{reason ?? story.location ?? story.summary}</small>
+                  <small className={tonga && story.id === "tonga" ? "find-tonga-location" : undefined}>
+                    {reason ?? story.location ?? story.summary}
+                  </small>
+                  {tonga && story.id === "tonga" && (
+                    <small className="find-unseen">South Pacific · outside this view</small>
+                  )}
                 </span>
                 <span aria-hidden="true">→</span>
               </button>

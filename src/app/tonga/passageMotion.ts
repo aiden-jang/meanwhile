@@ -13,12 +13,12 @@ export const between = (t: number, a: number, b: number) => ease((t - a) / (b - 
 const logMix = (from: number, to: number, amount: number) => from * (to / from) ** amount;
 const turn = (a: number, b: number) => a + (((b - a + 540) % 360) - 180);
 
-export function composition(camera: PassageCamera, map: boolean) {
+export function composition(camera: PassageCamera, map: boolean, fromFind = false) {
   const phone = innerWidth < 680;
   const close = { lon: ORIGIN.lon - (phone ? 0.92 : 1.85), lat: ORIGIN.lat - 0.05, zoom: map ? 2.2 : 2.1 };
   const wide = {
-    lon: phone ? -167.9 : -182,
-    lat: phone ? -13 : 1,
+    lon: fromFind ? -166.5 : phone ? -167.9 : -182,
+    lat: fromFind ? 0.5 : phone ? -13 : 1,
     zoom: map ? (phone ? 1.55 : 1.72) : phone ? 1.68 : 1.26,
   };
   const saved = camera.controls.state();

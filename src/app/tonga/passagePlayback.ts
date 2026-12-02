@@ -3,6 +3,7 @@ import type { CameraState } from "../../globe/controlsTypes";
 import type { StoryMoment } from "../observations/storyMoment";
 import { createPassageSurface, preparePassage, type PassageCamera } from "./passageSurface";
 import { between, composition, cue, DURATION, frameShot } from "./passageMotion";
+import { findPassageFrame } from "./findPassage";
 import { honolulu } from "./honolulu";
 import { ORIGIN, infrared, latestScan, pressureAt, timeIso, timeLabel } from "./tongaTimeline";
 import { first, last, passageTrace } from "./passageTrace";
@@ -48,7 +49,8 @@ export function attachPassage(
   const scanClock = find<HTMLElement>(".passage-scan-caption time");
   const trace = passageTrace(stage);
   const reduced = matchMedia("(prefers-reduced-motion:reduce)");
-  let shot = composition(camera, props.current.map);
+  const findFrame = stage.hasAttribute("data-find-passage") ? findPassageFrame(camera, stage) : null;
+  let shot = composition(camera, props.current.map, !!findFrame);
   let projection = props.current.map,
     lastMorph = camera.controls.morph();
   let fittedPhone = false;
@@ -73,7 +75,7 @@ export function attachPassage(
         : honolulu.peak,
     previousReading = -1,
     storedReading = -1;
-  const surface = createPassageSurface(camera);
+  const surface = createPassageSurface(camera, !!findFrame);
   let trackBounds = track.getBoundingClientRect(),
     bounds = stage.getBoundingClientRect();
   let readingBounds = readout.getBoundingClientRect();
@@ -105,9 +107,10 @@ export function attachPassage(
   function draw(t: number, force = false, rendered = false) {
     if (!fittedPhone && shot.phone && !projection && !closing && t >= 0.31 && t < 4.42) {
       // The closed phone sheet gives the orbital camera its full height after the first layout.
-      shot = composition(camera, false);
+      shot = composition(camera, false, !!findFrame);
       fittedPhone = true;
     }
+    findFrame?.sample(t, depart?.time ?? 0);
     const frozen = t === DURATION && lastT === DURATION && !closing;
     let state = frozen || depart ? cue(t, selected) : frameShot(camera, shot, origin, t, selected);
     if (depart) {
@@ -154,7 +157,7 @@ export function attachPassage(
     lastT = t;
     lastMorph = morph;
     previousReading = selected;
-    surface.update(state.minute, state.archive, state.ink, state.wave);
+    surface.update(state.minute, state.archive, findFrame ? 0 : state.ink, state.wave);
     if (!rendered) camera.wake();
     stage.dataset.beat = state.ready ? "pressure" : t < 2.1 ? "approach" : t < 4.64 ? "satellite" : "wave";
     stage.dataset.minute = String(Math.floor(state.minute));
@@ -175,8 +178,9 @@ export function attachPassage(
       source.x <= readingBounds.right + 8 &&
       source.y >= readingBounds.top - 12 &&
       source.y <= readingBounds.bottom + 12;
-    const originOpacity = between(t, 5.45, 6.4) * (depart ? 1 - between(depart.time, 0.15, 0.8) : 1);
-    label(epicentre, source, originOpacity * (originBehindReading ? 1 - readingOpacity : 1));
+    const originOpacity =
+      (findFrame ? 1 : between(t, 5.45, 6.4)) * (depart ? 1 - between(depart.time, 0.15, 0.8) : 1);
+    label(epicentre, source, originOpacity * (!findFrame && originBehindReading ? 1 - readingOpacity : 1));
     label(sensor, station, between(t, 6.05, 6.83) * (depart ? 1 - between(depart.time, 0.16, 0.72) : 1));
     sensor.toggleAttribute("data-left", !!station && station.x > innerWidth - 97);
     sensor.disabled = t < 6.05 || closing;
@@ -215,7 +219,7 @@ export function attachPassage(
     if (canceled || document.hidden) return;
     if (projection !== props.current.map) {
       projection = props.current.map;
-      if (elapsed < DURATION) shot = composition(camera, projection);
+      if (elapsed < DURATION) shot = composition(camera, projection, !!findFrame);
     }
     const dt = previous ? Math.max(0, (now - previous) / 1000) : 0;
     previous = now;
@@ -333,6 +337,7 @@ export function attachPassage(
     camera.afterRender.delete(followCamera);
     cancelAnimationFrame(frame);
     observer.disconnect();
+    findFrame?.detach();
     surface.detach();
     camera.optics.magnification = 1;
     camera.wake();

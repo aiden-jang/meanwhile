@@ -27,12 +27,12 @@ export function useWorldLayout(layout: string) {
   const motions = useRef<Animation[]>([]);
   const origin = useRef<readonly [number, number]>([0, 0]);
   const lastMode = useRef<string | null>(null);
+  const layoutKey = useRef(layout);
+  layoutKey.current = layout;
   const synchronize = useCallback(() => {
     const globe = document.querySelector<HTMLElement>(".zone-canvas");
     if (!globe) return;
-    const frame = globe.closest<HTMLElement>(".frame");
-    const zones = globe.parentElement;
-    const mode = `${frame?.dataset.presentation}:${frame?.hasAttribute("data-landing")}:${zones?.dataset.tongaPhase}`;
+    const mode = `${layoutKey.current}:${globe.parentElement?.dataset.tongaPhase}`;
     if (lastMode.current === mode) return;
     lastMode.current = mode;
     stopFold(globe);
@@ -53,8 +53,8 @@ export function useWorldLayout(layout: string) {
     const panel = document.querySelector<HTMLElement>(
       globe.closest("[data-presentation=explore]") ? "#chrome-rail" : ".observatory-intro",
     );
-    const reading = panel?.hidden ? null : revealReadings(panel, "drift", 520);
-    const controls = revealReadings(globe.querySelector(".canvas-information"), "fade", 520);
+    const reading = panel?.hidden ? null : revealReadings(panel, "drift", 350);
+    const controls = flight ? revealReadings(globe.querySelector(".canvas-information"), "fade", 320) : null;
     if (flight) motions.current.push(flight);
     if (reading) motions.current.push(reading);
     if (controls) motions.current.push(controls);

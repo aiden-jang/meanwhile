@@ -417,3 +417,19 @@ body:has(.tonga-passage) .creator-credit {
 .passage-ident button:is(:hover, :focus-visible) {
   color: var(--paper);
 }
+
+.tonga-passage[data-find-passage] .passage-origin {
+  font-weight: 650;
+  color: #ffdda9;
+  paint-order: stroke;
+  -webkit-text-stroke: 3px #102024;
+}
+.tonga-passage[data-find-passage] .passage-origin i {
+  background: #ffd394;
+  box-shadow:
+    0 0 0 3px #102024,
+    0 0 0 4px #edbb7e;
+}
+.tonga-passage[data-find-passage] .passage-track:focus-within:not(:has(:focus-visible)) {
+  outline: none;
+}

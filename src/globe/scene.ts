@@ -330,7 +330,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
     o.frustumCulled = false;
   });
   const controls = createControls(camera, canvas, DEFAULT_CAMERA, FOV);
-  const modern = [fill, coast, plateLines, plateEdge];
+  const modern = { land: [fill, coast], plates: [plateLines, plateEdge] };
   const emphasis = createLayerEmphasis(events, marks, rings, night);
   const presentation = createPresentation(spin, catalogue, controls, lights, dayline, canvas, emphasis, wake);
   const prepareRaster = () => presentation.prepareRaster(renderer, camera, scene);

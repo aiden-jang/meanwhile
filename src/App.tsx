@@ -593,7 +593,9 @@ export function App(): JSX.Element {
 
   const [headOpen, setHeadOpen] = useStoredFlag("head", true);
   const railShown = !observatory.observing && railOpen;
-  useWorldLayout(`${observatory.presentation}:${observatory.landing}`);
+  useWorldLayout(
+    `${observatory.presentation}:${observatory.landing}:${observatory.scene}:${observatory.observations.entry ?? ""}`,
+  );
   const placePin =
     place.point ?? explorerView.world?.subject.point ?? nearbyOrigin ?? explorerView.city?.city;
   const hidePlacePin = observatory.observing || (mapLayers.suspended && !explorerView.world);
@@ -920,11 +922,6 @@ export function App(): JSX.Element {
           {observatory.observing ? null : (
             <ExploreSheet
               {...{ flat, height: sheetCanvas }}
-              layersOverview={
-                !explorerView.world &&
-                browser.pane === "layers" &&
-                (!mapLayers.inspector || !!explorerView.layerListEntry)
-              }
               onResize={setSheetCanvas}
               visible={railShown && (!markSubject || inlineMark) && !quakeOverlay}
             />

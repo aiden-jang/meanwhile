@@ -8,13 +8,11 @@ export function ExploreSheet({
   onResize,
   visible,
   flat,
-  layersOverview,
 }: {
   height: number;
   onResize: (height: number) => void;
   visible: boolean;
   flat: boolean;
-  layersOverview: boolean;
 }) {
   const [viewport, setViewport] = useState({ height: window.innerHeight, footer: 0 });
   const preview = useStoryNavigation()?.previewOpen;
@@ -33,8 +31,7 @@ export function ExploreSheet({
   }, []);
   const stops = sheetStops(viewport.height, viewport.footer);
   const [first, half, last] = stops;
-  const overviewHeight = Math.min(last, half + 52);
-  const initial = layersOverview && viewport.height >= 600 ? overviewHeight : half;
+  const initial = Math.min(last, half + (viewport.height >= 600 ? 32 : 0));
   useLayoutEffect(() => {
     const zones = document.querySelector<HTMLElement>(".zones");
     if (!zones) return;

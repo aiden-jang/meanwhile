@@ -1,0 +1,83 @@
+.find-tonga-pin {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+  color: #f8d39d;
+}
+.find-tonga-pin i,
+.find-tonga-pin i::after {
+  content: "";
+  position: absolute;
+  inset: -6px auto auto -6px;
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.find-tonga-pin i {
+  background: #101b21;
+}
+.find-tonga-pin i::after {
+  width: 4px;
+  height: 4px;
+  inset: 3px;
+  background: currentColor;
+}
+.find-tonga-pin span {
+  position: absolute;
+  inset-inline-start: 14px;
+  inset-block-end: 3px;
+  padding: 3px 6px;
+  border-radius: 3px;
+  background: #091419ea;
+  color: #fff4e1;
+  font-size: 13px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.find-tonga-pin[data-left] span {
+  inset-inline: auto 14px;
+}
+.frame:has(.find-tonga-pin) :is(.world-story-markers, [data-fiji-locator], [data-story-locator]),
+.frame:has(.find-tonga-pin) [data-eruption-locator],
+.frame:has(.find-tonga-pin:not([hidden])) .find-unseen,
+.frame:not(:has(.find-tonga-pin:not([hidden]))) .find-tonga-location {
+  display: none;
+}
+.find-unseen {
+  color: var(--color-dim);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .find-tonga-pin i::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    animation: find-eruption-acquire 700ms ease-out both;
+  }
+  .find-result[data-find-recovered] {
+    animation: find-result-arrive 780ms ease-out both;
+  }
+}
+@keyframes find-eruption-acquire {
+  from {
+    transform: scale(2.6);
+    opacity: 0.8;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes find-result-arrive {
+  from {
+    background: color-mix(in srgb, #edcc9b 13%, var(--color-deck));
+  }
+  to {
+    background: var(--color-deck);
+  }
+}

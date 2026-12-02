@@ -11,6 +11,7 @@ import type { PassageCamera } from "./passageSurface";
 import { attachPassage, type PassageActions } from "./passagePlayback";
 
 export function TongaPassage({
+  fromFind,
   camera,
   origin,
   map,
@@ -22,6 +23,7 @@ export function TongaPassage({
   onInspect,
   onExplore,
 }: {
+  fromFind: boolean;
   initial: StoryMoment | undefined;
   onInspect: (at: number) => void;
   onExplore: (minute: number, opener: HTMLElement) => void;
@@ -46,22 +48,28 @@ export function TongaPassage({
       target: pose.current,
       holdGeography: true,
       cameraKey: "passage",
+      showPlateBoundaries: !fromFind,
       frame: { at: Date.parse(timeIso(honolulu.peak)) },
     });
-  }, [onView]);
+  }, [fromFind, onView]);
 
   useEffect(
     () => attachPassage(root.current!, camera, pose.current, start.current, props, actions),
     [camera],
   );
   return (
-    <section ref={root} className="tonga-passage" aria-label="Tonga to Honolulu">
+    <section
+      ref={root}
+      className="tonga-passage"
+      data-find-passage={fromFind || undefined}
+      aria-label="Tonga to Honolulu"
+    >
       <div className="passage-tools">
         <button className="passage-back" type="button" onClick={() => actions.current?.back()}>
           <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true">
             <path d="m12 4-6 6 6 6" fill="none" stroke="currentColor" strokeWidth="1.6" />
           </svg>
-          Back
+          {fromFind ? "Back to Find" : "Back"}
         </button>
         <StoryProjection map={map} onMap={onMap} label="Tonga projection" />
       </div>

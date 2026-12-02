@@ -93,3 +93,67 @@ test("the Honolulu record can be scrubbed when satellite imagery cannot load", a
   await page.goBack();
   await expect(feature).toBeFocused();
 });
+
+test("Find keeps Tonga in view while scrubbing and restores the exact search", async ({ page }) => {
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  await page.goto("/#v=explore&p=globe&at=-168.45,-6.6,1.24&layers=earthquakes");
+  const world = page.locator("#globe-view");
+  const canvas = await world.locator("canvas[data-engine]").elementHandle();
+  const rail = page.locator("#chrome-rail");
+  await rail.evaluate((el) => el.scrollTo(0, 89));
+  const railScroll = await rail.evaluate((el) => el.scrollTop);
+  await page.getByRole("button", { name: "Find", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Find", exact: true });
+  const search = dialog.getByRole("searchbox");
+  await search.fill("Tonga");
+  const result = dialog.getByRole("button", { name: "Tonga’s shockwave", exact: true });
+  const pin = world.locator("[data-find-locator]:not([hidden])").getByText("Hunga Tonga");
+  await expect(pin).toBeInViewport();
+  const source = page.url();
+  const resultBox = await result.boundingBox();
+  const findScroll = await dialog.evaluate((el) => el.scrollTop);
+  const pinBox = await pin.boundingBox();
+  await result.click();
+
+  const passage = page.getByRole("region", { name: "Tonga to Honolulu" });
+  const back = passage.getByRole("button", { name: "Back to Find" });
+  await expect(passage).toHaveAttribute("data-beat", "pressure");
+  const scrub = passage.getByRole("slider");
+  const clock = passage.locator(".passage-clock");
+  const markerClear = () =>
+    passage.evaluate((panel) => {
+      const origin = panel.querySelector(".passage-origin")!;
+      const { x, y, width, height } = origin.querySelector("i")!.getBoundingClientRect();
+      const dotX = x + width / 2;
+      const dotY = y + height / 2;
+      const reading = panel.querySelector(".passage-reading")!.getBoundingClientRect();
+      return (
+        Number(getComputedStyle(origin).opacity) > 0.5 &&
+        dotX > 0 &&
+        dotX < innerWidth &&
+        dotY > 0 &&
+        dotY < innerHeight &&
+        (dotX < reading.left || dotX > reading.right || dotY < reading.top || dotY > reading.bottom)
+      );
+    });
+  await scrub.press("Home");
+  await expect(clock).toHaveText("08:15 UTC");
+  await expect.poll(markerClear).toBe(true);
+  await passage.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(world).toHaveAttribute("aria-label", "Map");
+  await expect(clock).toHaveText("08:15 UTC");
+  await scrub.press("End");
+  await expect(clock).toHaveText("09:54 UTC");
+  await expect.poll(markerClear).toBe(true);
+  await back.click();
+
+  await expect(page).toHaveURL(source);
+  await expect(world).toHaveAttribute("aria-label", "Globe");
+  await expect(search).toHaveValue("Tonga");
+  await expect(result).toBeFocused();
+  await expect.poll(() => rail.evaluate((el) => el.scrollTop)).toBe(railScroll);
+  await expect.poll(() => dialog.evaluate((el) => el.scrollTop)).toBe(findScroll);
+  await expect.poll(() => result.boundingBox()).toEqual(resultBox);
+  await expect.poll(() => pin.boundingBox()).toEqual(pinBox);
+  expect(await canvas!.evaluate((el) => el === document.querySelector("#globe-view canvas"))).toBe(true);
+});

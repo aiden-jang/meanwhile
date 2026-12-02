@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { FindObservatory } from "./visitor/FindObservatory";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { SavedBoundary, SavedPanel } from "./visitor/SavedBoundary";
+import { dismissInstrument } from "./instrumentMotion";
 import "./header-navigation.css";
+import "./observatory-motion.css";
 import "./visitor/saved-collection.css";
 
 const loadCollection = () => import("./visitor/SavedCollection");
@@ -39,21 +41,26 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
     heldPlayback.current = undefined;
     if (playback?.isConnected && !playback.disabled && !playback.matches(playingSelector)) playback.click();
   };
-  const closeFind = () => {
-    setFind(false);
-    navigation.dismissFind();
-    requestAnimationFrame(() => {
-      resumePlayback();
-      findTrigger.current?.focus({ preventScroll: true });
+  const closeFind = () =>
+    dismissInstrument("observatory-find", () => {
+      setFind(false);
+      navigation.dismissFind();
+      requestAnimationFrame(() => {
+        resumePlayback();
+        findTrigger.current?.focus({ preventScroll: true });
+      });
     });
-  };
   const close = (departing = false) => {
-    if (departing) heldPlayback.current = undefined;
-    else resumePlayback();
-    document.querySelector<HTMLDialogElement>("#saved-observations")?.close();
-    navigation.dismissRestoration();
-    setSaved(false);
-    (savedTrigger.current ?? trigger.current)?.focus({ preventScroll: true });
+    const finish = () => {
+      if (departing) heldPlayback.current = undefined;
+      else resumePlayback();
+      document.querySelector<HTMLDialogElement>("#saved-observations")?.close();
+      navigation.dismissRestoration();
+      setSaved(false);
+      (savedTrigger.current ?? trigger.current)?.focus({ preventScroll: true });
+    };
+    if (departing) finish();
+    else dismissInstrument("saved-observations", finish);
   };
   return (
     <>
@@ -132,6 +139,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
       {find && (
         <FindObservatory
           position={navigation.restoredFind}
+          world={navigation.findWorld}
           launch={navigation.launchFromFind}
           unavailable={navigation.unavailable}
           library={navigation.library}

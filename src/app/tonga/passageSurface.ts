@@ -4,6 +4,7 @@ import type { Controls } from "../../globe/controlsTypes";
 import type { PassageOptics } from "../../globe/scenePresentation";
 import { attachLonLat, MORPH_GLSL, SPHERE_PHI_START } from "../../globe/morph";
 import { ORIGIN, sprite, infrared, latestScan, waveAngle } from "./tongaTimeline";
+import { honolulu } from "./honolulu";
 import scanUrl from "./infrared.webp?url";
 
 export interface PassageCamera {
@@ -86,7 +87,7 @@ function lettering() {
   };
 }
 
-export function createPassageSurface(camera: PassageCamera) {
+export function createPassageSurface(camera: PassageCamera, showStationPath = false) {
   const texture = new Texture();
   texture.minFilter = LinearFilter;
   texture.magFilter = LinearFilter;
@@ -107,6 +108,7 @@ export function createPassageSurface(camera: PassageCamera) {
   attachLonLat(geo);
   const material = new ShaderMaterial({
     uniforms,
+    defines: showStationPath ? { STATION_PATH: 1 } : {},
     transparent: true,
     depthWrite: false,
     toneMapped: false,
@@ -162,6 +164,21 @@ export function createPassageSurface(camera: PassageCamera) {
         float echo = (1.-smoothstep(px*.25,px*1.1,abs(edge+.026))) * .25;
         float wake = exp(-abs(edge)/.013)*step(edge,0.)*.25;
         float front = clamp(line+echo+wake,0.,1.)*wave;
+        #ifdef STATION_PATH
+          // The shortest surface path ends at the instrument, even after the wave passes.
+          vec2 station = radians(vec2(${honolulu.lon}, ${honolulu.lat}));
+          vec2 source = radians(vec2(${ORIGIN.lon}, ${ORIGIN.lat}));
+          vec3 a = vec3(cos(source.y)*cos(source.x), sin(source.y), cos(source.y)*sin(source.x));
+          vec3 b = vec3(cos(station.y)*cos(station.x), sin(station.y), cos(station.y)*sin(station.x));
+          vec3 p = vec3(cos(rad.y)*cos(rad.x), sin(rad.y), cos(rad.y)*sin(rad.x));
+          float offset = dot(p, normalize(cross(a,b)));
+          float halfPx = max(.00025,.55*fwidth(offset));
+          float onPath = 1.-smoothstep(halfPx*.25, halfPx*2., abs(offset));
+          float end = dot(a,b);
+          float segment = smoothstep(end,end+.002,dot(p,b))*smoothstep(end,end+.002,dot(p,a));
+          float arrived = 1.-smoothstep(-px,px,edge);
+          front = max(front, onPath * segment * (.16+.46*arrived) * wave);
+        #endif
         float outA = opacity + front*(1.-opacity);
         if (outA < .002) discard;
         vec3 c = (base*opacity*(1.-front) + vec3(.66,.90,.87)*front)/max(outA,.001);
