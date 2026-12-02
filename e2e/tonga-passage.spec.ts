@@ -109,6 +109,9 @@ test("Find keeps Tonga in view while scrubbing and restores the exact search", a
   const result = dialog.getByRole("button", { name: "Tonga’s shockwave", exact: true });
   const pin = world.locator("[data-find-locator]:not([hidden])").getByText("Hunga Tonga");
   await expect(pin).toBeInViewport();
+  await dialog.evaluate(async (panel) => {
+    await Promise.allSettled(panel.getAnimations().map((motion) => motion.finished));
+  });
   const source = page.url();
   const resultBox = await result.boundingBox();
   const findScroll = await dialog.evaluate((el) => el.scrollTop);
