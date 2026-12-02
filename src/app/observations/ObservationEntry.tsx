@@ -18,6 +18,9 @@ import "../earth-stories/survey/survey.css";
 import "../earth-stories/survey/landmark.css";
 import "./observations.css";
 
+const OahuRecord = lazy(() =>
+  import("../oahu/OahuRecord").then(({ OahuRecord }) => ({ default: OahuRecord })),
+);
 const ObservationDeck = lazy(() =>
   import("./ObservationDeck").then(({ ObservationDeck }) => ({ default: ObservationDeck })),
 );
@@ -98,7 +101,16 @@ export function ObservationDeckShell({
           </div>
         }
       >
-        {isEarthStory(entry) ? (
+        {(entry === "tide" || entry === "swell") && deck.session.initial?.chapter === "oahu" ? (
+          <OahuRecord
+            id={entry}
+            onView={deck.update}
+            onClose={close}
+            closeLabel={closeLabel}
+            onMap={deck.setMap}
+            map={deck.map}
+          />
+        ) : isEarthStory(entry) ? (
           <EarthStory
             id={entry}
             readCamera={readCamera}

@@ -1,3 +1,4 @@
+import { CitySmokeLink } from "./CitySmokeLink";
 import { CitySkyLink } from "./CitySkyLink";
 import { StationCastLink } from "./StationCastLink";
 import { alohaStation } from "../pacific/pacificMoment";
@@ -139,6 +140,7 @@ export function PlaceInspection({
       {point.name === alohaStation.name &&
         point.lat === alohaStation.lat &&
         point.lon === alohaStation.lon && <StationCastLink />}
+      {point.name === "New York" && city?.name === point.name && <CitySmokeLink />}
       {city && <CitySkyLink city={city} now={props.now} />}
       <NearbyReports
         {...props}

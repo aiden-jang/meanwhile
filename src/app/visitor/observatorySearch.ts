@@ -30,6 +30,8 @@ const layers = (Object.keys(mapLayerNames) as MapLayer[]).map((id) => ({
 
 function stationSampleKey(visit: Visit) {
   const moment = visit.position.moment;
+  if (visit.id === "katrina" && moment?.chapter === "compare" && moment.at !== undefined)
+    return `katrina/${moment.at}`;
   if ((visit.id === "tonga" || visit.id === pacificId) && moment?.choice && moment.at !== undefined)
     return `${visit.id}/${moment.choice}/${moment.at}/${moment.chapter ?? ""}`;
 }

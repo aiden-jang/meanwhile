@@ -4,10 +4,15 @@ import type { VisitEvidence } from "./visitEvidence";
 export function evidenceTrace(trace: NonNullable<VisitEvidence["trace"]>, width: number, height: number) {
   const low = Math.min(...trace.values);
   const high = Math.max(...trace.values);
+  const times = trace.times;
+  const fraction = (i: number) =>
+    times
+      ? (times[i]! - times[0]!) / (times.at(-1)! - times[0]! || 1)
+      : i / Math.max(1, trace.values.length - 1);
   const points = trace.values.map(
     (value, index) =>
       [
-        5 + (index / Math.max(1, trace.values.length - 1)) * (width - 10),
+        5 + fraction(index) * (width - 10),
         height - 5 - ((value - low) / (high - low || 1)) * (height - 10),
       ] as const,
   );
@@ -31,13 +36,16 @@ export function EvidenceCard({ evidence, title }: { evidence: VisitEvidence; tit
           <svg
             viewBox="0 0 320 100"
             role="img"
-            aria-label={`${evidence.place}: measured pressure trace. Marked sample ${evidence.reading} at ${evidence.time}. Range ${chart.low.toFixed(2)} to ${chart.high.toFixed(2)} ${evidence.trace.unit}.`}
+            aria-label={`${evidence.place}: ${evidence.trace.label ?? "Measured pressure"} trace. Marked sample ${evidence.reading} at ${evidence.time}. Range ${chart.low.toFixed(2)} to ${chart.high.toFixed(2)} ${evidence.trace.unit}.`}
           >
             <polyline points={chart.points.map(([x, y]) => `${x},${y}`).join(" ")} fill="none" />
+            {evidence.trace.times && chart.points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r="2" />)}
             {chart.selected && <circle cx={chart.selected[0]} cy={chart.selected[1]} r="4" />}
           </svg>
           <figcaption>
-            {chart.low.toFixed(2)}–{chart.high.toFixed(2)} {evidence.trace.unit}
+            {evidence.trace.label && `${evidence.trace.label} · `}
+            {evidence.trace.label ? chart.low : chart.low.toFixed(2)}–
+            {evidence.trace.label ? chart.high : chart.high.toFixed(2)} {evidence.trace.unit}
             <br />
             {evidence.trace.start} — {evidence.trace.end}
           </figcaption>

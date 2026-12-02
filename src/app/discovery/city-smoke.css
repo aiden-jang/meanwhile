@@ -1,0 +1,43 @@
+.place-inspection .city-smoke-link {
+  width: 100%;
+  display: grid;
+  grid-template-columns: clamp(56px, 23%, 84px) minmax(0, 1fr) 16px;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  margin-block: 8px 0;
+  background: transparent;
+  color: var(--color-ink);
+  border: 0;
+  border-top: 1px solid var(--color-hairline);
+  border-radius: 0;
+  text-align: left;
+}
+.city-smoke-link img {
+  width: 100%;
+  height: 55px;
+  object-fit: cover;
+}
+.city-smoke-link span {
+  display: grid;
+  gap: 4px;
+  line-height: 1.35;
+}
+.city-smoke-link strong {
+  font-size: 14px;
+}
+.city-smoke-link small {
+  font-size: 11px;
+  color: var(--color-dim);
+}
+.city-smoke-link:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.place-inspection .city-smoke-link + .city-sky-link {
+  margin-top: 0;
+}
+.frame:has(#explorer-layers:not([hidden]) .map-layers:not([hidden]) > div:not([hidden]) .city-smoke-link)
+  :is(.world-story-markers, .fiji-locator) {
+  display: none;
+}

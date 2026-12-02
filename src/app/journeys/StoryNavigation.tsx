@@ -40,6 +40,7 @@ import {
   returnThroughWorld,
 } from "./storyBrowseOrigin";
 import { isKatrinaHandoff, weatherOrigin } from "../storm/weatherHandoff";
+import { smokeTrigger } from "../../sources/observations/smokeRecord";
 import { passageRecord } from "../tonga/honolulu";
 import { isWorldStoryMarker } from "../discovery/worldStoryMarker";
 
@@ -62,7 +63,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
   const { returningPin, openingPin } = previewControls;
   const { observations: deck, tonight, floatDive } = props.views;
   const active = activeStory(props);
-  const openingPacific = useRef<CollectionPosition>();
+  const openingCollection = useRef<CollectionPosition>();
   useJourneyAnalytics(active);
   const checkpointJourney = useRef<() => void>();
   const memory = useVisitMemory(props, active, completion?.id === active && completion.complete, () =>
@@ -98,14 +99,14 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     props.views.navigation.extension.current = {
       capture() {
         const search = find.departure.current ?? find.position;
-        const collection = openingPacific.current;
+        const collection = openingCollection.current ?? captureCollection(document.activeElement?.id ?? "");
         const pin = openingPin.current;
         const restoreJourney = journey.capture();
         return () => {
           origin.current = source;
           restoreJourney();
           find.restore(search);
-          if (collection) setRestoredCollection(collection);
+          setRestoredCollection(collection ?? null);
           if (pin) returningPin.current = pin;
         };
       },
@@ -130,9 +131,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     const story = searchStories.find((entry) => entry.id === id);
     if (!story || unavailable(id)) return;
     if (id === pacificId) {
-      openingPacific.current = captureCollection(trigger) ?? undefined;
       props.pacific.open(document.getElementById(trigger), saved?.position.moment);
-      openingPacific.current = undefined;
       return;
     }
     panelReturn.cancel();
@@ -140,7 +139,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     rememberOrigin(trigger, trigger === "place-open-sky" ? nightfall?.city : undefined);
     setRestoredCollection(null);
     const entryPlace = storyArrivalPlace(id, previewOrigin.current?.place, find.departure.current?.result);
-    const openingCamera = entryPlace ? props.explorer.read() : undefined;
+    const openingCamera = entryPlace || trigger === smokeTrigger ? props.explorer.read() : undefined;
     closePreview();
     reportCompletion(id, false);
     const standalone = ["sky", "meteors", "moonfall", "aurora", "sun", "radar", "float"].includes(id);
@@ -148,6 +147,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       fresh = true;
       arrival = { map: props.explorer.flat, crossing: true };
     }
+    if (trigger === smokeTrigger) arrival = { map: props.explorer.flat, pose: openingCamera };
     const resuming = saved !== undefined;
     if (!fresh) saved ??= memory.library.recent.find((visit) => visit.id === id);
     const map = arrival?.map ?? (!resuming && !props.views.observing ? props.explorer.flat : undefined);
@@ -226,6 +226,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     if (active === "float") floatDive.view?.depart(saved.camera);
     if (
       deck.trigger === passageRecord ||
+      saved.trigger === smokeTrigger ||
       isWorldStoryMarker(saved.trigger) ||
       saved.trigger.startsWith("context-story-") ||
       weatherOrigin(saved.trigger)
@@ -348,16 +349,14 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         ...memory,
         resume(visit, trigger = "observatory-scenes", smart = false, arrival) {
           journey.leave();
-          const action = smart ? visitAction(visit) : "Continue";
-          navigate(
-            visit.id,
-            trigger,
-            action === "Continue" ? visit : restartVisit(visit),
-            false,
-            action !== "Continue",
-            undefined,
-            arrival,
-          );
+          const restart = smart && visitAction(visit) !== "Continue";
+          const reading = restart ? restartVisit(visit) : visit;
+          openingCollection.current = captureCollection(trigger);
+          try {
+            navigate(visit.id, trigger, reading, false, restart, undefined, arrival);
+          } finally {
+            openingCollection.current = undefined;
+          }
         },
         ...journey,
         unavailable,

@@ -1,3 +1,5 @@
+import { ObservationPicker } from "./ObservationPicker";
+import { BuoyLink } from "../oahu/BuoyLink";
 import { ScanMeasurements } from "./ScanMeasurements";
 import { nearbyFlashes } from "./lightningNearby";
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
@@ -38,6 +40,7 @@ export function ObservationPlayer({
   map,
   update,
   picker,
+  cityArchive = false,
   showingForecast = false,
   onArrival,
 }: {
@@ -48,6 +51,7 @@ export function ObservationPlayer({
   map: boolean;
   update: (view: ObservationView | null, release?: boolean) => void;
   picker?: { value: string; select: (value: string) => void };
+  cityArchive?: boolean;
   showingForecast?: boolean;
   onArrival?: (() => void) | undefined;
 }): JSX.Element {
@@ -253,24 +257,20 @@ export function ObservationPlayer({
           </p>
         )}
       {source.options && (
-        <label className="observation-picker">
-          <span>{metadata.picker}</span>
-          <select
-            value={option}
-            onChange={(event) => {
-              if (!canHold || tide) setSelectedAt(null);
-              setPlaying(false);
-              (picker?.select ?? setOption)(event.currentTarget.value);
-            }}
-          >
-            {option.startsWith("pin:") && <option value={option}>Custom coordinates</option>}
-            {source.options.map(({ id: key, label }) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ObservationPicker
+          options={source.options}
+          label={metadata.picker}
+          option={option}
+          folded={cityArchive}
+          select={(value) => {
+            if ((!canHold || tide) && !cityArchive) setSelectedAt(null);
+            setPlaying(false);
+            (picker?.select ?? setOption)(value);
+          }}
+        />
+      )}
+      {id === "tide" && !coast && option === "1612340" && (
+        <BuoyLink at={frame?.at ?? Date.now()} map={map} archive />
       )}
       {id === "deep" && (
         <DeepTimePin
@@ -291,6 +291,7 @@ export function ObservationPlayer({
             label={id === "lightning" && frame === latest ? "Latest available scan" : metadata.time}
             sliderLabel={metadata.time}
             nearbyCounts={nearbyCounts}
+            imagery={id === "smoke"}
             toggle={() => {
               if (!playing && index === frames.length - 1) setSelectedAt(frames[0]!.at);
               setPlaying(!playing);
@@ -305,7 +306,7 @@ export function ObservationPlayer({
               {(frame.modeledArrival.at - frames[0]!.at) / HOUR} h
             </p>
           )}
-          <ScanMeasurements frame={frame} localLightning={!!lightningPlace} wave={wave} />
+          {!cityArchive && <ScanMeasurements frame={frame} localLightning={!!lightningPlace} wave={wave} />}
           {data.series &&
             (frame.gauges ? (
               <RiverReading

@@ -58,3 +58,25 @@ it("shows only the classification year on a saved Aral view", () => {
     source: "European Commission JRC · Global Surface Water",
   });
 });
+
+it("recovers the exact Katrina fix across Saved, Find, and the evidence card", async () => {
+  const { savedStationPoint } = await import("./savedStationPoint");
+  const { findObservatory } = await import("./observatorySearch");
+  const fixAt = Date.UTC(2005, 7, 29, 11, 10);
+  const storm: Visit = {
+    id: "katrina",
+    seen: fixAt,
+    position: { moment: { id: "katrina", at: fixAt, chapter: "compare", map: true } },
+  };
+  const library = { version: 2 as const, saved: [storm], recent: [storm] };
+  const result = findObservatory("Buras 920", library);
+  expect(result.saved).toEqual([storm]);
+  expect(result.recent).toEqual([]);
+  expect(savedStationPoint(storm)).toEqual({ lon: -89.6, lat: 29.3, label: "Buras landfall" });
+  const evidence = visitEvidence(storm);
+  expect(evidence).toMatchObject({ reading: "110 kt · 920 hPa", trace: { selected: 6, unit: "kt" } });
+  expect(evidence.trace?.times?.at(-1)).toBe(fixAt);
+  expect(
+    visitEvidence({ ...storm, position: { moment: { ...storm.position.moment!, at: fixAt - 60000 } } }).trace,
+  ).toBeUndefined();
+});

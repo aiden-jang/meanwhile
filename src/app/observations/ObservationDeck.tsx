@@ -1,3 +1,5 @@
+import { smokeTrigger } from "../../sources/observations/smokeRecord";
+import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
 import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
@@ -47,6 +49,7 @@ export function ObservationDeck({
     swellBuoys.find((b) => b.id === initial?.choice)?.id ?? swellBuoys[0].id,
   );
   const id = deck.entry;
+  const cityArchive = id === "smoke" && deck.trigger === smokeTrigger;
   const journey = useStoryNavigation()?.route?.id;
   const water = journey === "water-in-motion";
   const coast = journey === "reading-the-coast" && (id === "tsunami" || id === "tide");
@@ -103,6 +106,7 @@ export function ObservationDeck({
           </div>
         )}
         <StoryDeparture />
+        {id === "smoke" && <SmokeCityMark view={deck.view} />}
         {id === "lightning" && deck.view?.layerLocation && (
           <LightningLocation point={deck.view.layerLocation} frame={deck.view.frame} />
         )}
@@ -123,24 +127,31 @@ export function ObservationDeck({
               ? "NOAA GFS forecast · opening Rainbelt"
               : wave
                 ? "2010 Chile tsunami"
-                : meta.source}
+                : id === "smoke" && deck.view?.image
+                  ? "GOES-16 ABI · " +
+                    new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(
+                      deck.view.frame.at,
+                    )
+                  : meta.source}
           </span>
         </div>
         {!deck.map && deck.view?.frame.tide && <TideGauge tide={deck.view.frame.tide} />}
         {id === "river" && (!water || landed) && <RiverWorldReading frame={deck.view?.frame} />}
-        <div className="stage-readout">
-          {showingForecast
-            ? "Forecast still on the map · water-vapor transport"
-            : wave
-              ? "NOAA ETOPO model · First arrivals"
-              : coast
-                ? "Measured harbor levels"
-                : id === "rain"
-                  ? "Satellite estimate · Precipitation rate"
-                  : id === "river"
-                    ? "Gauge readings · Discharge"
-                    : `${id === "epic" ? "DSCOVR camera" : deck.map ? "Map" : "Globe"} · ${meta.group}`}
-        </div>
+        {id !== "smoke" && (
+          <div className="stage-readout">
+            {showingForecast
+              ? "Forecast still on the map · water-vapor transport"
+              : wave
+                ? "NOAA ETOPO model · First arrivals"
+                : coast
+                  ? "Measured harbor levels"
+                  : id === "rain"
+                    ? "Satellite estimate · Precipitation rate"
+                    : id === "river"
+                      ? "Gauge readings · Discharge"
+                      : `${id === "epic" ? "DSCOVR camera" : deck.map ? "Map" : "Globe"} · ${meta.group}`}
+          </div>
+        )}
         {id !== "epic" && (
           <StoryProjection map={deck.map} onMap={deck.setMap}>
             {id === "swell" && (
@@ -189,7 +200,9 @@ export function ObservationDeck({
                 ? "Follow the surface wind here through the forecast."
                 : id === "lightning" && deck.trigger === "open-layer-lightning-story"
                   ? "Scrub the scans to see where flashes were detected nearby."
-                  : meta.description}
+                  : cityArchive
+                    ? "Five satellite images follow Canadian wildfire smoke across the Northeast from 6 to 8 June 2023."
+                    : meta.description}
             </p>
             {id === "rain" && loaded?.id !== id && (
               <WaterSourceRecord id="rain" forecastVisible={showingForecast} />
@@ -210,6 +223,7 @@ export function ObservationDeck({
                   }
                   map={deck.map}
                   update={deck.update}
+                  cityArchive={cityArchive}
                   showingForecast={showingForecast}
                   onArrival={id === "river" && water ? arrive : undefined}
                   {...(picker ? { picker } : {})}

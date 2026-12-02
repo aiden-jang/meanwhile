@@ -47,8 +47,9 @@ for (const line of lines.slice(header + 1, header + 1 + count)) {
 if (track.length !== 7 || !track.at(-1).landfall) throw new Error("Incomplete Gulf approach");
 
 const coast = regionalCoast(atlas, { west: -132, east: -59, south: 3, north: 61 });
+await writeFile(new URL("../src/app/storm/katrina.json", import.meta.url), JSON.stringify({ coast }) + "\n");
 await writeFile(
-  new URL("../src/app/storm/katrina.json", import.meta.url),
-  JSON.stringify({ track, coast }) + "\n",
+  new URL("../src/app/storm/katrina-fixes.json", import.meta.url),
+  JSON.stringify(track) + "\n",
 );
 console.log(`Packed ${track.length} HURDAT2 fixes, ending at the Buras landfall.`);

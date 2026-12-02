@@ -1,3 +1,4 @@
+import { FIXES, savedStormFix } from "../storm/stormFixes";
 import { alohaReading, formatReading, source as alohaSource } from "../pacific/aloha";
 import { castAt, pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
 import { discharge, gaugeUrl, riverGauge } from "../observations/riverGauges";
@@ -20,7 +21,15 @@ export interface VisitEvidence {
   detail: string;
   source: string;
   url: string;
-  trace?: { values: number[]; selected: number; unit: string; start: string; end: string };
+  trace?: {
+    values: number[];
+    selected: number;
+    times?: number[];
+    label?: string;
+    unit: string;
+    start: string;
+    end: string;
+  };
 }
 
 export function visitEvidence(visit: Visit): VisitEvidence {
@@ -112,6 +121,29 @@ export function visitEvidence(visit: Visit): VisitEvidence {
       time: layerTime(moment.at),
       place: station?.name ?? "Hunga Tonga–Hunga Haʻapai",
       detail: "No station reading at this saved time. Reopen the journey to inspect the available record.",
+    };
+  }
+  const storm = savedStormFix(visit);
+  if (storm) {
+    const { fix, index, place } = storm;
+    return {
+      ...base,
+      place: `Hurricane Katrina · ${place}`,
+      kind: "NOAA best track",
+      reading: `${fix.wind} kt · ${fix.pressure} hPa`,
+      time: layerTime(fix.time),
+      detail: `Maximum sustained wind and central pressure at fix ${index + 1} of ${FIXES.length}.`,
+      source: "NOAA National Hurricane Center",
+      url: "https://www.nhc.noaa.gov/data/tcr/AL122005_Katrina.pdf",
+      trace: {
+        label: "Maximum sustained wind",
+        unit: "kt",
+        values: FIXES.map((point) => point.wind),
+        times: FIXES.map((point) => point.time),
+        selected: index,
+        start: layerTime(FIXES[0]!.time),
+        end: layerTime(FIXES.at(-1)!.time),
+      },
     };
   }
   if (visit.id === "aral" && moment?.at !== undefined) {

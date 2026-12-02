@@ -19,6 +19,14 @@ export function restorePanel(saved: PanelReturn) {
     if (outside?.getClientRects().length) outside.focus({ preventScroll: true });
     return;
   }
+  const overlay = document.querySelector<HTMLDialogElement>(
+    "#saved-observations[open], #observatory-find[open]",
+  );
+  if (overlay && !overlay.contains(panel)) {
+    // The open dialog restores its own row. The underlying rail still needs its saved offset.
+    panel.scrollTo(0, saved.scroll);
+    return;
+  }
   const target = [saved.focus, saved.fallback, saved.scrollTarget]
     .map((id) => (id ? document.getElementById(id) : null))
     .find((element) => element?.getClientRects().length && !element.hasAttribute("disabled"));

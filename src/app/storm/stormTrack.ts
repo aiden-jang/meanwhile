@@ -1,9 +1,9 @@
 import katrina from "./katrina.json";
 
-export const FIXES = katrina.track.map((fix) => ({ ...fix, time: Date.parse(fix.at) }));
+import { FIXES, PEAK } from "./stormFixes";
+export { FIXES, PEAK };
 export const START = FIXES[0]!.time;
 export const LANDFALL = FIXES.at(-1)!;
-export const PEAK = FIXES.reduce((peak, fix) => (fix.wind > peak.wind ? fix : peak));
 export const PEAK_INDEX = FIXES.indexOf(PEAK);
 export const PEAK_MINUTE = (PEAK.time - START) / 60_000;
 export const TRACK_MINUTES = (LANDFALL.time - START) / 60_000;

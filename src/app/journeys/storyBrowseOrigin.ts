@@ -1,4 +1,5 @@
 import { sceneEntry } from "../continuity/sceneEntry";
+import { smokeTrigger } from "../../sources/observations/smokeRecord";
 import { passageRecord } from "../tonga/honolulu";
 import type { ObservatoryProps } from "../observatoryProps";
 import { searchStories } from "../storyIndex";
@@ -75,6 +76,7 @@ export function openStoryCatalogue(
 }
 
 export function storyReturnLabel(source: BrowseOrigin | null, active: string | null, trigger: string | null) {
+  if (source?.trigger === smokeTrigger) return "Back to New York";
   if (trigger === passageRecord) return "Back to Honolulu";
   if (source?.trigger === "open-layer-wind-story") return "Back to Surface wind";
   if (source?.trigger === "open-layer-lightning-story") return "Back to Lightning";

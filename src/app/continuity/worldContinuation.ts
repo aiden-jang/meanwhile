@@ -1,3 +1,4 @@
+import { tidePorts } from "../journeys/coastRoute";
 import { onward } from "../journeys/catalogue";
 import { storyPlace } from "../discovery/places";
 import type { MapLayer } from "../layerVisibility";
@@ -109,14 +110,26 @@ export function worldContinuation(
         },
       );
   }
-  if (id === "drifter" || id === "swell" || id === "tide") {
+  if (id === "tide" && frame?.tide) {
+    const harbor = tidePorts.find(({ id }) => id === moment?.choice);
+    if (harbor)
+      return subject(
+        { ...harbor, name: harbor.label },
+        {
+          label: "NOAA harbor water level",
+          value: frame.tide.observed.toFixed(2) + " m MLLW",
+          at: frame.at,
+        },
+      );
+  }
+  if (id === "drifter" || id === "swell") {
     const point = frame?.marks?.[0];
     if (point) {
       const measurement = frame?.measurements?.[0];
       return subject(
         {
           ...point,
-          name: id === "drifter" ? "the drifter’s position" : id === "tide" ? "the tide station" : "the buoy",
+          name: id === "drifter" ? "the drifter’s position" : "the buoy",
         },
         {
           label: measurement?.label ?? "Recorded reading",

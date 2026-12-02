@@ -1,5 +1,6 @@
 import { alohaReading } from "../pacific/aloha";
 import { timeLabel } from "../tonga/tongaTimeline";
+import { savedStormFix } from "../storm/stormFixes";
 import { savedPressure } from "./savedStationPoint";
 import { pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
 import { lunarTraverses } from "../../sources/moonfall/traverses";
@@ -23,6 +24,9 @@ export function visitNote(visit: Visit) {
     return `${lunarTraverses[lunar.eva]?.stations[lunar.station ?? -1] ?? `Traverse ${lunar.eva + 1}`} · Apollo 17, 1972`;
   if (visit.position.sky) return `${visit.position.sky.city} · saved sky`;
   const moment = visit.position.moment;
+  const storm = savedStormFix(visit);
+  if (storm)
+    return `Katrina · ${storm.place} · ${storm.fix.wind} kt · ${storm.fix.pressure} hPa · ${layerTime(storm.fix.time)}`;
   const pressure = savedPressure(visit);
   if (pressure)
     return `${pressure.station.name} · ${pressure.reading.toFixed(2)} hPa · ${timeLabel(pressure.minute)} UTC`;

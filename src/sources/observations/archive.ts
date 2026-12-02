@@ -2,6 +2,7 @@ import type { ObservationSource } from "../../app/observations/types";
 import { HOUR, MINUTE } from "./common";
 import { chileTsunami } from "../../app/journeys/coastRoute";
 import { dartReading, tsunamiBuoys, tsunamiEpoch } from "./tsunamiRecord";
+import { smokeBounds, smokeCities } from "./smokeRecord";
 import scans from "./smoke-scans.json";
 
 const images = import.meta.glob<string>("./archive-assets/*.webp", {
@@ -10,25 +11,16 @@ const images = import.meta.glob<string>("./archive-assets/*.webp", {
   import: "default",
 });
 const asset = (name: string) => images[`./archive-assets/${name}.webp`]!;
-const SMOKE_BOUNDS = [-91, 34, -60, 55] as const;
-
-const smokeCities = [
-  { id: "region", label: "Northeastern United States", lon: -76, lat: 43, zoom: 2.35 },
-  { id: "quebec", label: "Québec City", lon: -71.208, lat: 46.8139, zoom: 2.85 },
-  { id: "new-york", label: "New York", lon: -74.006, lat: 40.7128, zoom: 2.85 },
-  { id: "philadelphia", label: "Philadelphia", lon: -75.164, lat: 39.9526, zoom: 2.85 },
-] as const;
-
 export const smoke: ObservationSource = {
   options: smokeCities,
   async load(option) {
     const city = smokeCities.find(({ id }) => id === option) ?? smokeCities[0];
     return {
       target: city,
-      lens: { globe: 1.45, map: 1.6 },
+      lens: city.id === "new-york" ? { globe: 1.23, map: 2.36 } : { globe: 1.45, map: 1.6 },
       frames: scans.map(([at], index) => ({
         at: Number(at),
-        raster: { url: asset(`smoke-${index}`), bounds: SMOKE_BOUNDS, opacity: 0.95 },
+        raster: { url: asset(`smoke-${index}`), bounds: smokeBounds, opacity: 0.95 },
         marks: [
           { lon: -74.006, lat: 40.7128, size: 14 },
           { lon: -71.208, lat: 46.8139, size: 11 },

@@ -85,7 +85,10 @@ export function useObservationDeck(
                 ? { frame: { ...next.frame, lightningAt: next.frame.at } }
                 : {}),
               ...(surface ? { frame: surface } : {}),
-              cameraKey: [entry ?? "observation", next.cameraKey].filter(Boolean).join(":"),
+              cameraKey:
+                next.cameraKey === "oahu"
+                  ? "oahu"
+                  : [entry ?? "observation", next.cameraKey].filter(Boolean).join(":"),
             }
           : pending.current
             ? previous
@@ -159,10 +162,20 @@ export function useObservationDeck(
       setTrigger(saved.trigger);
       setMap(saved.map);
       setQuery(saved.query);
-      setView(null);
+      // Restoring presentation clears the deck in this batch; the outgoing render still owns the terrain.
+      setView(
+        saved.moment?.chapter === "oahu" && view?.cameraKey === "oahu"
+          ? { ...view, follow: undefined, holdGeography: true, capture: false }
+          : null,
+      );
     },
     trigger,
-    historyKey: trigger === passageRecord ? passageRecord : entry,
+    historyKey:
+      trigger === passageRecord
+        ? passageRecord
+        : entry === "tide" && session.initial?.chapter === "oahu"
+          ? "oahu-tide"
+          : entry,
     setTrigger,
     returnTo(fallback: string, closeView: () => void) {
       const origin = trigger;
@@ -262,7 +275,7 @@ export function useObservationDeck(
               image: null,
               capture: false,
             }
-          : previous && retain
+          : previous && (retain || (resume?.chapter === "oahu" && previous.cameraKey === "oahu"))
             ? { ...previous, follow: undefined, holdGeography: true, capture: false }
             : previous
               ? {

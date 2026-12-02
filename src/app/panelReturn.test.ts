@@ -8,11 +8,19 @@ describe("return to a reading panel", () => {
     const trigger = { ...panel, getClientRects: () => [], focus: vi.fn() };
     const fallback = { ...panel, focus: vi.fn() };
     const nodes: Record<string, typeof panel> = { panel, trigger, fallback };
-    vi.stubGlobal("document", { getElementById: (id: string) => nodes[id] });
+    vi.stubGlobal("document", { getElementById: (id: string) => nodes[id], querySelector: () => null });
     restorePanel({ scrollTarget: "panel", scroll: 318, focus: "trigger", fallback: "fallback" });
     expect(panel.scrollTo).toHaveBeenCalledWith(0, 318);
     expect(trigger.focus).not.toHaveBeenCalled();
     expect(fallback.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+  it("restores the background rail scroll while Saved owns keyboard focus", () => {
+    const panel = { getClientRects: () => [1], scrollTo: vi.fn(), focus: vi.fn() };
+    const saved = { contains: () => false };
+    vi.stubGlobal("document", { getElementById: () => panel, querySelector: () => saved });
+    restorePanel({ scrollTarget: "chrome-rail", scroll: 212, focus: "saved-observations" });
+    expect(panel.scrollTo).toHaveBeenCalledWith(0, 212);
+    expect(panel.focus).not.toHaveBeenCalled();
   });
   it("does not steal focus after the destination disappears", () => {
     const focus = vi.fn();
