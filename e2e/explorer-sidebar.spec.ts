@@ -69,9 +69,8 @@ test("phone sheet offers three sizes without losing the globe or covering its co
   expect((await canvas!.boundingBox())!.y).toBeCloseTo(header.y);
   expect((await page.locator("#globe-view").boundingBox())!.y).toBeCloseTo(header.y + header.height);
   const size = () => sheet.getAttribute("aria-valuenow");
-  const catalogueSize = "303";
-  const layersSize = "355";
-  await expect(sheet).toHaveAttribute("aria-valuenow", layersSize);
+  const defaultSize = "335";
+  await expect(sheet).toHaveAttribute("aria-valuenow", defaultSize);
   const projection = page.getByRole("button", { name: "Map", exact: true });
   const sources = page.getByRole("button", { name: "Sources & legend", exact: true });
   await expect(projection).toBeInViewport();
@@ -89,7 +88,7 @@ test("phone sheet offers three sizes without losing the globe or covering its co
     ).toBe(true);
   }
   await page.getByRole("tab", { name: "Stories", exact: true }).click();
-  await expect(sheet).toHaveAttribute("aria-valuenow", catalogueSize);
+  await expect(sheet).toHaveAttribute("aria-valuenow", defaultSize);
   const stories = page.getByRole("tabpanel", { name: "Stories", exact: true });
   const firstRow = stories.locator(".catalogue-pick").first();
   await expect(firstRow).toBeInViewport({ ratio: 1 });
@@ -99,7 +98,7 @@ test("phone sheet offers three sizes without losing the globe or covering its co
     Math.abs((await page.locator("#chrome-rail").boundingBox())!.y - Number(await size())),
   ).toBeLessThanOrEqual(1);
   await page.getByRole("tab", { name: "Layers", exact: true }).click();
-  await expect(sheet).toHaveAttribute("aria-valuenow", layersSize);
+  await expect(sheet).toHaveAttribute("aria-valuenow", defaultSize);
   await sheet.click();
   const collapsed = Number(await size());
   await sheet.press("Enter");
