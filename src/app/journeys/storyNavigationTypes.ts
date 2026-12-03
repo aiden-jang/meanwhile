@@ -1,3 +1,4 @@
+import type { SceneEntry } from "../continuity/sceneEntry";
 import type { JourneyArrival } from "./connectedStops";
 import type { WorldSubject } from "../continuity/worldSubject";
 import type { StoryPlace } from "../discovery/places";
@@ -21,6 +22,7 @@ export interface CataloguePin {
 }
 
 export interface BrowseOrigin {
+  entry?: SceneEntry | undefined;
   cataloguePin?: CataloguePin;
   route: ReturnType<ObservatoryProps["views"]["navigation"]["capture"]>;
   camera: ReturnType<ObservatoryProps["explorer"]["read"]>;

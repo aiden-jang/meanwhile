@@ -1,3 +1,4 @@
+import { positionWorldReadingCues } from "./worldReadingCues";
 import { separatePacificLabels } from "./pacificLabels";
 import { EARTH_RADIUS_KM } from "../geo/sphere";
 import type { Controls } from "./controls";
@@ -17,7 +18,10 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
     positionStormTrack(root, canvas, controls);
   }
   const anchors = root?.querySelectorAll<HTMLElement>("[data-observation-anchor]");
-  if (!anchors?.length) return;
+  if (!anchors?.length) {
+    positionWorldReadingCues(canvas, controls, []);
+    return;
+  }
   const readingLabel = root?.querySelector<HTMLElement>("[data-reading-label]");
   const occupied: { x: number; y: number; fiji: boolean }[] = [];
   let fijiPoint: { x: number; y: number } | undefined;
@@ -34,6 +38,7 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
   const zoom = controls.state().zoom;
   const parents = new Map<Element, DOMRect>();
   const placeWidths = new Map<HTMLElement, number>();
+  const worldMarkers: HTMLElement[] = [];
   let evidenceSource: HTMLElement | undefined;
   let selected: HTMLElement | undefined;
   for (const anchor of anchors) {
@@ -121,7 +126,9 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
       // Projection coordinates and parent bounds share the current on-screen transform.
       anchor.style.left = `${((x + (paired?.dx ?? 0)) / parent.width) * 100}%`;
       anchor.style.top = `${((y + (paired?.dy ?? 0)) / parent.height) * 100}%`;
+      if (fiji || anchor.hasAttribute("data-world-story-marker")) worldMarkers.push(anchor);
     }
   }
+  positionWorldReadingCues(canvas, controls, worldMarkers);
   positionEvidenceConnector(canvas, controls, parents);
 }

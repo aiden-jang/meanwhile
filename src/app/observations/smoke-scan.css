@@ -25,6 +25,21 @@
   transform-origin: left;
   transform: rotate(-38deg);
 }
+.observation-transport > .smoke-scan-time {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 8px;
+  color: var(--color-dim);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.smoke-scan-time time {
+  white-space: nowrap;
+  color: var(--color-ink);
+  font: 500 13px/1.4 var(--font-mono);
+}
 .smoke-scan-strip {
   position: relative;
   min-width: 0;
@@ -44,7 +59,7 @@
 }
 .smoke-scan-images img[data-current] {
   outline: 2px solid var(--color-ink);
-  outline-offset: -1px;
+  outline-offset: -2px;
   opacity: 1;
 }
 .smoke-scan-strip .observation-scrub {

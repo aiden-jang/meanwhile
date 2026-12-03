@@ -52,7 +52,7 @@ export function usePanelReturn() {
             const anchor = document.getElementById(saved.focus);
             if (!anchor) return;
             const pin =
-              anchor.closest<HTMLElement>("[data-island-place]") ??
+              anchor.closest<HTMLElement>("[data-island-place], [data-reading-cue]") ??
               (anchor.hasAttribute("data-observation-anchor") ? anchor : null);
             if (!pin) return;
             // A marker can receive focus, disappear during the projection change, then reappear.

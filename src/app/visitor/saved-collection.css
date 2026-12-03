@@ -343,3 +343,26 @@
 .kept-reopen:focus-visible {
   outline-color: var(--evidence-ink);
 }
+
+.saved-collection .kept-item[data-returned]:has([id^="saved-entry-katrina:"]) .kept-evidence {
+  animation: none;
+}
+
+.storm-return-sheet[popover] {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: none;
+}
+
+.storm-return-sheet::backdrop {
+  background: transparent;
+  pointer-events: none;
+}

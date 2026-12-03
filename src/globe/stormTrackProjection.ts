@@ -14,6 +14,11 @@ export function registerStormTrack(world: HTMLElement, track: readonly Position[
   };
 }
 
+export function visibleStormTrack(world: HTMLElement) {
+  const points = projections.get(world);
+  return points?.every((point): point is Pixel => point !== null) ? points : undefined;
+}
+
 export function stormPositionAt(world: HTMLElement, x: number, y: number) {
   const points = projections.get(world);
   if (!points) return;

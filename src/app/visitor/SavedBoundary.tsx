@@ -1,4 +1,5 @@
 import { Component, useLayoutEffect, useRef, type ReactNode } from "react";
+import { holdLandingRotation } from "../../globe/landingRotationHold";
 import { createPortal } from "react-dom";
 
 export function SavedPanel({
@@ -13,6 +14,7 @@ export function SavedPanel({
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useLayoutEffect(() => {
+    const releaseRotation = holdLandingRotation();
     const panel = dialog.current!;
     const phone = window.matchMedia("(max-width: 650px)");
     const show = () => {
@@ -28,6 +30,7 @@ export function SavedPanel({
     return () => {
       phone.removeEventListener("change", show);
       panel.close();
+      releaseRotation();
     };
   }, []);
   return createPortal(

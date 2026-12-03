@@ -1002,6 +1002,63 @@ test("Honolulu scrubs the shared globe and map and returns to the same Explore v
   await expect(marker).toBeFocused();
 });
 
+for (const origin of ["Globe", "Map"] as const) {
+  test(`New York smoke and Float Dive both open and return to the same ${origin} position`, async ({
+    page,
+  }, testInfo) => {
+    const touch = testInfo.project.name === "webkit";
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await installFeeds(page, { presentation: "fresh", empty: true });
+    await page.goto(`/#v=explore&p=${origin.toLowerCase()}&at=-53.4,56.7,1.2&layers=earthquakes`);
+    const world = page.locator("#globe-view");
+    const canvas = await world.locator("canvas[data-engine]").elementHandle();
+    const rail = page.locator("#chrome-rail");
+    const smoke = world.getByRole("button", { name: "New York Smoke · June 2023" });
+    const dive = world.getByRole("button", { name: "Float Dive Labrador Sea · Argo" });
+    const position = () => page.evaluate(() => new URLSearchParams(location.hash.slice(1)).get("at"));
+    const alternate = origin === "Map" ? "Globe" : "Map";
+    await expect(world).toHaveAttribute("aria-label", origin);
+    await expect(smoke).toBeInViewport();
+    await expect(dive).toBeInViewport();
+    const initialPosition = await position();
+    await rail.evaluate((el) => {
+      el.scrollTop = 90;
+    });
+    const initialScroll = await rail.evaluate((el) => el.scrollTop);
+    const initialMarker = (await dive.boundingBox())!;
+
+    for (const [marker, projectionLabel, reading] of [
+      [dive, "Float projection", page.getByRole("slider", { name: "Float depth" })],
+      [
+        smoke,
+        "Observation projection",
+        page.getByRole("region", { name: "Smoke Crossing" }).locator(".smoke-city-mark"),
+      ],
+    ] as const) {
+      await (touch ? marker.tap() : marker.click());
+      await expect(reading).toBeVisible();
+      const projection = page.getByRole("group", { name: projectionLabel });
+      await expect(projection.getByRole("button", { name: origin, exact: true })).toHaveAttribute(
+        "aria-pressed",
+        "true",
+      );
+      await projection.getByRole("button", { name: alternate, exact: true }).click();
+      await page.getByRole("button", { name: "Back to Explore", exact: true }).click();
+      await expect(world).toHaveAttribute("aria-label", origin);
+      await expect.poll(position).toBe(initialPosition);
+      await expect.poll(() => rail.evaluate((el) => el.scrollTop)).toBe(initialScroll);
+      await expect(marker).toBeFocused();
+      await expect
+        .poll(async () => {
+          const restored = (await dive.boundingBox())!;
+          return Math.hypot(restored.x - initialMarker.x, restored.y - initialMarker.y);
+        })
+        .toBeLessThan(1);
+      expect(await canvas!.evaluate((el) => el === document.querySelector("#globe-view canvas"))).toBe(true);
+    }
+  });
+}
+
 test("Float Dive drags a measured depth across projections and returns to the Explore marker", async ({
   page,
 }) => {

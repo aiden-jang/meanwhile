@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent } from "react";
 import { refreshAnnotations } from "../../globe/annotationInput";
-import { registerStormTrack, stormPositionAt } from "../../globe/stormTrackProjection";
+import { registerStormTrack, stormPositionAt, visibleStormTrack } from "../../globe/stormTrackProjection";
+import { rememberStormTrack } from "./stormReturn";
 import { FIXES, PEAK_INDEX, stormClock } from "./stormTrack";
 
 const end = FIXES.length - 1;
@@ -27,7 +28,11 @@ export function StormTrackWorld({
     if (!element) return;
     const unregister = registerStormTrack(element, FIXES);
     refreshAnnotations();
-    return unregister;
+    return () => {
+      const points = visibleStormTrack(element);
+      if (points) rememberStormTrack(points, Number(element.dataset["selected"]));
+      unregister();
+    };
   }, []);
   useLayoutEffect(() => refreshAnnotations(), [comparing, selected]);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -119,7 +124,7 @@ export function StormTrackWorld({
   }
 
   return (
-    <div ref={world} className="storm-track-world" data-storm-track="">
+    <div ref={world} className="storm-track-world" data-storm-track="" data-selected={selected}>
       {comparing ? (
         <>
           <span className="storm-track-reference" data-storm-reference={PEAK_INDEX} aria-hidden="true">

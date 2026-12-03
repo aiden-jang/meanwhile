@@ -48,6 +48,7 @@ export function PlaceLabels({
       {skyCities.map((city) => (
         <span
           key={city.name}
+          data-reading-city={city.name}
           data-observation-anchor=""
           data-min-zoom={regionalCities.has(city.name) ? 1.7 : 2.7}
           data-place-label=""

@@ -30,7 +30,7 @@ export function showsSatellite(view?: SurfaceView) {
       mode &&
       "kind" in mode &&
       mode.kind === "observation" &&
-      !!mode.layerLocation) ||
+      (!!mode.layerLocation || mode.cameraKey?.startsWith("smoke:") === true)) ||
     (mode === "dayline" && view.landing) ||
     (typeof mode === "object" &&
       "kind" in mode &&

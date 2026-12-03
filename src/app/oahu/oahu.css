@@ -203,3 +203,36 @@
     padding: 6px 10px;
   }
 }
+
+.oahu-buoy-anchor:not([hidden]) {
+  display: inline-flex;
+}
+.oahu-buoy-anchor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding-inline: 3px;
+  pointer-events: auto;
+  touch-action: manipulation;
+  cursor: pointer;
+  white-space: nowrap;
+  background: transparent;
+  color: #d3e9e3;
+  font: 550 14px/1.25 var(--font-sans);
+  text-shadow: 0 1px 3px var(--color-void);
+}
+.oahu-buoy-anchor:focus-visible,
+.oahu-buoy-anchor:hover {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (max-width: 599px) {
+  .oahu-buoy-anchor {
+    font-size: 12px;
+  }
+}

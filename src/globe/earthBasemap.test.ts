@@ -27,3 +27,21 @@ it("releases the surface to stories, cutaways and recorded event inspections", (
   expect(showsSatellite({ ...live, cutaway: { descent: true } })).toBe(true);
   expect(showsSatellite({ ...live, inspection: {} })).toBe(false);
 });
+
+it("keeps the physical coastline under the New York archive on both surfaces", () => {
+  const observation = {
+    kind: "observation",
+    cameraKey: "smoke:new-york",
+    frame: { at: 1686160878000 },
+    image: null,
+    target: { lon: -74, lat: 40.7, zoom: 2.85 },
+  } as const;
+  expect(showsSatellite({ ...live, landing: false, globePresentation: observation })).toBe(true);
+  expect(
+    showsSatellite({
+      ...live,
+      landing: false,
+      globePresentation: { ...observation, cameraKey: "unrelated" },
+    }),
+  ).toBe(false);
+});

@@ -1,5 +1,5 @@
 import { PlaybackButton } from "../PlaybackButton";
-import { SmokeScanStrip } from "./SmokeScan";
+import { SmokeScanStrip, SmokeScanTime } from "./SmokeScan";
 import { StoryDock } from "./StoryDock";
 import type { ObservationFrame } from "./types";
 
@@ -44,10 +44,14 @@ export function ObservationTransport({
   return (
     <StoryDock>
       <div className="observation-transport">
-        <span>
-          <span className="observation-transport-label">{label} · </span>
-          {frame.timeLabel ? time : <time dateTime={new Date(frame.at).toISOString()}>{time}</time>}
-        </span>
+        {imagery ? (
+          <SmokeScanTime at={frame.at} />
+        ) : (
+          <span>
+            <span className="observation-transport-label">{label} · </span>
+            {frame.timeLabel ? time : <time dateTime={new Date(frame.at).toISOString()}>{time}</time>}
+          </span>
+        )}
         {frames.length > 1 && (
           <>
             {nearbyCounts && (

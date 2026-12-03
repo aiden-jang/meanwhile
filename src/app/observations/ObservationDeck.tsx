@@ -1,4 +1,3 @@
-import { smokeTrigger } from "../../sources/observations/smokeRecord";
 import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
 import { WindLocation } from "./WindLocation";
@@ -49,8 +48,8 @@ export function ObservationDeck({
     swellBuoys.find((b) => b.id === initial?.choice)?.id ?? swellBuoys[0].id,
   );
   const id = deck.entry;
-  const cityArchive = id === "smoke" && deck.trigger === smokeTrigger;
   const journey = useStoryNavigation()?.route?.id;
+  const cityArchive = id === "smoke" && !journey && initial?.choice === "new-york";
   const water = journey === "water-in-motion";
   const coast = journey === "reading-the-coast" && (id === "tsunami" || id === "tide");
   const wave = coast && id === "tsunami";
@@ -106,7 +105,7 @@ export function ObservationDeck({
           </div>
         )}
         <StoryDeparture />
-        {id === "smoke" && <SmokeCityMark view={deck.view} />}
+        {id === "smoke" && <SmokeCityMark view={deck.view} opening={initial?.choice} />}
         {id === "lightning" && deck.view?.layerLocation && (
           <LightningLocation point={deck.view.layerLocation} frame={deck.view.frame} />
         )}
@@ -120,21 +119,18 @@ export function ObservationDeck({
           <span />
           <span />
         </div>
-        <div className="stage-ident">
-          <span className="stage-rule" aria-hidden="true" />
-          <span>
-            {showingForecast
-              ? "NOAA GFS forecast · opening Rainbelt"
-              : wave
-                ? "2010 Chile tsunami"
-                : id === "smoke" && deck.view?.image
-                  ? "GOES-16 ABI · " +
-                    new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(
-                      deck.view.frame.at,
-                    )
+        {id !== "smoke" && (
+          <div className="stage-ident">
+            <span className="stage-rule" aria-hidden="true" />
+            <span>
+              {showingForecast
+                ? "NOAA GFS forecast · opening Rainbelt"
+                : wave
+                  ? "2010 Chile tsunami"
                   : meta.source}
-          </span>
-        </div>
+            </span>
+          </div>
+        )}
         {!deck.map && deck.view?.frame.tide && <TideGauge tide={deck.view.frame.tide} />}
         {id === "river" && (!water || landed) && <RiverWorldReading frame={deck.view?.frame} />}
         {id !== "smoke" && (

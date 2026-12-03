@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Controls } from "./controls";
 import { solarOffsetMinutes, subscribeLandingSun } from "./landingSolarClock";
+import { landingRotationHeld, onLandingHoldChange } from "./landingRotationHold";
+import { createReadingCueAttention } from "./readingCueAttention";
 import { createLandingRotation } from "./landingRotation";
 import { createRotationIdle } from "./rotationIdle";
 import { isLandingPresentation } from "../app/weatherLayers";
@@ -15,6 +17,7 @@ export function useLandingRotation(presentation: GlobePresentation, preference: 
   const [rotation] = useState(() => {
     const advance = createLandingRotation();
     const idle = createRotationIdle();
+    const reading = createReadingCueAttention();
     const media = matchMedia(MOTION);
     let camera: Controls | undefined;
     let wake = () => {};
@@ -43,8 +46,10 @@ export function useLandingRotation(presentation: GlobePresentation, preference: 
         }
         const active =
           settings.current &&
+          !landingRotationHeld() &&
           solarOffsetMinutes() === 0 &&
           !media.matches &&
+          !reading.paused() &&
           !document.hidden &&
           idle.remaining(performance.now()) === 0;
         return camera ? advance(camera, dt, active, busy) : false;
@@ -53,6 +58,8 @@ export function useLandingRotation(presentation: GlobePresentation, preference: 
         camera = controls;
         wake = redraw;
         const unsubscribeSun = subscribeLandingSun(redraw);
+        const releaseReading = reading.attach(defer);
+        const unsubscribeHold = onLandingHoldChange(redraw);
         const down = (event: PointerEvent) => {
           idle.hold(event.pointerId);
           defer();
@@ -90,7 +97,9 @@ export function useLandingRotation(presentation: GlobePresentation, preference: 
         window.addEventListener("blur", blur);
         window.addEventListener("keydown", key, true);
         return () => {
+          releaseReading();
           unsubscribeSun();
+          unsubscribeHold();
           camera = undefined;
           wake = () => {};
           clearTimeout(timer);

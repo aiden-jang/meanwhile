@@ -1,9 +1,10 @@
-import { sceneEntry } from "../continuity/sceneEntry";
+import { returnToScene, sceneEntry } from "../continuity/sceneEntry";
 import { smokeTrigger } from "../../sources/observations/smokeRecord";
 import { passageRecord } from "../tonga/honolulu";
 import type { ObservatoryProps } from "../observatoryProps";
 import { searchStories } from "../storyIndex";
 import { captureCollection } from "../visitor/collectionReturn";
+import { isReadingCue } from "../discovery/readingCues";
 import { backToExplore, isWorldStoryMarker } from "../discovery/worldStoryMarker";
 import { weatherOrigin } from "../storm/weatherHandoff";
 import { auroraHandoff } from "./auroraJourney";
@@ -25,6 +26,7 @@ export function captureBrowseOrigin(
   const panel = document.getElementById(scrollTarget);
   const browsing = views.observing ? views.browser.open : views.browser.pane === "stories";
   return {
+    entry: sceneEntry(),
     route: views.navigation.capture(explorer.read()),
     camera: preview?.camera ?? explorer.read(),
     scroll: panel?.scrollTop ?? 0,
@@ -34,6 +36,7 @@ export function captureBrowseOrigin(
     ...(collection ? { collection } : {}),
     ...(previous ? { previous } : {}),
     label:
+      (views.landing && isReadingCue(trigger) ? "Back to home" : undefined) ??
       weatherOrigin(trigger) ??
       (isWorldStoryMarker(trigger) || trigger.startsWith("context-story-")
         ? backToExplore
@@ -89,8 +92,9 @@ export function storyReturnLabel(source: BrowseOrigin | null, active: string | n
 export function returnThroughWorld(
   { views, world }: ObservatoryProps,
   active: string | null,
-  trigger: string,
+  source: BrowseOrigin,
 ) {
+  const trigger = source.trigger;
   views.visitCheckpoint.current();
   const entry = sceneEntry();
   if (
@@ -102,6 +106,17 @@ export function returnThroughWorld(
     })
   ) {
     world.wake();
-  } else history.back();
+  } else if (!returnToScene(source.entry)) history.back();
   return true;
+}
+
+export function returnsThroughWorld(trigger: string, deckTrigger: string | null) {
+  return (
+    deckTrigger === passageRecord ||
+    trigger === smokeTrigger ||
+    isWorldStoryMarker(trigger) ||
+    trigger.startsWith("context-story-") ||
+    !!weatherOrigin(trigger) ||
+    ["related-story-oahu-archive", "related-story-oahu-buoy", "related-story-mokapu-pin"].includes(trigger)
+  );
 }

@@ -4,6 +4,7 @@ import { refreshAnnotations } from "../../globe/annotationInput";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { firstFloatProfile, floatExploreTrigger } from "../float/firstProfile";
 import { TongaLocator } from "../tonga/TongaLocator";
+import { WorldReadingCues } from "./WorldReadingCues";
 import { HawaiiMarkers } from "./HawaiiMarkers";
 import { eruptionMarker, honolulu, honoluluReading, honoluluTrigger } from "../tonga/honolulu";
 import type { VisitPosition } from "../visitor/library";
@@ -45,6 +46,7 @@ export function WorldStoryMarkers({ map }: { map: boolean }) {
   if (!show) return null;
   return createPortal(
     <div className="world-story-markers">
+      <WorldReadingCues />
       <HawaiiMarkers map={map} />
       {markers.map(({ id, trigger, place, title, subtitle, action, prepare, position }) => {
         const warm = () => void prepare().catch(() => {});

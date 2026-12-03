@@ -49,7 +49,7 @@ export function createPresentation(
   let radar: ReturnType<typeof createRadarSurface> | undefined;
   let stormKey: string | undefined;
   let stormArrival = 0;
-  let observationTarget: ObservationView["target"] | undefined;
+  let activeObservation: ObservationView | null = null;
   let observationCrossing: string | undefined;
   let radarTarget: RadarView["target"] | undefined;
   let returnCamera: ReturnType<Controls["state"]> | undefined;
@@ -103,7 +103,7 @@ export function createPresentation(
     const lunar = skyView?.moonfall?.step(dt, reduced);
     const approaching = arrival.step(dt, reduced);
     stormArrival = cameraMoving && !reduced ? Math.max(0, stormArrival - elapsed) : 0;
-    const overlayWeight = (observationTarget ? 1 : emphasis.weather()) * live;
+    const overlayWeight = (activeObservation ? 1 : emphasis.weather()) * live;
     const tracing =
       observations?.step(stormArrival ? 0 : dt, reduced, overlayWeight, elapsed, controls.state().zoom) ??
       false;
@@ -284,7 +284,7 @@ export function createPresentation(
       if (
         !hold &&
         guided &&
-        (holdingGeography || target !== observationTarget) &&
+        (holdingGeography || target !== activeObservation?.target) &&
         observation.sky?.sunCover === undefined
       ) {
         const crossing = observation.crossing === true && observationCrossing !== observation.cameraKey;
@@ -298,14 +298,14 @@ export function createPresentation(
         (mode === "dayline" ||
           mode === null ||
           mapLayers ||
-          ((returningFromArchive || observationTarget) && mode === "planetarium"))
+          ((returningFromArchive || activeObservation) && mode === "planetarium"))
       )
         controls.flyTo(returnCamera.lon, returnCamera.lat, returnCamera.zoom);
       returnCamera = undefined;
     }
     radarReveal.set(sweep);
     holdingGeography = hold;
-    observationTarget = observation?.target;
+    activeObservation = observation;
     radarTarget = weather?.target;
     const radarFrame = weather ?? mapLayers?.radar;
     liveFocus =
@@ -366,14 +366,14 @@ export function createPresentation(
         camera,
         projection.value,
         controls.apply,
-        (observationTarget?.zoom ?? 1) / controls.state().zoom,
+        (activeObservation?.target.zoom ?? 1) / controls.state().zoom,
       );
       fiji.apply(camera, section);
       framed = !!optics.frame;
       optics.frame?.(camera, canvas);
       observations?.positionReadings(canvas, controls, camera);
-      positionObservationAnchors(canvas, controls, !!observationTarget || !!skyView || planetarium);
-      islands.draw(observationTarget, zoom);
+      positionObservationAnchors(canvas, controls, !!activeObservation || !!skyView || planetarium);
+      islands.draw(activeObservation?.target, zoom, activeObservation?.cameraKey === "oahu");
       placeDayline(dayline.value);
       dive?.size();
       const amount = controls.localSky.amount() * (1 - projection.value);

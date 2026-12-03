@@ -20,7 +20,7 @@ export const smoke: ObservationSource = {
       lens: city.id === "new-york" ? { globe: 1.23, map: 2.36 } : { globe: 1.45, map: 1.6 },
       frames: scans.map(([at], index) => ({
         at: Number(at),
-        raster: { url: asset(`smoke-${index}`), bounds: smokeBounds, opacity: 0.95 },
+        raster: { url: asset(`smoke-${index}`), bounds: smokeBounds, opacity: 0.95, feather: 0.018 },
         marks: [
           { lon: -74.006, lat: 40.7128, size: 14 },
           { lon: -71.208, lat: 46.8139, size: 11 },

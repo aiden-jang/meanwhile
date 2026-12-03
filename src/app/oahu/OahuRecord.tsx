@@ -6,7 +6,7 @@ import { StoryDock } from "../observations/StoryDock";
 import { ObservationChart } from "../observations/ObservationChart";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { OahuStations } from "./OahuStations";
-import { BuoyLink } from "./BuoyLink";
+import { BuoyLink, openCoastalReading } from "./BuoyLink";
 import records from "./oahu-record.json";
 import relief from "./oahu-relief.webp";
 import "./oahu.css";
@@ -105,7 +105,15 @@ export function OahuRecord({ id, onView, ...panel }: ReplayProps & { id: "tide" 
       sharing={false}
       ending={false}
       journeyControls={false}
-      inset={<OahuStations tide={tide} value={value} clock={clock} ready={settled === panel.map} />}
+      inset={
+        <OahuStations
+          tide={tide}
+          value={value}
+          clock={clock}
+          ready={settled === panel.map}
+          openBuoy={tide && nav ? (trigger) => openCoastalReading(nav, trigger, at, panel.map) : undefined}
+        />
+      }
       primaryAction={
         <>
           <div className="oahu-readout">

@@ -1,3 +1,4 @@
+import { isLandingPresentation } from "../app/weatherLayers";
 import { isLocalView, type GlobePresentation } from "./presentationMode";
 import { attachAnnotations } from "./annotationInput";
 import type { Controls } from "./controls";
@@ -29,7 +30,8 @@ export function drawLayerResize(
   draw: (immediate: boolean) => void,
   redraw: () => void,
 ) {
-  // A resize clears the WebGL buffer, so a held reading must paint before the panel moves.
-  if (isLocalView(mode) && mode.kind === "observation" && mode.layerLocation) draw(true);
+  // Resizing clears the WebGL buffer. Paint before a returning landing or held reading is composited.
+  if (isLandingPresentation(mode) || (isLocalView(mode) && mode.kind === "observation" && mode.layerLocation))
+    draw(true);
   else redraw();
 }

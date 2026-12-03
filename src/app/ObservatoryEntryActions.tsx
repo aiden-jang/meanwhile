@@ -1,3 +1,4 @@
+import { WorldReadingCues } from "./discovery/WorldReadingCues";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import type { PacificEntry } from "./pacific/usePacificDescent";
 import waterline from "./pacific/pacific-thumbnail.webp";
@@ -9,6 +10,7 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
   const navigation = useStoryNavigation();
   return (
     <div className="landing-stories">
+      {!pacific.visible && <WorldReadingCues />}
       <button
         type="button"
         id="open-pacific-descent"

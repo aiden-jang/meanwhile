@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
+import { returnStormTrack } from "../storm/stormReturn";
 import { restoreCollection } from "./collectionReturn";
 import { visitEvidence } from "./visitEvidence";
 import { EvidenceCard } from "./EvidenceCard";
@@ -126,11 +127,15 @@ export function SavedCollection({ onClose }: { onClose: () => void }) {
   useLayoutEffect(() => {
     if (!restore) return;
     const panel = document.getElementById("saved-observations");
+    const restorePosition = () => {
+      restoreCollection(restore);
+      if (restore.focus.startsWith("saved-entry-katrina:")) returnStormTrack(restore.focus);
+    };
     if (panel instanceof HTMLDialogElement && !panel.open) {
-      const id = requestAnimationFrame(() => restoreCollection(restore));
+      const id = requestAnimationFrame(restorePosition);
       return () => cancelAnimationFrame(id);
     }
-    restoreCollection(restore);
+    restorePosition();
   }, [restore]);
   if (!navigation) return null;
   const { library } = navigation;

@@ -37,12 +37,12 @@ import {
   storyReturnLabel,
   captureBrowseOrigin,
   openStoryCatalogue,
+  returnsThroughWorld,
   returnThroughWorld,
 } from "./storyBrowseOrigin";
-import { isKatrinaHandoff, weatherOrigin } from "../storm/weatherHandoff";
+import { isKatrinaHandoff } from "../storm/weatherHandoff";
 import { smokeTrigger } from "../../sources/observations/smokeRecord";
-import { passageRecord } from "../tonga/honolulu";
-import { isWorldStoryMarker } from "../discovery/worldStoryMarker";
+import { isReadingCue } from "../discovery/worldStoryMarker";
 
 const Navigation = createContext<StoryNavigationValue | null>(null);
 
@@ -139,7 +139,8 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     rememberOrigin(trigger, trigger === "place-open-sky" ? nightfall?.city : undefined);
     setRestoredCollection(null);
     const entryPlace = storyArrivalPlace(id, previewOrigin.current?.place, find.departure.current?.result);
-    const openingCamera = entryPlace || trigger === smokeTrigger ? props.explorer.read() : undefined;
+    const openingCamera =
+      entryPlace || isReadingCue(trigger) || trigger === smokeTrigger ? props.explorer.read() : undefined;
     closePreview();
     reportCompletion(id, false);
     const standalone = ["sky", "meteors", "moonfall", "aurora", "sun", "radar", "float"].includes(id);
@@ -224,15 +225,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       return true;
     }
     if (active === "float") floatDive.view?.depart(saved.camera);
-    if (
-      deck.trigger === passageRecord ||
-      saved.trigger === smokeTrigger ||
-      isWorldStoryMarker(saved.trigger) ||
-      saved.trigger.startsWith("context-story-") ||
-      weatherOrigin(saved.trigger)
-    ) {
-      return returnThroughWorld(props, active, saved.trigger);
-    }
+    if (returnsThroughWorld(saved.trigger, deck.trigger)) return returnThroughWorld(props, active, saved);
     journey.leave();
     origin.current = saved.previous ?? null;
     props.views.visitCheckpoint.current();

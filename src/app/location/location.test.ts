@@ -87,6 +87,17 @@ test("automatic location requests only the fixed private route and delivers a co
   stop();
 });
 
+test("a passive annotation redraw leaves location pending until a camera command", () => {
+  const target = new EventTarget();
+  const interrupted = vi.fn();
+  const attempt = locationAttempt(target, interrupted);
+  target.dispatchEvent(new CustomEvent("scene-annotation"));
+  expect(interrupted).not.toHaveBeenCalled();
+  target.dispatchEvent(new CustomEvent("scene-annotation", { detail: { lon: -74, lat: 41 } }));
+  expect(interrupted).toHaveBeenCalledOnce();
+  expect(attempt.finish()).toBe(false);
+});
+
 test("a response that ignores abort cannot override interaction, timeout, or unmount", async () => {
   vi.useFakeTimers();
   for (const reason of ["interaction", "timeout", "unmount"]) {
