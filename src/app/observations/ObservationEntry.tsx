@@ -2,7 +2,7 @@ import { loadShadowChase, preparedShadowChase } from "../shadow/loadShadowChase"
 import { StoryLoading } from "../StoryLoading";
 import { loadKilauea } from "../kilauea/loadKilauea";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useMemo } from "react";
 import type { StoryId, useObservationDeck } from "./useObservationDeck";
 import type { SkyCityPreference } from "../tonight/SkyCityPicker";
 import type { EarthScene } from "../useObservatory";
@@ -62,7 +62,10 @@ export function ObservationDeckShell({
   onRadar: () => void;
 }): JSX.Element {
   const navigation = useStoryNavigation();
-  const ShadowChase = preparedShadowChase() ?? LazyShadowChase;
+  const ShadowChase = useMemo(
+    () => (entry === "shadow" ? preparedShadowChase() : undefined) ?? LazyShadowChase,
+    [entry],
+  );
   const fromExplore = deck.trigger?.startsWith("archive-story-") || deck.trigger?.startsWith("event-story-");
   const close = () => {
     if (navigation?.returnToBrowse()) return;
