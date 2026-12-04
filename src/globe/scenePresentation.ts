@@ -1,3 +1,4 @@
+import { frameHeldAurora } from "./auroraFlight";
 import type { Group, PerspectiveCamera, WebGLRenderer } from "three";
 import type { AuroraRun } from "../sources/auroraRoute";
 import { isGlobalRadar, type RadarView } from "../app/radar/radarCamera";
@@ -228,10 +229,7 @@ export function createPresentation(
     planetarium = mode === "planetarium";
     if (route !== oval && (guided || !route)) controls.setOverflight(route?.focus ?? null);
     const heldRun = overflight?.held ? overflight : null;
-    if (heldRun !== held) {
-      controls.holdOverflight(!!heldRun);
-      if (heldRun?.pose) controls.setView(heldRun.pose);
-    }
+    if (heldRun !== held) frameHeldAurora(controls, heldRun, held);
     held = heldRun;
     if (skyView && !localLight) {
       localLight = createLocalSkyLight(lights.sun, controls.localSky.up, canvas);
@@ -270,7 +268,7 @@ export function createPresentation(
     }
     if (shadow) {
       shadow.object.visible = !!chase;
-      if (chase && observation) shadow.set(observation.frame.at, chase.point);
+      if (chase && observation) shadow.set(observation.frame.at, chase.point, chase.locator);
     }
     presentGeography(geography, observation);
     catalogue.visible = local === null;

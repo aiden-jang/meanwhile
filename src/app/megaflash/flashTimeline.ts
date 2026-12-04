@@ -1,9 +1,9 @@
 import source from "./flash.json";
+import { BIN, DURATION } from "./flashMoment";
+export { BIN, DURATION };
 
 export const { bounds, lines, scan } = source;
 export const trace = source.trace as [offsetMs: number, lon: number, lat: number][];
-export const DURATION = 7391;
-export const BIN = 250;
 export const FINAL_STEP = Math.ceil(DURATION / BIN);
 
 export interface FlashCamera {

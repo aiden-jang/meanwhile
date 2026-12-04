@@ -186,6 +186,18 @@
   border-radius: 0.25rem;
 }
 
+.find-result[data-find-result="reading:luxor-eclipse"] {
+  grid-template-columns: 3rem minmax(0, 1fr) auto;
+}
+
+.find-result[data-find-result="reading:luxor-eclipse"]::before {
+  content: "";
+  width: 3rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  background: url("/shadow/egypt-modis-2025-02-10.webp") 54% 48% / 175% auto;
+}
+
 .find-result small {
   display: block;
   color: var(--color-dim);

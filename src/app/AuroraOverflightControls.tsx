@@ -1,3 +1,4 @@
+import { AuroraTransect, forecastStamp } from "./field/AuroraTransect";
 import { useLayoutEffect, useRef } from "react";
 import type { useAuroraOverflight } from "./useAuroraOverflight";
 import { SkyCityPicker, type SkyCityPreference } from "./tonight/SkyCityPicker";
@@ -28,6 +29,13 @@ export function AuroraOverflightControls({
     const frame = requestAnimationFrame(() => primary.current?.focus());
     return () => cancelAnimationFrame(frame);
   }, [aurora.run, solar, guided]);
+  if (aurora.run?.probe !== undefined && !solar)
+    return (
+      <div className="aurora-overflight">
+        <AuroraTransect run={aurora.run} select={aurora.inspectLatitude} />
+        <p className="observatory-summary">NOAA OVATION · {forecastStamp(aurora.run.forecast)}</p>
+      </div>
+    );
   const other = aurora.routes.find((route) => route.hemisphere !== aurora.run?.route.hemisphere);
   const next = nextMeteor(Date.now());
   return (

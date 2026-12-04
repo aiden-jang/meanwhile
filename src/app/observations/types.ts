@@ -172,7 +172,7 @@ export interface ObservationView {
   lens?: { globe: number; map: number; approachSeconds?: number };
   sky?: TonightView | undefined;
   follow?: ReplayCamera | undefined;
-  shadow?: { point: GeoPoint; pose: CameraState } | undefined;
+  shadow?: { point: GeoPoint; pose: CameraState; locator?: boolean } | undefined;
   arrive?: (scale: number, reduced: boolean) => void;
   /** Called once the requested projection, flight and regional lens are all in place. */
   comparisonFrame?: { map: boolean; onReady: () => void };

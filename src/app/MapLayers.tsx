@@ -101,7 +101,7 @@ export function MapLayers({
   const rewindAt = controls.radar?.image ? controls.radar.at : undefined;
   const { reveal, openRewind, closeRewind } = useRadarRewind(controls, readCamera);
   const panel = useRef<HTMLElement>(null);
-  const { reports, health, reportLayer, groups, quietCyclones, quakeCount, quiet } = useLayerOverview(
+  const { reports, health, reportLayer, groups, quietCyclones, quakeCount, quiet, survey } = useLayerOverview(
     places,
     controls,
     feeds,
@@ -351,7 +351,7 @@ export function MapLayers({
             </ReportedLayer>
           )}
           {layer === "aurora" && controls.enabled.aurora && !archived && (
-            <AuroraSummary {...{ aurora, health }} />
+            <AuroraSummary {...{ aurora, health, survey }} />
           )}
           {controls.active &&
             (Object.keys(weatherLayers) as WeatherLayerId[]).map(
@@ -375,6 +375,7 @@ export function MapLayers({
           {destination && !archived && (
             <LayerStoryLink
               id={destination}
+              survey={survey}
               layerFrame={destination !== "aurora" ? controls.weather[destination]?.frame : undefined}
               at={destination === "aurora" ? aurora?.forecastAt : controls.selectedTimes[destination]}
               map={flat}

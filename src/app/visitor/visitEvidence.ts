@@ -1,3 +1,4 @@
+import { keptFlashStep, BIN, DURATION } from "../megaflash/flashMoment";
 import { FIXES, savedStormFix } from "../storm/stormFixes";
 import { alohaReading, formatReading, source as alohaSource } from "../pacific/aloha";
 import { castAt, pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
@@ -44,6 +45,20 @@ export function visitEvidence(visit: Visit): VisitEvidence {
     source: "meanwhile.",
     url: "https://meanwhile.aidenjang.com/",
   };
+  const flash = keptFlashStep(visit.position.moment);
+  if (flash !== undefined) {
+    return {
+      ...base,
+      title: "Megaflash",
+      kind: "Optical trace",
+      place: "Southern Plains, United States",
+      reading: `${((flash * BIN) / 1000).toFixed(2)}–${(Math.min(DURATION, (flash + 1) * BIN) / 1000).toFixed(2)} s`,
+      time: "22 October 2017 · 08:56 UTC",
+      detail: "Time after first light. Approximate windows digitized from the published GOES-16 trace.",
+      source: "Peterson et al. · GOES-16",
+      url: "https://doi.org/10.1175/BAMS-D-25-0037.1",
+    };
+  }
   if (visit.observation && visit.position.float) {
     const o = visit.observation;
     const [, wmo, cycle] = visit.position.float.profile.split("/");

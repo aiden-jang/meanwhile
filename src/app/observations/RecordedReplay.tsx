@@ -1,3 +1,4 @@
+import { loadFlashStage, preparedFlashStage } from "../megaflash/loadFlashStage";
 import { StoryDeparture } from "./StoryDeparture";
 import type { StoryMoment } from "./storyMoment";
 import { SharedStory } from "./SharedStory";
@@ -5,7 +6,7 @@ import { ExperienceEnding } from "../journeys/ExperienceEnding";
 import { StoryIdentity } from "../journeys/StoryIdentity";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { ConnectedJourney } from "../journeys/ConnectedJourney";
-import { lazy, useLayoutEffect, useRef, type ReactNode } from "react";
+import { lazy, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useObservatoryEscape } from "../useObservatoryEscape";
 import type { CameraState } from "../../globe/controls";
 import type { ObservationView } from "./types";
@@ -41,13 +42,14 @@ const scenes = {
   ),
   katrina: lazy(() => import("../storm/StormStage").then(({ StormStage }) => ({ default: StormStage }))),
   tonga: lazy(() => import("../tonga/TongaStage").then(({ TongaStage }) => ({ default: TongaStage }))),
-  megaflash: lazy(() =>
-    import("../megaflash/MegaflashStage").then(({ MegaflashStage }) => ({ default: MegaflashStage })),
-  ),
+  megaflash: lazy(loadFlashStage),
 };
 
 export function RecordedReplay({ entry, ...props }: ReplayProps & { entry: ReplayId }): JSX.Element {
-  const Stage = scenes[entry];
+  const Stage = useMemo(
+    () => (entry === "megaflash" ? preparedFlashStage() : undefined) ?? scenes[entry],
+    [entry],
+  );
   return <Stage {...props} />;
 }
 

@@ -1,3 +1,4 @@
+import { loadShadowChase, preparedShadowChase } from "../shadow/loadShadowChase";
 import { StoryLoading } from "../StoryLoading";
 import { loadKilauea } from "../kilauea/loadKilauea";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
@@ -37,9 +38,7 @@ const LightsReturn = lazy(() =>
   import("../lights/LightsReturn").then(({ LightsReturn }) => ({ default: LightsReturn })),
 );
 
-const ShadowChase = lazy(() =>
-  import("../shadow/ShadowChase").then(({ ShadowChase }) => ({ default: ShadowChase })),
-);
+const LazyShadowChase = lazy(loadShadowChase);
 
 const KilaueaJourney = lazy(() => loadKilauea().then(({ KilaueaJourney }) => ({ default: KilaueaJourney })));
 
@@ -63,6 +62,7 @@ export function ObservationDeckShell({
   onRadar: () => void;
 }): JSX.Element {
   const navigation = useStoryNavigation();
+  const ShadowChase = preparedShadowChase() ?? LazyShadowChase;
   const fromExplore = deck.trigger?.startsWith("archive-story-") || deck.trigger?.startsWith("event-story-");
   const close = () => {
     if (navigation?.returnToBrowse()) return;

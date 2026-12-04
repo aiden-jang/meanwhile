@@ -253,7 +253,7 @@ export function createControls(
     });
 
   const step = (dt: number): boolean => {
-    if (holdOverflight) return horizon.step(dt, reduced.matches);
+    if (holdOverflight && !target) return horizon.step(dt, reduced.matches);
     const framingMoving = stepFraming(dt);
     const rigMoving = rig.step(dt, cameraRigTarget(target, { lon, lat, zoom }), reduced.matches || morph > 0);
     if (target) {
@@ -295,10 +295,10 @@ export function createControls(
     return moving;
   };
 
-  function flyTo(toLon: number, toLat: number, toZoom = zoom, crossing = false): void {
+  function flyTo(toLon: number, toLat: number, toZoom = zoom, crossing = false, moveHeld = false): void {
     sky.resume();
     const clamped = { lon: toLon, lat: clampLat(toLat), zoom: clampZoom(toZoom) };
-    if (reduced.matches || holdOverflight) {
+    if (reduced.matches || (holdOverflight && !moveHeld)) {
       // Not eased, not shortened: arrived. A half-disabled motion setting is worse than none.
       aim(clamped, true);
       return;

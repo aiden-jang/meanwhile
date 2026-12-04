@@ -4,7 +4,7 @@ import { limits, samples } from "./pathData";
 export const chaseStart = Date.UTC(2027, 7, 2, 8, 26);
 export const sampleInterval = 120_000;
 export const chaseEnd = chaseStart + (samples.length - 1) * sampleInterval;
-export const luxor = { name: "Luxor", lat: 25.6872, lon: 32.6396, zone: "Africa/Cairo" } as const;
+export { luxor } from "./luxor";
 
 const point = (lat: number, lon: number) => ({ lat, lon, lift: 0.009 });
 const edge = [limits[0]!, ...samples, limits[1]!];

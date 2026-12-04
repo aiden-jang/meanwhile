@@ -64,6 +64,12 @@ export function findObservatory(query: string, library?: Library) {
   const kept = new Set(saved.map(stationSampleKey).filter((key) => key !== undefined));
   const recent = library?.recent ?? [];
   return {
+    luxorEclipse:
+      (terms.includes("2027") ||
+        terms.some(
+          (term) => term.length >= 2 && ["luxor", "egypt", "nile"].some((key) => key.startsWith(term)),
+        )) &&
+      matches("Luxor Egypt Nile total solar eclipse totality Shadow Chase 2 August 2027"),
     entrances: findEntrances.filter(({ terms: aliases }) =>
       aliases.some((alias) => alias === terms.join(" ")),
     ),

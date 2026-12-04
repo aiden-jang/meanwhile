@@ -138,6 +138,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
       </button>
       {find && (
         <FindObservatory
+          map={navigation.previewMap}
           position={navigation.restoredFind}
           world={navigation.findWorld}
           launch={navigation.launchFromFind}

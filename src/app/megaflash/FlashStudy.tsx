@@ -9,6 +9,7 @@ import {
 } from "react";
 import type { ReplayProps } from "../observations/RecordedReplay";
 import { StoryProjection } from "../observations/StoryProjection";
+import { unfoldFlashPins } from "./flashPrintPins";
 import { flashGeography, flashStart } from "./flashGlobe";
 import { flashWindows, seconds, windowAtStep } from "./flashReadings";
 import { BIN, DURATION, FINAL_STEP, overview, scan, stepAt, trace } from "./flashTimeline";
@@ -53,16 +54,25 @@ export function FlashStudy({
   onMap,
   onView,
   back,
+  initialWindow,
+  backLabel = "Back to reading",
 }: Pick<ReplayProps, "map" | "onMap" | "onView"> & {
   image: HTMLImageElement | null | undefined;
   back: () => void;
+  initialWindow?: number | undefined;
+  backLabel?: string | undefined;
 }) {
+  const surface = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (initialWindow !== undefined && surface.current)
+      return unfoldFlashPins(surface.current, initialWindow);
+  }, [initialWindow]);
   const [format, setFormat] = useState(screenFormat);
-  const [playing, setPlaying] = useState(() => !matchMedia(motion).matches);
+  const [playing, setPlaying] = useState(() => initialWindow === undefined && !matchMedia(motion).matches);
   const [ready, setReady] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const [inspecting, setInspecting] = useState(false);
-  const clock = useRef(0);
+  const [elapsed, setElapsed] = useState((initialWindow ?? 0) * BIN);
+  const [inspecting, setInspecting] = useState(initialWindow !== undefined);
+  const clock = useRef(elapsed);
   const backButton = useRef<HTMLButtonElement>(null);
   const group = Math.min(FINAL_STEP - 1, stepAt(elapsed));
   const sample = windowAtStep(group);
@@ -151,13 +161,13 @@ export function FlashStudy({
   }
 
   return (
-    <section className="flash-study" data-field-study="" aria-label="Megaflash optical study">
+    <section ref={surface} className="flash-study" data-field-study="" aria-label="Megaflash optical study">
       <div className="flash-study-tools">
         <button ref={backButton} type="button" className="flash-study-return" onClick={back}>
           <svg width="17" height="14" viewBox="0 0 17 14" aria-hidden="true">
             <path d="m7.5 1-6 6 6 6M2 7h14" fill="none" stroke="currentColor" strokeWidth="1.4" />
           </svg>
-          Back to reading
+          {backLabel}
         </button>
         <StoryProjection map={map} onMap={onMap} />
       </div>
@@ -171,6 +181,7 @@ export function FlashStudy({
         <span
           key={city.name}
           className="flash-study-city"
+          data-city={city.name}
           data-side={city.side}
           data-observation-anchor=""
           data-compact-anchor=""

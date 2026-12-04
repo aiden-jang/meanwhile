@@ -1,3 +1,4 @@
+import { projectAuroraSection } from "./projectAuroraSection";
 import { positionWorldReadingCues } from "./worldReadingCues";
 import { separatePacificLabels } from "./pacificLabels";
 import { EARTH_RADIUS_KM } from "../geo/sphere";
@@ -13,6 +14,8 @@ import { positionStormTrack } from "./stormTrackProjection";
 export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: Controls, story = false) {
   const root = canvas.closest(".zones");
   positionJourneyPreview(root, canvas, controls);
+  const aurora = root?.querySelector<SVGSVGElement>(".aurora-world-section");
+  if (aurora) projectAuroraSection(aurora, controls, canvas.getBoundingClientRect());
   if (story && root) {
     positionObservationTrack(root, canvas, controls);
     positionGlacierControls(root, canvas, controls);
@@ -122,6 +125,13 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
       }
       if (anchor.hasAttribute("data-world-story-marker") || flashPulse)
         anchor.toggleAttribute("data-label-left", point.x + 156 > Math.min(parent.right, innerWidth));
+      if (anchor.hasAttribute("data-aurora-probe")) {
+        const sideClearance = parent.width < 650 ? 182 : 105;
+        anchor.toggleAttribute(
+          "data-label-left",
+          point.x + sideClearance >= Math.min(parent.right, innerWidth) - 18,
+        );
+      }
       if (place) places++;
       if (locator) locators++;
       occupied.push({ x, y, fiji });

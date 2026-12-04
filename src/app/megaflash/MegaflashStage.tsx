@@ -1,9 +1,10 @@
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import { FlashTransport } from "./FlashTransport";
+import { keptFlashStep } from "./flashMoment";
 import { FlashWindow } from "./FlashWindow";
 import { FlashWorld } from "./FlashWorld";
 import { flashGeography, flashLens, flashStart, flashTarget, type FlashPhase } from "./flashGlobe";
@@ -18,13 +19,12 @@ import {
   timeAtStep,
 } from "./flashTimeline";
 import infrared from "./infrared.webp?url";
-
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { useStorySession } from "../observations/StorySession";
-
 import { useFieldChapter } from "../observations/useFieldChapter";
+import { FlashStudy } from "./FlashStudy";
+import { useObservatoryEscape } from "../useObservatoryEscape";
 
-const OpticalStudy = lazy(() => import("./FlashStudy").then(({ FlashStudy }) => ({ default: FlashStudy })));
 const MOTION = "(prefers-reduced-motion: reduce)";
 
 interface Playback {
@@ -49,6 +49,9 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
   const { initial, remember } = useStorySession();
   const field = useFieldChapter(panel, "megaflash-optical", "open-megaflash-study");
   const navigation = useStoryNavigation();
+  const opticalWindow = initial?.chapter === "optical" ? keptFlashStep(initial) : undefined;
+  const studyOpen = field.open || opticalWindow !== undefined;
+  useObservatoryEscape(panel.onClose, opticalWindow !== undefined);
   const [view, setView] = useState<Playback>(() => {
     if (!initial) return still(0, "inspect");
     if (initial.chapter === "infrared") return infraredView();
@@ -92,7 +95,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
 
   const waiting = image === undefined;
   useEffect(() => {
-    if (field.open || !view.playing || waiting || !ready) return;
+    if (studyOpen || !view.playing || waiting || !ready) return;
     let previous: number | undefined;
     let lastReadout = 0;
     let frame = 0;
@@ -124,7 +127,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [field.open, waiting, view.playing, ready]);
+  }, [studyOpen, waiting, view.playing, ready]);
 
   useEffect(() => {
     const motion = matchMedia(MOTION);
@@ -140,7 +143,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
   }, []);
 
   useLayoutEffect(() => {
-    if (field.open) return;
+    if (studyOpen) return;
     onView({
       kind: "observation",
       surfaceKey: "megaflash",
@@ -152,7 +155,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
       arrive,
     });
     remember?.({ chapter: view.phase });
-  }, [field.open, view, image, arrive, onView, remember]);
+  }, [studyOpen, view, image, arrive, onView, remember]);
   const { at } = flashFrame(view.elapsed, view.fixed);
   const before = at < 0;
   const inspecting = view.phase === "inspect";
@@ -231,6 +234,20 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
     hold(prior.view, true);
     restoreReplayFrame(prior.frame, panel, () => playback.current);
     readingReturn.current = undefined;
+  }
+
+  if (opticalWindow !== undefined) {
+    return (
+      <FlashStudy
+        map={panel.map}
+        onMap={panel.onMap}
+        onView={onView}
+        image={image}
+        back={panel.onClose}
+        backLabel={panel.closeLabel}
+        initialWindow={opticalWindow}
+      />
+    );
   }
 
   return (
@@ -346,9 +363,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
         />
       </ReplayPanel>
       {field.open && (
-        <Suspense fallback={null}>
-          <OpticalStudy map={panel.map} onMap={panel.onMap} onView={onView} image={image} back={field.exit} />
-        </Suspense>
+        <FlashStudy map={panel.map} onMap={panel.onMap} onView={onView} image={image} back={field.exit} />
       )}
     </>
   );

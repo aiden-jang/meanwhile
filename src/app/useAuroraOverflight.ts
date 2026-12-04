@@ -57,6 +57,9 @@ export function useAuroraOverflight(
     unavailable,
     routes,
     start,
+    inspectLatitude(latitude: number) {
+      if (run) setRun({ ...run, probe: latitude, pose: undefined });
+    },
     replay() {
       if (run) setRun({ forecast: run.forecast, route: { ...run.route } });
     },

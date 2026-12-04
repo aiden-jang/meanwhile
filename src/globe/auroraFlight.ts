@@ -1,7 +1,8 @@
+import type { Controls } from "./controlsTypes";
 import { Vector3, type PerspectiveCamera } from "three";
 import { ORBIT_FLOOR } from "./orbitDistance";
 import { DEG } from "../geo/sphere";
-import type { Hemisphere } from "../sources/auroraRoute";
+import type { AuroraRun, Hemisphere } from "../sources/auroraRoute";
 
 const SHOT_SECONDS = 3.6;
 const ease = (value: number): number => {
@@ -64,4 +65,13 @@ export function createAuroraFlight(camera: PerspectiveCamera) {
       camera.rotateZ(7 * DEG * skim);
     },
   };
+}
+
+export function frameHeldAurora(controls: Controls, heldRun: AuroraRun | null, held: AuroraRun | null) {
+  if (heldRun?.probe === undefined || heldRun.route !== held?.route) controls.holdOverflight(!!heldRun);
+  if (heldRun?.pose) {
+    if (heldRun.probe !== undefined && heldRun.route !== held?.route) {
+      controls.flyTo(heldRun.pose.lon, heldRun.pose.lat, heldRun.pose.zoom, false, true);
+    } else if (heldRun.probe === undefined) controls.setView(heldRun.pose);
+  }
 }

@@ -1,3 +1,4 @@
+import type { AuroraRun } from "../sources/auroraRoute";
 import { useEffect } from "react";
 import type { ObservationFrame } from "./observations/types";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
@@ -13,7 +14,9 @@ export function LayerStoryLink({
   at,
   map,
   layerFrame,
+  survey,
 }: {
+  survey?: AuroraRun | undefined;
   id: keyof typeof labels;
   layerFrame?: ObservationFrame | undefined;
   at: number | null | undefined;
@@ -40,14 +43,26 @@ export function LayerStoryLink({
           },
           trigger,
           false,
-          layerFrame && { map, layerFrame },
+          survey
+            ? {
+                map,
+                aurora: survey,
+                pose: {
+                  lon: ((survey.route.focus.lon + 540) % 360) - 180,
+                  lat: survey.route.focus.lat,
+                  zoom: map ? 1.65 : 2.2,
+                },
+              }
+            : layerFrame && { map, layerFrame },
         )
       }
     >
-      {labels[id]}
+      {survey ? "Trace the auroral oval" : labels[id]}
       <span>
         {id === "aurora"
-          ? "NOAA forecast · magnetic poles"
+          ? survey
+            ? "Follow this meridian on Earth"
+            : "NOAA forecast · magnetic poles"
           : id === "wind"
             ? "Keep this place and forecast time"
             : "Keep this place and scan time"}

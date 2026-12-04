@@ -1,3 +1,4 @@
+import { auroraRoutes, currentForecast } from "../../sources/auroraRoute";
 import { useMemo } from "react";
 import type { Aurora } from "../../sources/aurora";
 import { matches } from "../../data/filter";
@@ -52,5 +53,10 @@ export function useLayerOverview(
   if (controls.weather.lightning?.frame)
     counts.lightning = controls.weather.lightning.frame.marks?.length ?? 0;
   const quiet = (id: MapLayer) => quietLayer(id, feeds.rows, counts[id], archived);
-  return { reports, health, reportLayer, groups, quietCyclones, quakeCount, quiet };
+  const survey = useMemo(() => {
+    if (layer !== "aurora" || !aurora || !currentForecast(aurora, Date.now())) return undefined;
+    const route = auroraRoutes(aurora)[0];
+    return route ? { route, forecast: aurora, probe: route.focus.lat } : undefined;
+  }, [layer, aurora]);
+  return { reports, health, reportLayer, groups, quietCyclones, quakeCount, quiet, survey };
 }

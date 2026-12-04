@@ -13,6 +13,7 @@ export function createShadowChase(morph: { value: number }) {
     intercept: { value: new Vector2() },
     radii: { value: new Vector2() },
     centre: { value: new Vector3() },
+    showLocator: { value: 1 },
   };
   const material = new ShaderMaterial({
     uniforms,
@@ -31,7 +32,7 @@ export function createShadowChase(morph: { value: number }) {
     fragmentShader: /* glsl */ `
       varying vec3 surface;
       varying vec2 geo;
-      uniform float uMorph;
+      uniform float uMorph, showLocator;
       uniform vec3 axis, east, north, centre;
       uniform vec2 intercept, radii;
       void main() {
@@ -58,8 +59,10 @@ export function createShadowChase(morph: { value: number }) {
 
         float distance = length(p - centre);
         float edge = max(fwidth(distance), 0.001);
-        float locator = 1.0 - smoothstep(edge * 0.5, edge * 1.9, abs(distance - 0.037));
-        float shadow = max(0.79 * partial * partial, total * 0.99);
+        float locator = showLocator * (1.0 - smoothstep(edge * 0.5, edge * 1.9, abs(distance - 0.037)));
+        // Keep the geographic texture readable in the local close-up as the umbra crosses the city.
+        float regional = 0.54 * partial * partial + 0.24 * total;
+        float shadow = mix(regional, max(0.79 * partial * partial, total * 0.99), showLocator);
         gl_FragColor = vec4(mix(vec3(0.002, 0.004, 0.013), vec3(0.82, 0.66, 0.43), locator),
           max(shadow * smoothstep(0.0, 0.04, sunlight), locator * 0.95));
         #include <colorspace_fragment>
@@ -73,7 +76,8 @@ export function createShadowChase(morph: { value: number }) {
   object.frustumCulled = false;
   return {
     object,
-    set(at: number, point: GeoPoint) {
+    set(at: number, point: GeoPoint, locator = true) {
+      uniforms.showLocator.value = Number(locator);
       const { x, y, declination, hourAngle, l1, l2 } = eclipseElements(at);
       const h = -hourAngle;
       uniforms.axis.value.set(

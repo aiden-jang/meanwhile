@@ -1,10 +1,15 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { keptFlashStep } from "../megaflash/flashMoment";
+import { lazy, Suspense, useId, useLayoutEffect, useRef, useState } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { returnStormTrack } from "../storm/stormReturn";
 import { restoreCollection } from "./collectionReturn";
 import { visitEvidence } from "./visitEvidence";
 import { EvidenceCard } from "./EvidenceCard";
 import { savedVisitKey, type Visit } from "./library";
+
+const SavedFlashPrint = lazy(() =>
+  import("../megaflash/SavedFlashPrint").then(({ SavedFlashPrint }) => ({ default: SavedFlashPrint })),
+);
 
 const noteDrafts = new Map<string, string>();
 
@@ -20,27 +25,57 @@ function KeptItem({ visit, onClose, returned }: { visit: Visit; onClose: () => v
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState("");
   const noteId = useId();
+  const flash = keptFlashStep(visit.position.moment);
+  const reopen = () => {
+    const moment = visit.position.moment;
+    const reading =
+      flash !== undefined && moment
+        ? { ...visit, position: { ...visit.position, moment: { ...moment, chapter: "optical" } } }
+        : visit;
+    navigation.resume(reading, `saved-entry-${key}`);
+    onClose();
+  };
+  const card = (
+    <EvidenceCard
+      evidence={evidence}
+      title={
+        <button
+          type="button"
+          className="kept-reopen"
+          aria-label="Reopen this moment"
+          id={`saved-entry-${key}`}
+          disabled={!!navigation.unavailable(visit.id)}
+          onClick={reopen}
+        >
+          <span>{evidence.title}</span>
+          <small>Reopen</small>
+        </button>
+      }
+    />
+  );
   return (
     <div className="kept-item" data-returned={returned || undefined}>
-      <EvidenceCard
-        evidence={evidence}
-        title={
-          <button
-            type="button"
-            className="kept-reopen"
-            aria-label="Reopen this moment"
+      {flash !== undefined ? (
+        <Suspense
+          fallback={
+            <article aria-busy="true" className="kept-evidence">
+              <h3>{evidence.title}</h3>
+              <p>{evidence.reading}</p>
+              <p role="status">Loading the optical print…</p>
+            </article>
+          }
+        >
+          <SavedFlashPrint
+            step={flash}
+            evidence={evidence}
             id={`saved-entry-${key}`}
+            onOpen={reopen}
             disabled={!!navigation.unavailable(visit.id)}
-            onClick={() => {
-              navigation.resume(visit, `saved-entry-${key}`);
-              onClose();
-            }}
-          >
-            <span>{evidence.title}</span>
-            <small>Reopen</small>
-          </button>
-        }
-      />
+          />
+        </Suspense>
+      ) : (
+        card
+      )}
       <details className="kept-note" id={`saved-note-${key}`}>
         <summary>
           {note ? "Your note" : "Add a thought (optional)"}

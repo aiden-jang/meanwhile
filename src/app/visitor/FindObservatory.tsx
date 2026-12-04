@@ -16,8 +16,11 @@ import { alohaStation } from "../pacific/pacificMoment";
 import { ORIGIN } from "../tonga/tongaTimeline";
 import type { ObservatoryProps } from "../observatoryProps";
 import { prepareLavaRelief } from "../kilauea/lavaRelief";
+import { FindLuxorResult, luxorReading } from "./FindLuxorResult";
+import { luxor } from "../shadow/luxor";
 
 export function FindObservatory({
+  map,
   onClose,
   open,
   explore,
@@ -31,6 +34,7 @@ export function FindObservatory({
   world,
 }: {
   world: ObservatoryProps["world"];
+  map: boolean;
   onClose: () => void;
   open: (id: string) => void;
   explore: (target: ExploreTarget) => void;
@@ -70,7 +74,11 @@ export function FindObservatory({
   const results = findObservatory(query, { ...library, recent });
   const { entrances, places, stories, layers, journeys } = results;
   const term = normalizeStoryQuery(query);
+  const showLuxor = results.luxorEclipse;
   const ranked = [
+    ...(showLuxor
+      ? [{ key: luxorReading, names: ["Luxor", "Egypt", "Luxor eclipse", "Egypt eclipse"] }]
+      : []),
     ...entrances.map(({ id, terms }) => ({ key: `entrance:${id}`, names: terms })),
     ...layers.map(({ id, name }) => ({ key: `layer:${id}`, names: [id, name] })),
     ...places.map(({ name }) => ({ key: `place:${name}`, names: [name] })),
@@ -101,16 +109,20 @@ export function FindObservatory({
   const savedResult =
     results.saved.find((visit) => selected === `Saved readings:${savedVisitKey(visit)}`) ??
     results.recent.find((visit) => selected === `Recent visits:${savedVisitKey(visit)}`);
-  const location = savedResult
-    ? savedStationPoint(savedResult)
-    : foundPlace
-      ? { ...foundPlace, label: foundPlace.name }
-      : tonga
-        ? { ...ORIGIN, label: "Hunga Tonga" }
-        : selected?.startsWith("story:")
-          ? storyPlace(selected.slice(6))
-          : undefined;
+  const location =
+    selected === luxorReading
+      ? { ...luxor, label: "Luxor · Egypt" }
+      : savedResult
+        ? savedStationPoint(savedResult)
+        : foundPlace
+          ? { ...foundPlace, label: foundPlace.name }
+          : tonga
+            ? { ...ORIGIN, label: "Hunga Tonga" }
+            : selected?.startsWith("story:")
+              ? storyPlace(selected.slice(6))
+              : undefined;
   const count =
+    Number(showLuxor) +
     entrances.length +
     places.length +
     stories.length +
@@ -209,6 +221,9 @@ export function FindObservatory({
             ))}
           </div>
         </>
+      )}
+      {showLuxor && (
+        <FindLuxorResult key={query} {...{ map, choose, resume }} primary={primary === luxorReading} />
       )}
       {!!entrances.length && (
         <section className="find-results" aria-label="Explore shortcuts">

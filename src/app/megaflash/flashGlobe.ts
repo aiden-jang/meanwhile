@@ -6,9 +6,12 @@ import type {
 } from "../observations/types";
 import { BIN, DURATION, bounds, lines, overview, trace, type flashFrame } from "./flashTimeline";
 
+import { flashStart } from "./flashMoment";
+export { flashStart };
+
 export const flashTarget = { lon: overview.lon, lat: 35.8, zoom: 2.15 };
 export const flashLens = { globe: 2.6, map: 7.3 };
-export const flashStart = Date.parse("2017-10-22T08:56:45.834Z");
+
 const raster: ObservationRaster = {
   url: "",
   bounds: [bounds[0]!, bounds[1]!, bounds[2]!, bounds[3]!],

@@ -20,6 +20,7 @@ export interface AuroraRoute {
 export interface AuroraRun {
   forecast: Aurora;
   route: AuroraRoute;
+  probe?: number;
   held?: true;
   pose?: CameraState | undefined;
 }

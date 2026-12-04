@@ -1,3 +1,4 @@
+import { AuroraSurveyAnchors, selectedChance } from "./field/AuroraTransect";
 import { StoryProjection } from "./observations/StoryProjection";
 import { LandingSolarRange } from "./LandingSolarRange";
 import { geographicCoordinates } from "../globe/orbitReadout";
@@ -47,7 +48,7 @@ export function ObservatoryStage({
             ? "Viewpoint"
             : "Sun overhead";
   const value = aurora
-    ? `${aurora.route.focus.probability}% model chance`
+    ? `${selectedChance(aurora)}% model chance`
     : mode === "depth"
       ? `${CUTAWAY_GUIDES_KM.slice(1).join(" / ")} km`
       : mode === "night"
@@ -69,7 +70,8 @@ export function ObservatoryStage({
           <span>{sceneName}</span>
         </div>
       )}
-      {aurora && (
+      {aurora && aurora.probe !== undefined && <AuroraSurveyAnchors run={aurora} />}
+      {aurora && aurora.probe === undefined && (
         <span
           className="sky-reference-marker"
           data-observation-anchor=""
