@@ -21,6 +21,7 @@ test("Megaflash opens on its optical timeline and keeps the scan and guided repl
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(time).toBeInViewport({ ratio: 1 });
   await expect(button("Inspect this window")).toBeInViewport({ ratio: 1 });
+  await expect(button("Watch the flash")).toBeInViewport({ ratio: 1 });
   await button("Near Kansas City, 6.50 s").click();
   await expect(time).toHaveValue("26");
   await button("Infrared scan").click();
