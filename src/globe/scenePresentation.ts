@@ -219,7 +219,7 @@ export function createPresentation(
     const returningFromArchive = arrival.set(observation);
     comparisonFrame = observation?.comparisonFrame;
     if (!comparisonFrame) registeredFrame = undefined;
-    lens.set(observation?.lens);
+    lens.set(observation, activeObservation);
     replay = observation?.follow;
     if (skyView || guided || !observation?.frame.orbit)
       orbital.set(skyView ? undefined : observation?.frame.orbit);

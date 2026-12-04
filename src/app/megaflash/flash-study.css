@@ -1,0 +1,348 @@
+.flash-study {
+  --study-pad: clamp(20px, 4.5vw, 80px);
+  --optical-ink: #f5eafa;
+  --optical-quiet: #c1b9d2;
+  --optical-active: #e5c2fe;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--optical-ink);
+  pointer-events: none;
+  background:
+    linear-gradient(110deg, rgb(10 10 23 / 77%), transparent 40%),
+    linear-gradient(0deg, rgb(13 10 21 / 90%), transparent 36%);
+}
+.flash-study button,
+.flash-study input {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.flash-study-tools {
+  position: absolute;
+  z-index: 2;
+  inset: max(14px, env(safe-area-inset-top)) var(--study-pad) auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flash-study-return {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--optical-ink);
+}
+.flash-study-tools .story-projection {
+  position: static;
+  margin: 0;
+  background: #171622;
+  box-shadow: none;
+}
+.flash-study-return:hover,
+.flash-study-play:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.flash-study-title {
+  position: absolute;
+  inset: clamp(84px, 12vh, 126px) auto auto var(--study-pad);
+}
+.flash-study-title h2 {
+  font:
+    540 clamp(65px, 7.5vw, 100px)/0.87 "Alumni Sans",
+    var(--font-sans);
+  letter-spacing: -0.033em;
+  margin: 0;
+}
+.flash-study-title p {
+  margin: 14px 0 0;
+  font: 15px/1.45 var(--font-sans);
+}
+.flash-study-title p span {
+  display: block;
+  color: var(--optical-quiet);
+  font-size: 12px;
+}
+.flash-study-city {
+  position: absolute;
+  visibility: hidden;
+  width: 0;
+  height: 0;
+  color: #f3eaf4;
+}
+.flash-study-city i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  box-sizing: border-box;
+  border: 1px solid #d8cadf;
+  background: #222331;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.flash-study-city b {
+  position: absolute;
+  top: -4px;
+  left: 11px;
+  font: 500 12px/1 var(--font-sans);
+  white-space: nowrap;
+  text-shadow:
+    0 1px 4px #101221,
+    1px 1px 2px #101221;
+}
+.flash-study-city[data-side="west"] b {
+  right: 11px;
+  left: auto;
+}
+.flash-study-infrared {
+  position: absolute;
+  inset: auto var(--study-pad) 160px auto;
+  font: 11px/1.35 var(--font-mono);
+  color: var(--optical-quiet);
+}
+.flash-study-infrared span {
+  padding: 0 3px;
+  opacity: 0.7;
+}
+.flash-study-desk {
+  position: absolute;
+  inset: auto var(--study-pad) max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  align-items: end;
+  grid-template-columns: minmax(130px, 20%) 1fr auto;
+  gap: clamp(18px, 3vw, 50px);
+  padding-top: 14px;
+  border-top: 1px solid #a393ab80;
+  pointer-events: auto;
+}
+.flash-study-clock {
+  display: grid;
+  gap: 7px;
+}
+.flash-study-clock > span,
+.flash-study-axis,
+.flash-study-plot-label > span {
+  font: 12px/1.2 var(--font-sans);
+  color: var(--optical-quiet);
+}
+.flash-study-clock output {
+  font:
+    520 clamp(60px, 6.4vw, 96px)/0.88 "Alumni Sans",
+    var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--optical-active);
+}
+.flash-study-clock small {
+  font-size: 0.43em;
+}
+.flash-study-plot {
+  min-width: 0;
+}
+.flash-study-plot-label,
+.flash-study-axis {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.flash-study-plot-label h3 {
+  margin: 0;
+  font: 550 15px/1.3 var(--font-sans);
+}
+.flash-study-plot-label > span {
+  font-variant-numeric: tabular-nums;
+}
+.flash-study-range {
+  position: relative;
+  height: 50px;
+  margin: 6px 0;
+  border-bottom: 1px solid #8e819c;
+}
+.flash-study-range svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.flash-study-range rect {
+  fill: #867b97;
+  opacity: 0.38;
+}
+.flash-study-range rect[data-past] {
+  fill: #bd96da;
+  opacity: 0.82;
+}
+.flash-study-range rect[data-now] {
+  fill: #f2d5fe;
+  opacity: 1;
+}
+.flash-study-needle {
+  position: absolute;
+  left: var(--flash-progress);
+  inset-block: 0 -1px;
+  width: 1px;
+  background: #f3e2fc;
+}
+.flash-study-needle::before {
+  position: absolute;
+  content: "";
+  width: 5px;
+  height: 5px;
+  background: #f3e2fc;
+  left: -2px;
+  top: -1px;
+}
+.flash-study-range input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  margin: 0;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.flash-study-range:focus-within:has(:focus-visible) {
+  outline: 2px solid var(--optical-active);
+  outline-offset: 4px;
+}
+.flash-study-axis {
+  font-size: 11px;
+}
+.flash-study-play {
+  align-self: center;
+  min-width: 92px;
+  min-height: 44px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  font: 550 15px/1 var(--font-sans);
+  color: var(--optical-ink);
+}
+.flash-study-play small {
+  color: var(--optical-quiet);
+  font-size: 11px;
+}
+@media (max-width: 660px) {
+  .flash-study {
+    --study-pad: 20px;
+    background: linear-gradient(
+      180deg,
+      rgb(12 10 22 / 73%),
+      transparent 34%,
+      transparent 57%,
+      rgb(13 10 21 / 95%) 88%
+    );
+  }
+  .flash-study-title {
+    top: 85px;
+  }
+  .flash-study-title h2 {
+    font-size: 66px;
+  }
+  .flash-study-title p {
+    margin-top: 9px;
+    font-size: 13px;
+  }
+  .flash-study-title p span {
+    display: inline;
+    margin-left: 9px;
+    font-size: 11px;
+  }
+  .flash-study-city b {
+    font-size: 11px;
+  }
+  .flash-study-desk {
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding-top: 10px;
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+  .flash-study-clock {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .flash-study-clock output {
+    font-size: 56px;
+  }
+  .flash-study-clock > span {
+    font-size: 11px;
+  }
+  .flash-study-play {
+    grid-column: 2;
+    grid-row: 1;
+    justify-content: flex-end;
+    min-width: 72px;
+    font-size: 14px;
+  }
+  .flash-study-plot {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .flash-study-plot-label h3 {
+    font-size: 13px;
+  }
+  .flash-study-plot-label > span,
+  .flash-study-axis {
+    font-size: 10px;
+  }
+  .flash-study-range {
+    height: 44px;
+    margin: 1px 0 5px;
+  }
+  .flash-study-infrared {
+    bottom: 196px;
+    font-size: 10px;
+  }
+}
+@media (max-height: 480px) and (min-aspect-ratio: 1/1) {
+  .flash-study-title {
+    top: 55px;
+  }
+  .flash-study-title h2 {
+    font-size: 44px;
+  }
+  .flash-study-title p {
+    margin-top: 6px;
+    font-size: 11px;
+  }
+  .flash-study-desk {
+    bottom: 9px;
+    padding-top: 6px;
+  }
+  .flash-study-clock output {
+    font-size: 42px;
+  }
+  .flash-study-range {
+    height: 32px;
+  }
+  .flash-study-infrared {
+    bottom: 103px;
+  }
+}
+@media (max-width: 660px) and (max-height: 734px) {
+  .flash-study-title {
+    top: 68px;
+  }
+  .flash-study-title h2 {
+    font-size: 54px;
+  }
+  .flash-study-title p {
+    margin-top: 6px;
+  }
+  .flash-study-desk {
+    bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .flash-study-clock output {
+    font-size: 45px;
+  }
+  .flash-study-infrared {
+    bottom: 172px;
+  }
+}

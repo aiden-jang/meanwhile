@@ -1,5 +1,6 @@
 import { startLabels, storyClass } from "./storyClass";
 import { FaultComparison, type FaultMode } from "./FaultComparison";
+import { useRidgecrestField } from "./RidgecrestField";
 import { firstFaultSite } from "./groundStories";
 import { useArchiveSky } from "./CelestialView";
 import { StoryFinding } from "../journeys/StoryFinding";
@@ -57,17 +58,14 @@ export function StoryPlayer({
   const meta = earthStories[id];
   const { initial, remember } = useStorySession();
   const fault = id === "fault";
+  const field = useRidgecrestField();
   const fieldStory = id === "dust" || fault || id === "ice" || id === "glacier" || !!data.coastalTarget;
   const orbitStory = id === "apophis" || id === "eclipse";
   const [ready, setReady] = useState(false);
   const [start] = useState(() => openingFrame(data, id, initial?.at));
-  const [site, setSite] = useState(
-    initial?.chapter?.startsWith("site:")
-      ? initial.chapter.slice(5)
-      : fault && start > 0
-        ? firstFaultSite
-        : "",
-  );
+  const defaultSite = fault && start > 0 ? firstFaultSite : "";
+  const chapter = initial?.chapter;
+  const [site, setSite] = useState(chapter?.startsWith("site:") ? chapter.slice(5) : defaultSite);
   const [faultMode, setFaultMode] = useState<FaultMode>(
     start === 0 ? "replay" : start === 2 ? "radar" : "survey",
   );
@@ -194,11 +192,13 @@ export function StoryPlayer({
     : 0;
   const momentAt = id === "ice" ? current.at : frame.at;
   useLayoutEffect(() => {
+    if (field?.open) return;
     if (momentAt !== frame.at) remember?.({ at: momentAt, map: panel.map });
     if (status === "loading" && (id !== "bloom" || !element)) return;
     if (frame.raster && (!element || element.src !== new URL(frame.raster.url, location.href).href)) return;
     onView({
       kind: "observation",
+      ...(id === "fault" ? { surfaceKey: "ridgecrest" } : {}),
       ...(id === "dust" ? { cameraKey: dust.chapter ? "lidar" : "surface" } : {}),
       frame: fieldFrame,
       target,
@@ -253,6 +253,7 @@ export function StoryPlayer({
   }, [
     frame,
     momentAt,
+    field?.open,
     fieldFrame,
     bloom.comparing,
     bloom.divider,
@@ -315,6 +316,7 @@ export function StoryPlayer({
   return (
     <ReplayPanel
       {...panel}
+      onClose={field?.open ? field.exit : panel.onClose}
       horizon={orbitStory && !!localSky}
       projection={sky.projection}
       focusOnEntry={false}

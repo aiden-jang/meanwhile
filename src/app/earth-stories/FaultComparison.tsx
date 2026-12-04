@@ -1,6 +1,7 @@
 import { useMemo, useRef } from "react";
 import type { ReplayProps } from "../observations/RecordedReplay";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
+import { useRidgecrestField } from "./RidgecrestField";
 import type { StorySite } from "./types";
 import type { useStoryClock } from "./useStoryClock";
 
@@ -28,6 +29,7 @@ export function FaultComparison({
   chooseSite: (id: string) => void;
   scan: "ready" | "loading" | "failed";
 }) {
+  const field = useRidgecrestField();
   const ordered = useMemo(() => [...sites].sort((a, b) => b.lat - a.lat), [sites]);
   const trigger = useRef<HTMLButtonElement>(null);
   const previous = useRef<{
@@ -65,6 +67,20 @@ export function FaultComparison({
 
   return (
     <section className="fault-survey" aria-label="Ridgecrest field readings">
+      {field && (
+        <button
+          className="ridge-enter"
+          type="button"
+          id="open-ridgecrest-study"
+          onClick={(event) => {
+            clock.pause();
+            field.enter(event.currentTarget);
+          }}
+        >
+          <span>Walk the rupture</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      )}
       <div className="fault-site-reading">
         <h3>{radar ? "Radar displacement" : (selected?.measurement ?? "Survey measurements")}</h3>
         {selected && (

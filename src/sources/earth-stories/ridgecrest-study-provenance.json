@@ -1,0 +1,32 @@
+{
+  "crs": "EPSG:4326",
+  "bounds": [
+    -118.65,
+    35.03,
+    -116.75,
+    36.43
+  ],
+  "retrieved": "2026-12-04",
+  "inputs": {
+    "dem": {
+      "url": "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/exportImage?bbox=-118.65,35.03,-116.75,36.43&bboxSR=4326&imageSR=4326&size=2660,1960&format=tiff&pixelType=F32&adjustAspectRatio=false&renderingRule=%7B%22rasterFunction%22%3A%22None%22%7D&f=image",
+      "sha256": "b58de04254e79cd2058426599bd1a3d26230124c15134f36453624d05892c54a",
+      "description": "USGS 3DEP bare-earth elevation in metres, sampled before computing hillshade and 100 m contours."
+    },
+    "surveys": {
+      "url": "https://www.sciencebase.gov/catalog/file/get/5ef18f7f82ced62aaae19257?f=__disk__69%2Fc3%2F92%2F69c3921a55d1eba25402ce58b384933f3ecbfe41",
+      "sha256": "be0ac81471d0d7d94e36767d59e0818f4a9b68e30ba9259635bd4cdef634319b",
+      "description": "Eight USGS observations with preferred, minimum and maximum horizontal offsets in centimetres. Field identifiers retain the source intid."
+    },
+    "ruptures": {
+      "file": "fault.json",
+      "sha256": "85e0bcf410e9a56d9cf5d978fb20b42bb89b17da1ce659747eb406f593b20f4f",
+      "description": "Both mapped tectonic ruptures, with scientific source files in fault-provenance.json."
+    },
+    "radar": {
+      "file": "assets/fault-insar.webp",
+      "sha256": "b7024aa66e657d99b5c035c36a5accd7bd2da3c475476a679a823305b2f927af",
+      "description": "NASA/JPL ARIA JAXA ALOS-2 interferogram, registered to the original geographic box stored in fault-radar.json. Source KMZ and its checksum are in fault-provenance.json."
+    }
+  }
+}

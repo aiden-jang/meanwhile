@@ -7,6 +7,7 @@ import { positionEvidenceConnector } from "./evidenceConnector";
 import { positionJourneyPreview } from "./journeyPreview";
 import { positionReadingLabel } from "./readingLabels";
 import { positionObservationTrack } from "./observationTrack";
+import { positionRidgecrestControls } from "./ridgecrestControls";
 import { positionStormTrack } from "./stormTrackProjection";
 
 export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: Controls, story = false) {
@@ -16,6 +17,7 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
     positionObservationTrack(root, canvas, controls);
     positionGlacierControls(root, canvas, controls);
     positionStormTrack(root, canvas, controls);
+    positionRidgecrestControls(root, canvas, controls);
   }
   const anchors = root?.querySelectorAll<HTMLElement>("[data-observation-anchor]");
   if (!anchors?.length) {

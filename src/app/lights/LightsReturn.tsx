@@ -4,7 +4,6 @@ import {
   lightsCorners,
   lightsLens,
   lightsPeriods,
-  loadBlackMarble,
   puertoRico,
 } from "../../sources/observations/blackMarble";
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
@@ -22,10 +21,13 @@ import { surveyComparison } from "../observations/surveyComparison";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { stormJourney } from "../journeys/stormJourney";
 import { useMedia } from "../useNarrow";
+import { useFieldChapter } from "../observations/useFieldChapter";
+import { useBlackMarbleArchive } from "./useBlackMarbleArchive";
+import { LightsField } from "./LightsField";
 import "./lights.css";
 
 const MOTION = "(prefers-reduced-motion: reduce)";
-const phoneLens = { globe: 17.5, map: 42 };
+const phoneLens = { globe: 17.5, map: 42, approachSeconds: 0.65 };
 const comparisonTarget = { ...puertoRico, zoom: 2.48 };
 const LAST = lightsPeriods.length - 1;
 const bounds = { bounds: lightsBounds, corners: lightsCorners, opacity: 1, feather: 0.045 };
@@ -33,6 +35,7 @@ const locator = [{ lon: puertoRico.lon, lat: puertoRico.lat, size: 19, color: 0x
 const clamp = (value: number) => Math.max(0, Math.min(100, value));
 export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
   const { initial, remember } = useStorySession();
+  const field = useFieldChapter(panel, "lights-return", "open-lights-field");
   const guided = useStoryNavigation()?.route?.id === stormJourney;
   const openComparison = guided && initial?.choice === undefined;
   const phone = useMedia("(max-width: 599px)");
@@ -43,9 +46,8 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
   const lens = phone && (guided || (usingLens && !short)) ? phoneLens : lightsLens;
   const target = usingLens && !phone ? comparisonTarget : puertoRico;
   const recovery = useLightsLens(initial?.chapter);
-  const [images, setImages] = useState<HTMLImageElement[]>();
-  const [failed, setFailed] = useState(false);
-  const [attempt, retry] = useState(0);
+  const { archive, failed, retry } = useBlackMarbleArchive();
+  const images = archive?.images;
   const [arrived, setArrived] = useState(false);
   const [settled, setSettled] = useState(false);
   const [index, setIndex] = useState(() =>
@@ -76,17 +78,6 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
   );
   useStoryCompletion(index === LAST && !playing);
 
-  useEffect(() => {
-    let active = true;
-    void loadBlackMarble().then(
-      (next) => active && setImages(next),
-      () => active && setFailed(true),
-    );
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-
   const ready = useCallback(() => {
     if (document.activeElement === skip.current) play.current?.focus({ preventScroll: true });
     setArrived(true);
@@ -112,9 +103,10 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
   );
 
   useLayoutEffect(() => {
-    if (!images) return;
+    if (!images || field.open) return;
     onView({
       kind: "observation",
+      surfaceKey: "lights-return",
       frame: arrived
         ? { at: period.at, raster: { ...bounds, url: period.image }, reconstruction: true }
         : { at: period.at, marks: locator },
@@ -138,6 +130,7 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
       map: panel.map,
     });
   }, [
+    field.open,
     images,
     onView,
     period,
@@ -251,7 +244,7 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
           : "lights-journey"
       }
       closeLabel={reading ? "Back to comparison" : panel.closeLabel}
-      onClose={reading ? backToComparison : panel.onClose}
+      onClose={field.open ? field.exit : reading ? backToComparison : panel.onClose}
       finding={!guided && !usingLens}
       sharing={!reading}
       ending={!reading}
@@ -303,6 +296,21 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
           ) : null}
         </>
       }
+      evidence={
+        field.open &&
+        archive && (
+          <LightsField
+            place={recovery.place}
+            initialPeriod={index}
+            images={archive.images}
+            mask={archive.mask}
+            map={panel.map}
+            onMap={panel.onMap}
+            onView={onView}
+            back={field.exit}
+          />
+        )
+      }
       sources={<LightsSources />}
     >
       {!images && !failed && <StoryLoading>Loading NASA’s night-light archive…</StoryLoading>}
@@ -311,13 +319,7 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
           <p className="observation-note" role="status" aria-label="Image loading status">
             NASA’s archived images couldn’t load.
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setFailed(false);
-              retry((n) => n + 1);
-            }}
-          >
+          <button type="button" onClick={retry}>
             Retry images
           </button>
         </div>
@@ -343,6 +345,7 @@ export function LightsReturn({ onView, ...panel }: ReplayProps): JSX.Element {
               recovery.choose(place, settled);
             }}
             inspect={inspect}
+            field={field.enter}
             replay={() => switchMode(false)}
           />
         </>

@@ -1,0 +1,4 @@
+{
+  "prompt": "USGS 3DEP shaded relief and 100 m contours, overprinted with the mapped USGS surface ruptures. Reproduce with tools/make-ridgecrest-study.py. Source bounds, URLs and SHA-256 digests are in src/sources/earth-stories/ridgecrest-study-provenance.json.",
+  "createdAt": "2026-12-04T05:07:00Z"
+}

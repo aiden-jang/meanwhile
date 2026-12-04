@@ -1,5 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { newObservationPlace } from "./observationTransition";
+import { Mesh, type MeshBasicMaterial } from "three";
+import { createObservationLayer } from "./observationLayer";
 import { createObservationArrival } from "./observationArrival";
 import type { ObservationView } from "../app/observations/types";
 import type { Controls } from "./controls";
@@ -39,4 +41,38 @@ test("a same-place frame update does not restart an arrived camera", () => {
   arrival.step(1 / 60, false);
   expect(arrive).toHaveBeenCalledTimes(1);
   expect(arrival.ready()).toBe(true);
+});
+
+test("a new camera on the same surface keeps the displayed opacity; new surfaces still arrive", () => {
+  const layer = createObservationLayer({ value: 0 });
+  const raster = layer.object.children.find(
+    (object) => object instanceof Mesh && object.renderOrder === 4,
+  ) as Mesh;
+  const material = raster.material as MeshBasicMaterial;
+  const parent = { ...view(), surfaceKey: "ridgecrest" };
+  const chapter = { ...parent, cameraKey: "field", target: { ...parent.target, lon: -117.5 } };
+  try {
+    layer.set(parent);
+    layer.step(0.4, false);
+    const partial = material.opacity;
+    expect(partial).toBeGreaterThan(0);
+    expect(partial).toBeLessThan(0.88);
+    expect(newObservationPlace(chapter, parent)).toBe(true);
+    layer.set(chapter);
+    layer.step(0, false);
+    expect(material.opacity).toBe(partial);
+    layer.step(2, false);
+    layer.set(parent);
+    layer.step(0, false);
+    expect(material.opacity).toBeCloseTo(0.88);
+    layer.set({ ...chapter, surfaceKey: "kilauea" });
+    layer.step(0, false);
+    expect(material.opacity).toBe(0);
+    layer.step(2, false);
+    layer.set(view());
+    layer.step(0, false);
+    expect(material.opacity).toBe(0);
+  } finally {
+    layer.dispose();
+  }
 });

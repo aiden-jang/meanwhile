@@ -7,6 +7,7 @@ import type { SkyCityPreference } from "../tonight/SkyCityPicker";
 import { earthStories, type EarthStoryId } from "./catalogue";
 import { loadEarthStory } from "./load";
 import type { EarthStoryData } from "./types";
+import { RidgecrestField } from "./RidgecrestField";
 import { StoryPlayer } from "./StoryPlayer";
 import { storyChoice, usesCity } from "./storySelection";
 import { StoryRecovery, storyRecoveryArchive } from "./StoryRecovery";
@@ -82,7 +83,7 @@ export function EarthStory(props: Props): JSX.Element {
         )}
       </ReplayPanel>
     );
-  return (
+  const player = (
     <StoryPlayer
       key={id === "apophis" || id === "eclipse" || id === "glacier" ? id : loaded.key}
       {...props}
@@ -95,4 +96,5 @@ export function EarthStory(props: Props): JSX.Element {
       retry={() => setRetry((n) => n + 1)}
     />
   );
+  return id === "fault" ? <RidgecrestField {...props}>{player}</RidgecrestField> : player;
 }

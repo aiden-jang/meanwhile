@@ -1,0 +1,34 @@
+.frame:has([data-field-study])
+  :is(
+    .zone-head,
+    .zone-foot,
+    .camera-recenter,
+    .canvas-information,
+    [data-scale],
+    .canvas-stamp,
+    .explorer-fold
+  ),
+body:has([data-field-study]) .creator-credit {
+  visibility: hidden;
+}
+
+.frame:has([data-field-study]) .zone-canvas {
+  position: absolute;
+  grid-area: auto;
+  inset: 0;
+  --scene-left-bleed: 0px;
+  --scene-top-bleed: 0px;
+  --landing-sky-bleed: 0;
+}
+
+.frame:has([data-field-study]) .zone-canvas .globe-scene {
+  inset: 0;
+  --scene-top-bleed: 0px;
+  --scene-left-bleed: 0px;
+}
+
+.frame:has([data-field-study])
+  .replay-region
+  > :is(.replay-stage, .replay-sidebar):not(:has([data-field-study])) {
+  display: none;
+}

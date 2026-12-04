@@ -8,3 +8,7 @@ export function newObservationPlace(next: ObservationView | null, previous: Obse
   const turn = a.lon - b.lon - Math.round((a.lon - b.lon) / 360) * 360;
   return Math.abs(turn) > 0.01 || Math.abs(a.lat - b.lat) > 0.01 || Math.abs(a.zoom - b.zoom) > 0.001;
 }
+
+export function sameObservationSurface(next: ObservationView | null, previous: ObservationView | null) {
+  return next?.surfaceKey !== undefined && next.surfaceKey === previous?.surfaceKey;
+}

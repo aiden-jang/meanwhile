@@ -1,5 +1,5 @@
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
 import { refreshAnnotations } from "../../globe/annotationInput";
@@ -22,6 +22,9 @@ import infrared from "./infrared.webp?url";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { useStorySession } from "../observations/StorySession";
 
+import { useFieldChapter } from "../observations/useFieldChapter";
+
+const OpticalStudy = lazy(() => import("./FlashStudy").then(({ FlashStudy }) => ({ default: FlashStudy })));
 const MOTION = "(prefers-reduced-motion: reduce)";
 
 interface Playback {
@@ -44,6 +47,7 @@ const flight = (): Playback => ({ elapsed: 0, playing: true, fixed: false, phase
 
 export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
   const { initial, remember } = useStorySession();
+  const field = useFieldChapter(panel, "megaflash-optical", "open-megaflash-study");
   const navigation = useStoryNavigation();
   const [view, setView] = useState<Playback>(() => {
     if (!initial) return still(0, "inspect");
@@ -88,7 +92,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
 
   const waiting = image === undefined;
   useEffect(() => {
-    if (!view.playing || waiting || !ready) return;
+    if (field.open || !view.playing || waiting || !ready) return;
     let previous: number | undefined;
     let lastReadout = 0;
     let frame = 0;
@@ -120,7 +124,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
       cancelAnimationFrame(frame);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [waiting, view.playing, ready]);
+  }, [field.open, waiting, view.playing, ready]);
 
   useEffect(() => {
     const motion = matchMedia(MOTION);
@@ -136,8 +140,10 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
   }, []);
 
   useLayoutEffect(() => {
+    if (field.open) return;
     onView({
       kind: "observation",
+      surfaceKey: "megaflash",
       ...flashGeography(flashFrame(view.elapsed, view.fixed), view.phase, !view.fixed),
       image: image ?? null,
       target: flashTarget,
@@ -146,7 +152,7 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
       arrive,
     });
     remember?.({ chapter: view.phase });
-  }, [view, image, arrive, onView, remember]);
+  }, [field.open, view, image, arrive, onView, remember]);
   const { at } = flashFrame(view.elapsed, view.fixed);
   const before = at < 0;
   const inspecting = view.phase === "inspect";
@@ -228,93 +234,122 @@ export function MegaflashStage({ onView, ...panel }: ReplayProps): JSX.Element {
   }
 
   return (
-    <ReplayPanel
-      {...panel}
-      title="Megaflash"
-      className={`megaflash-journey${reading ? " flash-reading" : ""}`}
-      onClose={reading ? closeReading : panel.onClose}
-      closeLabel={reading ? "Back to flash" : panel.closeLabel}
-      sharing={!reading}
-      ending={!reading}
-      deferSharedView
-      finding={false}
-      save={!inspecting}
-      location="Southern Plains · United States"
-      subtitle="GOES-16 · 22 October 2017"
-      status={null}
-      inset={
-        <FlashWorld
-          status={scanCaption}
-          step={progress}
-          reading={reading}
-          optical={!before && view.phase !== "replay" && !first && !full}
-          onSelect={seek}
-        />
-      }
-      sources={
-        <>
-          <a href="https://doi.org/10.1175/BAMS-D-25-0037.1" target="_blank" rel="noreferrer">
-            GLM trace · Peterson et al.
-          </a>
-          <a
-            href="https://www.nesdis.noaa.gov/news/noaa-satellites-help-certify-worlds-longest-lightning-flash"
-            target="_blank"
-            rel="noreferrer"
+    <>
+      <ReplayPanel
+        {...panel}
+        title="Megaflash"
+        className={`megaflash-journey${reading ? " flash-reading" : ""}`}
+        onClose={field.open ? field.exit : reading ? closeReading : panel.onClose}
+        closeLabel={reading ? "Back to flash" : panel.closeLabel}
+        primaryAction={
+          <button
+            className="open-flash-study"
+            id="open-megaflash-study"
+            type="button"
+            onClick={(event) => {
+              if (clock.current.playing) {
+                const current = clock.current;
+                hold(still(flashFrame(current.elapsed, current.fixed).at, "replay"));
+              } else held.current = true;
+              field.enter(event.currentTarget);
+            }}
           >
-            NOAA GOES-16
-          </a>
-          <a
-            href="https://wmo.int/news/media-centre/wmo-certifies-megaflash-lightning-record-usa"
-            target="_blank"
-            rel="noreferrer"
-          >
-            WMO certification
-          </a>
-        </>
-      }
-    >
-      {reading && (
-        <>
-          <FlashWindow
+            Watch the flash{" "}
+            <span aria-hidden="true">
+              7.39 s{" "}
+              <svg width="14" height="14" viewBox="0 0 16 16">
+                <path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" strokeWidth="1.4" />
+              </svg>
+            </span>
+          </button>
+        }
+        sharing={!reading}
+        ending={!reading}
+        deferSharedView
+        finding={false}
+        save={!inspecting}
+        location="Southern Plains · United States"
+        subtitle="GOES-16 · 22 October 2017"
+        status={null}
+        inset={
+          <FlashWorld
+            status={scanCaption}
             step={progress}
-            kept={!!kept}
-            {...(navigation && {
-              onKeep: () => {
-                const selected = navigation.current();
-                if (selected) navigation.library.save(selected);
-              },
-            })}
+            reading={reading}
+            optical={!before && view.phase !== "replay" && !first && !full}
+            onSelect={seek}
           />
-          {navigation?.library.notice && (
-            <p className="observation-note" role="status">
-              {navigation.library.notice}
-            </p>
-          )}
-        </>
+        }
+        sources={
+          <>
+            <a href="https://doi.org/10.1175/BAMS-D-25-0037.1" target="_blank" rel="noreferrer">
+              GLM trace · Peterson et al.
+            </a>
+            <a
+              href="https://www.nesdis.noaa.gov/news/noaa-satellites-help-certify-worlds-longest-lightning-flash"
+              target="_blank"
+              rel="noreferrer"
+            >
+              NOAA GOES-16
+            </a>
+            <a
+              href="https://wmo.int/news/media-centre/wmo-certifies-megaflash-lightning-record-usa"
+              target="_blank"
+              rel="noreferrer"
+            >
+              WMO certification
+            </a>
+          </>
+        }
+      >
+        {reading && (
+          <>
+            <FlashWindow
+              step={progress}
+              kept={!!kept}
+              {...(navigation && {
+                onKeep: () => {
+                  const selected = navigation.current();
+                  if (selected) navigation.library.save(selected);
+                },
+              })}
+            />
+            {navigation?.library.notice && (
+              <p className="observation-note" role="status">
+                {navigation.library.notice}
+              </p>
+            )}
+          </>
+        )}
+        <FlashTransport
+          hidden={reading}
+          progress={progress}
+          first={first}
+          full={full}
+          before={before}
+          scanning={view.phase === "infrared"}
+          playing={view.playing}
+          buttonRef={playback}
+          onSeek={seek}
+          onFirst={() => hold(opening())}
+          onFull={() => hold(overview())}
+          onScan={() => {
+            if (view.phase === "infrared") {
+              const prior = lastOptical.current;
+              const { at } = flashFrame(prior.elapsed, prior.fixed);
+              if (prior.phase === "replay") seek(stepAt(at));
+              else hold({ ...prior, playing: false });
+            } else seek(-1);
+          }}
+          onToggle={togglePlay}
+          onRead={read}
+        />
+      </ReplayPanel>
+      {field.open && (
+        <Suspense fallback={null}>
+          <OpticalStudy map={panel.map} onMap={panel.onMap} onView={onView} image={image} back={field.exit} />
+        </Suspense>
       )}
-      <FlashTransport
-        hidden={reading}
-        progress={progress}
-        first={first}
-        full={full}
-        before={before}
-        scanning={view.phase === "infrared"}
-        playing={view.playing}
-        buttonRef={playback}
-        onSeek={seek}
-        onFirst={() => hold(opening())}
-        onFull={() => hold(overview())}
-        onScan={() => {
-          if (view.phase === "infrared") {
-            const prior = lastOptical.current;
-            const { at } = flashFrame(prior.elapsed, prior.fixed);
-            if (prior.phase === "replay") seek(stepAt(at));
-            else hold({ ...prior, playing: false });
-          } else seek(-1);
-        }}
-        onToggle={togglePlay}
-        onRead={read}
-      />
-    </ReplayPanel>
+    </>
   );
 }

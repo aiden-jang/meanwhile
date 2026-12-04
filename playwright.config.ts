@@ -59,6 +59,8 @@ export default defineConfig({
             "**/story-curation.spec.ts",
             "**/survey-sections.spec.ts",
             "**/station-arrivals.spec.ts",
+            "**/*field-study.spec.ts",
+            "**/field-chapter-navigation.spec.ts",
             "**/landmark-readings.spec.ts",
             "**/landmark-return.spec.ts",
           ],

@@ -30,8 +30,13 @@ export function drawLayerResize(
   draw: (immediate: boolean) => void,
   redraw: () => void,
 ) {
-  // Resizing clears the WebGL buffer. Paint before a returning landing or held reading is composited.
-  if (isLandingPresentation(mode) || (isLocalView(mode) && mode.kind === "observation" && mode.layerLocation))
+  // Resizing clears the WebGL buffer before a landing, held reading or field view is composited.
+  if (
+    isLandingPresentation(mode) ||
+    (isLocalView(mode) &&
+      mode.kind === "observation" &&
+      (mode.layerLocation || mode.surfaceKey !== undefined))
+  )
     draw(true);
   else redraw();
 }

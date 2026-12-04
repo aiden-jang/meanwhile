@@ -32,6 +32,7 @@ export function LightsComparison({
   selectPeriod,
   selectPlace,
   inspect,
+  field,
   replay,
 }: {
   index: number;
@@ -41,6 +42,7 @@ export function LightsComparison({
   selectPeriod: (index: number) => void;
   selectPlace: (place: LightsPlace) => void;
   inspect: (opener: HTMLButtonElement) => void;
+  field: (opener: HTMLButtonElement) => void;
   replay: () => void;
 }) {
   const name = place.city ? "Inspect " + lightsPlaceName(place) : "Inspect this place";
@@ -73,7 +75,16 @@ export function LightsComparison({
       </div>
       <button
         type="button"
+        id="open-lights-field"
         className="recovery-read"
+        disabled={!ready}
+        onClick={(event) => field(event.currentTarget)}
+      >
+        Compare {place.city ? lightsPlaceName(place) : "this place"}
+      </button>
+      <button
+        type="button"
+        className="recovery-replay"
         disabled={!ready}
         onClick={(event) => inspect(event.currentTarget)}
       >

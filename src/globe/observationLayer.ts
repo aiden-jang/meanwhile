@@ -2,7 +2,7 @@ import { wrapSegment } from "./observationSegment";
 import { createObservationInk } from "./observationInk";
 import { createSurfaceWind } from "./surfaceWind";
 import { projectSurvey } from "./surveyProjection";
-import { newObservationPlace } from "./observationTransition";
+import { newObservationPlace, sameObservationSurface } from "./observationTransition";
 import {
   BufferAttribute,
   BufferGeometry,
@@ -245,9 +245,12 @@ export function createObservationLayer(morph: { value: number }) {
     fault?.set(view?.fault);
     moon.set(view);
     orbital.value = view?.frame.orbit ? 1 : 0;
-    if (newObservationPlace(view, prior)) reveal = 0;
+    const movingToPlace = newObservationPlace(view, prior);
+    const reframe = movingToPlace && sameObservationSurface(view, prior);
+    if (movingToPlace && !reframe) reveal = 0;
     object.visible = !!view;
-    if (view?.frame.paths !== prior?.frame.paths || view?.frame.raster !== prior?.frame.raster) travel = 0;
+    if (!reframe && (view?.frame.paths !== prior?.frame.paths || view?.frame.raster !== prior?.frame.raster))
+      travel = 0;
     if (view?.frame.paths !== prior?.frame.paths) {
       ink.set(view?.frame.paths);
       const paths = rows();

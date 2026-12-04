@@ -139,6 +139,8 @@ export interface ObservationView {
   capture?: boolean;
   kind: "observation";
   cameraKey?: string;
+  /** Consecutive views can frame the same geographic evidence at different scales. */
+  surfaceKey?: string;
   holdGeography?: boolean;
   showPlateBoundaries?: boolean;
   layerLocation?: { lon: number; lat: number };

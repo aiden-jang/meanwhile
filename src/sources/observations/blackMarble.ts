@@ -3,10 +3,12 @@ import early from "./black-marble/maria-early.webp?url";
 import mid from "./black-marble/maria-mid.webp?url";
 import late from "./black-marble/maria-late.webp?url";
 
+import coastMask from "./black-marble/maria-land-mask.png?url";
+
 export const blackMarbleSource = "https://svs.gsfc.nasa.gov/4658/";
 export const mariaStudy = "https://doi.org/10.1371/journal.pone.0218883";
 export const puertoRico = { lon: -66.42, lat: 18.22, zoom: 2.4 };
-export const lightsLens = { globe: 11.5, map: 30 };
+export const lightsLens = { globe: 11.5, map: 30, approachSeconds: 0.65 };
 
 // The four SVS stills share one crop. Fit the baseline coast to Natural Earth 1:10m and
 // use the same display registration for each period; the stills have no world file.
@@ -49,12 +51,16 @@ export const lightsPeriods = [
   },
 ] as const;
 
+function loadImage(url: string) {
+  const image = new Image();
+  image.src = url;
+  return image.decode().then(() => image);
+}
+
 export async function loadBlackMarble() {
-  return Promise.all(
-    lightsPeriods.map(({ image: url }) => {
-      const image = new Image();
-      image.src = url;
-      return image.decode().then(() => image);
-    }),
-  );
+  const [images, mask] = await Promise.all([
+    Promise.all(lightsPeriods.map(({ image }) => loadImage(image))),
+    loadImage(coastMask),
+  ]);
+  return { images, mask };
 }

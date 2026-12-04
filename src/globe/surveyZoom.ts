@@ -1,4 +1,5 @@
 import type { ObservationView } from "../app/observations/types";
+import { sameObservationSurface } from "./observationTransition";
 
 export function createSurveyZoom() {
   let lens: ObservationView["lens"];
@@ -21,9 +22,14 @@ export function createSurveyZoom() {
   }
   document.addEventListener("visibilitychange", finishIfHidden);
   return {
-    set(next: typeof lens) {
+    set(view: ObservationView | null, previous: ObservationView | null) {
+      const next = view?.lens;
       if (lens === next) return;
-      startingLens = lens?.approachSeconds && next?.approachSeconds ? visibleLens : 1;
+      const continuing =
+        lens &&
+        next &&
+        (sameObservationSurface(view, previous) || (lens.approachSeconds && next.approachSeconds));
+      startingLens = continuing ? visibleLens : 1;
       approach = 0;
       exit = undefined;
       lens = next;
