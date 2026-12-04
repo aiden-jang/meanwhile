@@ -70,3 +70,28 @@
     font-size: 9px;
   }
 }
+
+@media (max-width: 599px) and (orientation: portrait) {
+  .recorded-anchors button[data-second] .station-field-caption {
+    top: calc(50% + 25px);
+    bottom: auto;
+  }
+
+  [data-second] > .station-field-caption::after {
+    top: auto;
+    bottom: calc(100% + 3px);
+    height: 15px;
+  }
+}
+
+@media (max-width: 599px) and (orientation: landscape) {
+  .recorded-anchors button[data-second] .station-field-caption {
+    left: auto;
+    right: calc(50% - 34px);
+  }
+
+  [data-second] > .station-field-caption::after {
+    left: auto;
+    right: 34px;
+  }
+}

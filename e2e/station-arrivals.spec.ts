@@ -48,9 +48,13 @@ for (const projection of ["Globe", "Map"] as const) {
     await expect(recording).toHaveAttribute("max", "5400");
     await open.scrollIntoViewIfNeeded();
     await open.focus();
+    await rail.evaluate((el) => {
+      el.scrollTop = 28;
+    });
     await expect(pin).toBeVisible();
     const before = await pin.boundingBox();
     const offset = await scroll();
+    expect(offset).toBe(28);
     const canvas = page.locator("#globe-view canvas[data-engine]");
     const original = await canvas.elementHandle();
     await open.click();
@@ -85,6 +89,12 @@ for (const projection of ["Globe", "Map"] as const) {
       else await page.mouse.click(midpoint.x, midpoint.y);
       await expect.poll(async () => Math.abs(Number(await time.inputValue()) - 180)).toBeLessThan(5);
       await expect.poll(() => japan.boundingBox()).toEqual(anchor);
+      if (isMobile) {
+        await japan.tap();
+        await expect(time).toHaveValue("54");
+        await taipei.locator(".station-field-caption").tap();
+        await expect(time).toHaveValue("288");
+      }
       await time.press("Home");
       await expect(time).toHaveValue("0");
     }
