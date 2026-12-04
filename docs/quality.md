@@ -14,7 +14,7 @@ Standalone `pnpm run test:e2e` builds before starting its release server.
 
 ## Browser boundaries
 
-GitHub CI uses Ubuntu 24.04. The core job uses the published Playwright Noble image
+GitHub CI uses Ubuntu 24.04. The core and WebKit jobs use the published Playwright Noble image
 with WebKit's system libraries preinstalled. The image digest is pinned, and Playwright's
 install command ensures the WebKit build matches the project's lockfile.
 
@@ -25,7 +25,7 @@ install command ensures the WebKit build matches the project's lockfile.
 - Both servers belong to the test run. An occupied port fails instead of reusing an unknown preview.
 - Recorded feeds replace the external agency calls and EMSC socket. These tests do not establish
   current provider availability; `pnpm run test:live` is an explicit, separate check.
-- The core CI job also runs WebKit against production. Its phone project repeats selected Chromium
+- Two isolated WebKit shards run against the verified production assets. The phone project repeats selected Chromium
   journeys for shared links, recovery, and recorded readings, and includes a failed-download smoke
   test with earthquake feeds down. Run it separately with `pnpm run test:e2e:webkit`.
 
@@ -37,9 +37,10 @@ cited in the scheduler; refresh estimates from successful test
 durations when workloads change. Unknown files use a typical cost and still run. Estimates affect
 assignment only, never assertions, timeouts or retries. Every test belongs to exactly one shard;
 each runner retains declaration order, and an unsharded run keeps the complete inventory.
-CI keeps core checks and browser runners parallel, then deploys the bundle that passed WebKit
-only after every Chromium shard passes. The core job runs TypeScript checking. The Chromium
-shards compile their local release bundles with Vite without repeating the separate type check.
+The core job checks types, builds the production assets, verifies the emitted CSS and uploads the
+bundle for both pushes and pull requests. The phone WebKit shards test that bundle. Chromium
+shards start alongside the core job and compile their local production bundles with Vite. A push
+to main deploys the WebKit-tested build after every shard passes.
 Failed attempts retain screenshots. Each engine keeps a trace of the first attempt when it fails,
 and CI uploads it even if the retry passes. WebKit and Chromium write to separate directories under
 `test-results/` so a local verification keeps both sets of evidence. Screenshots used by assertions

@@ -5,22 +5,21 @@ browser shard pass. Pull requests run the same checks without deploying.
 
 ## Workflow
 
-`.github/workflows/ci.yml` runs the repository checks and browser suite in parallel.
+`.github/workflows/ci.yml` runs the core checks and Chromium suite in parallel. Once core verification passes,
+the phone WebKit shards download its production assets.
 `pnpm run verify` runs the same checks locally, in sequence. It includes the dependency audit,
 documentation and architecture pointers, file and state budgets, comments, CSS variables,
 unused code, types, lint, formatting, unit tests with garbage collection, the production build,
 emitted CSS classes, and browser journeys.
 
-The browser matrix distributes tests across isolated runners, each using one Chromium worker.
-Ordinary journeys load the production build. The tagged camera and store probes use a separate
+The Chromium and phone WebKit matrices distribute tests across isolated runners with one browser
+worker apiece. Ordinary Chromium journeys use each shard’s production build. The tagged camera and store probes use a separate
 development origin, so internal instrumentation never becomes part of the release bundle.
-Every shard must succeed before deployment can start; a failed, skipped or cancelled shard blocks
-release. Test results include durations. Failed attempts retain screenshots, and the first failed
+Deployment requires every shard to succeed. Test results include durations. Failed attempts retain screenshots, and the first failed
 attempt keeps a trace even if the retry passes.
 
-Deployment depends directly on `check` and the complete `e2e` matrix. It downloads the production assets built
-by `check`, then deploys them through Wrangler. The artifact belongs to the same workflow run,
-so deployment publishes the bundle that passed the build and CSS checks.
+Deployment depends directly on `check` and the complete `e2e` and `webkit` matrices. Wrangler
+publishes the core build that WebKit exercised in the same run.
 
 Superseded pull request runs are cancelled. Main runs are queued, and deployment has its own
 concurrency group so two successful merges do not publish out of order.
@@ -47,7 +46,7 @@ carry saved camera and story state forward. Keep the old hostname active for exi
 ## Troubleshooting
 
 Start with the failed job in [GitHub Actions](https://github.com/aiden-jang/meanwhile/actions).
-A red quality check or browser shard blocks deployment. Download the browser-results artifact
+A red quality check or browser shard blocks deployment. Download the Chromium or WebKit results artifact
 for the failing shard and open its trace locally:
 
 ```bash
