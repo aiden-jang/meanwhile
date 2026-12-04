@@ -104,7 +104,7 @@ export async function reefStory(choice: string): Promise<EarthStoryData> {
     return {
       at: f.at,
       caption: "Recent satellite-derived heat stress · not a bleaching survey",
-      raster: { url: canvas.toDataURL("image/png"), bounds: data.bounds },
+      raster: { url: canvas.toDataURL("image/png"), bounds: data.bounds, feather: 0.09 },
       marks: [{ lon: -81.4, lat: 24.4, color: 0xf1dfad, size: 8 }],
       measurements: [
         {
@@ -120,8 +120,8 @@ export async function reefStory(choice: string): Promise<EarthStoryData> {
   });
   return {
     frames,
-    target: { lon: -77, lat: 24, zoom: 1.8 },
-    lens: { globe: 1.5, map: 3 },
+    target: { lon: -79, lat: 24, zoom: 1.8 },
+    lens: { globe: 2.1, map: 3.8 },
     chapters: [
       { at: frames[0]!.at, label: "Seven weeks earlier" },
       { at: frames.at(-1)!.at, label: "Latest in this window" },

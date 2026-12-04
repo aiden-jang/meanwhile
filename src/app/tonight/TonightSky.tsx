@@ -22,6 +22,8 @@ import { traceSkyBody } from "./traceSkyBody";
 import { StoryDock } from "../observations/StoryDock";
 import { SkyCityPicker, type SkyCityPreference } from "./SkyCityPicker";
 import { MeteorNights } from "./MeteorNights";
+import { useMeteorReturn } from "./useMeteorReturn";
+import { SkyModeSwitch } from "./SkyModeSwitch";
 import { SkyFocus, SkyObjects } from "./SkyObjects";
 import { skyTargets } from "./skyTargets";
 import { skyCities } from "./cities";
@@ -33,6 +35,7 @@ export function TonightSky({
   onView,
   onJourney,
   onLocalSky,
+  onMeteorEarth,
   onClose,
   preference,
   initialMode,
@@ -51,6 +54,7 @@ export function TonightSky({
   onView: (next: TonightPresentation) => void;
   onJourney: (next: TonightPresentation) => void;
   onLocalSky: () => void;
+  onMeteorEarth: (map: boolean) => void;
   onClose: () => void;
   preference: SkyCityPreference;
   initialMode: "sky" | "meteors" | "moonfall";
@@ -179,6 +183,8 @@ export function TonightSky({
     if (guided) onView(departure.aim);
   }, [departure, guided, onView]);
   const cityReference = mode === "sky" && !guided && !!initialPosition?.direct;
+  const meteorEarth = mode === "meteors" && (projection.map || orbit);
+  const meteorReturn = useMeteorReturn(current, onJourney, onLocalSky);
   const fromEarth = cityReference && (projection.map || orbit);
   const returnFromEarth = () => {
     onJourney(current);
@@ -187,7 +193,9 @@ export function TonightSky({
       document.getElementById("see-observing-city")?.focus({ preventScroll: true }),
     );
   };
-  useObservatoryEscape(departure ? returnToSky : fromEarth ? returnFromEarth : onClose);
+  useObservatoryEscape(
+    departure ? returnToSky : meteorEarth ? meteorReturn.back : fromEarth ? returnFromEarth : onClose,
+  );
   function approachMoon() {
     const flight = lunarFlight(current, projection.map, projection.map || orbit ? camera.read() : undefined);
     setDeparture(flight);
@@ -280,10 +288,10 @@ export function TonightSky({
   );
   const heading = (
     <SkyHeading
-      title={title}
-      label={returnLabel}
+      title={meteorEarth ? "Under the radiant" : title}
+      label={meteorEarth ? `Back to ${city.name} sky` : returnLabel}
       back={back}
-      onBack={onClose}
+      onBack={meteorEarth ? meteorReturn.back : onClose}
       detail={mode === "sky" && (!!tabs || (observing && !guided))}
     />
   );
@@ -347,10 +355,16 @@ export function TonightSky({
           onChange={() => setObserving(true)}
         />
       )}
-      {cityControls}
+      {!meteorEarth && cityControls}
       {moonfallEntry}
       {mode === "meteors" ? (
         <MeteorNights
+          earth={meteorEarth}
+          onEarth={() => {
+            meteorReturn.leave();
+            onMeteorEarth(navigation?.returnView?.flat ?? false);
+            requestAnimationFrame(() => back.current?.focus({ preventScroll: true }));
+          }}
           city={city}
           view={view}
           initialPosition={initialMode === "meteors" ? initial : undefined}
@@ -365,36 +379,22 @@ export function TonightSky({
           {objects}
         </>
       )}
-      <div className="tonight-onward">
-        <p>{mode === "sky" ? "Explore another sky experience" : "Return to your observing moment"}</p>
-        <div className="observatory-actions tonight-mode" role="group" aria-label="Local sky view">
-          <button
-            type="button"
-            aria-pressed={mode === "sky"}
-            onClick={() => {
-              if (mode === "sky") return;
-              onView(meteorDeparture?.city.name === city.name ? meteorDeparture : opening);
-              setMode("sky");
-              setObserving(true);
-            }}
-          >
-            Sky view
-          </button>
-          <button
-            type="button"
-            aria-pressed={mode === "meteors"}
-            onClick={() => {
-              if (mode === "meteors") return;
-              setMeteorDeparture(current);
-              setMode("meteors");
-            }}
-          >
-            Meteor Nights
-          </button>
-        </div>
-      </div>
+      {!meteorEarth && (
+        <SkyModeSwitch
+          mode={mode}
+          sky={() => {
+            onView(meteorDeparture?.city.name === city.name ? meteorDeparture : opening);
+            setMode("sky");
+            setObserving(true);
+          }}
+          meteors={() => {
+            setMeteorDeparture(current);
+            setMode("meteors");
+          }}
+        />
+      )}
       {mode === "sky" && observing && share}
-      <ExperienceEnding id={mode} />
+      {!meteorEarth && <ExperienceEnding id={mode} />}
     </>
   );
 }

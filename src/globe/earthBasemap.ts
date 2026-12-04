@@ -26,7 +26,7 @@ function stationAtlas(view?: SurfaceView) {
     !!mode &&
     "kind" in mode &&
     mode.kind === "observation" &&
-    mode.cameraKey === "rupture:tohoku-arrivals"
+    (mode.cameraKey === "rupture:tohoku-arrivals" || mode.cameraKey === "tsunami:dart-archive")
   );
 }
 
@@ -37,6 +37,11 @@ export function showsSatellite(view?: SurfaceView) {
   return (
     mode === null ||
     mode === "landing" ||
+    (typeof mode === "object" &&
+      "kind" in mode &&
+      mode.kind === "tonight" &&
+      !!mode.earthReference &&
+      !!mode.shower) ||
     (typeof mode === "object" &&
       mode &&
       "kind" in mode &&

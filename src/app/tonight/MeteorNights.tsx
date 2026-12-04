@@ -1,53 +1,25 @@
 import { PlaybackButton } from "../PlaybackButton";
 import { StoryDock } from "../observations/StoryDock";
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from "react";
-import {
-  aimAt,
-  bearingLabel,
-  skyBodies,
-  type SkyCity,
-  type SkyLook,
-  type TonightView,
-} from "../../geo/tonight";
-import { meteorCalendar, meteorDate, nextMeteor, type MeteorShower } from "./meteorCalendar";
-import { meteorNight, radiantLook } from "./meteorSky";
+import { bearingLabel, type SkyCity, type SkyLook, type TonightView } from "../../geo/tonight";
+import { meteorCalendar, meteorDate, nextMeteor } from "./meteorCalendar";
+import { meteorNight, radiantLook, radiantGround, skyFrame } from "./meteorSky";
 
 const MINUTE = 60_000;
-
-function skyFrame(
-  city: SkyCity,
-  shower: MeteorShower,
-  at: number,
-  radiantTrail: readonly SkyLook[],
-  look?: SkyLook,
-): TonightView {
-  const radiant = {
-    ...radiantLook(city, shower, at),
-    name: `${shower.name} radiant`,
-    magnitude: 0,
-    lit: null,
-  };
-  return {
-    kind: "tonight",
-    city,
-    at,
-    look: look ?? aimAt(radiant),
-    bodies: [...skyBodies(city, at), radiant],
-    targetName: radiant.name,
-    radiantTrail,
-    shower: shower.day,
-  };
-}
 
 export function MeteorNights({
   city,
   view,
   initialLook,
   initialPosition,
+  earth,
+  onEarth,
   onView,
 }: {
   city: SkyCity;
   view: TonightView | null;
+  earth: boolean;
+  onEarth: () => void;
   initialLook: SkyLook | undefined;
   initialPosition?: import("./skyMoment").SkyPosition | undefined;
   onView: (view: TonightView) => void;
@@ -107,32 +79,61 @@ export function MeteorNights({
       }, 130);
     };
     start();
+    const track = earth ? document.querySelector(".radiant-touch") : null;
+    const takeControl = () => setPlaying(false);
+    track?.addEventListener("pointerdown", takeControl);
     document.addEventListener("visibilitychange", start);
     return () => {
       window.clearTimeout(timer);
+      track?.removeEventListener("pointerdown", takeControl);
       document.removeEventListener("visibilitychange", start);
     };
-  }, [playing, at, city, shower, night.end, trail, following, view?.look, onView]);
+  }, [playing, earth, at, city, shower, night.end, trail, following, view?.look, onView]);
 
+  const footprint = radiantGround(shower, at);
   return (
     <>
-      <label className="tonight-city">
-        <span>Shower</span>
-        <select
-          value={shower.day}
-          onChange={(event) => {
+      {earth ? (
+        <div className="radiant-reading">
+          <span>{shower.name} radiant overhead</span>
+          <strong>
+            {Math.abs(footprint.lat).toFixed(1)}° {footprint.lat < 0 ? "S" : "N"} ·{" "}
+            {Math.abs(footprint.lon).toFixed(1)}° {footprint.lon < 0 ? "W" : "E"}
+          </strong>
+          <p>Drag west along the line to advance the night.</p>
+        </div>
+      ) : (
+        <label className="tonight-city">
+          <span>Shower</span>
+          <select
+            value={shower.day}
+            onChange={(event) => {
+              setPlaying(false);
+              const choice = meteorCalendar.find(({ day }) => day === event.currentTarget.value);
+              if (choice) select(choice);
+            }}
+          >
+            {meteorCalendar.map((choice) => (
+              <option key={choice.day} value={choice.day}>
+                {choice.name} · {meteorDate.format(Date.parse(choice.day))}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {!earth && (
+        <button
+          className="sky-earth-entry meteor-earth-entry"
+          id="meteor-earth-entry"
+          type="button"
+          onClick={() => {
             setPlaying(false);
-            const choice = meteorCalendar.find(({ day }) => day === event.currentTarget.value);
-            if (choice) select(choice);
+            onEarth();
           }}
         >
-          {meteorCalendar.map((choice) => (
-            <option key={choice.day} value={choice.day}>
-              {choice.name} · {meteorDate.format(Date.parse(choice.day))}
-            </option>
-          ))}
-        </select>
-      </label>
+          Trace the radiant over Earth <span aria-hidden="true">↗</span>
+        </button>
+      )}
       <StoryDock label="Meteor Nights playback">
         <div className="tonight-time">
           <div className="tonight-clock">
@@ -188,46 +189,55 @@ export function MeteorNights({
           />
         </div>
       </StoryDock>
-      <div className="observatory-actions meteor-actions">
-        <button
-          type="button"
-          aria-pressed={following}
-          onClick={() => {
-            setFollowing(!following);
-            if (!following) onView(skyFrame(city, shower, at, trail));
-          }}
-        >
-          Follow the radiant
-        </button>
-        {night.suggested !== undefined && (
-          <button
-            type="button"
-            onClick={() => {
-              setPlaying(false);
-              onView(skyFrame(city, shower, preferred, trail));
-            }}
+      {!earth && (
+        <>
+          <div className="observatory-actions meteor-actions">
+            <button
+              type="button"
+              aria-pressed={following}
+              onClick={() => {
+                setFollowing(!following);
+                if (!following) onView(skyFrame(city, shower, at, trail));
+              }}
+            >
+              Follow the radiant
+            </button>
+            {night.suggested !== undefined && (
+              <button
+                type="button"
+                onClick={() => {
+                  setPlaying(false);
+                  onView(skyFrame(city, shower, preferred, trail));
+                }}
+              >
+                Jump to a dark window
+              </button>
+            )}
+          </div>
+          <p className="observation-note">
+            {radiant.altitude > 0
+              ? `Radiant ${Math.round(radiant.altitude)}° above the ${bearingLabel(radiant.azimuth)} horizon.`
+              : "Radiant below the horizon."}{" "}
+            {inWindow
+              ? "Dark sky and Moon below the horizon."
+              : night.windows.length
+                ? "The lit sections mark dark, moon-free viewing windows."
+                : "No dark, moon-free window with the radiant 10° or higher on this night."}
+          </p>
+          <p className="observation-note">
+            The radiant is where the shower appears to come from. Look across the surrounding sky. Conditions
+            are calculated for a level horizon and exclude clouds and light pollution.
+          </p>
+          <a
+            className="observation-source"
+            href="https://www.imo.net/calendar/"
+            target="_blank"
+            rel="noreferrer"
           >
-            Jump to a dark window
-          </button>
-        )}
-      </div>
-      <p className="observation-note">
-        {radiant.altitude > 0
-          ? `Radiant ${Math.round(radiant.altitude)}° above the ${bearingLabel(radiant.azimuth)} horizon.`
-          : "Radiant below the horizon."}{" "}
-        {inWindow
-          ? "Dark sky and Moon below the horizon."
-          : night.windows.length
-            ? "The lit sections mark dark, moon-free viewing windows."
-            : "No dark, moon-free window with the radiant 10° or higher on this night."}
-      </p>
-      <p className="observation-note">
-        The radiant is where the shower appears to come from. Look across the surrounding sky. Conditions are
-        calculated for a level horizon and exclude clouds and light pollution.
-      </p>
-      <a className="observation-source" href="https://www.imo.net/calendar/" target="_blank" rel="noreferrer">
-        International Meteor Organization · 2026 and 2027 calendars
-      </a>
+            International Meteor Organization · 2026 and 2027 calendars
+          </a>
+        </>
+      )}
     </>
   );
 }

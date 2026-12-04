@@ -3,6 +3,8 @@ import type { ObservatoryProps } from "../observatoryProps";
 import { TonightSky } from "../ObservatoryViews";
 import { StoryLoading } from "../StoryLoading";
 
+const skyTitles = { sky: "Tonight’s Sky", moonfall: "Moonfall", meteors: "Meteor Nights" };
+
 export function ObservatorySky({
   views: { tonight, observations, skyCity },
   explorer,
@@ -27,12 +29,16 @@ export function ObservatorySky({
     observations.returnTo(id, tonight.close);
   });
   return (
-    <Suspense fallback={<StoryLoading>Opening Tonight’s Sky…</StoryLoading>}>
+    <Suspense fallback={<StoryLoading>Opening {skyTitles[tonight.entry.mode]}…</StoryLoading>}>
       <TonightSky
         key={tonight.entry.revision}
         view={tonight.view}
         onView={tonight.update}
         onJourney={tonight.handoff}
+        onMeteorEarth={(map) => {
+          tonight.setOrbit(!map);
+          observations.setMap(map);
+        }}
         onLocalSky={() => {
           tonight.setOrbit(false);
           observations.setMap(false);

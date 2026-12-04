@@ -131,7 +131,7 @@ export async function reefArchive(): Promise<EarthStoryData> {
   const frames = data.frames.map((f): StoryFrame => ({
     at: date(f.day),
     caption: "2023 archived heat stress · not a bleaching survey",
-    ...(f.image ? { raster: { url: atlasImage(f.image), bounds: data.bounds } } : {}),
+    ...(f.image ? { raster: { url: atlasImage(f.image), bounds: data.bounds, feather: 0.09 } } : {}),
     marks: [{ lon: -81.4, lat: 24.4, color: 0xf1dfad, size: 8 }],
     measurements: [
       {
@@ -146,8 +146,9 @@ export async function reefArchive(): Promise<EarthStoryData> {
   }));
   return {
     frames,
-    target: { lon: -77, lat: 24, zoom: 1.8 },
-    lens: { globe: 1.5, map: 3 },
+    scrubImages: frames.flatMap((frame) => (frame.raster ? [frame.raster.url] : [])),
+    target: { lon: -79, lat: 24, zoom: 1.8 },
+    lens: { globe: 2.1, map: 3.8 },
     chapters: chapters(frames, ["June", "August", "October"]),
     units: "°C-weeks",
     series: [

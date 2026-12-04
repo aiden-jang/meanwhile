@@ -1,0 +1,86 @@
+.meteor-ground-track {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: hidden;
+}
+.meteor-ground-track path {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.radiant-future {
+  stroke: #989acf;
+  stroke-width: 1.5;
+  stroke-dasharray: 2 5;
+}
+.radiant-elapsed {
+  stroke: #ddd9ff;
+  stroke-width: 2;
+}
+.radiant-hours {
+  stroke: #d2cdee;
+  stroke-width: 1;
+}
+.meteor-ground-track .radiant-touch {
+  stroke: transparent;
+  stroke-width: 44;
+  pointer-events: stroke;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.meteor-ground-track g {
+  visibility: hidden;
+}
+.meteor-ground-track text {
+  font: 11px var(--font-mono);
+  fill: var(--color-ink);
+  stroke: #0b1520;
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.meteor-observer circle {
+  fill: #e0e5e4;
+  stroke: #243037;
+  stroke-width: 2;
+}
+.meteor-zenith circle {
+  fill: #121722;
+  stroke: #dcd5ff;
+  stroke-width: 1.7;
+}
+.meteor-zenith circle + circle {
+  fill: #ded6ff;
+  stroke: none;
+}
+.radiant-reading {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-block: 16px;
+  border-block: 1px solid var(--color-hairline);
+}
+.radiant-reading span {
+  color: var(--color-dim);
+  font-size: 14px;
+}
+.radiant-reading strong {
+  color: #ded6ff;
+  font: clamp(21px, 2vw, 29px)/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.radiant-reading p {
+  margin: 6px 0 0;
+  max-width: 34ch;
+  line-height: 1.5;
+  color: var(--color-dim);
+}
+.meteor-earth-entry {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  margin-block: 5px 8px;
+}

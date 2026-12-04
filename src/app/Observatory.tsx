@@ -52,6 +52,7 @@ export function Observatory(props: ObservatoryProps): JSX.Element {
   );
 }
 function ObservatoryContent({
+  world,
   layerReadout,
   explorer,
   scene,
@@ -182,6 +183,7 @@ function ObservatoryContent({
       ) : tonight.active ? (
         <Suspense fallback={null}>
           <TonightCompass
+            world={world}
             view={tonight.view}
             onView={tonight.update}
             projection={observations}

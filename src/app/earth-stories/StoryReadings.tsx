@@ -24,7 +24,7 @@ export function StoryReadings({
       series={data.series}
       at={frame.at}
       units={data.units}
-      onSeek={id === "ice" ? (at) => seek(nearestFrame(data, at)) : undefined}
+      onSeek={id === "ice" || id === "reef" ? (at) => seek(nearestFrame(data, at)) : undefined}
     />
   );
   return (
@@ -46,7 +46,12 @@ export function StoryReadings({
           position={frame.measurements[0]?.value}
         />
       )}
-      {north && chart ? (
+      {id === "reef" && chart ? (
+        <details>
+          <summary>Weekly readings</summary>
+          {chart}
+        </details>
+      ) : north && chart ? (
         <details className="magnetic-series">
           <summary>Declination over time</summary>
           {chart}

@@ -53,6 +53,7 @@ export function useSkyView(city: string, before: () => void, story?: StoryMoment
     setOrbit,
     historyKey(lunar: boolean, map: boolean) {
       if (lunar) return "moonfall";
+      if (view && view !== "opening" && view.radiantTrail && (map || orbit)) return "radiant-earth";
       return entry.position?.direct && (map || orbit) ? "sky-reference" : entry.mode;
     },
     setView,
@@ -105,6 +106,6 @@ export function skyReference(sky: TonightPresentation): TonightPresentation {
   return {
     ...sky,
     earthReference: true,
-    reference: sky.reference ?? { lon: sky.city.lon, lat: sky.city.lat, zoom: 1.35 },
+    reference: sky.reference ?? { lon: sky.city.lon, lat: sky.city.lat, zoom: sky.shower ? 1.05 : 1.35 },
   };
 }

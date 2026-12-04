@@ -64,6 +64,12 @@ export function findObservatory(query: string, library?: Library) {
   const kept = new Set(saved.map(stationSampleKey).filter((key) => key !== undefined));
   const recent = library?.recent ?? [];
   return {
+    reefRecord:
+      (terms.some(
+        (term) => term.length >= 3 && ["florida", "keys", "caribbean"].some((word) => word.startsWith(term)),
+      ) ||
+        (terms.includes("reef") && terms.includes("2023"))) &&
+      matches("Florida Keys Caribbean reef heat stress 2023 summer"),
     luxorEclipse:
       (terms.includes("2027") ||
         terms.some(

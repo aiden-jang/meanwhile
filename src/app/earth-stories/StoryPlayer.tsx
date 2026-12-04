@@ -1,4 +1,4 @@
-import { startLabels, storyClass } from "./storyClass";
+import { isFieldStory, startLabels, storyClass } from "./storyClass";
 import { FaultComparison, type FaultMode } from "./FaultComparison";
 import { useRidgecrestField } from "./RidgecrestField";
 import { firstFaultSite } from "./groundStories";
@@ -19,6 +19,7 @@ import { earthStories, type EarthStoryId } from "./catalogue";
 import type { EarthStoryData } from "./types";
 import { useStoryClock } from "./useStoryClock";
 import { storyCamera } from "./motion";
+import { ReefRecord } from "./ReefRecord";
 import { StoryOverlay } from "./StoryOverlay";
 import { StoryReadings } from "./StoryReadings";
 import { StoryImageRecovery, StoryRecovery, storyRecoveryArchive } from "./StoryRecovery";
@@ -59,7 +60,6 @@ export function StoryPlayer({
   const { initial, remember } = useStorySession();
   const fault = id === "fault";
   const field = useRidgecrestField();
-  const fieldStory = id === "dust" || fault || id === "ice" || id === "glacier" || !!data.coastalTarget;
   const orbitStory = id === "apophis" || id === "eclipse";
   const [ready, setReady] = useState(false);
   const [start] = useState(() => openingFrame(data, id, initial?.at));
@@ -72,7 +72,7 @@ export function StoryPlayer({
   const arrive = useCallback(() => setReady(true), []);
   const selected = data.sites?.find((p) => p.id === site);
   const waiting = useRef(true);
-  const surveyed = id === "bloom" || id === "nino";
+  const surveyed = id === "bloom" || id === "nino" || id === "reef";
   const clock = useStoryClock(
     data.frames.length,
     start,
@@ -178,7 +178,6 @@ export function StoryPlayer({
   waiting.current ||= shoreline.holding;
   const displayedImage = shoreline.image ?? element;
   const framing = glacier.framing ?? shoreline.framing ?? dust.framing;
-  const comparingShoreline = id === "aral" && finished;
   const holdGeography =
     ready &&
     (glacier.holding || shoreline.holding || ((!!shoreline.basin || shoreline.pinned) && !clock.playing));
@@ -323,11 +322,11 @@ export function StoryPlayer({
       title={meta.title}
       location={localSky ? `${city.name} · ${new Date(frame.at).getUTCFullYear()} sky` : meta.location}
       subtitle={meta.summary}
-      className={storyClass(id, fieldStory, orbitStory)}
+      className={storyClass(id, !!data.coastalTarget, orbitStory)}
       finding={id !== "aral" && (!fault || faultMode === "replay")}
       status={id === "aral" || glacier.comparing ? null : (sky.status ?? displayCaption)}
       at={
-        comparingShoreline || orbitStory || fieldStory ? undefined : (
+        (id === "aral" && finished) || orbitStory || isFieldStory(id, !!data.coastalTarget) ? undefined : (
           <time dateTime={frame.dateTime ?? new Date(frame.at).toISOString()}>{time}</time>
         )
       }
@@ -341,6 +340,7 @@ export function StoryPlayer({
           <StoryOverlay {...{ localSky, data, frame, site, chooseSite }} inspectSites={index < duration} />
           {section.world || dust.world || glacier.world || shoreline.labels}
           {openCurtain && moorings.labels}
+          {id === "reef" && <ReefRecord data={data} at={frame.at} seek={clock.seek} />}
         </>
       }
     >
@@ -383,7 +383,7 @@ export function StoryPlayer({
         />
       )}
       {id === "north" && choices}
-      {comparingShoreline ? (
+      {id === "aral" && finished ? (
         <StoryFinding id={id} completed>
           {shoreline.controls}
         </StoryFinding>

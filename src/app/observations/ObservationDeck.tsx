@@ -1,3 +1,4 @@
+import { lazy } from "react";
 import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
 import { WindLocation } from "./WindLocation";
@@ -29,15 +30,25 @@ type Deck = Omit<ReturnType<typeof useObservationDeck>, "entry"> & {
   entry: Exclude<ObservationId, "iceberg" | "orbit">;
 };
 
-export function ObservationDeck({
-  deck,
-  onClose,
-  closeLabel,
-}: {
-  deck: Deck;
-  onClose: () => void;
-  closeLabel: string;
-}): JSX.Element {
+const PacificBuoys = lazy(() => import("./PacificBuoys"));
+type DeckProps = { deck: Deck; onClose: () => void; closeLabel: string };
+
+export function ObservationDeck(props: DeckProps): JSX.Element {
+  const route = useStoryNavigation()?.route;
+  if (props.deck.entry === "tsunami" && !route)
+    return (
+      <PacificBuoys
+        onView={props.deck.update}
+        map={props.deck.map}
+        onMap={props.deck.setMap}
+        onClose={props.onClose}
+        closeLabel={props.closeLabel}
+      />
+    );
+  return <ObservationReader {...props} />;
+}
+
+function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Element {
   const { initial } = useStorySession();
   const back = useRef<HTMLButtonElement>(null);
   const [loaded, setLoaded] = useState<{ id: ObservationId; source: ObservationSource | null } | null>(null);

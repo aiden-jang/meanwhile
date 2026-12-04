@@ -1,4 +1,5 @@
 import { StoryPreviewButton } from "./discovery/StoryPreview";
+import { skyReaderIntent } from "./ObservatoryViews";
 import { StoryThumbnail } from "./StoryThumbnail";
 import { storyKind } from "./storyBrowse";
 import type { SearchStory } from "./storyIndex";
@@ -26,6 +27,7 @@ export function StoryRow({
         type="button"
         aria-describedby={`${buttonId}-note`}
         disabled={!ready || !!unavailable}
+        {...skyReaderIntent(story.id)}
         onClick={(event) => {
           event.currentTarget.focus({ preventScroll: true });
           open();

@@ -1,11 +1,23 @@
 import { gmstDeg } from "../../geo/stars";
 import { moonPosition, moonRadii } from "../../geo/moon";
 import { sunElevation } from "../../geo/sun";
-import { horizontal, localNightOn, type SkyCity } from "../../geo/tonight";
+import {
+  aimAt,
+  horizontal,
+  localNightOn,
+  skyBodies,
+  type SkyCity,
+  type SkyLook,
+  type TonightView,
+} from "../../geo/tonight";
 import type { MeteorShower } from "./meteorCalendar";
 
+export function radiantGround(shower: MeteorShower, at: number) {
+  return { lon: ((shower.ra - gmstDeg(at) + 540) % 360) - 180, lat: shower.dec };
+}
+
 export function radiantLook(city: SkyCity, shower: MeteorShower, at: number) {
-  return horizontal(city, { lon: ((shower.ra - gmstDeg(at) + 540) % 360) - 180, lat: shower.dec });
+  return horizontal(city, radiantGround(shower, at));
 }
 
 export function meteorNight(city: SkyCity, shower: MeteorShower) {
@@ -36,5 +48,30 @@ export function meteorNight(city: SkyCity, shower: MeteorShower) {
     end,
     windows,
     suggested: best ? Math.round((best.start + best.end) / 120_000) * 60_000 : undefined,
+  };
+}
+
+export function skyFrame(
+  city: SkyCity,
+  shower: MeteorShower,
+  at: number,
+  radiantTrail: readonly SkyLook[],
+  look?: SkyLook,
+): TonightView {
+  const radiant = {
+    ...radiantLook(city, shower, at),
+    name: `${shower.name} radiant`,
+    magnitude: 0,
+    lit: null,
+  };
+  return {
+    kind: "tonight",
+    city,
+    at,
+    look: look ?? aimAt(radiant),
+    bodies: [...skyBodies(city, at), radiant],
+    targetName: radiant.name,
+    radiantTrail,
+    shower: shower.day,
   };
 }

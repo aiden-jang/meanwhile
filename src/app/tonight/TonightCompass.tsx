@@ -4,6 +4,8 @@ import { moonPosition } from "../../geo/moon";
 import { bearingLabel, type TonightView } from "../../geo/tonight";
 import { manualSkyLook, useSkyLook } from "./useSkyLook";
 import { traceSkyBody } from "./traceSkyBody";
+import { MeteorGroundTrack } from "./MeteorGroundTrack";
+import type { PassageCamera } from "../tonga/passageSurface";
 import { MoonScrub } from "./MoonScrub";
 import { hasMoonNight, type TonightPresentation } from "../../globe/skyPresentation";
 
@@ -15,6 +17,7 @@ const bearings = [
 ];
 
 export function TonightCompass({
+  world,
   view,
   onView,
   projection,
@@ -23,6 +26,7 @@ export function TonightCompass({
   cityReference,
   interactive = false,
 }: {
+  world: PassageCamera | null;
   view: TonightPresentation | null;
   onView: (view: TonightView) => void;
   projection: { map: boolean; setMap: (map: boolean) => void };
@@ -139,7 +143,8 @@ export function TonightCompass({
           ),
         )}
       </div>
-      {view && fromEarth && (
+      {world && view?.shower && fromEarth && <MeteorGroundTrack world={world} view={view} onView={onView} />}
+      {view && fromEarth && !view.shower && (
         <span
           className="sky-reference-marker"
           data-projection-anchor=""
@@ -160,18 +165,18 @@ export function TonightCompass({
           Moon overhead
         </span>
       )}
-      {view && !view.radiantTrail && (!cityReference || fromEarth) && (
+      {view && (!view.radiantTrail || fromEarth) && (!cityReference || fromEarth) && (
         <StoryProjection
           map={projection.map}
           globeActive={orbit && !projection.map}
-          globeLabel={cityReference ? "Globe" : "Orbit"}
+          globeLabel={cityReference || view.shower ? "Globe" : "Orbit"}
           onMap={(map) => {
             onOrbit(!map);
             projection.setMap(map);
           }}
           label="Sky reference projection"
         >
-          {!cityReference && (
+          {!cityReference && !view.shower && (
             <button
               type="button"
               aria-pressed={!fromEarth}

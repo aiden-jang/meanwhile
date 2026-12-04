@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { StoryThumbnail } from "../StoryThumbnail";
+import { skyReaderIntent } from "../ObservatoryViews";
 import { searchStories, normalizeStoryQuery } from "../storyIndex";
 import { savedVisitKey, type Library, type Visit } from "./library";
 import { visitNote } from "./VisitShelf";
@@ -12,10 +13,11 @@ import { loadKilauea } from "../kilauea/loadKilauea";
 import { savedStationPoint } from "./savedStationPoint";
 import { FindPlacePin } from "./FindPlacePin";
 import { storyPlace } from "../discovery/places";
-import { alohaStation } from "../pacific/pacificMoment";
 import { ORIGIN } from "../tonga/tongaTimeline";
 import type { ObservatoryProps } from "../observatoryProps";
 import { prepareLavaRelief } from "../kilauea/lavaRelief";
+import { FindPlaceResults } from "./FindPlaceResults";
+import { FindReefResult, reefReading, reefPlace } from "./FindReefResult";
 import { FindLuxorResult, luxorReading } from "./FindLuxorResult";
 import { luxor } from "../shadow/luxor";
 
@@ -76,6 +78,7 @@ export function FindObservatory({
   const term = normalizeStoryQuery(query);
   const showLuxor = results.luxorEclipse;
   const ranked = [
+    ...(results.reefRecord ? [{ key: reefReading, names: ["Florida Keys", "Reef heat 2023"] }] : []),
     ...(showLuxor
       ? [{ key: luxorReading, names: ["Luxor", "Egypt", "Luxor eclipse", "Egypt eclipse"] }]
       : []),
@@ -110,18 +113,21 @@ export function FindObservatory({
     results.saved.find((visit) => selected === `Saved readings:${savedVisitKey(visit)}`) ??
     results.recent.find((visit) => selected === `Recent visits:${savedVisitKey(visit)}`);
   const location =
-    selected === luxorReading
-      ? { ...luxor, label: "Luxor · Egypt" }
-      : savedResult
-        ? savedStationPoint(savedResult)
-        : foundPlace
-          ? { ...foundPlace, label: foundPlace.name }
-          : tonga
-            ? { ...ORIGIN, label: "Hunga Tonga" }
-            : selected?.startsWith("story:")
-              ? storyPlace(selected.slice(6))
-              : undefined;
+    selected === reefReading
+      ? reefPlace
+      : selected === luxorReading
+        ? { ...luxor, label: "Luxor · Egypt" }
+        : savedResult
+          ? savedStationPoint(savedResult)
+          : foundPlace
+            ? { ...foundPlace, label: foundPlace.name }
+            : tonga
+              ? { ...ORIGIN, label: "Hunga Tonga" }
+              : selected?.startsWith("story:")
+                ? storyPlace(selected.slice(6))
+                : undefined;
   const count =
+    Number(results.reefRecord) +
     Number(showLuxor) +
     entrances.length +
     places.length +
@@ -222,6 +228,9 @@ export function FindObservatory({
           </div>
         </>
       )}
+      {results.reefRecord && (
+        <FindReefResult {...{ map, choose, resume }} primary={primary === reefReading} />
+      )}
       {showLuxor && (
         <FindLuxorResult key={query} {...{ map, choose, resume }} primary={primary === luxorReading} />
       )}
@@ -318,38 +327,7 @@ export function FindObservatory({
           ))}
         </section>
       )}
-      {!!places.length && (
-        <section className="find-results" aria-label="Places">
-          <h3>Places</h3>
-          {places.map((place) => (
-            <button
-              type="button"
-              className="find-result"
-              key={place.name}
-              data-find-primary={primary === `place:${place.name}` || undefined}
-              data-find-result={`place:${place.name}`}
-              onClick={() => choose(`place:${place.name}`, () => explore(place))}
-            >
-              <svg
-                viewBox="0 0 20 20"
-                width="18"
-                height="18"
-                fill="none"
-                stroke="currentColor"
-                aria-hidden="true"
-              >
-                <path d="M15.5 8c0 3.8-5.5 8-5.5 8S4.5 11.8 4.5 8a5.5 5.5 0 1 1 11 0Z" />
-                <circle cx="10" cy="8" r="1.6" />
-              </svg>
-              <span>
-                {place.name}
-                {place.name === alohaStation.name && <small>Live reports and the recorded ocean cast</small>}
-              </span>
-              <span aria-hidden="true">→</span>
-            </button>
-          ))}
-        </section>
-      )}
+      <FindPlaceResults {...{ places, primary, choose, explore }} />
       {!!stories.length && (
         <section className="find-results" aria-label="Stories">
           <h3>Stories</h3>
@@ -376,6 +354,7 @@ export function FindObservatory({
                 type="button"
                 className="find-result find-story-result"
                 disabled={!!reason}
+                {...skyReaderIntent(story.id)}
                 onClick={() => choose(`story:${story.id}`, () => open(story.id))}
               >
                 <StoryThumbnail id={story.id} />

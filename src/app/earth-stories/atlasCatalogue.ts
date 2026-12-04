@@ -64,7 +64,7 @@ export const atlasStories = {
   },
   reef: {
     title: "Reef Heat",
-    summary: "See heat accumulate around Caribbean reefs and compare recent conditions with 2023.",
+    summary: "Drag the Florida Keys trace to watch heat accumulate offshore, week by week.",
     location: "Caribbean · NOAA Coral Reef Watch",
     scene: "live",
     source: "NOAA Coral Reef Watch · daily 5 km products",

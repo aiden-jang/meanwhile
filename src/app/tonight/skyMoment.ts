@@ -152,7 +152,7 @@ export function skyStoryMoment(id: "sky" | "moonfall" | "meteors", sky: SkyPosit
     ...(sky.shower ? { choice: sky.shower } : {}),
     city: sky.city,
     at: sky.at,
-    map: id === "sky" && !!sky.map,
+    map: id !== "moonfall" && !!sky.map,
     sky,
   };
 }

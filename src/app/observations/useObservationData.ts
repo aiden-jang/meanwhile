@@ -119,7 +119,22 @@ export function useObservationImage(url: string | undefined, sequence?: string, 
     };
   }, [prepare, hasFirstFrame]);
   useEffect(() => {
-    if (!url || cache.current.has(url)) return;
+    if (!url) return;
+    const cached = cache.current.get(url);
+    if (cached) {
+      // A prefetch may finish between render and this effect. Publish the selected frame
+      // so the reading and the image advance together even if no further input arrives.
+      setImage((previous) =>
+        previous?.url === url && !previous.failed && previous.last?.sequence === sequence
+          ? previous
+          : {
+              url,
+              failed: false,
+              ...(sequence !== undefined ? { last: { sequence, element: cached } } : {}),
+            },
+      );
+      return;
+    }
     const element = new Image();
     if (sequence === undefined) element.crossOrigin = "anonymous";
     const failed = () => {
