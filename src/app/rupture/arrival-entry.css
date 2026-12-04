@@ -1,0 +1,19 @@
+.watch-arrivals {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+  color: var(--color-ink);
+  font: 550 15px var(--font-sans);
+  border-bottom: 1px solid var(--color-hairline);
+  cursor: pointer;
+}
+.watch-arrivals span {
+  color: #ebbd93;
+}
+.watch-arrivals:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}

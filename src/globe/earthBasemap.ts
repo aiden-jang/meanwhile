@@ -19,6 +19,17 @@ export interface SurfaceView {
   inspection: object | null;
 }
 
+function stationAtlas(view?: SurfaceView) {
+  const mode = view?.globePresentation;
+  return (
+    typeof mode === "object" &&
+    !!mode &&
+    "kind" in mode &&
+    mode.kind === "observation" &&
+    mode.cameraKey === "rupture:tohoku-arrivals"
+  );
+}
+
 export function showsSatellite(view?: SurfaceView) {
   if (!view || view.inspection) return false;
   if (view.cutaway) return !!view.cutaway.descent;
@@ -30,7 +41,7 @@ export function showsSatellite(view?: SurfaceView) {
       mode &&
       "kind" in mode &&
       mode.kind === "observation" &&
-      (!!mode.layerLocation || mode.cameraKey?.startsWith("smoke:") === true)) ||
+      (!!mode.layerLocation || stationAtlas(view) || mode.cameraKey?.startsWith("smoke:") === true)) ||
     (mode === "dayline" && view.landing) ||
     (typeof mode === "object" &&
       "kind" in mode &&
@@ -49,6 +60,7 @@ export function createEarthBasemap(
   wake: () => void,
 ) {
   const strength = { value: 0 };
+  const stationTone = { value: 0 };
   const terrain = { value: null as Texture | null };
   const lights = { value: null as Texture | null };
   const relief = createFijiRelief(wake);
@@ -59,6 +71,7 @@ export function createEarthBasemap(
     compile.call(ocean, shader, renderer);
     Object.assign(shader.uniforms, {
       uAtlasOn: strength,
+      uStationTone: stationTone,
       uAtlas: terrain,
       uCityLights: lights,
       ...relief.uniforms,
@@ -73,6 +86,7 @@ export function createEarthBasemap(
         "void main() {",
         `
       uniform float uAtlasOn;
+      uniform float uStationTone;
       uniform sampler2D uAtlas;
       uniform sampler2D uCityLights;
       ${fijiReliefShader}
@@ -107,6 +121,11 @@ export function createEarthBasemap(
         vec3 color = mix(dusk, day * 1.12, daylight);
         float facing = clamp(dot(normal, normalize(cameraPosition - vSurfaceWorld)), 0., 1.);
         color *= mix(.82, 1., mix(smoothstep(0., .70, facing), 1., uSurfaceMorph));
+        if (uStationTone > .5) {
+          float light = dot(color, vec3(.27, .60, .13));
+          vec3 rock = mix(vec3(.10, .16, .17), vec3(.57, .63, .59), smoothstep(.09, .73, light));
+          color = mix(mix(vec3(.030, .080, .104), vec3(.07, .14, .17), source.b), rock, land);
+        }
         color = fijiReliefColor(color, vAtlas, normal);
         diffuseColor.rgb = atlasToLinear(clamp(color, 0., 1.));
       }
@@ -160,12 +179,14 @@ export function createEarthBasemap(
       const hasRelief = relief.set(view?.cutaway?.descent ? (view.cutaway.sweepKm ?? 0) : undefined);
       const enabled = visible && loaded === 2;
       detail.update(enabled && !view?.cutaway, camera);
-      coast.visible = !(enabled && hasRelief);
-      if (enabled === Boolean(strength.value)) return;
+      const isStationAtlas = enabled && stationAtlas(view);
+      coast.visible = !(enabled && (hasRelief || isStationAtlas));
+      if (enabled === Boolean(strength.value) && isStationAtlas === Boolean(stationTone.value)) return;
+      stationTone.value = Number(isStationAtlas);
       strength.value = Number(enabled);
       fill.visible = !enabled;
       grid.transparent = coast.transparent = enabled;
-      grid.opacity = enabled ? 0.22 : 1;
+      grid.opacity = isStationAtlas ? 0.08 : enabled ? 0.22 : 1;
       coast.opacity = enabled ? 0.36 : 1;
       night.uniforms["uDepth"]!.value = enabled ? 0.12 : defaultDepth;
       night.uniforms["uLift"]!.value = enabled ? 0.023 : defaultLift;

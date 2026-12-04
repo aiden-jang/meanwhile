@@ -1,19 +1,8 @@
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
-import { PlaybackButton } from "../PlaybackButton";
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { RupturePlayback } from "./RupturePlayback";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
-import { StoryDock } from "../observations/StoryDock";
 import { useObservationImage } from "../observations/useObservationData";
 import {
   japan,
@@ -24,6 +13,8 @@ import {
   ruptureTarget,
 } from "./ruptureGlobe";
 import { animationDelta } from "../../globe/animation";
+import { useArrivalTheatre } from "./useArrivalTheatre";
+import "./arrival-entry.css";
 import { WaveStationLabels } from "./WaveStationLabels";
 import { RuptureSources } from "./RuptureSources";
 import type { WavePin, WaveReading } from "./RecordedWaves";
@@ -46,6 +37,9 @@ type Mode = "approach" | "fault" | "shaking" | "playing" | "paused";
 type Beat = "approach" | "fault" | "shaking";
 
 const MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+const ArrivalTheatre = lazy(() =>
+  import("./ArrivalTheatre").then(({ ArrivalTheatre }) => ({ default: ArrivalTheatre })),
+);
 const RecordedWaves = lazy(() =>
   import("./RecordedWaves").then(({ RecordedWaves }) => ({ default: RecordedWaves })),
 );
@@ -76,7 +70,7 @@ function beatAt(ms: number): Beat {
 
 export function RuptureStage({ onView, ...panel }: ReplayProps): JSX.Element {
   const { initial, remember } = useStorySession();
-  const timeId = useId();
+  const field = useArrivalTheatre(panel);
   const restoredClock = Math.max(
     0,
     Math.min(
@@ -137,7 +131,7 @@ export function RuptureStage({ onView, ...panel }: ReplayProps): JSX.Element {
   );
 
   useLayoutEffect(() => {
-    if (waves) return;
+    if (waves || field.open) return;
     onView({
       kind: "observation",
       ...ruptureGeography(frame, running && !restoredCamera.current),
@@ -149,7 +143,7 @@ export function RuptureStage({ onView, ...panel }: ReplayProps): JSX.Element {
       arrive,
     });
     remember?.({ chapter: mode === "playing" || mode === "paused" ? `reveal:${clock}` : mode });
-  }, [mode, clock, frame, running, waves, onView, arrive, coast, remember]);
+  }, [mode, clock, frame, running, waves, field.open, onView, arrive, coast, remember]);
 
   useEffect(() => {
     const media = matchMedia(MOTION_QUERY);
@@ -248,139 +242,151 @@ export function RuptureStage({ onView, ...panel }: ReplayProps): JSX.Element {
   }
 
   return (
-    <ReplayPanel
-      {...panel}
-      onClose={trace === null ? panel.onClose : () => setTrace(null)}
-      closeLabel={trace === null ? panel.closeLabel : "Back to comparison"}
-      title="The Tōhoku rupture"
-      location="Offshore Honshu · Japan"
-      subtitle={waves ? "11 March 2011 · Offshore Japan" : "11 Mar 2011 · 05:46:24 UTC · M9.1 · 29 km deep"}
-      deferSharedView={waves}
-      className={`rupture-journey${waves ? " rupture-recordings" : ""}`}
-      finding={false}
-      save={!waves}
-      sharing={trace === null}
-      ending={trace === null}
-      status={
-        waves
-          ? "GSN · Recorded motion"
-          : displayed === "fault"
-            ? "USGS · Modeled fault movement"
-            : displayed === "shaking"
-              ? "USGS · Estimated surface shaking"
-              : "11 March 2011"
-      }
-      at={<span>{!waves && frame.depth > 0 ? "Depth exaggerated 4×" : null}</span>}
-      inset={<WaveStationLabels pins={waves ? pins : null} interactive={trace === null} />}
-      sources={<RuptureSources />}
-    >
-      {waves ? (
-        <Suspense fallback={<p role="status">Opening recorded waves…</p>}>
-          <RecordedWaves
-            {...panel}
-            onView={onView}
-            trace={trace}
-            setTrace={setTrace}
-            initialReading={waveReading.current}
-            onReading={rememberWaves}
-            onPins={setPins}
-            back={closeWaves}
-            backLabel={
-              waveReturn.current && waveReturn.current.mode !== "shaking"
-                ? "Back to rupture"
-                : "Back to surface shaking"
-            }
-          />
-        </Suspense>
-      ) : (
-        <div className="archive-scene-console">
-          <div className="archive-scene-caption recorded-chapter">
-            <h3>{caption.title}</h3>
-            <p>{caption.detail}</p>
-          </div>
-          {mode === "approach" && (
-            <button type="button" className="recorded-primary" onClick={playback}>
-              Follow the rupture
+    <>
+      <ReplayPanel
+        {...panel}
+        onClose={field.open ? field.exit : trace === null ? panel.onClose : () => setTrace(null)}
+        closeLabel={trace === null ? panel.closeLabel : "Back to comparison"}
+        title="The Tōhoku rupture"
+        location="Offshore Honshu · Japan"
+        subtitle={waves ? "11 March 2011 · Offshore Japan" : "11 Mar 2011 · 05:46:24 UTC · M9.1 · 29 km deep"}
+        deferSharedView={waves}
+        className={`rupture-journey${waves ? " rupture-recordings" : ""}`}
+        primaryAction={
+          trace === null && (
+            <button
+              className="watch-arrivals"
+              id="watch-station-arrivals"
+              type="button"
+              onClick={(event) => {
+                if (mode === "playing") {
+                  setClock(elapsed.current);
+                  setMode("paused");
+                }
+                field.enter(event.currentTarget);
+              }}
+            >
+              Watch the arrivals <span aria-hidden="true">↗</span>
             </button>
-          )}
-          <div className="archive-scene-actions">
-            <div className="archive-scene-controls" role="group" aria-label="Rupture views">
-              <button
-                type="button"
-                className="archive-scene-button"
-                aria-label="Modeled fault movement"
-                aria-pressed={mode === "fault"}
-                onClick={() => inspect(MODEL_SECONDS)}
-              >
-                Fault movement
-              </button>
-              <button
-                type="button"
-                className="archive-scene-button"
-                aria-label="Estimated surface shaking"
-                aria-pressed={mode === "shaking"}
-                onClick={() => {
-                  restoredCamera.current = undefined;
-                  setMode("shaking");
-                }}
-              >
-                Surface shaking
-              </button>
-              <button ref={recordedButton} type="button" className="archive-scene-button" onClick={openWaves}>
-                Recorded waves
-              </button>
+          )
+        }
+        finding={false}
+        save={!waves}
+        sharing={trace === null}
+        ending={trace === null}
+        status={
+          waves
+            ? "GSN · Recorded motion"
+            : displayed === "fault"
+              ? "USGS · Modeled fault movement"
+              : displayed === "shaking"
+                ? "USGS · Estimated surface shaking"
+                : "11 March 2011"
+        }
+        at={<span>{!waves && frame.depth > 0 ? "Depth exaggerated 4×" : null}</span>}
+        inset={<WaveStationLabels pins={waves ? pins : null} interactive={trace === null} />}
+        sources={<RuptureSources />}
+      >
+        {waves ? (
+          <Suspense fallback={<p role="status">Opening recorded waves…</p>}>
+            <RecordedWaves
+              {...panel}
+              onView={onView}
+              trace={trace}
+              setTrace={setTrace}
+              suspended={field.open}
+              initialReading={waveReading.current}
+              onReading={rememberWaves}
+              onPins={setPins}
+              back={closeWaves}
+              backLabel={
+                waveReturn.current && waveReturn.current.mode !== "shaking"
+                  ? "Back to rupture"
+                  : "Back to surface shaking"
+              }
+            />
+          </Suspense>
+        ) : (
+          <div className="archive-scene-console">
+            <div className="archive-scene-caption recorded-chapter">
+              <h3>{caption.title}</h3>
+              <p>{caption.detail}</p>
             </div>
-            {displayed === "approach" ? (
-              <div className="archive-scene-legend" aria-hidden="true" />
-            ) : (
-              <div
-                className="archive-scene-legend"
-                role="group"
-                aria-label={displayed === "fault" ? "Modeled slip in metres" : "Modified Mercalli intensity"}
-              >
-                <span>{displayed === "fault" ? "Slip · m" : "Intensity · MMI"}</span>
-                {(displayed === "fault" ? slipKey : shakingLegend).map(({ label, color }) => (
-                  <span key={label}>
-                    <i data-ramp="" style={{ backgroundColor: color }} />
-                    {label}
-                  </span>
-                ))}
+            {mode === "approach" && (
+              <button type="button" className="recorded-primary" onClick={playback}>
+                Follow the rupture
+              </button>
+            )}
+            <div className="archive-scene-actions">
+              <div className="archive-scene-controls" role="group" aria-label="Rupture views">
+                <button
+                  type="button"
+                  className="archive-scene-button"
+                  aria-label="Modeled fault movement"
+                  aria-pressed={mode === "fault"}
+                  onClick={() => inspect(MODEL_SECONDS)}
+                >
+                  Fault movement
+                </button>
+                <button
+                  type="button"
+                  className="archive-scene-button"
+                  aria-label="Estimated surface shaking"
+                  aria-pressed={mode === "shaking"}
+                  onClick={() => {
+                    restoredCamera.current = undefined;
+                    setMode("shaking");
+                  }}
+                >
+                  Surface shaking
+                </button>
+                <button
+                  ref={recordedButton}
+                  type="button"
+                  className="archive-scene-button"
+                  onClick={openWaves}
+                >
+                  Recorded waves
+                </button>
               </div>
+              {displayed === "approach" ? (
+                <div className="archive-scene-legend" aria-hidden="true" />
+              ) : (
+                <div
+                  className="archive-scene-legend"
+                  role="group"
+                  aria-label={
+                    displayed === "fault" ? "Modeled slip in metres" : "Modified Mercalli intensity"
+                  }
+                >
+                  <span>{displayed === "fault" ? "Slip · m" : "Intensity · MMI"}</span>
+                  {(displayed === "fault" ? slipKey : shakingLegend).map(({ label, color }) => (
+                    <span key={label}>
+                      <i data-ramp="" style={{ backgroundColor: color }} />
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </div>
+            {mode !== "approach" && (
+              <RupturePlayback
+                modelTime={frame.modelTime}
+                inspect={inspect}
+                reduced={reduced}
+                playing={mode === "playing"}
+                ended={mode !== "playing" && mode !== "paused"}
+                playback={playback}
+              />
             )}
           </div>
-          {mode !== "approach" && (
-            <StoryDock label="Tōhoku playback">
-              <div className="survey-transport" data-comparing="true">
-                <div className="story-dock-time">
-                  <label htmlFor={timeId}>Modeled rupture time</label>
-                  <span className="story-dock-readout">+{Math.round(frame.modelTime)} s</span>
-                </div>
-                <input
-                  id={timeId}
-                  className="scrub-slider"
-                  type="range"
-                  min={0}
-                  max={Math.ceil(MODEL_SECONDS)}
-                  value={
-                    frame.modelTime >= MODEL_SECONDS ? Math.ceil(MODEL_SECONDS) : Math.round(frame.modelTime)
-                  }
-                  aria-valuetext={`+${Math.round(frame.modelTime)} seconds`}
-                  onChange={(event) => inspect(event.currentTarget.valueAsNumber)}
-                />
-                {!reduced && (
-                  <div className="story-dock-actions">
-                    <PlaybackButton
-                      playing={mode === "playing"}
-                      ended={mode !== "playing" && mode !== "paused"}
-                      onClick={playback}
-                    />
-                  </div>
-                )}
-              </div>
-            </StoryDock>
-          )}
-        </div>
+        )}
+      </ReplayPanel>
+      {field.open && (
+        <Suspense fallback={null}>
+          <ArrivalTheatre map={panel.map} onMap={panel.onMap} onView={onView} back={field.exit} />
+        </Suspense>
       )}
-    </ReplayPanel>
+    </>
   );
 }

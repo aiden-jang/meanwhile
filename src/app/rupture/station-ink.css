@@ -1,0 +1,72 @@
+.recorded-anchors[data-station-field] button[data-station-slot] i {
+  width: 9px;
+  height: 9px;
+  border: 1.5px solid var(--station-pin);
+  box-shadow: 0 0 0 4px rgb(8 18 24 / 76%);
+}
+
+.recorded-anchors[data-station-field] button[data-reached] i::after {
+  animation: none;
+}
+
+.recorded-anchors button .station-field-caption {
+  display: grid;
+  gap: 4px;
+  inset: auto auto calc(50% + 19px) calc(50% - 2px);
+  padding: 0;
+  width: max-content;
+  transform: none;
+  background: transparent;
+  text-align: left;
+  text-shadow:
+    0 1px 3px #0a151c,
+    0 0 6px #0a151c,
+    0 0 14px #0a151c;
+  color: #f8efe5;
+  pointer-events: auto;
+}
+
+.station-field-caption::after {
+  position: absolute;
+  content: "";
+  width: 1px;
+  height: 12px;
+  left: 2px;
+  top: calc(100% + 3px);
+  background: var(--station-pin);
+  opacity: 0.55;
+}
+
+[data-inscribing] > .station-field-caption::after {
+  opacity: 0.9;
+}
+
+.station-field-caption b {
+  font: 610 clamp(17px, 1.65vw, 26px)/1 var(--font-sans);
+  letter-spacing: -0.025em;
+}
+
+.station-field-caption small {
+  color: #d0d6d5;
+  font: 10px/1.2 var(--font-mono);
+  letter-spacing: 0.02em;
+}
+
+[data-reached] > .station-field-caption small {
+  color: var(--station-pin);
+}
+
+@media (max-width: 599px) {
+  .recorded-anchors button .station-field-caption {
+    gap: 3px;
+    bottom: calc(50% + 34px);
+  }
+
+  .station-field-caption::after {
+    height: 22px;
+  }
+
+  .station-field-caption small {
+    font-size: 9px;
+  }
+}

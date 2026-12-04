@@ -3,18 +3,27 @@ import { useStorySession } from "../observations/StorySession";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
 import type { ReplayProps } from "../observations/RecordedReplay";
-import { StationTrace, WavePair, WaveTimeline } from "./WaveReadings";
+import { WavePair, WaveTimeline } from "./WaveReadings";
+import { ArrivalTrace } from "./ArrivalTrace";
 import {
   amplitudeAt,
   archiveDuration,
   arrivalWindow,
   origin,
   reached,
+  timeAt,
   waves,
   type StationSlot,
 } from "./waveRecordings";
 
-const target = { lon: 177, lat: 35, zoom: 0.94 };
+function pairFraming(a: (typeof waves)[number], b: (typeof waves)[number]) {
+  const arc = ((b.lon - a.lon + 540) % 360) - 180;
+  return {
+    lon: ((a.lon + arc / 2 + 540) % 360) - 180,
+    lat: (a.lat + b.lat) / 2,
+    zoom: Math.abs(arc) < 35 ? 1.6 : 0.94,
+  };
+}
 const sonificationSpeed = 900;
 
 export interface WaveReading {
@@ -31,6 +40,10 @@ export interface WavePin {
   lat: number;
   reached: boolean;
   slot?: StationSlot;
+  active: boolean;
+  onset: (typeof waves)[number]["onset"];
+  time: string | null;
+  side: "left" | "right";
   action: string;
   activate: (opener: HTMLButtonElement) => void;
 }
@@ -44,6 +57,7 @@ function stationIndex(value: number | undefined, fallback: number) {
 export function RecordedWaves({
   back,
   backLabel,
+  suspended = false,
   initialReading,
   onReading,
   onPins,
@@ -53,6 +67,7 @@ export function RecordedWaves({
 }: Pick<ReplayProps, "onView" | "map" | "onMap" | "readCamera" | "restoreCamera"> & {
   back: () => void;
   backLabel: string;
+  suspended?: boolean;
   initialReading?: WaveReading | undefined;
   onReading: (reading: WaveReading) => void;
   onPins: (pins: WavePin[]) => void;
@@ -86,9 +101,18 @@ export function RecordedWaves({
   }, [camera]);
   const a = waves[first]!;
   const b = waves[second]!;
+  const [target] = useState(() => pairFraming(a, b));
   const span = full ? archiveDuration : arrivalWindow;
   const running = playing && seconds < span;
-  const at = origin + seconds * 1000;
+  const [traceTime, setTraceTime] = useState(seconds);
+  const displayed = trace === null ? seconds : traceTime;
+  const at = origin + displayed * 1000;
+  const overview = useRef<ReturnType<typeof captureReplayFrame>["camera"]>();
+  const reading = trace === null ? null : waves[trace]!;
+  const framing = useMemo(
+    () => (reading ? { lon: reading.lon, lat: reading.lat, zoom: 1.83 } : (overview.current ?? target)),
+    [reading, target],
+  );
   const choice = `${first},${second}`;
   const kept = navigation?.library.saved.some(
     ({ position }) =>
@@ -100,14 +124,17 @@ export function RecordedWaves({
 
   const openTrace = useCallback(
     (index: number, opener?: HTMLButtonElement) => {
-      if (trace !== null) return;
-      const frame = captureReplayFrame(cameraAccess.current);
-      heldFrame.current = { frame: { ...frame, focus: opener ?? null }, station: waves[index]!.id };
+      if (trace === null) {
+        const frame = captureReplayFrame(cameraAccess.current);
+        heldFrame.current = { frame: { ...frame, focus: opener ?? null }, station: waves[index]!.id };
+        overview.current = frame.camera;
+      }
+      setTraceTime(waves[index]!.first ?? seconds);
       play(false);
       sound.current?.pause();
       setTrace(index);
     },
-    [setTrace, trace],
+    [setTrace, trace, seconds],
   );
 
   useLayoutEffect(() => {
@@ -142,7 +169,7 @@ export function RecordedWaves({
   );
   const activate = useCallback(
     (index: number, opener?: HTMLButtonElement) => {
-      if (trace !== null) return;
+      if (trace !== null && index !== first && index !== second) return;
       if (picking) choose(picking, index);
       else if (index === first || index === second) openTrace(index, opener);
       else choose("second", index);
@@ -150,7 +177,7 @@ export function RecordedWaves({
     [choose, first, openTrace, picking, second, trace],
   );
   const arrivals = waves.reduce(
-    (mask, station, index) => (reached(station, seconds) ? mask | (1 << index) : mask),
+    (mask, station, index) => (reached(station, displayed) ? mask | (1 << index) : mask),
     0,
   );
   const pins = useMemo(
@@ -165,6 +192,10 @@ export function RecordedWaves({
             lon,
             lat,
             reached: !!(arrivals & (1 << index)),
+            active: trace === index,
+            onset: waves[index]!.onset,
+            time: waves[index]!.first === null ? null : timeAt(waves[index]!.first!),
+            side: ((lon - (index === first ? b : a).lon + 540) % 360) - 180 < 0 ? "left" : "right",
             ...(slot ? { slot } : {}),
             action: picking
               ? `Pick ${name} as ${picking} station`
@@ -175,17 +206,22 @@ export function RecordedWaves({
           };
         },
       ),
-    [first, second, arrivals, activate, picking],
+    [first, second, arrivals, activate, picking, trace, a, b],
   );
   useLayoutEffect(() => onPins(pins), [pins, onPins]);
 
   useLayoutEffect(() => {
+    if (suspended) {
+      play(false);
+      sound.current?.pause();
+      return;
+    }
     onView({
       kind: "observation",
-      cameraKey: "waves",
+      cameraKey: reading ? "waves-" + reading.id : "waves",
       image: null,
-      target,
-      ...(trace === null ? { pickMarks: { points: waves, select: activate } } : {}),
+      target: framing,
+      pickMarks: { points: waves, select: activate },
       frame: {
         at,
         marks: [
@@ -193,11 +229,13 @@ export function RecordedWaves({
           ...waves.map((station) => {
             const color = station === a ? 0xf2be95 : station === b ? 0xa6dce9 : 0xaebcc9;
             const selected = station === a || station === b;
-            const arrived = reached(station, seconds);
+            const arrived = reached(station, displayed);
             return {
               lon: station.lon,
               lat: station.lat,
-              size: arrived ? (selected ? 12 : 8) + Math.sqrt(amplitudeAt(station, seconds) / 1000) * 11 : 7,
+              size: arrived
+                ? (selected ? 12 : 8) + Math.sqrt(amplitudeAt(station, displayed) / 1000) * 11
+                : 7,
               color: arrived ? color : 0x657786,
             };
           }),
@@ -205,7 +243,22 @@ export function RecordedWaves({
       },
     });
     onReading({ first, second, seconds, full });
-  }, [a, b, at, activate, first, full, onReading, onView, second, seconds, trace]);
+  }, [
+    a,
+    b,
+    at,
+    activate,
+    first,
+    full,
+    onReading,
+    onView,
+    second,
+    seconds,
+    displayed,
+    reading,
+    framing,
+    suspended,
+  ]);
   useLayoutEffect(() => remember?.({ chapter: "waves", choice }), [choice, remember]);
 
   useEffect(() => cursor.current?.focus({ preventScroll: true }), []);
@@ -233,11 +286,18 @@ export function RecordedWaves({
     setFull(!full);
   }
 
-  const reading = trace === null ? null : waves[trace]!;
   return (
     <div className="recorded-controls">
       {reading ? (
-        <StationTrace station={reading} seconds={seconds} span={span} second={trace === second} />
+        <ArrivalTrace
+          key={reading.id}
+          first={first}
+          second={second}
+          index={trace ?? first}
+          seconds={displayed}
+          select={openTrace}
+          seek={setTraceTime}
+        />
       ) : (
         <>
           <WaveTimeline

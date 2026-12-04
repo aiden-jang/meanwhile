@@ -36,7 +36,7 @@ Back returns to the story’s launch point: Stories, Find, the geographic previe
 | Rainbelt | Scrub satellite estimates | Rainfall estimate for the selected region and time | |
 | Reef Heat | Select a period and inspect the regional reading | Heat-stress field and dated offshore sample | |
 | River Pulse | Select gauges and scrub the chart | In-world gauges and actual reported flows at selected times | |
-| Rupture Reveal | Select a station or scrub the shaking timeline | Rupture, station arrivals, and held wave sample | Return from the wave reading to the held rupture |
+| Rupture Reveal | Scrub the first six minutes or tap Matsushiro or Taipei | Both station traces draw at their geographic locations on one clock | Back restores the prior projection and reading, including the station pair and recording time |
 | Seafloor Flight | Scroll or drag toward Challenger Deep and back, then trace the seafloor | Depth from the GEBCO grid at the selected point on the transect | Resume from the held sounding. Clear a custom section to return to the route. |
 | Shadow Chase | Follow the 2027 shadow or select the saved city | Global shadow or local eclipse circumstances | Return from the city to the held global view |
 | Smoke Crossing | Scrub the satellite frames | The observed smoke footprint at that time | |

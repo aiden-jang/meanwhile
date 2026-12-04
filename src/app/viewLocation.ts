@@ -1,5 +1,15 @@
 import { useSyncExternalStore } from "react";
 
+const localPresentations = new Set<symbol>();
+
+export function holdReadingLocation() {
+  const key = Symbol();
+  localPresentations.add(key);
+  return () => localPresentations.delete(key);
+}
+
+export const readingLocationHeld = () => localPresentations.size > 0;
+
 const VIEW_LOCATION_CHANGE = "eif:view-location-change";
 
 export function replaceViewLocation(url: string): void {

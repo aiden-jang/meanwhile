@@ -5,7 +5,7 @@ import type { CameraState } from "../globe/controls";
 import { dayRange } from "../sources/archive";
 import { encode, type Permalink } from "./permalink";
 import { clamp } from "./scrub";
-import { replaceViewLocation } from "./viewLocation";
+import { readingLocationHeld, replaceViewLocation } from "./viewLocation";
 import type { VisitPosition } from "./visitor/library";
 
 interface Props {
@@ -83,7 +83,7 @@ export function useSharedLocation({
   useLayoutEffect(() => {
     /* Never overwrite a hash this app did not write. See ARCHITECTURE.md#srcappusesharedlocationts. */
     const write = (): void => {
-      if (window.location.hash !== lastWritten.current) return;
+      if (readingLocationHeld() || window.location.hash !== lastWritten.current) return;
       const day = pendingDay ?? loadedDay;
       const sameScope = day === loadedDay;
       const incomingScope = day === (incomingDay ?? null);

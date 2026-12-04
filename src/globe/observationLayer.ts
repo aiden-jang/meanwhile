@@ -1,3 +1,5 @@
+import { wrapSegment } from "./observationSegment";
+import { createObservationInk } from "./observationInk";
 import { createSurfaceWind } from "./surfaceWind";
 import { projectSurvey } from "./surveyProjection";
 import { newObservationPlace } from "./observationTransition";
@@ -60,22 +62,6 @@ function rows() {
   };
 }
 
-function wrapSegment(a: GeoPoint, b: GeoPoint, draw: (p: GeoPoint, q: GeoPoint) => void) {
-  const delta = b.lon - a.lon;
-  if (Math.abs(delta) <= 180) {
-    draw(a, b);
-    return;
-  }
-  const edge = delta < 0 ? 180 : -180;
-  const t = (edge - a.lon) / (delta + edge * 2);
-  const at = {
-    lon: edge,
-    lat: a.lat + (b.lat - a.lat) * t,
-    lift: (a.lift ?? 0) * (1 - t) + (b.lift ?? 0) * t,
-  };
-  draw(a, at);
-  draw({ ...at, lon: -edge }, b);
-}
 type Raster = NonNullable<ObservationFrame["raster"]>;
 
 export function rasterGeometry(bounds: NonNullable<Raster["bounds"]>, corners?: Raster["corners"]) {
@@ -172,6 +158,8 @@ export function createObservationLayer(morph: { value: number }) {
     transparent: true,
     depthWrite: false,
   });
+  const ink = createObservationInk(morph, lineMaterial.uniforms.opacity!);
+  object.add(ink.mesh);
   const line = new LineSegments(new BufferGeometry(), lineMaterial);
   const dot = new Points(
     new BufferGeometry(),
@@ -261,8 +249,11 @@ export function createObservationLayer(morph: { value: number }) {
     object.visible = !!view;
     if (view?.frame.paths !== prior?.frame.paths || view?.frame.raster !== prior?.frame.raster) travel = 0;
     if (view?.frame.paths !== prior?.frame.paths) {
+      ink.set(view?.frame.paths);
       const paths = rows();
-      for (const { points, color = INK, spaceOnly = false, trace = false } of view?.frame.paths ?? []) {
+      for (const { points, color = INK, spaceOnly = false, trace = false, widthPx } of view?.frame.paths ??
+        []) {
+        if (widthPx !== undefined) continue;
         for (let i = 1; i < points.length; i++)
           wrapSegment(points[i - 1]!, points[i]!, (a, b) => {
             paths.push(a, color, (i - 1) / (points.length - 1), Number(spaceOnly) + 2 * Number(trace));
@@ -344,6 +335,7 @@ export function createObservationLayer(morph: { value: number }) {
       wind.dispose();
       curtain.dispose();
       terrain.dispose();
+      ink.dispose();
       fault?.dispose();
       moon.dispose();
     },

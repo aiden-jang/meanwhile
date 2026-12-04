@@ -11,12 +11,12 @@ const audioFiles = import.meta.glob<string>("../../sources/observations/recordin
   query: "?url",
 });
 
-function waveform(samples: (number[] | null)[], span: number) {
+function waveform(samples: (number[] | null)[], span: number, offset = 0) {
   const peak = Math.max(1, ...samples.flatMap((sample) => sample?.map(Math.abs) ?? []));
   return samples
     .map((sample, index) => {
       if (!sample) return "";
-      const x = ((index * sampleSeconds * traceWidth) / span).toFixed(2);
+      const x = (((index * sampleSeconds + offset) * traceWidth) / span).toFixed(2);
       const top = (50 - (sample[0]! * 42) / peak).toFixed(2);
       const bottom = (50 - (sample[1]! * 42) / peak).toFixed(2);
       return `M${x} ${top}V${bottom}`;
@@ -24,11 +24,25 @@ function waveform(samples: (number[] | null)[], span: number) {
     .join(" ");
 }
 
+const beforeOnset = 30;
+export const onsetSpan = 120;
+
+function onsetRecording(station: (typeof stations)[number]) {
+  if (station.first === null) return null;
+  const start = Math.max(0, station.first - beforeOnset);
+  const firstBin = Math.ceil(start / sampleSeconds);
+  const bins = station.envelope.slice(firstBin, Math.floor((start + onsetSpan) / sampleSeconds) + 1);
+  return {
+    start,
+    path: waveform(bins, onsetSpan, firstBin * sampleSeconds - start),
+  };
+}
+
 export const waves = stations.map((station) => ({
   ...station,
+  onset: onsetRecording(station),
   shortName: station.name.split(",")[0]!,
   audio: audioFiles[`../../sources/observations/recordings/${station.id}.mp3`]!,
-  arrivalTrace: waveform(station.envelope.slice(0, arrivalWindow / sampleSeconds + 1), arrivalWindow),
   archiveTrace: waveform(station.envelope, archiveDuration),
 }));
 

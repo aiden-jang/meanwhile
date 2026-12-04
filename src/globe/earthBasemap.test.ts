@@ -45,3 +45,19 @@ it("keeps the physical coastline under the New York archive on both surfaces", (
     }),
   ).toBe(false);
 });
+
+it("shows the georeferenced station traces on relief in the Tōhoku arrivals chapter", () => {
+  expect(
+    showsSatellite({
+      ...live,
+      landing: false,
+      globePresentation: {
+        kind: "observation",
+        cameraKey: "rupture:tohoku-arrivals",
+        frame: { at: Date.UTC(2011, 2, 11) },
+        image: null,
+        target: { lon: 139, lat: 31, zoom: 2.25 },
+      },
+    }),
+  ).toBe(true);
+});

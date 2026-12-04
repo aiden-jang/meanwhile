@@ -210,3 +210,52 @@ test("Tōhoku archive exposes both maps on a small phone with reduced motion", a
   await expect(reveal).toBeHidden();
   await expect(trigger).toBeFocused();
 });
+
+test("station pins and the paired traces select estimated onsets and restore the held Earth", async ({
+  page,
+}) => {
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const t = Date.parse("2011-03-11T05:48:00Z");
+  await page.goto(`/#v=observe&story=rupture&chapter=waves&choice=0,1&t=${t}`);
+  const panel = page.getByRole("region", { name: "The Tōhoku rupture" });
+  const pin = (id: string) => panel.locator(`[data-wave-station="${id}"]`);
+  const cursor = panel.getByRole("slider", { name: "Recording time" });
+  const trace = panel.getByRole("region", { name: "Station trace" });
+  for (const projection of ["Globe", "Map"]) {
+    await panel.getByRole("button", { name: projection, exact: true }).click();
+    await expect(cursor).toHaveValue("96");
+    await expect(pin("MAJO")).toBeVisible();
+    await expect(pin("TATO")).toContainText("05:51:12 UTC");
+    const before = await pin("MAJO").boundingBox();
+    await pin("MAJO").locator(".arrival-tag").click();
+    await expect(trace.getByRole("heading", { name: "Matsushiro" })).toBeVisible();
+    await expect(cursor).toHaveValue("54");
+    const source = await trace.locator(".sampled-onset").getAttribute("d");
+    expect(await pin("MAJO").locator("svg path").first().getAttribute("d")).toBe(source);
+    await trace.getByRole("button", { name: "Inspect TATO onset" }).click();
+    await expect(cursor).toHaveValue("288");
+    await expect(trace.getByRole("heading", { name: "Taipei" })).toBeVisible();
+    await trace.getByRole("button", { name: "Full 90-minute recording" }).click();
+    await expect(cursor).toHaveAttribute("max", "5400");
+    await cursor.press("End");
+    await pin("MAJO").click();
+    await expect(cursor).toHaveValue("54");
+    await expect(cursor).toHaveAttribute("max", "144");
+    await panel.getByRole("button", { name: projection === "Globe" ? "Map" : "Globe", exact: true }).click();
+    await panel.getByRole("button", { name: "Back to comparison" }).click();
+    await expect(cursor).toHaveValue("96");
+    await expect(panel.getByRole("button", { name: projection, exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await expect(pin("MAJO")).toBeFocused();
+    await expect
+      .poll(async () => {
+        const now = await pin("MAJO").boundingBox();
+        return now && before ? Math.hypot(now.x - before.x, now.y - before.y) : Infinity;
+      })
+      .toBeLessThan(1);
+  }
+});

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type CSSProperties, type Ref } from "react";
+import { useId, type CSSProperties, type Ref } from "react";
 import { PlaybackButton } from "../PlaybackButton";
 import { WaveStationPicker } from "./WaveStationPicker";
 import {
@@ -6,7 +6,6 @@ import {
   origin,
   reached,
   timeAt,
-  traceWidth,
   waves,
   waveTime,
   type Station,
@@ -182,51 +181,5 @@ export function WavePair({
         {picking ? `Tap a pin for the ${picking} station.` : "Tap a pin on the globe or map."}
       </p>
     </>
-  );
-}
-
-export function StationTrace({
-  station,
-  seconds,
-  span,
-  second,
-}: {
-  station: Station;
-  seconds: number;
-  span: number;
-  second: boolean;
-}) {
-  const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const x = (time: number) => (time * traceWidth) / span;
-  return (
-    <section className="recorded-trace" aria-label="Station trace" data-second={second || undefined}>
-      <div className="recorded-trace-title">
-        <h3 ref={heading} tabIndex={-1}>
-          {station.shortName}
-        </h3>
-        <span className="recorded-code">{station.id}</span>
-      </div>
-      <p>{station.name.slice(station.shortName.length + 2)}</p>
-      <div className="recorded-trace-meta">
-        <span>Estimated onset</span>
-        <strong>
-          {station.first === null ? "Unclear" : `+${waveTime(station.first)} · ${timeAt(station.first)}`}
-        </strong>
-      </div>
-      <svg
-        viewBox={`0 0 ${traceWidth} 100`}
-        preserveAspectRatio="none"
-        role="img"
-        aria-label={`${station.name}, normalized vertical motion`}
-      >
-        <path className="recorded-base" d="M0 26H570M0 50H570M0 74H570M190 0V100M380 0V100" />
-        <path d={span === arrivalWindow ? station.arrivalTrace : station.archiveTrace} />
-        {station.first !== null && <path className="recorded-onset" d={`M${x(station.first)} 0V100`} />}
-        <path className="recorded-cursor" d={`M${x(seconds)} 0V100`} />
-      </svg>
-      <TimeTicks span={span} />
-      <p>Vertical ground motion · scaled to this window</p>
-    </section>
   );
 }

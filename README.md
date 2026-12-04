@@ -188,10 +188,11 @@ measurements, not field recordings.
 - **Globe** and **Map** switch projections during Tōhoku, Katrina, Tonga, and Megaflash.
   The story keeps its playback time and selected chapter.
 - **Watch Tōhoku rupture** follows the 2011 earthquake from its epicenter to the modeled fault
-  beneath the ocean and then to estimated shaking across Japan. Choose **Fault movement** or
-  **Surface shaking** to inspect either view. **Recorded waves** shows the stations on Earth and compares their traces on a
-  shared timeline and offers optional sonification. Keep a comparison to return to the same
-  station pair and time. Reduced motion opens the fault view directly.
+  beneath the ocean and then to estimated shaking across Japan. **Watch the arrivals** plays
+  the first six minutes on Globe or Map. Scrub to see Matsushiro's recording begin and then
+  Taipei's, 3 minutes 54 seconds later. **Back to reading** returns to the held view.
+  **Recorded waves** has the full 90-minute comparison, station selection and optional audio.
+  Reduced motion opens the fault view directly and leaves arrival playback paused.
 - **Eye of the Storm** opens on NASA’s Terra image of Katrina. **Follow the storm** banks over
   the Gulf along NOAA’s 2005 best track to Buras, Louisiana. At the end, compare the offshore peak
   and landfall from a fixed camera, inspect any of seven recorded positions, or keep an exact

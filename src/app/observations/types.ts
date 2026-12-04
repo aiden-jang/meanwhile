@@ -21,6 +21,7 @@ export interface ObservationMark extends GeoPoint {
 }
 
 export interface ObservationPath {
+  widthPx?: number;
   points: readonly GeoPoint[];
   color?: number;
   spaceOnly?: boolean;
