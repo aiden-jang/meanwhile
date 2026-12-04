@@ -1,3 +1,4 @@
+import { StorageRecord } from "./StorageRecord";
 import { FireField } from "./FireField";
 import type { useStoryClock } from "./useStoryClock";
 import { MagneticTrail } from "./MagneticTrail";
@@ -78,6 +79,15 @@ export function ReadingSurface({
   map: boolean;
 }) {
   const current = data.frames[index]!;
+  if (data.storageRegion && data.series?.[0])
+    return (
+      <StorageRecord
+        region={data.storageRegion}
+        samples={data.series[0].samples}
+        at={frame.at}
+        seek={clock.seek}
+      />
+    );
   if (id === "north") return <MagneticTrail {...{ data, index, map }} seek={clock.seek} />;
   if (id === "reef") return <ReefRecord data={data} at={frame.at} seek={clock.seek} />;
   if (id === "fire" && current.fireSamples)

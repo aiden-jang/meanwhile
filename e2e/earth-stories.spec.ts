@@ -180,3 +180,29 @@ test("normal-motion entry can be interrupted and never replaces the shared canva
     true,
   );
 });
+
+test("Antarctic scans keep the same season day and meridian through the projection fold", async ({
+  page,
+}) => {
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=observe&story=ozone&t=1158926400000&choice=2006");
+  const story = page.getByRole("region", { name: "Ozone Season", exact: true });
+  await story.getByRole("button", { name: "Compare 2006 and 2019" }).click();
+  const seam = story.getByRole("slider", { name: /Drag the boundary/ });
+  await expect(seam).toBeVisible();
+  await seam.focus();
+  await seam.press("ArrowRight");
+  await expect(seam).toHaveAttribute("aria-valuenow", "51");
+  const timeline = story.locator("#earth-story-time");
+  await timeline.focus();
+  await timeline.press("Home");
+  await timeline.press("ArrowRight");
+  await story.getByRole("button", { name: "October", exact: true }).click();
+  await expect(story.locator(".ozone-plaque .ozone-area")).toHaveText(["25.68", "8.96"]);
+  const day = await story.locator(".story-time time").getAttribute("datetime");
+  expect(day).toBe("2006-10-02T12:00:00.000Z");
+  await story.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(seam).toHaveAttribute("aria-valuenow", "51");
+  await expect(story.locator(".story-time time")).toHaveAttribute("datetime", day!);
+});

@@ -85,7 +85,7 @@ export function EarthStory(props: Props): JSX.Element {
     );
   const player = (
     <StoryPlayer
-      key={id === "apophis" || id === "eclipse" || id === "glacier" ? id : loaded.key}
+      key={id === "apophis" || id === "eclipse" || id === "water" || id === "glacier" ? id : loaded.key}
       {...props}
       data={loaded.data}
       displayedChoice={loaded.choice}

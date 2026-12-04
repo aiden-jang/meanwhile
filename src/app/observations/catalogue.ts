@@ -28,8 +28,7 @@ export const observations = {
     empty: "No recent wave forecasts are available for this area.",
     group: "Forecasts",
     summary: "Follow Pacific swell and compare it with buoy readings.",
-    description:
-      "Fly over Pacific swell, scrub the forecast, and compare the wave height and period near a buoy.",
+    description: "Drag the trace beside the buoy to follow the swell.",
     source: "NOAA GFS-Wave / CDIP",
     url: "https://open-meteo.com/en/docs/marine-weather-api",
   },

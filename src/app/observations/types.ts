@@ -63,6 +63,7 @@ export interface DriftLeg {
 }
 
 export interface ObservationFrame {
+  swellStation?: import("./swellReading").SwellStation;
   driftLeg?: DriftLeg;
 
   gauges?: readonly RiverGaugeReading[];
@@ -151,6 +152,7 @@ export interface ObservationView {
   cameraKey?: string;
   /** Consecutive views can frame the same geographic evidence at different scales. */
   surfaceKey?: string;
+  seekSwell?: (at: number) => void;
   holdGeography?: boolean;
   showPlateBoundaries?: boolean;
   layerLocation?: { lon: number; lat: number };
@@ -200,5 +202,10 @@ export interface ObservationSource {
   readCached?: (option: string) => ObservationData | undefined;
   options?: readonly ObservationOption[];
   refreshMs?: number;
-  load: (option: string, signal: AbortSignal, restoreAt?: number) => Promise<ObservationData>;
+  load: (
+    option: string,
+    signal: AbortSignal,
+    restoreAt?: number,
+    publish?: (data: ObservationData) => void,
+  ) => Promise<ObservationData>;
 }

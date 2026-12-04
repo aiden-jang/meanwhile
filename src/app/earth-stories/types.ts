@@ -1,3 +1,6 @@
+import type { ReplayProps } from "../observations/RecordedReplay";
+import type { SkyCityPreference } from "../tonight/SkyCityPicker";
+import type { EarthStoryId } from "./catalogue";
 import type { CameraState } from "../../globe/controls";
 import type {
   ObservationFrame,
@@ -15,6 +18,7 @@ export interface StoryFrame extends ObservationFrame {
   caption: string;
   basins?: BasinReadings;
   pairedImage?: string;
+  ozoneAreas?: readonly { year: string; area: number | null }[];
 }
 export interface StorySite {
   id: string;
@@ -26,6 +30,7 @@ export interface StorySite {
   observed: string;
 }
 export interface EarthStoryData {
+  storageRegion?: import("./storageFootprint").StorageRegion;
   frames: readonly StoryFrame[];
   scrubImages?: readonly string[];
   openingAt?: number;
@@ -50,6 +55,19 @@ export interface EarthStoryData {
   waterSamples?: Uint8Array | undefined;
   glacier?: { readings: GlacierReadings; earlier: string; later: string };
 }
+export interface StoryPlayerProps extends ReplayProps {
+  id: EarthStoryId;
+  city: SkyCityPreference;
+  onRadar: () => void;
+  data: EarthStoryData;
+  choice: string;
+  displayedChoice: string;
+  setChoice: (value: string) => void;
+  busy: boolean;
+  failed: boolean;
+  retry: () => void;
+}
+
 const files = import.meta.glob<string>("../../sources/earth-stories/assets/*.webp", {
   eager: true,
   query: "?url&no-inline",

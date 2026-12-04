@@ -1,0 +1,204 @@
+.swell-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+.swell-scene[data-outside] > g,
+.swell-scene [data-off],
+.swell-scene [data-swell-record]:not([transform]),
+.swell-scene [data-swell-buoy]:not([transform]) {
+  visibility: hidden;
+}
+.swell-scene path,
+.swell-scene line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.swell-scene text {
+  fill: #eaf5ec;
+  stroke: #10252a;
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font: 500 12px/1 var(--font-mono);
+}
+.swell-scene .swell-site-name {
+  font:
+    600 32px/1 "Alumni Sans",
+    var(--font-sans);
+  stroke-width: 4px;
+}
+.swell-scene .swell-heading {
+  fill: #bfd8ce;
+  font-size: 10px;
+}
+.swell-lead,
+.swell-datum {
+  stroke: #c7e2db;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+.swell-trace {
+  stroke: #a6e9d8;
+  stroke-width: 2.4;
+}
+.swell-needle {
+  stroke: #ddbf87;
+  stroke-width: 1;
+}
+.swell-eye {
+  fill: #184546;
+  stroke: #d2efe3;
+  stroke-width: 1.2;
+}
+.swell-core {
+  fill: #f6d99c;
+  stroke: #15332d;
+  stroke-width: 1;
+}
+.swell-crest-set path {
+  stroke: #b4eee4;
+  stroke-width: 1.65;
+}
+.swell-crest-set path:nth-child(2) {
+  opacity: 0.7;
+}
+.swell-crest-set path:nth-child(3) {
+  opacity: 0.45;
+}
+.swell-crest-set .swell-approach {
+  stroke: #eff4df;
+  stroke-width: 1;
+}
+.swell-pick {
+  fill: transparent;
+  pointer-events: all;
+  touch-action: none;
+  cursor: ew-resize;
+}
+@media (max-width: 767px) {
+  .swell-scene .swell-site-name {
+    font-size: 24px;
+  }
+  .swell-scene .swell-amount {
+    font-size: 11px;
+  }
+}
+@media (max-height: 460px) and (orientation: landscape) {
+  .swell-scene .swell-heading {
+    display: none;
+  }
+}
+.replay-region:has(.swell-scene) .stage-readout {
+  visibility: hidden;
+}
+.swell-crest-set path:nth-child(4) {
+  opacity: 0.26;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swell-crest-set path:not(.swell-approach) {
+    animation: swell-arrival 3.2s ease-in-out infinite alternate;
+  }
+  .swell-crest-set path:nth-child(2) {
+    animation-delay: -0.5s;
+  }
+  .swell-crest-set path:nth-child(3) {
+    animation-delay: -1s;
+  }
+  .swell-crest-set path:nth-child(4) {
+    animation-delay: -1.5s;
+  }
+}
+@keyframes swell-arrival {
+  from {
+    transform: translateY(-2.5px);
+  }
+  to {
+    transform: translateY(2.5px);
+  }
+}
+@media (max-width: 767px) {
+  .zones:has(.swell-scene) [data-scale] {
+    top: calc(var(--scene-top-bleed, 0px) + 14px);
+    bottom: auto;
+  }
+  .replay-stage:has(.swell-scene) .stage-ident {
+    color: var(--color-dim);
+    text-shadow: 0 1px 3px var(--color-void);
+  }
+}
+@media (max-width: 767px) {
+  [data-observation="swell"] .observation-picker {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  [data-observation="swell"] > .observation-values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+  }
+  [data-observation="swell"] > .observation-values > div {
+    display: grid;
+    justify-content: start;
+    gap: 0;
+    padding: 0;
+  }
+  [data-observation="swell"] > .observation-values dt {
+    font-size: 12px;
+  }
+  [data-observation="swell"] > .observation-values dd {
+    text-align: start;
+  }
+  [data-observation="swell"] > .observation-values > div:nth-child(3):last-child {
+    grid-column: 1/-1;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  [data-observation="swell"] > .observation-values > div:nth-child(3):last-child dd {
+    font-size: 14px;
+  }
+}
+@media (min-width: 600px) and (max-height: 520px) {
+  .replay-sidebar:has([data-observation="swell"]) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .story-dock-host {
+    position: static;
+    inset: auto;
+    display: block;
+    padding: 0 var(--observatory-inline);
+    pointer-events: auto;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .story-dock {
+    display: block;
+    width: 100%;
+    padding: 4px 0;
+    border: none;
+    border-top: 1px solid var(--color-hairline);
+    border-radius: 0;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .observation-transport {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 8px;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .observation-transport > span,
+  .replay-sidebar:has([data-observation="swell"]) .observation-scrub {
+    grid-column: 1;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .observation-transport-label {
+    display: none;
+  }
+  .replay-sidebar:has([data-observation="swell"]) .observation-transport .observatory-actions {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+}

@@ -1,0 +1,74 @@
+.storage-record {
+  z-index: 2;
+  color: #e1e8e0;
+}
+.storage-record .storage-paper {
+  fill: #0d1c22;
+  fill-opacity: 0.84;
+}
+.storage-record text {
+  font-size: 11px;
+  stroke: none;
+  font-variant-numeric: tabular-nums;
+}
+.storage-record .storage-region {
+  font: 600 13px var(--font-sans);
+}
+.storage-record .storage-amount {
+  font:
+    600 27px/1 "Alumni Sans",
+    var(--font-sans);
+}
+.storage-zero,
+.storage-tie,
+.storage-needle,
+.storage-wet,
+.storage-dry {
+  fill: none;
+}
+.storage-zero,
+.storage-tie {
+  stroke: #cedbd9;
+  stroke-width: 0.8;
+  stroke-opacity: 0.72;
+}
+.storage-dry,
+.storage-wet {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.storage-dry {
+  stroke: #94aadf;
+}
+.storage-wet {
+  stroke: #e3ae97;
+}
+.storage-needle {
+  stroke: #fff0d5;
+  stroke-width: 1;
+}
+.storage-tip {
+  fill: #fff4df;
+  stroke: #112430;
+  stroke-width: 1;
+}
+.storage-hit {
+  fill: transparent;
+  pointer-events: all;
+  touch-action: none;
+  cursor: ew-resize;
+}
+.storage-hit:focus-visible {
+  outline: 1px solid #fff2d8;
+  outline-offset: 1px;
+}
+.replay-region:has(.storage-record) .story-milestones img {
+  display: none;
+}
+.replay-region:has(.storage-record) .stage-ident {
+  visibility: hidden;
+}
+
+.replay-region:has(.storage-record [data-storage-record]:not([data-off])) .stage-readout {
+  visibility: hidden;
+}

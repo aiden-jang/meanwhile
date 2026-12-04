@@ -9,6 +9,10 @@ const grid = [16, 23, 30, 37, 44, 51].flatMap((lat) =>
   [152, 164, 176, -172, -160, -148, -136, -126].map((lon) => ({ lat, lon })),
 );
 const locations = [...grid, ...buoys];
+const framing = buoys.map(({ lon, lat }) => ({
+  target: { lon, lat, zoom: 2.65 },
+  mapTarget: { lon, lat, zoom: 10.5 },
+}));
 const wrap = (lon: number) => ((lon + 540) % 360) - 180;
 type Value = number | null;
 interface WavePoint {
@@ -79,70 +83,104 @@ function crest(lat: number, lon: number, direction: number, height: number): Obs
   };
 }
 
+function assemble(buoyIndex: number, points: WavePoint[], observed?: BuoyRow, pending = false) {
+  const buoy = buoys[buoyIndex]!;
+  const model = points[grid.length + buoyIndex]!.hourly;
+  const measuredAt = observed ? Date.parse(observed[0]) : NaN;
+  const matchedTime = observed ? nearest(model.time, measuredAt / 1000, (at) => at) : undefined;
+  const match =
+    matchedTime !== undefined && Math.abs(matchedTime * 1000 - measuredAt) <= HOUR
+      ? model.time.indexOf(matchedTime)
+      : -1;
+  const earliest = Math.floor(Date.now() / HOUR) * HOUR;
+  const station = {
+    id: buoy.id,
+    name: buoy.label.split(",")[0]!,
+    lat: buoy.lat,
+    lon: buoy.lon,
+    steps: [] as import("../../app/observations/swellReading").SwellStep[],
+  };
+  const frames = model.time.flatMap((unix, index) => {
+    if (unix * 1000 < earliest || (unix * 1000 - earliest) % (3 * HOUR) !== 0) return [];
+    const paths = points.slice(0, grid.length).flatMap(({ latitude, longitude, hourly }) => {
+      const direction = hourly.swell_wave_direction[index];
+      const height = hourly.swell_wave_height[index];
+      return valid(direction) && valid(height) && height > 0.15
+        ? [crest(latitude, longitude, direction, height)]
+        : [];
+    });
+    if (!paths.length) return [];
+    const height = model.wave_height[index],
+      direction = model.swell_wave_direction[index];
+    station.steps.push({
+      at: unix * 1000,
+      height: valid(height) ? height : null,
+      direction: valid(direction) ? direction : null,
+    });
+    return [
+      {
+        at: unix * 1000,
+        swellStation: station,
+        paths,
+        flow: true,
+        marks: [{ lat: station.lat, lon: station.lon, size: 10 }],
+        measurements: [
+          { label: "Forecast wave height", value: heightLabel(model.wave_height[index]) },
+          { label: "Forecast wave period", value: periodLabel(model.wave_period[index]) },
+          ...(observed
+            ? [
+                { label: "Latest measured wave height", value: heightLabel(observed[3]) },
+                { label: "Latest measured peak period", value: periodLabel(observed[4]) },
+              ]
+            : [{ label: "CDIP buoy report", value: pending ? "Checking…" : "Unavailable" }]),
+        ],
+        ...(observed
+          ? {
+              details: {
+                title: "Compare height near the observation time",
+                rows: [
+                  {
+                    label: "CDIP buoy observation",
+                    value: observed[0].replace("T", " ").replace("Z", " UTC"),
+                  },
+                  {
+                    label: "Nearby model height at that hour",
+                    value: match < 0 ? "Unavailable" : heightLabel(model.wave_height[match]),
+                  },
+                ],
+              },
+            }
+          : {}),
+      },
+    ];
+  });
+  return {
+    frames,
+    ...framing[buoyIndex]!,
+    note: "NOAA NCEP GFS-Wave via Open-Meteo (CC BY 4.0), sampled over the Pacific. Moving strokes show modeled swell direction and height. The Scripps CDIP buoy reports peak period, which can differ from the model’s wave period.",
+  };
+}
+
 export const swell: ObservationSource = {
   options: buoys,
   refreshMs: HOUR,
-  async load(id, signal) {
+  async load(id, signal, _restore, publish) {
     const buoyIndex = Math.max(
       0,
       buoys.findIndex((station) => station.id === id),
     );
     const buoy = buoys[buoyIndex]!;
-    const [points, observed] = await Promise.all([
-      forecast(signal),
-      observations(buoy.id, AbortSignal.any([signal, AbortSignal.timeout(5000)])).catch(() => undefined),
-    ]);
-    const model = points[grid.length + buoyIndex]!.hourly;
-    const measuredAt = observed ? Date.parse(observed[0]) : NaN;
-    const matchedTime = observed ? nearest(model.time, measuredAt / 1000, (at) => at) : undefined;
-    const match =
-      matchedTime !== undefined && Math.abs(matchedTime * 1000 - measuredAt) <= HOUR
-        ? model.time.indexOf(matchedTime)
-        : -1;
-    const earliest = Math.floor(Date.now() / HOUR) * HOUR;
-    const frames = model.time.flatMap((unix, index) => {
-      if (unix * 1000 < earliest || (unix * 1000 - earliest) % (3 * HOUR) !== 0) return [];
-      const paths = points.slice(0, grid.length).flatMap(({ latitude, longitude, hourly }) => {
-        const direction = hourly.swell_wave_direction[index];
-        const height = hourly.swell_wave_height[index];
-        return valid(direction) && valid(height) && height > 0.15
-          ? [crest(latitude, longitude, direction, height)]
-          : [];
+    let report: BuoyRow | undefined,
+      settled = false;
+    const measurement = observations(buoy.id, AbortSignal.any([signal, AbortSignal.timeout(5000)]))
+      .catch(() => undefined)
+      .then((value) => {
+        report = value;
+        settled = true;
       });
-      if (!paths.length) return [];
-      return [
-        {
-          at: unix * 1000,
-          paths,
-          flow: true,
-          marks: [{ lat: observed?.[1] ?? buoy.lat, lon: observed?.[2] ?? buoy.lon, size: 18 }],
-          measurements: [
-            { label: "Forecast wave height near buoy", value: heightLabel(model.wave_height[index]) },
-            { label: "Forecast wave period", value: periodLabel(model.wave_period[index]) },
-            { label: "Latest measured wave height", value: heightLabel(observed?.[3]) },
-            { label: "Latest measured peak period", value: periodLabel(observed?.[4]) },
-          ],
-          details: {
-            title: "Compare height near the observation time",
-            rows: [
-              {
-                label: "CDIP buoy observation",
-                value: observed ? observed[0].replace("T", " ").replace("Z", " UTC") : "Unavailable",
-              },
-              {
-                label: "Nearby model height at that hour",
-                value: match < 0 ? "Unavailable" : heightLabel(model.wave_height[match]),
-              },
-            ],
-          },
-        },
-      ];
-    });
-    return {
-      frames,
-      target: { lon: -155, lat: 29, zoom: 1.29 },
-      mapTarget: { lon: -158, lat: 24, zoom: 1.2 },
-      note: "NOAA NCEP GFS-Wave via Open-Meteo (CC BY 4.0), sampled over the Pacific. Moving strokes show modeled swell direction and height. The Scripps CDIP buoy reports peak period, which can differ from the model’s wave period.",
-    };
+    const points = await forecast(signal);
+    if (!settled && publish && !signal.aborted) publish(assemble(buoyIndex, points, undefined, true));
+    await measurement;
+    return assemble(buoyIndex, points, report);
   },
 };

@@ -170,7 +170,8 @@ export function ObservationPlayer({
             ...(id === "air" ? { onPick: inspect, pickOnGlobe: true } : {}),
             ...(id === "river" || id === "smoke" ? { pickMarks, cameraKey: option } : {}),
             ...(drifter ? { ...drifter, cameraKey: option + ":" + frame.driftLeg?.start } : {}),
-            ...(id === "tide" ? { cameraKey: option } : {}),
+            ...(id === "tide" || frame.swellStation ? { cameraKey: option } : {}),
+            ...(frame.swellStation ? { seekSwell: seek, showPlateBoundaries: false } : {}),
             ...(buoyMarks ? { pickMarks: buoyMarks } : {}),
             ...(!wave && !drifter && !map && playing && frame.camera ? { follow: frame.camera } : {}),
             ...(data.lens ? { lens: data.lens, arrive: onArrival ?? regionalArrival } : {}),
@@ -210,6 +211,7 @@ export function ObservationPlayer({
     wave,
     tide,
     buoyMarks,
+    seek,
   ]);
 
   useEffect(() => {

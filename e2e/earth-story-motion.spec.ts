@@ -23,6 +23,14 @@ for (const [id, title] of [
     if (id === "fault") await panel.getByRole("button", { name: "Replay sequence" }).click();
     const timeline = panel.locator("#earth-story-time");
     let start = 0;
+    if (id === "water") {
+      await expect(timeline).toHaveValue("0");
+      await expect(panel.getByRole("slider", { name: "Scrub regional water storage" })).toHaveAttribute(
+        "aria-valuetext",
+        /Mar 2011/,
+      );
+      await panel.getByRole("button", { name: "Play", exact: true }).click();
+    }
     if (id === "fire") {
       start = Number(await timeline.inputValue());
       expect(start).toBeGreaterThan(0);

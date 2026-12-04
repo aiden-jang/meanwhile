@@ -26,8 +26,10 @@ function stationAtlas(view?: SurfaceView) {
     !!mode &&
     "kind" in mode &&
     mode.kind === "observation" &&
-    (mode.cameraKey === "rupture:tohoku-arrivals" ||
+    (mode.cameraKey === "water:grace" ||
+      mode.cameraKey === "rupture:tohoku-arrivals" ||
       mode.cameraKey === "tsunami:dart-archive" ||
+      mode.cameraKey?.startsWith("swell:") === true ||
       mode.cameraKey?.startsWith("drifter:") === true)
   );
 }

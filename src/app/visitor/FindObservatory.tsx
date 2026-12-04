@@ -12,6 +12,7 @@ import type { FindPosition } from "./findPosition";
 import { loadKilauea } from "../kilauea/loadKilauea";
 import { savedStationPoint } from "./savedStationPoint";
 import { FindPlacePin } from "./FindPlacePin";
+import { openNamedReading } from "../discovery/namedReadings";
 import { storyPlace } from "../discovery/places";
 import { ORIGIN } from "../tonga/tongaTimeline";
 import type { ObservatoryProps } from "../observatoryProps";
@@ -112,6 +113,7 @@ export function FindObservatory({
   const savedResult =
     results.saved.find((visit) => selected === `Saved readings:${savedVisitKey(visit)}`) ??
     results.recent.find((visit) => selected === `Recent visits:${savedVisitKey(visit)}`);
+  const storyResult = stories.find(({ id }) => selected === `story:${id}`);
   const location =
     selected === reefReading
       ? reefPlace
@@ -123,8 +125,8 @@ export function FindObservatory({
             ? { ...foundPlace, label: foundPlace.name }
             : tonga
               ? { ...ORIGIN, label: "Hunga Tonga" }
-              : selected?.startsWith("story:")
-                ? storyPlace(selected.slice(6))
+              : storyResult
+                ? (storyResult.site ?? storyPlace(storyResult.id))
                 : undefined;
   const count =
     Number(results.reefRecord) +
@@ -335,11 +337,12 @@ export function FindObservatory({
             const reason = unavailable(story.id);
             const region = storyPlace(story.id)?.label;
             const detail =
-              region && term && normalizeStoryQuery(region).includes(term)
+              story.site?.label ??
+              (region && term && normalizeStoryQuery(region).includes(term)
                 ? region
                 : story.id === "pacific"
                   ? "Descend the December 2024 cast"
-                  : (story.location ?? story.summary);
+                  : (story.location ?? story.summary));
             return (
               <button
                 key={story.id}
@@ -355,7 +358,11 @@ export function FindObservatory({
                 className="find-result find-story-result"
                 disabled={!!reason}
                 {...storyReaderIntent(story.id)}
-                onClick={() => choose(`story:${story.id}`, () => open(story.id))}
+                onClick={() =>
+                  choose(`story:${story.id}`, () =>
+                    story.site ? resume(openNamedReading(story.site, map), false) : open(story.id),
+                  )
+                }
               >
                 <StoryThumbnail id={story.id} />
                 <span>

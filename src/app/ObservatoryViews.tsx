@@ -25,7 +25,7 @@ const driftIntent = readerIntent(warmDrift);
 
 export function storyReaderIntent(story: string) {
   if (story === "drifter") return driftIntent;
-  if (story === "north" || story === "fire") return groundIntent;
+  if (["north", "fire", "ozone", "water"].includes(story)) return groundIntent;
   return story === "sky" || story === "meteors" || story === "moonfall" ? skyIntent : undefined;
 }
 

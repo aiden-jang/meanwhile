@@ -33,7 +33,13 @@ export function useObservationData(
       try {
         const snapshot = initial;
         initial = undefined;
-        const data = snapshot ?? (await source.load(option, attempt, restoreTime.current));
+        const data =
+          snapshot ??
+          (await source.load(option, attempt, restoreTime.current, (partial) => {
+            if (attempt.aborted || !partial.frames.length || cache.current.has(option)) return;
+            cache.current.set(option, partial);
+            setResult({ option, result: { data: partial, state: "ready" } });
+          }));
         attempt.throwIfAborted();
         if (data.frames.length) cache.current.set(option, data);
         checked.current.set(option, Date.now());

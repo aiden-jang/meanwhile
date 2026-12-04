@@ -286,10 +286,28 @@ for (const viewport of [
       }
     }
     await page.getByRole("button", { name: /Show Mokapu Point/ }).click();
-    await expect(swell.getByRole("combobox", { name: "Reference buoy" })).toHaveValue("098");
+    await expect(stage.getByRole("button", { name: /Show Mokapu Point/ })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    const picker = swell.getByRole("combobox", { name: "Reference buoy" });
+    if (viewport.width < 768) await expect(picker).toHaveCount(0);
+    else await expect(picker).toHaveValue("098");
     const forecast = swell.getByRole("slider", { name: "Forecast valid time" });
     await forecast.press("End");
     await expect(swell.getByText("3.9 m", { exact: true })).toBeVisible();
+    const reading = swell.locator(".swell-scene");
+    await expect(reading).toHaveAttribute("data-station", "098");
+    const held = await reading.getAttribute("data-at");
+    await swell.getByRole("button", { name: "Globe", exact: true }).click();
+    await expect(reading).toHaveAttribute("data-at", held!);
+    await expect(forecast).toHaveValue("1");
+    const trace = reading.locator(".swell-pick");
+    await trace.click({ position: { x: 7, y: 14 } });
+    await expect(forecast).toHaveValue("0");
+    await expect(reading).not.toHaveAttribute("data-outside", "");
+    await swell.getByRole("button", { name: "Back to stories", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Swell Lines", exact: true })).toBeFocused();
     expect(await canvas.evaluate((element, before) => element === before, original)).toBe(true);
   });
 }

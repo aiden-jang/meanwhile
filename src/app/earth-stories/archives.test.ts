@@ -136,6 +136,14 @@ test("ozone comparison preserves the seasonal sampling and its published area es
   expect(large.frames.map((f) => new Date(f.at).toISOString().slice(5))).toEqual(
     small.frames.map((f) => new Date(f.at).toISOString().slice(5)),
   );
+  const pair = large.frames.find((frame) => frame.at === Date.parse("2006-09-22T12:00Z"))!;
+  expect(pair.ozoneAreas).toEqual([
+    { year: "2006", area: 28.64 },
+    { year: "2019", area: 6.54 },
+  ]);
+  expect(pair.pairedImage).toBe(
+    small.frames.find((frame) => frame.at === Date.parse("2019-09-22T12:00Z"))!.raster!.url,
+  );
   expect(Math.max(...large.series![0]!.samples.map((s) => s[1]))).toBe(29.62);
   expect(Math.max(...small.series![0]!.samples.map((s) => s[1]))).toBeLessThan(17);
 });

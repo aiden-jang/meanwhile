@@ -2,6 +2,7 @@ import { useRef, useState, type ReactNode, type RefObject } from "react";
 import { useMedia } from "./useNarrow";
 import { StoryRow } from "./StoryRow";
 import type { useObservatory } from "./useObservatory";
+import { openNamedReading } from "./discovery/namedReadings";
 import { findStories } from "./storyIndex";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 
@@ -167,7 +168,12 @@ export function StorySearch({
                     buttonId={id}
                     ready={ready}
                     unavailable={navigation?.unavailable(story.id)}
-                    open={() => navigation?.open(story.id, id)}
+                    {...(story.site && { caption: story.site.label })}
+                    open={() =>
+                      story.site && navigation
+                        ? navigation.resume(openNamedReading(story.site, navigation.previewMap), id)
+                        : navigation?.open(story.id, id)
+                    }
                   />
                 );
               })}

@@ -1,3 +1,4 @@
+import { namedReading, type NamedReading } from "./discovery/namedReadings";
 import { storyPlace } from "./discovery/places";
 import { observations } from "./observations/catalogue";
 import { earthStories } from "./earth-stories/catalogue";
@@ -12,6 +13,7 @@ export interface SearchStory {
   /** Some stories use the scene from the link instead of their catalogue grouping. */
   openInScene?: true;
   keywords: string;
+  site?: NamedReading;
   location?: string;
   topics?: readonly EarthScene[];
 }
@@ -167,12 +169,15 @@ export const inStoryTopic = (story: SearchStory, topic: EarthScene | null) =>
   story.id !== "radar" && (!topic || story.scene === topic || Boolean(story.topics?.includes(topic)));
 export function findStories(query: string, scene: EarthScene | null = null): readonly SearchStory[] {
   const terms = normalizeStoryQuery(query).split(/\s+/).filter(Boolean);
-  return terms.length
-    ? searchStories.filter((story) => {
-        if (!inStoryTopic(story, scene)) return false;
-        const label = storyPlace(story.id)?.label ?? "";
-        const text = normalizeStoryQuery(`${story.title} ${story.summary} ${story.keywords} ${label}`);
-        return terms.every((term) => text.includes(term));
-      })
-    : [];
+  if (!terms.length) return [];
+  const reading = namedReading(terms);
+  return searchStories.flatMap((story) => {
+    if (!inStoryTopic(story, scene)) return [];
+    const site = reading?.story === story.id ? reading : undefined;
+    const label = storyPlace(story.id)?.label ?? "";
+    const text = normalizeStoryQuery(
+      `${story.title} ${story.summary} ${story.keywords} ${label} ${site?.label ?? ""} ${site?.choice ?? ""}`,
+    );
+    return terms.every((term) => text.includes(term)) ? [site ? { ...story, site } : story] : [];
+  });
 }

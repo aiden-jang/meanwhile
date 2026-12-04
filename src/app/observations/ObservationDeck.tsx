@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
+import { SwellScene } from "./SwellScene";
 import { DrifterScene } from "./DrifterScene";
 import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
@@ -117,6 +118,13 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
           </div>
         )}
         <StoryDeparture />
+        {id === "swell" && deck.view?.frame.swellStation && deck.view.seekSwell && (
+          <SwellScene
+            station={deck.view.frame.swellStation}
+            at={deck.view.frame.at}
+            seek={deck.view.seekSwell}
+          />
+        )}
         {id === "drifter" && deck.view?.frame.driftLeg && deck.view.pickMarks && (
           <DrifterScene
             frame={deck.view.frame}

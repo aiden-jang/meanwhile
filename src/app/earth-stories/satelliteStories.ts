@@ -99,24 +99,41 @@ export async function satelliteStory(
     const data = ozoneData;
     const year = choice === "2019" ? "2019" : "2006";
     const selected: ImageFrame[] = data.seasons[year];
-    frames = selected
-      .filter((f) => f.image)
-      .map((f) => ({
-        at: date(f.day),
-        caption: `${year} Antarctic ozone season`,
-        raster: { url: asset(f.image!), bounds: data.bounds as [number, number, number, number] },
-        measurements: [
-          {
-            label: "Ozone-hole area",
-            value:
-              f.area !== undefined && f.area >= 0 ? `${f.area.toFixed(2)} million km²` : "No area estimate",
-          },
-        ],
-      }));
+    const otherYear = year === "2006" ? "2019" : "2006";
+    const matching = new Map(data.seasons[otherYear].map((f) => [f.day.slice(5), f]));
+    frames = selected.flatMap((f) => {
+      if (!f.image) return [];
+      const pair = matching.get(f.day.slice(5));
+      const knownArea = (area?: number) => (area !== undefined && area >= 0 ? area : null);
+      return [
+        {
+          at: date(f.day),
+          caption: `${year} Antarctic ozone season`,
+          ...(pair?.image ? { pairedImage: asset(pair.image) } : {}),
+          ozoneAreas: [
+            { year, area: knownArea(f.area) },
+            { year: otherYear, area: knownArea(pair?.area) },
+          ].sort((a, b) => a.year.localeCompare(b.year)),
+          raster: { url: asset(f.image), bounds: data.bounds as [number, number, number, number] },
+          measurements: [
+            {
+              label: "Ozone-hole area",
+              value: knownArea(f.area) !== null ? `${f.area!.toFixed(2)} million km²` : "No area estimate",
+            },
+          ],
+        },
+      ];
+    });
     return {
       frames,
-      target: { lon: 15, lat: -76, zoom: 1.25 },
-      chapters: chapters(frames, ["August", "October", "November"]),
+      openingAt: date(year + "-09-22"),
+      target: { lon: 3, lat: -74, zoom: 1.05 },
+      mapTarget: { lon: 3, lat: -69, zoom: 1.7 },
+      chapters: [
+        { at: frames[0]!.at, label: "August" },
+        { at: date(year + "-10-02"), label: "October" },
+        { at: frames.at(-1)!.at, label: "November" },
+      ],
       legend: [
         { color: "#3288bd", label: "100 DU" },
         { color: "#abdda4", label: "220 DU · hole threshold" },
@@ -144,6 +161,7 @@ export async function satelliteStory(
     { lon: box.west, lat: box.north },
     { lon: box.west, lat: box.south },
   ];
+  const paths = [{ points: outline, color: 0xb4c3ca }];
   frames = data.frames.flatMap((f) => {
     const measured = samples.find((s) => new Date(s.at).toISOString().slice(0, 7) === f.day.slice(0, 7));
     return measured
@@ -156,8 +174,12 @@ export async function satelliteStory(
                 : f.day < "2017"
                   ? "Water storage falls"
                   : "A wetter winter",
-            raster: { url: asset(f.image!), bounds: data.bounds as [number, number, number, number] },
-            paths: [{ points: outline, color: 0xf0f2ed }],
+            raster: {
+              url: asset(f.image!),
+              bounds: data.bounds as [number, number, number, number],
+              opacity: 0.68,
+            },
+            paths,
             measurements: [
               {
                 label: `${region} land-cell mean`,
@@ -170,8 +192,11 @@ export async function satelliteStory(
   });
   return {
     frames,
-    target: { lon: -119.5, lat: 37, zoom: 1.9 },
-    lens: { globe: 2, map: 4 },
+    storageRegion: { name: region, ...box },
+    timelineLabel: "GRACE observation",
+    timelineCues: true,
+    target: { lon: (box.west + box.east) / 2, lat: (box.north + box.south) / 2, zoom: 1.8 },
+    lens: region === "California" ? { globe: 1.6, map: 3.4 } : { globe: 2.15, map: 4.5 },
     chapters: [
       { at: frames[0]!.at, label: "2011" },
       { at: date("2015-08-01"), label: "Drought" },

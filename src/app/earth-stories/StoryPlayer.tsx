@@ -1,4 +1,5 @@
 import { isFieldStory, startLabels, storyClass } from "./storyClass";
+import { useStorageFootprint } from "./storageFootprint";
 import { FaultComparison, type FaultMode } from "./FaultComparison";
 import { useRidgecrestField } from "./RidgecrestField";
 import { firstFaultSite } from "./groundStories";
@@ -11,12 +12,11 @@ import { storyMapTarget } from "./mapFraming";
 import { StoryTimeline } from "./StoryTimeline";
 import { openingFrame } from "./nearestFrame";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
+import { ReplayPanel } from "../observations/RecordedReplay";
 import { useObservationImage } from "../observations/useObservationData";
 import { useStorySession } from "../observations/StorySession";
-import { type SkyCityPreference } from "../tonight/SkyCityPicker";
-import { earthStories, type EarthStoryId } from "./catalogue";
-import type { EarthStoryData } from "./types";
+import { earthStories } from "./catalogue";
+import type { StoryPlayerProps } from "./types";
 import { useStoryClock } from "./useStoryClock";
 import { storyCamera } from "./motion";
 import { ReadingSurface, StoryOverlay } from "./StoryOverlay";
@@ -25,14 +25,15 @@ import { StoryImageRecovery, StoryRecovery, storyRecoveryArchive } from "./Story
 import { StorySideActions } from "./StorySideActions";
 import { StoryChoices } from "./StoryChoices";
 import { useMooringInspection } from "./useMooringInspection";
-import { useBloomComparison } from "./useBloomComparison";
+import { useSatelliteComparison } from "./useSatelliteComparison";
 import { useShorelineComparison } from "./useShorelineComparison";
 import { StorySources } from "./StorySources";
 import { useGlacierComparison } from "./useGlacierComparison";
 import { useTerrainSection } from "./useTerrainSection";
 import { addDustTrack, useDustSlice } from "./useDustSlice";
+const localSurveyStories = new Set(["water", "ozone", "fire", "aral", "north"]);
+
 const format = new Intl.DateTimeFormat("en-GB", { timeZone: "UTC", dateStyle: "medium", timeStyle: "short" });
-type Props = ReplayProps & { id: EarthStoryId; city: SkyCityPreference; onRadar: () => void };
 export function StoryPlayer({
   data,
   choice,
@@ -46,15 +47,7 @@ export function StoryPlayer({
   onView,
   onRadar,
   ...panel
-}: Props & {
-  data: EarthStoryData;
-  choice: string;
-  displayedChoice: string;
-  setChoice: (value: string) => void;
-  busy: boolean;
-  failed: boolean;
-  retry: () => void;
-}): JSX.Element {
+}: StoryPlayerProps): JSX.Element {
   const meta = earthStories[id];
   const { initial, remember } = useStorySession();
   const fault = id === "fault";
@@ -71,7 +64,7 @@ export function StoryPlayer({
   const arrive = useCallback(() => setReady(true), []);
   const selected = data.sites?.find((p) => p.id === site);
   const waiting = useRef(true);
-  const surveyed = id === "fire" || id === "bloom" || id === "nino" || id === "reef";
+  const surveyed = id === "water" || id === "fire" || id === "bloom" || id === "nino" || id === "reef";
   const clock = useStoryClock(
     data.frames.length,
     start,
@@ -87,8 +80,8 @@ export function StoryPlayer({
   const current = data.frames[index]!;
   const requested = useMemo(() => data.geometry?.(current) ?? current, [data, current]);
   const image = useObservationImage(requested.raster?.url, id, data.scrubImages);
-  const bloom = useBloomComparison({
-    enabled: id === "bloom",
+  const comparison = useSatelliteComparison({
+    id,
     frame: requested,
     primary: image.element,
     choice: displayedChoice,
@@ -101,18 +94,18 @@ export function StoryPlayer({
     frame: requested,
     element: image.element,
     caption: current.caption,
-    surface: bloom.surface,
+    surface: comparison.surface,
   });
   if (
     (!requested.raster || image.status === "ready") &&
     (!requested.section || curtainImage.status === "ready") &&
-    (bloom.status === "ready" || !holding.current.surface)
+    (comparison.status === "ready" || !holding.current.surface)
   )
     holding.current = {
       frame: requested,
       element: image.element,
       caption: current.caption,
-      surface: bloom.surface,
+      surface: comparison.surface,
     };
   const { frame, element, caption, surface } = holding.current;
   const glacier = useGlacierComparison(data.glacier, initial, clock.pause, panel);
@@ -134,7 +127,7 @@ export function StoryPlayer({
       : curtainImage.status !== "ready"
         ? curtainImage.status
         : lunarImage.status;
-  waiting.current = busy || !ready || status !== "ready" || bloom.status !== "ready";
+  waiting.current = busy || !ready || status !== "ready" || comparison.status !== "ready";
   const mapTarget = useMemo(() => storyMapTarget(data), [data]);
   const target = dust.target ?? glacier.target ?? (panel.map ? mapTarget : data.target);
   const lens = dust.lens ?? data.lens;
@@ -158,7 +151,7 @@ export function StoryPlayer({
       ? "Recent reef data unavailable · showing previous observations"
       : section.cue || moorings.cue || dust.cue || caption;
   const time = frame.timeLabel ?? format.format(frame.at) + " UTC";
-  const settled = !busy && status === "ready" && bloom.status === "ready";
+  const settled = !busy && status === "ready" && comparison.status === "ready";
   const finished = settled && !clock.playing && clock.position >= duration;
   useStoryCompletion(finished && (!fault || faultMode === "replay"));
   const shoreline = useShorelineComparison({
@@ -176,6 +169,7 @@ export function StoryPlayer({
   });
   waiting.current ||= shoreline.holding;
   const displayedImage = shoreline.image ?? element;
+  const measuredSurface = useStorageFootprint(data.storageRegion, element) ?? shoreline.surface;
   const framing = glacier.framing ?? shoreline.framing ?? dust.framing;
   const holdGeography =
     ready &&
@@ -196,20 +190,21 @@ export function StoryPlayer({
     if (frame.raster && (!element || element.src !== new URL(frame.raster.url, location.href).href)) return;
     onView({
       kind: "observation",
+      ...(data.storageRegion ? { cameraKey: "grace" } : {}),
       ...(id === "fault" ? { surfaceKey: "ridgecrest" } : {}),
       ...(id === "dust" ? { cameraKey: dust.chapter ? "lidar" : "surface" } : {}),
       frame: fieldFrame,
       target,
       image: displayedImage,
-      ...(bloom.comparing && surface ? { surface, surveyDivider: bloom.divider } : {}),
+      ...(comparison.comparing && surface ? { surface, surveyDivider: comparison.divider } : {}),
       ...(glacier.surface ? { surface: glacier.surface, surveyDivider: glacier.divider } : {}),
-      ...(shoreline.surface ? { surface: shoreline.surface } : {}),
+      ...(measuredSurface ? { surface: measuredSurface } : {}),
       moonImage: lunarImage.element,
       onPick: glacier.pick ?? shoreline.pickWater ?? section.pick,
       pickOnGlobe: !!glacier.pick || !!shoreline.pickWater,
       pickMarks: shoreline.pickMarks ?? (openCurtain ? moorings.picks : undefined),
       holdGeography,
-      localSurveyProjection: id === "fire" || id === "aral" || id === "north" || glacier.comparing,
+      localSurveyProjection: localSurveyStories.has(id) || glacier.comparing,
       ...(lens && !localSky ? { lens } : {}),
       ...(data.terrain ? { terrain: { grid: data.terrain, progress: terrainProgress } } : {}),
       arrive,
@@ -242,7 +237,7 @@ export function StoryPlayer({
         shoreline.chapter ||
         section.chapter ||
         moorings.chapter ||
-        bloom.chapter ||
+        comparison.chapter ||
         dust.chapter ||
         glacier.chapter ||
         (skyMode ? "sky" : site ? `site:${site}` : ""),
@@ -253,9 +248,9 @@ export function StoryPlayer({
     momentAt,
     field?.open,
     fieldFrame,
-    bloom.comparing,
-    bloom.divider,
-    bloom.chapter,
+    comparison.comparing,
+    comparison.divider,
+    comparison.chapter,
     surface,
     section.pick,
     section.chapter,
@@ -267,9 +262,10 @@ export function StoryPlayer({
     shoreline.chapter,
     shoreline.pickMarks,
     shoreline.pickWater,
-    shoreline.surface,
+    measuredSurface,
     holdGeography,
     lens,
+    data.storageRegion,
     data.terrain,
     data.coastalTarget,
     arrive,
@@ -332,12 +328,14 @@ export function StoryPlayer({
       sharedMoment={
         initial?.at !== undefined && id === "aral" ? { ...initial, at: data.frames[start]!.at } : undefined
       }
-      primaryAction={glacier.control || dust.action || section.controls || actions}
+      primaryAction={
+        comparison.primaryAction || glacier.control || dust.action || section.controls || actions
+      }
       sources={<StorySources id={id} />}
       inset={
         <>
           <StoryOverlay {...{ localSky, data, frame, site, chooseSite }} inspectSites={index < duration} />
-          {section.world || dust.world || glacier.world || shoreline.labels}
+          {comparison.world || section.world || dust.world || glacier.world || shoreline.labels}
           {openCurtain && moorings.labels}
           <ReadingSurface {...{ id, data, index, frame, clock, site, setSite }} map={panel.map} />
         </>
@@ -372,7 +370,7 @@ export function StoryPlayer({
           busy={busy}
           time={time}
           restored={initial?.at !== undefined}
-          comparison={bloom.controls}
+          comparison={comparison.controls}
           compareDates={!fault}
           yearReading={id === "north" ? readings : undefined}
           label={
