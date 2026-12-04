@@ -25,7 +25,6 @@ import { observationReadiness } from "./observationReadiness";
 import { useReportStorySource } from "./StorySourceStatus";
 import { RainbeltControls } from "./RainbeltControls";
 import { DrifterTrack, useDrifterTrack } from "./DrifterTrack";
-import { refreshAnnotations } from "../../globe/annotationInput";
 import { useStorySession } from "./StorySession";
 
 const regionalArrival = () => {};
@@ -91,11 +90,10 @@ export function ObservationPlayer({
   );
   const seek = useCallback(
     (at: number) => {
-      if (id === "drifter") refreshAnnotations({ camera: "hold" });
       setPlaying(false);
       setSelectedAt(nearest(frames, at, (value) => value.at)?.at ?? null);
     },
-    [id, frames],
+    [frames],
   );
   const drifter = useDrifterTrack(id === "drifter" ? frames : EMPTY, seek);
   const frame =
@@ -164,16 +162,17 @@ export function ObservationPlayer({
         ? {
             kind: "observation",
             target:
+              frame.driftLeg?.target ??
               (map ? data.mapTarget : undefined) ??
               (drifter || wave ? data.target : (frame.camera ?? data.target)),
             frame: heldRain?.frame ?? shown ?? frame,
             image: heldRain?.image ?? element,
             ...(id === "air" ? { onPick: inspect, pickOnGlobe: true } : {}),
             ...(id === "river" || id === "smoke" ? { pickMarks, cameraKey: option } : {}),
-            ...(drifter ? { pickMarks: drifter, cameraKey: option, arrive: regionalArrival } : {}),
+            ...(drifter ? { ...drifter, cameraKey: option + ":" + frame.driftLeg?.start } : {}),
             ...(id === "tide" ? { cameraKey: option } : {}),
             ...(buoyMarks ? { pickMarks: buoyMarks } : {}),
-            ...(!wave && !map && playing && frame.camera ? { follow: frame.camera } : {}),
+            ...(!wave && !drifter && !map && playing && frame.camera ? { follow: frame.camera } : {}),
             ...(data.lens ? { lens: data.lens, arrive: onArrival ?? regionalArrival } : {}),
           }
         : null,
@@ -282,7 +281,14 @@ export function ObservationPlayer({
       )}
       {id === "rain" && <RainbeltControls pause={() => setPlaying(false)} />}
       {drifter && data?.mapTarget && (
-        <DrifterTrack overview={data.mapTarget} fix={frame?.camera} pause={() => setPlaying(false)} />
+        <DrifterTrack
+          overview={data.mapTarget}
+          fix={frame?.camera}
+          leg={frame?.driftLeg}
+          nextLeg={frame?.driftLeg && frames[frame.driftLeg.start + frame.driftLeg.points.length]?.driftLeg}
+          seek={seek}
+          pause={() => setPlaying(false)}
+        />
       )}
       {frame && data && (
         <>

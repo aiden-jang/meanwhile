@@ -19,8 +19,7 @@ import { earthStories, type EarthStoryId } from "./catalogue";
 import type { EarthStoryData } from "./types";
 import { useStoryClock } from "./useStoryClock";
 import { storyCamera } from "./motion";
-import { ReefRecord } from "./ReefRecord";
-import { StoryOverlay } from "./StoryOverlay";
+import { ReadingSurface, StoryOverlay } from "./StoryOverlay";
 import { StoryReadings } from "./StoryReadings";
 import { StoryImageRecovery, StoryRecovery, storyRecoveryArchive } from "./StoryRecovery";
 import { StorySideActions } from "./StorySideActions";
@@ -72,7 +71,7 @@ export function StoryPlayer({
   const arrive = useCallback(() => setReady(true), []);
   const selected = data.sites?.find((p) => p.id === site);
   const waiting = useRef(true);
-  const surveyed = id === "bloom" || id === "nino" || id === "reef";
+  const surveyed = id === "fire" || id === "bloom" || id === "nino" || id === "reef";
   const clock = useStoryClock(
     data.frames.length,
     start,
@@ -182,7 +181,7 @@ export function StoryPlayer({
     ready &&
     (glacier.holding || shoreline.holding || ((!!shoreline.basin || shoreline.pinned) && !clock.playing));
   const inspecting = dust.forcedPause || glacier.comparing || selected || shoreline.holding;
-  const canFly = !(inspecting || panel.map || localSky || orbitStory || surveyed);
+  const canFly = !(inspecting || panel.map || localSky || orbitStory || surveyed || id === "north");
   const motionProgress = canFly && clock.cinematic && clock.playing ? clock.position / duration : undefined;
   const terrainProgress = data.terrain
     ? section.inspecting
@@ -210,7 +209,7 @@ export function StoryPlayer({
       pickOnGlobe: !!glacier.pick || !!shoreline.pickWater,
       pickMarks: shoreline.pickMarks ?? (openCurtain ? moorings.picks : undefined),
       holdGeography,
-      localSurveyProjection: id === "aral" || glacier.comparing,
+      localSurveyProjection: id === "fire" || id === "aral" || id === "north" || glacier.comparing,
       ...(lens && !localSky ? { lens } : {}),
       ...(data.terrain ? { terrain: { grid: data.terrain, progress: terrainProgress } } : {}),
       arrive,
@@ -340,7 +339,7 @@ export function StoryPlayer({
           <StoryOverlay {...{ localSky, data, frame, site, chooseSite }} inspectSites={index < duration} />
           {section.world || dust.world || glacier.world || shoreline.labels}
           {openCurtain && moorings.labels}
-          {id === "reef" && <ReefRecord data={data} at={frame.at} seek={clock.seek} />}
+          <ReadingSurface {...{ id, data, index, frame, clock, site, setSite }} map={panel.map} />
         </>
       }
     >

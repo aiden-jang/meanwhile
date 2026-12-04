@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { StoryThumbnail } from "../StoryThumbnail";
-import { skyReaderIntent } from "../ObservatoryViews";
+import { storyReaderIntent } from "../ObservatoryViews";
 import { searchStories, normalizeStoryQuery } from "../storyIndex";
 import { savedVisitKey, type Library, type Visit } from "./library";
 import { visitNote } from "./VisitShelf";
@@ -354,7 +354,7 @@ export function FindObservatory({
                 type="button"
                 className="find-result find-story-result"
                 disabled={!!reason}
-                {...skyReaderIntent(story.id)}
+                {...storyReaderIntent(story.id)}
                 onClick={() => choose(`story:${story.id}`, () => open(story.id))}
               >
                 <StoryThumbnail id={story.id} />

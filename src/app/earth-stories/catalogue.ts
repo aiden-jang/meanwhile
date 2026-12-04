@@ -31,12 +31,12 @@ export const earthStories = {
   },
   fire: {
     title: "Fire Front",
-    summary: "Reveal the 2021 Dixie region’s fire detections, satellite pass by satellite pass.",
+    summary: "Tap a ring to read the heat detected over the northern Sierra in 2021.",
     location: "Northern Sierra Nevada · 2021",
     scene: "live",
     source: "NASA FIRMS · Suomi-NPP VIIRS",
     url: "https://firms.modaps.eosdis.nasa.gov/",
-    note: "Nominal/high-confidence VIIRS thermal detections in the Dixie region. Points are detected heat, not exact ignition times, burned area or a continuous fire perimeter. Nearby fires can appear in this geographic window. Missing detections do not establish that a fire stopped.",
+    note: "Nominal/high-confidence VIIRS thermal detections in the Dixie region. Radiative power is the satellite estimate in megawatts for a detected pixel. The rings pick out up to three strong, separated samples per pass. Earlier detections are grouped in 0.01° grid cells. Points are detected heat, not exact ignition times, burned area or a continuous fire perimeter. Nearby fires can appear in this geographic window. Missing detections do not establish that a fire stopped.",
   },
   ice: {
     title: "Ice Line",
@@ -49,7 +49,7 @@ export const earthStories = {
   },
   north: {
     title: "Wandering North",
-    summary: "Follow the magnetic dip pole and see how your city’s compass changes.",
+    summary: "Drag the pole along its Arctic trail. Watch your city’s compass turn with each year.",
     location: "Magnetic north · 1900–2025",
     scene: "live",
     source: "NOAA / IAGA IGRF",

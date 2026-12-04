@@ -37,7 +37,7 @@ function recordedSurface() {
 }
 
 function trackSections(track: readonly (GeoPoint & { at: number })[]) {
-  const sections: { start: number; points: GeoPoint[] }[] = [];
+  const sections: { start: number; points: (GeoPoint & { at: number })[] }[] = [];
   track.forEach((point, i) => {
     const previous = track[i - 1];
     if (!previous || point.at - previous.at > GAP) sections.push({ start: i, points: [] });
@@ -65,10 +65,26 @@ export const drifter: ObservationSource = {
         }));
     const first = track[0];
     if (!first) throw new Error("Recorded track is empty");
-    const sections = trackSections(track);
+    const sections = trackSections(track).map((section) => {
+      const origin = section.points[0]!;
+      const overview = trackOverview(section.points, origin.lon);
+      const previous = track[section.start - 1];
+      return {
+        ...section,
+        target: { ...overview, zoom: 3.5 },
+        location:
+          !temperatureTrack && selected.id === "145689" && section.start === 0
+            ? "Gulf of Mexico"
+            : origin.lat < 0
+              ? "South Pacific"
+              : "North Atlantic",
+        precedingGapDays: previous ? Math.floor((origin.at - previous.at) / (24 * HOUR)) : 0,
+      };
+    });
     const outline = sections.map(({ points }) => ({ points, color: 0x42657c }));
     const frames = track.map((point, index) => ({
       at: point.at,
+      driftLeg: sections.find(({ start, points }) => index >= start && index < start + points.length)!,
       camera: { lon: point.lon, lat: point.lat, zoom: 2.2 },
       paths: [
         ...outline,

@@ -54,7 +54,17 @@ export interface RiverGaugeReading {
   value: number | undefined;
 }
 
+export interface DriftLeg {
+  start: number;
+  points: readonly (GeoPoint & { at: number })[];
+  target: CameraState;
+  location: string;
+  precedingGapDays: number;
+}
+
 export interface ObservationFrame {
+  driftLeg?: DriftLeg;
+
   gauges?: readonly RiverGaugeReading[];
   moorings?: MooringSection;
   at: number;

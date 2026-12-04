@@ -6,10 +6,12 @@ import type {
   ObservationView,
 } from "../observations/types";
 
+import type { FireSample } from "./fireSamples";
 import type { GlacierReadings } from "./glacierReadings";
 import type { BasinReadings, ShorelineBasin } from "./shorelineBasins";
 
 export interface StoryFrame extends ObservationFrame {
+  fireSamples?: readonly FireSample[];
   caption: string;
   basins?: BasinReadings;
   pairedImage?: string;

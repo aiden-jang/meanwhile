@@ -1,3 +1,8 @@
+import { FireField } from "./FireField";
+import type { useStoryClock } from "./useStoryClock";
+import { MagneticTrail } from "./MagneticTrail";
+import { ReefRecord } from "./ReefRecord";
+import type { EarthStoryId } from "./catalogue";
 import type { ObservationFrame, ObservationView } from "../observations/types";
 import type { EarthStoryData } from "./types";
 
@@ -51,4 +56,41 @@ export function StoryOverlay({
       )}
     </>
   );
+}
+
+export function ReadingSurface({
+  id,
+  data,
+  index,
+  frame,
+  clock,
+  site,
+  setSite,
+  map,
+}: {
+  id: EarthStoryId;
+  data: EarthStoryData;
+  index: number;
+  frame: ObservationFrame;
+  clock: Pick<ReturnType<typeof useStoryClock>, "pause" | "seek">;
+  site: string;
+  setSite: (key: string) => void;
+  map: boolean;
+}) {
+  const current = data.frames[index]!;
+  if (id === "north") return <MagneticTrail {...{ data, index, map }} seek={clock.seek} />;
+  if (id === "reef") return <ReefRecord data={data} at={frame.at} seek={clock.seek} />;
+  if (id === "fire" && current.fireSamples)
+    return (
+      <FireField
+        samples={current.fireSamples}
+        at={current.at}
+        selected={site}
+        select={(key) => {
+          clock.pause();
+          setSite(key);
+        }}
+      />
+    );
+  return null;
 }

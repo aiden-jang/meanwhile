@@ -149,6 +149,11 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       arrival = { map: props.explorer.flat, crossing: true };
     }
     if (trigger === smokeTrigger) arrival = { map: props.explorer.flat, pose: openingCamera };
+    // A Gulf location pin opens the Gulf track even after a visit to a different drifter.
+    if (id === "drifter" && entryPlace && !saved) {
+      const search = find.departure.current;
+      if (!search || /\bgulf\b/i.test(search.query)) fresh = true;
+    }
     const resuming = saved !== undefined;
     if (!fresh) saved ??= memory.library.recent.find((visit) => visit.id === id);
     const map = arrival?.map ?? (!resuming && !props.views.observing ? props.explorer.flat : undefined);

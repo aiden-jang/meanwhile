@@ -172,7 +172,9 @@ export function StoryPreview({
     >
       <div
         onPointerOver={(event) => {
-          if (event.pointerType !== "touch") preview(event.target);
+          // Touch WebKit sends a mouse hover after tapping Back, once the catalogue is under the finger again.
+          if (event.pointerType !== "touch" && matchMedia("(any-hover: hover)").matches)
+            preview(event.target);
         }}
         onFocusCapture={(event) => {
           if (!touch.current) preview(event.target);

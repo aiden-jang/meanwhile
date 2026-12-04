@@ -1,0 +1,139 @@
+.magnetic-trail {
+  z-index: 2;
+  color: #d5ebe6;
+}
+.magnetic-trail [data-active]:not([transform]),
+.magnetic-trail [data-axis]:not([transform]),
+.magnetic-trail [data-pole-label]:not([transform]) {
+  visibility: hidden;
+}
+.magnetic-trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mag-track {
+  stroke: #a9cecf;
+  stroke-width: 1.7;
+  stroke-dasharray: 1 4;
+}
+.mag-trail-halo {
+  stroke: #091b22;
+  stroke-width: 4;
+  opacity: 0.7;
+}
+.mag-travelled {
+  stroke: #f5c28f;
+  stroke-width: 2.35;
+}
+.mag-axis-link {
+  stroke: #aad4ce;
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.76;
+}
+.mag-axis path {
+  stroke: #c4dfdb;
+  stroke-width: 1.4;
+}
+.magnetic-trail .mag-axis text {
+  fill: #c4dfdb;
+  font-size: 11px;
+}
+.mag-ring {
+  fill: #211e1b;
+  stroke: #efc393;
+  stroke-width: 1;
+}
+.mag-point {
+  fill: #ffdfb9;
+}
+.mag-leader {
+  stroke: #dab892;
+  stroke-width: 0.8;
+  opacity: 0.8;
+}
+.magnetic-trail .mag-year {
+  font:
+    600 34px/0.9 "Alumni Sans",
+    var(--font-sans);
+  fill: #ffe0b9;
+}
+.magnetic-trail .mag-heading {
+  font-size: 9px;
+  letter-spacing: 1.4px;
+  fill: #f1d8b4;
+}
+.magnetic-trail .mag-offset {
+  font-size: 11px;
+  fill: #ddd9ce;
+}
+.mag-touch {
+  stroke: transparent;
+  stroke-width: 44px;
+  pointer-events: stroke;
+  touch-action: none;
+  cursor: crosshair;
+}
+.mag-touch:focus-visible {
+  stroke: #c6dec42c;
+  outline: none;
+}
+.replay-region:has(.magnetic-trail) .stage-readout {
+  display: none;
+}
+.replay-region:has(.magnetic-trail) .story-milestones button small {
+  display: none;
+}
+.replay-region:has(.magnetic-trail) .story-milestones {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 599px) {
+  .replay-region:has(.magnetic-trail) .stage-ident {
+    display: none;
+  }
+  .magnetic-trail .mag-year {
+    font-size: 29px;
+  }
+  .magnetic-trail .mag-offset {
+    font-size: 10px;
+  }
+}
+
+.mag-parallel {
+  stroke: #b0c7c5;
+  stroke-width: 0.7;
+  stroke-opacity: 0.38;
+}
+.mag-end circle {
+  fill: #ccdad8;
+}
+.magnetic-trail .mag-end text {
+  font-size: 10px;
+  fill: #c8d8d3;
+}
+.magnetic-trail .mag-end:not([transform]) {
+  visibility: hidden;
+}
+@media (max-width: 599px) {
+  .replay-region:has(.magnetic-trail) #observatory-intro > .observation-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+  }
+  .replay-region:has(.magnetic-trail) .observation-heading > .observatory-actions {
+    order: 0;
+    flex-shrink: 0;
+  }
+  .replay-region:has(.magnetic-trail) .story-milestones {
+    margin-block: 2px 8px;
+  }
+  .replay-region:has(.magnetic-trail) .story-dock .story-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: baseline;
+  }
+  .replay-region:has(.magnetic-trail) .story-dock .story-scrub {
+    grid-column: 1 / -1;
+  }
+}

@@ -4,7 +4,7 @@ import { installFeeds, openStories, selectScene } from "./feeds";
 const stories = [
   ["fault", "Fault Offset", "Radar sweep"],
   ["dust", "Dust Curtain", "Open lidar slice"],
-  ["fire", "Fire Front", "August"],
+  ["fire", "Fire Front", "Last pass"],
   ["ice", "Ice Line", "Minimum"],
   ["north", "Wandering North", "2025"],
   ["ozone", "Ozone Season", "October"],

@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
+import { DrifterScene } from "./DrifterScene";
 import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
 import { SharedStory } from "./SharedStory";
@@ -116,6 +117,13 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
           </div>
         )}
         <StoryDeparture />
+        {id === "drifter" && deck.view?.frame.driftLeg && deck.view.pickMarks && (
+          <DrifterScene
+            frame={deck.view.frame}
+            leg={deck.view.frame.driftLeg}
+            select={deck.view.pickMarks.select}
+          />
+        )}
         {id === "smoke" && <SmokeCityMark view={deck.view} opening={initial?.choice} />}
         {id === "lightning" && deck.view?.layerLocation && (
           <LightningLocation point={deck.view.layerLocation} frame={deck.view.frame} />

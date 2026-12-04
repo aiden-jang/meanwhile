@@ -22,8 +22,14 @@ for (const [id, title] of [
     const panel = page.getByRole("region", { name: title, exact: true });
     if (id === "fault") await panel.getByRole("button", { name: "Replay sequence" }).click();
     const timeline = panel.locator("#earth-story-time");
+    let start = 0;
+    if (id === "fire") {
+      start = Number(await timeline.inputValue());
+      expect(start).toBeGreaterThan(0);
+      await panel.getByRole("button", { name: "Play", exact: true }).click();
+    }
     await expect(panel.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
-    await expect.poll(async () => Number(await timeline.inputValue())).toBeGreaterThan(0);
+    await expect.poll(async () => Number(await timeline.inputValue())).toBeGreaterThan(start);
     await panel.getByRole("button", { name: "Pause", exact: true }).click();
     const held = await timeline.inputValue();
     await expect(panel.getByRole("button", { name: "Play", exact: true })).toBeVisible();

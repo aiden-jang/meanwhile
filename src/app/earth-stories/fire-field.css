@@ -1,0 +1,107 @@
+.fire-field {
+  z-index: 2;
+  color: #fff0d5;
+}
+.fire-field [data-fire-caption]:not([transform]),
+.fire-field .fire-pixel:not([transform]) {
+  visibility: hidden;
+}
+.fire-field .fire-leader {
+  fill: none;
+  stroke: #ffdbaa;
+  stroke-width: 1;
+  pointer-events: none;
+}
+.fire-field .fire-pass,
+.fire-field .fire-units {
+  font: 500 11px/1 var(--font-mono);
+}
+.fire-field .fire-power {
+  fill: #ffe2a9;
+  font:
+    600 36px/1 "Alumni Sans",
+    var(--font-sans);
+}
+.fire-field .fire-power tspan {
+  font: 500 15px/1 var(--font-sans);
+}
+.fire-pixel {
+  pointer-events: all;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.fire-target {
+  fill: transparent;
+}
+.fire-outer {
+  fill: #241a0f9c;
+  stroke: #ffe0ad;
+  stroke-width: 1.3;
+}
+.fire-core {
+  fill: #fff0cf;
+  stroke: #593020;
+  stroke-width: 1;
+}
+.fire-pixel[aria-pressed="true"] .fire-outer {
+  fill: #ffe4ae20;
+  stroke-width: 2;
+}
+.fire-pixel:is(:focus-visible, :hover) .fire-outer {
+  stroke: white;
+  stroke-width: 3;
+}
+.replay-region:has(.fire-field) .story-milestones img,
+.replay-stage:has(.fire-field) .stage-readout {
+  display: none;
+}
+.replay-stage:has(.fire-field) .stage-ident {
+  opacity: 0.85;
+}
+@media (max-width: 599px) {
+  .fire-field .fire-power {
+    font-size: 30px;
+  }
+  .fire-field .fire-pass,
+  .fire-field .fire-units {
+    font-size: 10px;
+  }
+  .replay-stage:has(.fire-field) .stage-ident {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fire-pixel[aria-pressed="true"] .fire-outer {
+    animation: fire-register 360ms ease-out both;
+  }
+  @keyframes fire-register {
+    from {
+      opacity: 0.3;
+      transform: scale(1.35);
+    }
+  }
+}
+.fire-field .fire-leader {
+  opacity: 0.65;
+}
+.replay-region:has(.fire-field) .story-milestones {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+@media (max-width: 599px) {
+  .replay-region:has(.fire-field) .story-milestones button {
+    min-height: 44px;
+  }
+}
+@media (max-width: 599px) {
+  .frame[data-presentation="observe"] .zones:has(.replay-stage .fire-field) {
+    grid-template-rows: clamp(200px, 38dvh, 370px) minmax(0, 1fr);
+  }
+  .replay-region:has(.fire-field) .observatory-intro > .observation-heading {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .replay-region:has(.fire-field) .observation-heading > .observatory-actions {
+    order: 0;
+  }
+}

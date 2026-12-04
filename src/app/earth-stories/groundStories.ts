@@ -1,6 +1,7 @@
 import { asset, date, point, type EarthStoryData, type StoryFrame } from "./types";
 
 import { archive } from "./archive";
+import { fireSamples, heatColour } from "./fireSamples";
 
 import radar from "../../sources/earth-stories/fault-radar.json";
 import northData from "../../sources/earth-stories/north.json";
@@ -91,6 +92,7 @@ export async function fireStory(): Promise<EarthStoryData> {
   const passes = new Map<number, { from: number; to: number; seen: number }>();
   const cells = new Set<string>();
   const first: number[][] = [];
+  let busiest = { at: 0, count: 0 };
   const frames: StoryFrame[] = [];
   // The archive generator keeps each acquisition contiguous.
   for (let to = 0; to < detections.length;) {
@@ -104,19 +106,27 @@ export async function fireStory(): Promise<EarthStoryData> {
       first.push(row);
     }
     passes.set(at, { from, to, seen: first.length });
+    if (to - from > busiest.count) busiest = { at, count: to - from };
     frames.push({
       at,
-      caption: "A satellite pass reveals detected heat",
-      raster: { url: asset("fire-relief.webp"), bounds: [-121.7, 39.7, -120.2, 40.9], opacity: 1 },
+      caption: "Heat detected by Suomi-NPP",
+      fireSamples: fireSamples(detections.slice(from, to)),
+      raster: {
+        url: asset("fire-relief.webp"),
+        bounds: [-121.7, 39.7, -120.2, 40.9],
+        opacity: 1,
+        feather: 0.13,
+      },
       measurements: [
         { label: "Detections in this pass", value: (to - from).toLocaleString() },
         {
-          label: "Locations observed so far",
-          value: `${first.length.toLocaleString()} · grouped at 0.01°`,
+          label: "Grid cells seen so far",
+          value: first.length.toLocaleString(),
         },
       ],
     });
   }
+  const passDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return {
     frames,
     geometry: (frame) => {
@@ -126,20 +136,27 @@ export async function fireStory(): Promise<EarthStoryData> {
       return {
         ...frame,
         marks: observed
-          .map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 3, color: 0x784e46 }))
-          .concat(current.map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 5, color: 0xffcc7b }))),
+          .map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 2, color: 0x70564c }))
+          .concat(
+            current.map((r) => ({ lon: r[1]!, lat: r[2]!, lift: 0.0095, size: 3, color: heatColour(r[3]!) })),
+          ),
       };
     },
-    target: { lon: -120.9, lat: 40.25, zoom: 2.1 },
-    lens: { globe: 13, map: 26 },
+    target: { lon: -120.97, lat: 40.3, zoom: 2.1 },
+    openingAt: busiest.at,
+    timelineLabel: "Satellite pass",
+    timelineCues: true,
+    lens: { globe: 21, map: 41 },
     chapters: [
-      { at: frames[0]!.at, label: "First passes" },
-      { at: date("2021-08-05"), label: "August" },
-      { at: frames.at(-1)!.at, label: "Last pass" },
+      { at: frames[0]!.at, label: "First pass", timeLabel: passDate.format(frames[0]!.at) },
+      { at: busiest.at, label: "Most detections", timeLabel: passDate.format(busiest.at) },
+      { at: frames.at(-1)!.at, label: "Last pass", timeLabel: passDate.format(frames.at(-1)!.at) },
     ],
     legend: [
-      { color: "#ffcc7b", label: "This satellite pass" },
-      { color: "#784e46", label: "Previously detected heat" },
+      { color: "#c87855", label: "Under 10 MW" },
+      { color: "#ffb971", label: "10–50 MW" },
+      { color: "#ffe4af", label: "50 MW and above" },
+      { color: "#70564c", label: "Previously detected heat" },
     ],
   };
 }
@@ -151,6 +168,7 @@ export async function northStory(city: string): Promise<EarthStoryData> {
   const frames = data.poles.map(([year, lon, lat], i) => ({
     at: date(`${year}-01-01`),
     caption: `${year} · magnetic dip pole`,
+    timeLabel: String(year),
     paths: [{ points: trail.slice(0, i + 1), color: 0xbbe1ed }],
     marks: [
       { lon: lon!, lat: lat!, size: 15, color: 0xd8f3fa },
@@ -169,7 +187,9 @@ export async function northStory(city: string): Promise<EarthStoryData> {
   }));
   return {
     frames,
-    target: { lon: -90, lat: 77, zoom: 1.35 },
+    target: { lon: -137, lat: 79, zoom: 2.05 },
+    mapTarget: { lon: -155, lat: 78, zoom: 0.9 },
+    timelineLabel: "Model year",
     chapters: [
       { at: frames[0]!.at, label: "1900" },
       { at: date("1970-01-01"), label: "1970" },

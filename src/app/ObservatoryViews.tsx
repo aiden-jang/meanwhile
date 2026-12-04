@@ -8,8 +8,24 @@ export const TonightSky = lazy(loadSky);
 export const TonightCompass = lazy(loadCompass);
 
 const warmSky = () => void Promise.all([loadSky(), loadCompass()]).catch(() => {});
-const skyIntent = { onPointerEnter: warmSky, onFocus: warmSky, onPointerDown: warmSky };
-export function skyReaderIntent(story: string) {
+const warmGround = () => void import("./earth-stories/EarthStory").catch(() => {});
+const warmDrift = () =>
+  void Promise.all([
+    import("./observations/ObservationDeck"),
+    import("../sources/observations/drifter"),
+  ]).catch(() => {});
+const readerIntent = (prepare: () => void) => ({
+  onPointerEnter: prepare,
+  onFocus: prepare,
+  onPointerDown: prepare,
+});
+const skyIntent = readerIntent(warmSky);
+const groundIntent = readerIntent(warmGround);
+const driftIntent = readerIntent(warmDrift);
+
+export function storyReaderIntent(story: string) {
+  if (story === "drifter") return driftIntent;
+  if (story === "north" || story === "fire") return groundIntent;
   return story === "sky" || story === "meteors" || story === "moonfall" ? skyIntent : undefined;
 }
 

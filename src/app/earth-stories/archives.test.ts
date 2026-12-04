@@ -8,6 +8,7 @@ import { cometPosition, cometSky } from "./cometStory";
 import { skyCities } from "../tonight/cities";
 import { curtainGeometry, mooringGeometry } from "../../globe/observationCurtain";
 import transect from "../../sources/earth-stories/dust-transect.json";
+import { heatColour } from "./fireSamples";
 import { point } from "./types";
 
 vi.mock("./archive", () => ({
@@ -36,7 +37,7 @@ test("fire playback shows only detections available by the selected acquisition"
   const first = data.geometry!(data.frames[0]!);
   const last = data.geometry!(data.frames.at(-1)!);
   expect(first.marks!.length).toBeLessThan(last.marks!.length);
-  expect(first.marks!.filter((p) => p.color === 0xffcc7b)).toHaveLength(53);
+  expect(first.marks!.filter((p) => p.color !== 0x70564c)).toHaveLength(53);
   expect(last.marks!.every((p) => p.lon >= -121.7 && p.lon <= -120.2 && p.lat >= 39.7 && p.lat <= 40.9)).toBe(
     true,
   );
@@ -46,7 +47,14 @@ test("Fire Front reproduces every recorded pass and serves fresh geometry during
   const { detections } = JSON.parse(fireData) as { detections: number[][] };
   const data = await fireStory();
   const geometry = data.geometry!;
-  const times = [...new Set(detections.map(([at]) => at!))];
+  const passes = new Map<number, number[][]>();
+  for (const row of detections) {
+    const at = row[0]!;
+    const pass = passes.get(at);
+    if (pass) pass.push(row);
+    else passes.set(at, [row]);
+  }
+  const times = [...passes.keys()];
   expect(times).toHaveLength(255);
   expect(data.frames.map(({ at }) => at)).toEqual(times);
 
@@ -59,21 +67,36 @@ test("Fire Front reproduces every recorded pass and serves fresh geometry during
     color,
   });
   for (const frame of data.frames) {
-    const active = detections.filter(([at]) => at === frame.at);
+    const active = passes.get(frame.at)!;
     for (const row of active) {
       const cell = `${row[1]!.toFixed(2)},${row[2]!.toFixed(2)}`;
       if (!cells.has(cell)) cells.set(cell, row);
     }
-    expect(geometry(frame), new Date(frame.at).toISOString()).toEqual({
-      ...frame,
-      marks: [
-        ...Array.from(cells.values(), (row) => mark(row, 3, 0x784e46)),
-        ...active.map((row) => mark(row, 5, 0xffcc7b)),
-      ],
-    });
+    const { marks = [], ...shown } = geometry(frame);
+    expect(shown).toEqual(frame);
+    expect(marks).toHaveLength(cells.size + active.length);
+    // Compare every pixel without allocating another full set of marked geometry for each pass.
+    const matches = (i: number, row: number[], size: number, color: number) => {
+      const pixel = marks[i]!;
+      return (
+        pixel.lon === row[1] &&
+        pixel.lat === row[2] &&
+        pixel.size === size &&
+        pixel.color === color &&
+        pixel.lift === 0.0095
+      );
+    };
+    expect(
+      [...cells.values()].every((row, i) => matches(i, row, 2, 0x70564c)),
+      frame.caption,
+    ).toBe(true);
+    expect(
+      active.every((row, i) => matches(i + cells.size, row, 3, heatColour(row[3]!))),
+      frame.caption,
+    ).toBe(true);
     expect(frame.measurements).toEqual([
       { label: "Detections in this pass", value: active.length.toLocaleString() },
-      { label: "Locations observed so far", value: `${cells.size.toLocaleString()} · grouped at 0.01°` },
+      { label: "Grid cells seen so far", value: cells.size.toLocaleString() },
     ]);
   }
 
@@ -84,7 +107,7 @@ test("Fire Front reproduces every recorded pass and serves fresh geometry during
     const frame = { ...first, at };
     expect(geometry(frame)).toEqual({
       ...frame,
-      marks: [...cells.values()].filter(([time]) => time! <= at).map((row) => mark(row, 3, 0x784e46)),
+      marks: [...cells.values()].filter(([time]) => time! <= at).map((row) => mark(row, 2, 0x70564c)),
     });
   }
   const revisited = geometry(first);

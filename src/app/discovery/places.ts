@@ -12,6 +12,7 @@ export const storyPlaces: Record<string, StoryPlace> = {
   [pacificId]: { ...alohaStation, label: alohaStation.name },
   rupture: { lon: 142.37, lat: 38.3, label: "Tōhoku, Japan" },
   katrina: { lon: -89.6, lat: 29.3, label: "Gulf of Mexico · Louisiana" },
+  drifter: { lon: -87.064, lat: 28.872, label: "Gulf of Mexico" },
   tonga: { lon: -175.4, lat: -20.55, label: "Hunga Tonga" },
   megaflash: { lon: -96, lat: 33, label: "Southern United States" },
   tsunami: chileTsunami,

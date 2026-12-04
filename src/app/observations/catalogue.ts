@@ -51,7 +51,7 @@ export const observations = {
     empty: "No recorded positions for this track.",
     group: "Recorded journeys",
     summary: "Follow a buoy caught in an ocean eddy.",
-    description: "Ride a drifting buoy’s recorded path as an ocean eddy draws it into a loop.",
+    description: "Drag along the track to follow the buoy from one recorded fix to the next.",
     source: "NOAA Global Drifter Program",
     url: "https://www.aoml.noaa.gov/global-drifter-program/",
   },
