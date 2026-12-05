@@ -12,6 +12,7 @@ export function ObservationTransport({
   nearbyCounts,
   imagery,
   time,
+  selectedTime,
   playing,
   seek,
   toggle,
@@ -24,6 +25,7 @@ export function ObservationTransport({
   imagery?: boolean;
   nearbyCounts?: readonly number[] | undefined;
   time: string;
+  selectedTime: string;
   playing: boolean;
   seek: (at: number) => void;
   toggle: () => void;
@@ -33,7 +35,7 @@ export function ObservationTransport({
     <input
       className="scrub-slider observation-scrub"
       aria-label={sliderLabel}
-      aria-valuetext={time}
+      aria-valuetext={selectedTime}
       type="range"
       min={0}
       max={frames.length - 1}

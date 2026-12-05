@@ -1,0 +1,9 @@
+{
+  "product": "NASA GPM IMERG precipitation rate, 30-minute average",
+  "layer": "IMERG_Precipitation_Rate_30min",
+  "firstRequest": "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.1.1&LAYERS=IMERG_Precipitation_Rate_30min&STYLES=&SRS=EPSG:4326&BBOX=-147,22,-107,53&WIDTH=400&HEIGHT=310&FORMAT=image/png&TRANSPARENT=TRUE&TIME=2023-01-05T00:00:00Z",
+  "palette": "https://gibs.earthdata.nasa.gov/colormaps/v1.3/GPM_Precipitation_Rate.xml",
+  "archive": "13 distinct half-hour WMS images from 00:00 to 06:00 UTC on 5 January 2023, converted losslessly to WebP. File names are UTC start times.",
+  "transect": "Each PNG row contains pixels 105–245 inclusive from row 152 of its source scan, in time order. Cell centers run eastward from 136.45°W to 122.45°W at 37.75°N.",
+  "classes": "Each limits pair is the original NASA rain-rate color bin at pixel (245, 152), the cell containing San Francisco, in mm/h. Null is a transparent pixel, which the palette uses for both missing data and rates below 0.1 mm/h."
+}

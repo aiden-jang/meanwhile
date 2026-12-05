@@ -24,7 +24,7 @@ export const searchStories: readonly SearchStory[] = [
     summary: value.summary,
     scene: (id === "orbit" ? "night" : id === "deep" ? "depth" : "live") as EarthScene,
     ...(id === "orbit" && { openInScene: true as const }),
-    keywords: `${value.group} ${value.source}`,
+    keywords: `${value.group} ${value.source} ${id === "epic" ? "DSCOVR lunar Moon crossing transit July 2015" : id === "deep" ? "plate reconstruction Pangaea" : id === "rain" ? "IMERG precipitation storm January 2023" : ""}`,
   })),
   ...Object.entries(earthStories).map(([id, value]) => ({
     id,

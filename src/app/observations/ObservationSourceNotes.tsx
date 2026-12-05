@@ -11,6 +11,7 @@ export function ObservationSourceNotes({
   imageStatus,
   retryImage,
   heldTime,
+  requestedTime,
   heldFailure,
   heldPhoto,
   note,
@@ -23,6 +24,7 @@ export function ObservationSourceNotes({
   imageStatus: "loading" | "ready" | "failed";
   retryImage: () => void;
   heldTime: string | null;
+  requestedTime: string | undefined;
   heldFailure: boolean;
   heldPhoto: boolean;
   note: string | undefined;
@@ -61,27 +63,34 @@ export function ObservationSourceNotes({
       {imageStatus === "failed" && (
         <div className="observation-note">
           <p role="status">
-            No image could be loaded for this timestamp.
+            {requestedTime
+              ? `Couldn’t load the image for ${requestedTime}.`
+              : "No image could be loaded for this timestamp."}
             {heldFailure
               ? ` Still showing ${heldTime}.`
               : heldPhoto
                 ? " Showing the last loaded photograph."
                 : ""}
           </p>
-          {id === "rain" && (
+          {(id === "rain" || id === "deep" || id === "epic") && (
             <button type="button" onClick={retryImage}>
-              Retry satellite frame
+              {id === "deep"
+                ? "Retry reconstruction"
+                : id === "epic"
+                  ? "Retry photograph"
+                  : "Retry satellite frame"}
             </button>
           )}
         </div>
       )}
       {imageStatus === "loading" && (
         <p className="observation-note" role="status">
+          {requestedTime ? `Loading ${requestedTime}…` : "Loading this image…"}
           {heldTime !== null
-            ? `Loading this image… Still showing ${heldTime}.`
+            ? ` Still showing ${heldTime}.`
             : heldPhoto
-              ? "Loading this image… Showing the last loaded photograph."
-              : "Loading this image…"}
+              ? " Showing the last loaded photograph."
+              : ""}
         </p>
       )}
       {state === "loading" && heldTime !== null && imageStatus !== "loading" && (

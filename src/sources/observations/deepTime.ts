@@ -4,6 +4,8 @@ import {
   type ObservationPath,
   type ObservationSource,
 } from "../../app/observations/types";
+import { distanceKm } from "../../geo/sphere";
+import { plateCenter, type PlateTrack } from "../../app/observations/plateTrack";
 import { request } from "./common";
 import recordingUrl from "./recordings/deep-time.json?url";
 
@@ -14,7 +16,11 @@ interface Reconstruction {
 }
 
 const places = ["Rio de Janeiro", "Accra", "New York"] as const;
-const target = { lon: -24, lat: -1, zoom: 1.04 };
+const land = import.meta.glob<string>("./recordings/plate-land/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 const coordinates = ([lon, lat]: readonly [number, number]) => ({ lon, lat });
 const GPLATES = "https://gws.gplates.org/reconstruct";
 const MODEL = "MULLER2019";
@@ -50,24 +56,32 @@ async function customPin(option: string, signal: AbortSignal): Promise<readonly 
     throw new ObservationDataError("GPlates couldn’t reconstruct that point across its available ages.");
   return track.slice().reverse().map(coordinates);
 }
-const pin = (frames: readonly Reconstruction[], option: string) => {
-  const index = places.findIndex((name) => name === option);
-  return index < 0 ? [] : frames.map(({ points }) => coordinates(points[index]!));
-};
+function recordedTrack(frames: readonly Reconstruction[], option: string) {
+  const custom = option.startsWith("pin:");
+  const [lon, lat] = option.slice(4).split(",").map(Number);
+  const index = custom
+    ? (frames[0]?.points.findIndex(([x, y]) => x === lon && y === lat) ?? -1)
+    : places.findIndex((name) => name === option);
+  return index < 0 ? undefined : frames.map(({ points }) => coordinates(points[index]!));
+}
 
 export const deepTime: ObservationSource = {
-  options: [{ id: "", label: "No place pinned" }, ...places.map((name) => ({ id: name, label: name }))],
+  options: [...places.map((name) => ({ id: name, label: name })), { id: "none", label: "No place pinned" }],
   async load(option, signal) {
     const custom = option.startsWith("pin:");
-    const [samples, customTrack] = await Promise.all([
-      request(recordingUrl, signal).then(async (response) => (await response.json()) as Reconstruction[]),
-      custom ? customPin(option, signal) : undefined,
-    ]);
-    const track = customTrack ?? pin(samples, option);
+    const response = await request(recordingUrl, signal);
+    const samples = (await response.json()) as Reconstruction[];
+    const track = recordedTrack(samples, option) ?? (custom ? await customPin(option, signal) : []);
     const label = custom ? "Pinned point" : `${option}’s plate position`;
+    const plateTrack: PlateTrack = {
+      name: custom ? "Pinned point" : option,
+      fixes: track.map((point, index) => ({ ...point, at: index, age: samples[index]!.age })),
+    };
+    const center = plateCenter(track);
+    const target = { ...center, zoom: track.length ? 1.3 : 1.04 };
     return {
       target,
-      mapTarget: { ...target, zoom: 0.76 },
+      mapTarget: { ...center, zoom: track.length ? 1.78 : 0.76 },
       frames: samples.map(({ age, outlines }, index) => {
         const point = track[index];
         const paths: ObservationPath[] = outlines.map((outline) => ({
@@ -76,13 +90,15 @@ export const deepTime: ObservationSource = {
             lat: outline[2 * i + 1]! / 100,
             lift: 0.006,
           })),
-          color: 0x86cfc8,
+          color: 0x8aaca7,
         }));
         if (point) paths.push({ points: track.slice(0, index + 1), color: 0xe5ba8d });
         return {
           at: index,
           timeLabel: age === 0 ? "Present day" : `${age} million years ago`,
           reconstruction: true,
+          raster: { url: land[`./recordings/plate-land/${age}.webp`]!, opacity: 0.73 },
+          ...(point ? { plateTrack } : {}),
           paths,
           marks: point ? [{ ...point, color: 0xf1c590, size: 19 }] : [],
           measurements: point
@@ -90,6 +106,13 @@ export const deepTime: ObservationSource = {
                 {
                   label,
                   value: `${point.lat.toFixed(1)}°, ${point.lon.toFixed(1)}°`,
+                },
+                {
+                  label: "From its present position",
+                  value:
+                    (
+                      Math.round(distanceKm(track[0]!.lon, track[0]!.lat, point.lon, point.lat) / 10) * 10
+                    ).toLocaleString("en-US") + " km",
                 },
               ]
             : custom
@@ -102,7 +125,7 @@ export const deepTime: ObservationSource = {
         { index: 10, label: "100 million years ago" },
         { index: 23, label: "Pangaea · 230 million years ago" },
       ],
-      note: "Müller et al. (2019), via EarthByte / GPlates. Outlines show modeled continental positions at 10-million-year steps. Place names identify present-day points on the plates.",
+      note: "Müller et al. (2019), via EarthByte / GPlates. Shaded outlines show modeled continental positions at 10-million-year steps. Place names identify present-day points on the plates.",
     };
   },
 };

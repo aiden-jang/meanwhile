@@ -36,6 +36,16 @@ test("story links preserve a subsecond sample, city, projection, selection and c
   expect(params.has("play")).toBe(false);
 });
 
+test("older unpinned Deep Time visits keep their age and projection, while fresh opens use the default pin", () => {
+  const params = new URLSearchParams("story=deep&p=map&t=23&choice=");
+  const unpinned = { id: "deep", map: true, at: 23, choice: "none" };
+  expect(readStoryMoment(params)).toEqual(unpinned);
+  writeStoryMoment(params, unpinned);
+  expect(readStoryMoment(params)).toEqual(unpinned);
+  params.delete("choice");
+  expect(readStoryMoment(params)?.choice).toBeUndefined();
+});
+
 test("malformed links cannot select arbitrary modules or nonfinite times", () => {
   expect(readStoryMoment(new URLSearchParams("story=../../secrets"))).toBeUndefined();
   for (const time of ["NaN", "Infinity", "", "9999999999999999"])

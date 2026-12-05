@@ -1,3 +1,5 @@
+import { fieldView, usePreparedFrames } from "./usePreparedFrames";
+import { useBuoySelection } from "./useBuoySelection";
 import { ObservationPicker } from "./ObservationPicker";
 import { BuoyLink } from "../oahu/BuoyLink";
 import { ScanMeasurements } from "./ScanMeasurements";
@@ -20,12 +22,14 @@ import type { ObservationFrame, ObservationSource, ObservationView } from "./typ
 import { RiverReading, useRiverGauge } from "./RiverReading";
 import { ObservationChart } from "./ObservationChart";
 import { DeepTimePin } from "./DeepTimePin";
-import { useObservationData, useObservationImage } from "./useObservationData";
+import { useObservationData } from "./useObservationData";
 import { observationReadiness } from "./observationReadiness";
 import { useReportStorySource } from "./StorySourceStatus";
 import { RainbeltControls } from "./RainbeltControls";
+import { rainArchiveId } from "./rainCoastRecord";
 import { DrifterTrack, useDrifterTrack } from "./DrifterTrack";
 import { useStorySession } from "./StorySession";
+import { restoreStoryChoice } from "./storyMoment";
 
 const regionalArrival = () => {};
 const EMPTY: readonly ObservationFrame[] = [];
@@ -58,11 +62,12 @@ export function ObservationPlayer({
   const coast = useStoryNavigation()?.route?.id === "reading-the-coast";
   const wave = coast && id === "tsunami";
   const tide = coast && id === "tide";
+  const restoredChoice = restoreStoryChoice(id, initial?.choice);
   const [localOption, setOption] = useState(
-    initial?.choice &&
-      (source.options?.some((p) => p.id === initial.choice) ||
-        /^pin:-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(initial.choice))
-      ? initial.choice
+    restoredChoice !== undefined &&
+      (source.options?.some((p) => p.id === restoredChoice) ||
+        /^pin:-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/.test(restoredChoice))
+      ? restoredChoice
       : tide
         ? goldenGate.id
         : (source.options?.[0]?.id ?? ""),
@@ -70,6 +75,7 @@ export function ObservationPlayer({
   const option = picker?.value ?? localOption;
   const [selectedAt, setSelectedAt] = useState<number | null>(initial?.at ?? null);
   const [playing, setPlaying] = useState(false);
+  const pause = () => setPlaying(false);
   const restoreAt =
     id === "rain" || id === "river"
       ? (selectedAt ?? undefined)
@@ -99,29 +105,8 @@ export function ObservationPlayer({
   const frame =
     selectedAt === null ? frames[data?.initial ?? 0] : nearest(frames, selectedAt, ({ at }) => at);
   const index = frame ? frames.indexOf(frame) : 0;
-  const buoyMarks = useMemo(() => {
-    if (!wave) return;
-    const points = frames[0]?.marks?.flatMap((mark) => (mark.id ? [{ ...mark, id: mark.id }] : []));
-    if (!points?.length) return;
-    return {
-      points,
-      select(index: number) {
-        const buoy = points[index];
-        if (buoy) {
-          setPlaying(false);
-          setOption(buoy.id);
-        }
-      },
-    };
-  }, [frames, wave]);
-  const {
-    element,
-    status,
-    retry: retryImage,
-  } = useObservationImage(
-    frame?.photograph?.url ?? frame?.raster?.url,
-    frame?.photograph ? option : undefined,
-  );
+  const buoyMarks = useBuoySelection(frames, wave, setPlaying, setOption);
+  const { element, status, retry: retryImage } = usePreparedFrames(id, option, frames, frame);
   const time = frame ? (frame.timeLabel ?? `${clock.format(frame.at)} UTC`) : "";
   const metadata = observations[id];
   const latest = frames.at(-1);
@@ -131,16 +116,19 @@ export function ObservationPlayer({
   const inspect = inspection.pick;
   const river = useRiverGauge(frame, initial?.chapter);
   const { gauge, shown, pickMarks } = river;
-  const presented = useRef<{ frame: ObservationFrame; image: HTMLImageElement | null }>();
+  const presented = useRef<{ frame: ObservationFrame; image: HTMLImageElement | null; option: string }>();
   const readiness = observationReadiness({
     hasFrame: !!frame,
     loadingData: state === "loading",
-    raster: !!frame?.raster,
+    raster: !!frame?.raster || !!frame?.photograph,
     image: status,
   });
   const preparing = readiness === "preparing";
-  const heldRain = id === "rain" && status === "failed" ? presented.current : undefined;
-  const heldFrame = (preparing ? presented.current : heldRain)?.frame;
+  const prior = presented.current?.option === option ? presented.current : undefined;
+  const datedReading = id === "deep" || id === "epic" || (id === "rain" && option === rainArchiveId);
+  const held = status === "failed" && (datedReading || id === "rain") ? prior : undefined;
+  const heldFrame = (preparing ? presented.current : held)?.frame;
+  const displayed = datedReading ? heldFrame : undefined;
   const heldTime = heldFrame ? (heldFrame.timeLabel ?? `${clock.format(heldFrame.at)} UTC`) : null;
   useStoryCompletion(
     selectedAt !== null &&
@@ -153,7 +141,7 @@ export function ObservationPlayer({
 
   useLayoutEffect(() => {
     if (preparing) {
-      if (frame && (id === "rain" || wave)) remember?.({ at: frame.at, choice: option });
+      if (frame && ((id === "rain" && !datedReading) || wave)) remember?.({ at: frame.at, choice: option });
       return;
     }
     if (canHold && (!data || !frame) && state === "loading") return;
@@ -164,36 +152,43 @@ export function ObservationPlayer({
             target:
               frame.driftLeg?.target ??
               (map ? data.mapTarget : undefined) ??
-              (drifter || wave ? data.target : (frame.camera ?? data.target)),
-            frame: heldRain?.frame ?? shown ?? frame,
-            image: heldRain?.image ?? element,
+              (drifter || wave || (id === "epic" && option === "transit")
+                ? data.target
+                : (frame.camera ?? data.target)),
+            frame: held?.frame ?? shown ?? frame,
+            image: held?.image ?? element,
+            ...fieldView(id, option, frames, seek),
             ...(id === "air" ? { onPick: inspect, pickOnGlobe: true } : {}),
             ...(id === "river" || id === "smoke" ? { pickMarks, cameraKey: option } : {}),
             ...(drifter ? { ...drifter, cameraKey: option + ":" + frame.driftLeg?.start } : {}),
             ...(id === "tide" || frame.swellStation ? { cameraKey: option } : {}),
             ...(frame.swellStation ? { seekSwell: seek, showPlateBoundaries: false } : {}),
             ...(buoyMarks ? { pickMarks: buoyMarks } : {}),
-            ...(!wave && !drifter && !map && playing && frame.camera ? { follow: frame.camera } : {}),
+            ...(!wave && !drifter && id !== "epic" && !map && playing && frame.camera
+              ? { follow: frame.camera }
+              : {}),
             ...(data.lens ? { lens: data.lens, arrive: onArrival ?? regionalArrival } : {}),
           }
         : null,
       (id === "rain" || tide) && !frame && (state === "empty" || state === "failed"),
     );
-    if (readiness === "ready" && frame) presented.current = { frame, image: element };
-    else if (!heldRain) presented.current = undefined;
+    if (readiness === "ready" && frame) presented.current = { frame, image: element, option };
+    else if (!held) presented.current = undefined;
     if (frame)
       remember?.({
         choice: option,
-        ...(id === "rain" ? { at: frame.at } : {}),
+        ...(id === "rain" || id === "deep" || id === "epic" ? { at: held?.frame.at ?? frame.at } : {}),
         chapter: gauge ? `gauge:${gauge.id}` : "",
       });
   }, [
     data,
     frame,
     element,
+    frames,
     map,
     update,
     canHold,
+    datedReading,
     state,
     remember,
     option,
@@ -206,7 +201,7 @@ export function ObservationPlayer({
     shown,
     pickMarks,
     drifter,
-    heldRain,
+    held,
     onArrival,
     wave,
     tide,
@@ -281,7 +276,7 @@ export function ObservationPlayer({
           }}
         />
       )}
-      {id === "rain" && <RainbeltControls pause={() => setPlaying(false)} />}
+      {id === "rain" && <RainbeltControls archive={option === rainArchiveId} pause={pause} />}
       {drifter && data?.mapTarget && (
         <DrifterTrack
           overview={data.mapTarget}
@@ -289,13 +284,16 @@ export function ObservationPlayer({
           leg={frame?.driftLeg}
           nextLeg={frame?.driftLeg && frames[frame.driftLeg.start + frame.driftLeg.points.length]?.driftLeg}
           seek={seek}
-          pause={() => setPlaying(false)}
+          pause={pause}
         />
       )}
       {frame && data && (
         <>
           <ObservationTransport
-            {...{ frame, frames, index, time, playing, seek }}
+            {...{ frames, index, playing, seek }}
+            frame={displayed ?? frame}
+            time={datedReading && heldTime ? heldTime : time}
+            selectedTime={time}
             label={id === "lightning" && frame === latest ? "Latest available scan" : metadata.time}
             sliderLabel={metadata.time}
             nearbyCounts={nearbyCounts}
@@ -314,7 +312,9 @@ export function ObservationPlayer({
               {(frame.modeledArrival.at - frames[0]!.at) / HOUR} h
             </p>
           )}
-          {!cityArchive && <ScanMeasurements frame={frame} localLightning={!!lightningPlace} wave={wave} />}
+          {!cityArchive && (
+            <ScanMeasurements frame={displayed ?? frame} localLightning={!!lightningPlace} wave={wave} />
+          )}
           {data.series &&
             (frame.gauges ? (
               <RiverReading
@@ -323,7 +323,7 @@ export function ObservationPlayer({
                 series={data.series}
                 selection={river}
                 current={state === "ready"}
-                pause={() => setPlaying(false)}
+                pause={pause}
                 seek={seek}
               />
             ) : (
@@ -384,7 +384,8 @@ export function ObservationPlayer({
         imageStatus={status}
         retryImage={retryImage}
         heldTime={heldTime}
-        heldFailure={!!heldRain}
+        requestedTime={datedReading && frame ? time : undefined}
+        heldFailure={!!held}
         heldPhoto={!!frame?.photograph && !!element}
         note={data?.note}
       />

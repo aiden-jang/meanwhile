@@ -1,8 +1,26 @@
 import { refreshAnnotations } from "../../globe/annotationInput";
+import "./rain-coast.css";
 
 export const rainCoast = { lon: -126, lat: 42, zoom: 1.88 };
 
-export function RainbeltControls({ pause }: { pause: () => void }) {
+export function RainbeltControls({ pause, archive }: { pause: () => void; archive?: boolean }) {
+  if (archive)
+    return (
+      <div className="rain-archive-guide">
+        <p>Each row follows one scan from the Pacific to San Francisco. Drag up or down to change time.</p>
+        <div className="rain-archive-key">
+          <span>
+            <i data-ramp="rain" />
+            Rain
+          </span>
+          <span>
+            <i data-ramp="snow" />
+            Snow
+          </span>
+          <small>Light → heavy</small>
+        </div>
+      </div>
+    );
   return (
     <div className="observatory-actions" role="group" aria-label="Rainbelt framing">
       <button

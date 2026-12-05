@@ -1,0 +1,154 @@
+.plate-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+.plate-scene [data-off],
+.plate-reading:not([transform]),
+.plate-pin:not([transform]) {
+  visibility: hidden;
+}
+.plate-scene path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.plate-route {
+  stroke: #f0d3a5;
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+.plate-traveled {
+  stroke: #ffe0a7;
+  stroke-width: 2.4;
+}
+.plate-fixes {
+  stroke: #f7dfb0;
+  stroke-width: 4.3;
+}
+.plate-lead {
+  stroke: #d4c9ab;
+  stroke-width: 1;
+}
+.plate-touch {
+  stroke: transparent;
+  stroke-width: 32;
+  pointer-events: stroke;
+  touch-action: none;
+  cursor: grab;
+}
+.plate-pin {
+  pointer-events: all;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+.plate-pin:active,
+.plate-touch:active {
+  cursor: grabbing;
+}
+.plate-grab {
+  fill: transparent;
+}
+.plate-ring {
+  fill: #1d2c27;
+  stroke: #f4d49f;
+  stroke-width: 1.5;
+}
+.plate-pin:focus-visible .plate-grab {
+  stroke: #fff4ce;
+  stroke-width: 2;
+}
+.plate-center {
+  fill: #ffdf9e;
+}
+.plate-reading text {
+  paint-order: stroke;
+  stroke: #152527;
+  stroke-width: 3.5px;
+  stroke-linejoin: round;
+}
+.plate-place {
+  fill: #fcf1d6;
+  font:
+    600 35px/1 "Alumni Sans",
+    var(--font-sans);
+}
+.plate-age {
+  fill: #ffe5b3;
+  font: 500 12px/1 var(--font-mono);
+}
+.replay-stage:has(.plate-scene) .stage-readout {
+  visibility: hidden;
+}
+@media (max-width: 767px) {
+  .plate-place {
+    font-size: 27px;
+  }
+  .plate-age {
+    font-size: 10.5px;
+  }
+  .zones:has(.plate-scene) [data-scale] {
+    top: calc(var(--scene-top-bleed, 0px) + 14px);
+    bottom: auto;
+  }
+}
+
+.plate-reference:not([transform]) {
+  visibility: hidden;
+}
+.plate-reference circle {
+  fill: #243433;
+  stroke: #e5c795;
+  stroke-width: 1;
+}
+.plate-reference text {
+  fill: #e2d2b4;
+  font: 500 11px/1 var(--font-mono);
+  paint-order: stroke;
+  stroke: #152527;
+  stroke-width: 2.8px;
+}
+@media (min-width: 900px), (min-width: 600px) and (max-height: 620px) {
+  .replay-sidebar:has([data-observation="deep"]) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    overflow: hidden;
+  }
+  .replay-sidebar:has([data-observation="deep"]) > .observatory-intro {
+    overflow-y: auto;
+  }
+  .replay-sidebar:has([data-observation="deep"]) .story-dock-host {
+    position: static;
+    inset: auto;
+    display: block;
+    padding: 0 var(--observatory-inline);
+    pointer-events: auto;
+  }
+  .replay-sidebar:has([data-observation="deep"]) .story-dock {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--color-hairline);
+    border-radius: 0;
+    padding: 10px 0;
+    background: transparent;
+  }
+}
+.replay-sidebar:has([data-observation="deep"]) .observation-transport {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+}
+.replay-sidebar:has([data-observation="deep"]) .observation-transport > span,
+.replay-sidebar:has([data-observation="deep"]) .observation-scrub {
+  grid-column: 1;
+}
+.replay-sidebar:has([data-observation="deep"]) .observation-transport .observatory-actions {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}

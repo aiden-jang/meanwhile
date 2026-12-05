@@ -1,3 +1,6 @@
+import { PlateScene } from "./PlateScene";
+import { RainCoastScene } from "./RainCoastScene";
+import { EpicExposure } from "./EpicExposure";
 import { lazy } from "react";
 import { SmokeCityMark } from "./SmokeScan";
 import { LightningLocation } from "./LightningLocation";
@@ -70,7 +73,6 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
     water && id === "rain" && deck.shownSource === "atmospheric-river" && !!deck.view?.frame.paths?.length;
   const meta = observations[id];
   const title = meta.title;
-  const photograph = deck.view?.frame.photograph;
   const picker = id === "swell" ? { value: buoy, select: setBuoy } : undefined;
 
   useLayoutEffect(() => back.current?.focus({ preventScroll: true }), [id]);
@@ -110,12 +112,18 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
         className="observatory-stage replay-stage"
         data-stage="observation"
         role="group"
-        aria-label={id === "epic" ? "DSCOVR camera view" : `${title} on the ${deck.map ? "map" : "globe"}`}
+        aria-label={
+          id === "epic"
+            ? "DSCOVR photographs and ground track"
+            : `${title} on the ${deck.map ? "map" : "globe"}`
+        }
       >
-        {photograph && id === "epic" && (
-          <div className="observation-photograph" data-loaded={deck.view?.image ? "true" : "false"}>
-            {deck.view?.image && <img src={deck.view.image.src} alt={photograph.alt} />}
-          </div>
+        {id === "epic" && <EpicExposure view={deck.view} map={deck.map} onMap={deck.setMap} />}
+        {id === "deep" && deck.view?.frame.plateTrack && deck.view.seekPlate && (
+          <PlateScene track={deck.view.frame.plateTrack} at={deck.view.frame.at} seek={deck.view.seekPlate} />
+        )}
+        {id === "rain" && deck.view?.seekRain && (
+          <RainCoastScene at={deck.view.frame.at} seek={deck.view.seekRain} />
         )}
         <StoryDeparture />
         {id === "swell" && deck.view?.frame.swellStation && deck.view.seekSwell && (
@@ -146,7 +154,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
           <span />
           <span />
         </div>
-        {id !== "smoke" && (
+        {id !== "smoke" && id !== "epic" && (
           <div className="stage-ident">
             <span className="stage-rule" aria-hidden="true" />
             <span>
@@ -160,7 +168,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
         )}
         {!deck.map && deck.view?.frame.tide && <TideGauge tide={deck.view.frame.tide} />}
         {id === "river" && (!water || landed) && <RiverWorldReading frame={deck.view?.frame} />}
-        {id !== "smoke" && (
+        {id !== "smoke" && id !== "epic" && (
           <div className="stage-readout">
             {showingForecast
               ? "Forecast still on the map · water-vapor transport"
@@ -172,7 +180,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
                     ? "Satellite estimate · Precipitation rate"
                     : id === "river"
                       ? "Gauge readings · Discharge"
-                      : `${id === "epic" ? "DSCOVR camera" : deck.map ? "Map" : "Globe"} · ${meta.group}`}
+                      : `${deck.map ? "Map" : "Globe"} · ${meta.group}`}
           </div>
         )}
         {id !== "epic" && (
@@ -280,7 +288,11 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
             )}
             {id === "river" && !water && <SharedStory />}
             <ShareMoment />
-            <ExperienceEnding showFinding={!coast} showLocation={id !== "river"} />
+            <ExperienceEnding
+              showFinding={!coast}
+              autoRevealFinding={id !== "deep" && id !== "epic" && !deck.view?.seekRain}
+              showLocation={id !== "river"}
+            />
           </div>
         </StoryDockProvider>
       </div>

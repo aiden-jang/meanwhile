@@ -9,11 +9,8 @@ export const TonightCompass = lazy(loadCompass);
 
 const warmSky = () => void Promise.all([loadSky(), loadCompass()]).catch(() => {});
 const warmGround = () => void import("./earth-stories/EarthStory").catch(() => {});
-const warmDrift = () =>
-  void Promise.all([
-    import("./observations/ObservationDeck"),
-    import("../sources/observations/drifter"),
-  ]).catch(() => {});
+const warmObservation = (load: () => Promise<unknown>) =>
+  void Promise.all([import("./observations/ObservationDeck"), load()]).catch(() => {});
 const readerIntent = (prepare: () => void) => ({
   onPointerEnter: prepare,
   onFocus: prepare,
@@ -21,10 +18,18 @@ const readerIntent = (prepare: () => void) => ({
 });
 const skyIntent = readerIntent(warmSky);
 const groundIntent = readerIntent(warmGround);
-const driftIntent = readerIntent(warmDrift);
+const observationIntents = new Map(
+  Object.entries({
+    drifter: () => import("../sources/observations/drifter"),
+    deep: () => import("../sources/observations/deepTime"),
+    epic: () => import("../sources/observations/epic"),
+    rain: () => import("../sources/observations/rain"),
+  }).map(([id, load]) => [id, readerIntent(() => warmObservation(load))]),
+);
 
 export function storyReaderIntent(story: string) {
-  if (story === "drifter") return driftIntent;
+  const observation = observationIntents.get(story);
+  if (observation) return observation;
   if (["north", "fire", "ozone", "water"].includes(story)) return groundIntent;
   return story === "sky" || story === "meteors" || story === "moonfall" ? skyIntent : undefined;
 }

@@ -32,12 +32,14 @@ function Finding({
 export function ExperienceEnding({
   id,
   showFinding = true,
+  autoRevealFinding = true,
   showSave = true,
   evidenceOpen = false,
   showLocation = true,
 }: {
   id?: string;
   showFinding?: boolean;
+  autoRevealFinding?: boolean;
   showSave?: boolean;
   evidenceOpen?: boolean;
   showLocation?: boolean;
@@ -68,7 +70,7 @@ export function ExperienceEnding({
   if (!next || !story)
     return (
       <>
-        {showFinding && <Finding id={active} completed={completed} />}
+        {showFinding && <Finding id={active} completed={completed} autoReveal={autoRevealFinding} />}
         {showLocation && <StoryLocation />}
         {showSave && <SaveVisit />}
       </>
@@ -76,7 +78,7 @@ export function ExperienceEnding({
   const reason = navigation.unavailable(story.id);
   return (
     <>
-      {showFinding && <Finding id={active} completed={completed} />}
+      {showFinding && <Finding id={active} completed={completed} autoReveal={autoRevealFinding} />}
       {showLocation && <StoryLocation />}
       {showSave && <SaveVisit />}
       <details

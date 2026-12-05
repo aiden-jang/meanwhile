@@ -30,6 +30,11 @@ export interface StoryMoment {
 const safe = (value: string | null) =>
   value && /^[\p{L}\p{N} .,:_+/-]{1,80}$/u.test(value) ? value : undefined;
 
+// Older Deep Time links and saved visits used an explicit empty choice for an unpinned Earth.
+export function restoreStoryChoice(id: string, choice: string | null | undefined) {
+  return id === "deep" && choice === "" ? "none" : safe(choice ?? null);
+}
+
 export function readStoryMoment(params: URLSearchParams): StoryMoment | undefined {
   const id = params.get("story");
   if (!id || !storyById(id)) return;
@@ -43,7 +48,7 @@ export function readStoryMoment(params: URLSearchParams): StoryMoment | undefine
   const at = Number(time);
   if (time?.trim() && Number.isFinite(at) && at >= -2_208_988_800_000 && at <= 4_102_444_800_000)
     result.at = at;
-  const choice = safe(params.get("choice"));
+  const choice = restoreStoryChoice(id, params.get("choice"));
   const chapter = safe(params.get("chapter"));
   const city = safe(params.get("city"));
   if (city) result.city = city;

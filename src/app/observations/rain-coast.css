@@ -1,0 +1,200 @@
+.rain-coast-scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+.rain-coast-scene[data-outside] > g,
+.rain-coast-scene .rain-strip:not([transform]),
+.rain-coast-scene .rain-cell:not([transform]) {
+  visibility: hidden;
+}
+.rain-coast-scene text {
+  fill: #edf3f3;
+  font: 500 12px/1 var(--font-mono);
+  stroke: #102029;
+  stroke-width: 3px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+.rain-coast-scene .rain-city-name {
+  font:
+    600 34px/1 "Alumni Sans",
+    var(--font-sans);
+  stroke-width: 4px;
+}
+.rain-coast-scene .rain-cell-rate {
+  font-size: 14px;
+}
+.rain-coastline,
+.rain-transect-leads,
+.rain-sample-line,
+.rain-scan-rule {
+  fill: none;
+  stroke: #e2e8e7;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.rain-coastline {
+  stroke-width: 1.3;
+  opacity: 0.84;
+}
+.rain-sample-line {
+  stroke-dasharray: 2 4;
+  opacity: 0.85;
+}
+.rain-transect-leads {
+  opacity: 0.44;
+  stroke-width: 1;
+}
+.rain-cell-ring {
+  fill: #142730;
+  stroke: #edf3f3;
+  stroke-width: 1.5;
+}
+.rain-cell-core,
+.rain-scan-tab {
+  fill: #edf3f3;
+}
+.rain-strip-base {
+  fill: #11212b;
+  stroke: #91a7ab;
+  stroke-width: 1;
+}
+.rain-strip image {
+  image-rendering: pixelated;
+}
+.rain-scan-rule {
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.rain-coast-scene .rain-axis {
+  font-size: 11px;
+}
+.rain-coast-scene .rain-gesture-label {
+  font: 500 13px var(--font-sans);
+}
+.rain-strip-gesture {
+  fill: transparent;
+  pointer-events: all;
+  touch-action: none;
+  cursor: ns-resize;
+  outline: none;
+}
+.rain-strip-gesture:focus-visible {
+  stroke: var(--color-ink);
+  stroke-width: 2px;
+}
+.rain-archive-guide p {
+  font-size: 14px;
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+.rain-archive-key {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: var(--color-dim);
+  font-size: 12px;
+}
+.rain-archive-key span {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.rain-archive-key i {
+  width: 34px;
+  height: 4px;
+}
+.rain-archive-key [data-ramp="rain"] {
+  background: linear-gradient(90deg, #00764e, #1eb200, #efed00, #ff4d2d, #b50000);
+}
+.rain-archive-key [data-ramp="snow"] {
+  background: linear-gradient(90deg, #b1faee, #71c1e4, #4a66c9, #5c30e2, #7a08a7);
+}
+@media (max-width: 760px) {
+  .rain-coast-scene .rain-city-name {
+    font-size: 25px;
+  }
+  .rain-coast-scene .rain-cell-rate,
+  .rain-coast-scene .rain-clock {
+    font-size: 11px;
+  }
+  .rain-coast-scene .rain-axis {
+    font-size: 9px;
+  }
+  .rain-coast-scene .rain-gesture-label {
+    font-size: 11px;
+  }
+  .rain-archive-guide p {
+    margin-bottom: 6px;
+  }
+}
+
+.rain-coast-scene [data-off] {
+  visibility: hidden;
+}
+.rain-coast-scene .rain-state-name {
+  fill: #b7c7cb;
+  font: 500 12px var(--font-sans);
+  letter-spacing: 0.04em;
+}
+.rain-southern-city text {
+  font-size: 10px;
+}
+
+.replay-stage:has(.rain-coast-scene) .stage-readout {
+  display: none;
+}
+.rain-strip-matte {
+  fill: #0d1d25;
+  stroke: #64787c;
+  stroke-width: 0.8;
+}
+@media (min-width: 900px), (min-width: 600px) and (max-height: 620px) {
+  .observatory-sidebar.replay-sidebar:has(.rain-archive-guide) {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    align-items: stretch;
+    overflow: hidden;
+    padding-bottom: 58px;
+  }
+  .replay-sidebar:has(.rain-archive-guide) > .observatory-intro {
+    overflow-y: auto;
+    min-height: 0;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .story-dock-host {
+    position: static;
+    display: block;
+    padding: 0 var(--observatory-inline);
+    pointer-events: auto;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .story-dock {
+    display: block;
+    width: 100%;
+    border: 0;
+    border-top: 1px solid var(--color-hairline);
+    border-radius: 0;
+    padding: 12px 0;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .observation-transport {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 10px;
+    align-items: center;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .observation-transport > span,
+  .replay-sidebar:has(.rain-archive-guide) .observation-transport .observation-scrub {
+    grid-column: 1;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .observation-transport .observatory-actions {
+    grid-column: 2;
+    grid-row: 1/3;
+  }
+  .replay-sidebar:has(.rain-archive-guide) .observation-transport-label {
+    display: none;
+  }
+}

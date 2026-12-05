@@ -8,7 +8,7 @@ const photos = import.meta.glob<string>("./recordings/*.webp", {
   import: "default",
   query: "?url",
 });
-const transitCamera = { lon: -146, lat: 15, zoom: 0.86 };
+const transitCamera = { lon: -144, lat: 15, zoom: 1.45 };
 
 interface EpicImage {
   image: string;
@@ -61,8 +61,10 @@ export const epic: ObservationSource = {
   async load(option, signal) {
     const archive = option !== "latest";
     const frames = archive
-      ? transit.map(({ id, at }) => ({
+      ? transit.frames.map(({ id, at, lon, lat, km }) => ({
           at: Date.parse(at),
+          camera: { lon, lat, zoom: 1.45 },
+          measurements: [{ label: "Distance to Earth’s center", value: km.toLocaleString("en") + " km" }],
           photograph: {
             url: photos[`./recordings/${id}.webp`]!,
             alt: "NASA EPIC photograph of the Moon crossing the sunlit face of Earth",
@@ -71,10 +73,11 @@ export const epic: ObservationSource = {
       : epicFrames((await (await request(`${EPIC}/api/natural`, signal)).json()) as EpicImage[]);
     return {
       frames,
-      target: transitCamera,
-      initial: archive ? 0 : Math.max(0, frames.length - 1),
+      target: archive ? transitCamera : (frames.at(-1)?.camera ?? transitCamera),
+      mapTarget: archive ? { ...transitCamera, zoom: 1.3 } : (frames.at(-1)?.camera ?? transitCamera),
+      initial: archive ? 7 : Math.max(0, frames.length - 1),
       note: archive
-        ? "NASA EPIC / NOAA DSCOVR · 20 reprocessed frames from the 2015 lunar transit. The Moon’s far side is sunlit from this camera’s position."
+        ? "The Sun lit the Moon’s far side as it passed between DSCOVR and Earth. Each dot on the ground track marks the point beneath the spacecraft at one of the 20 exposures, calculated by JPL Horizons."
         : "NASA EPIC / NOAA DSCOVR · latest published natural-color sequence. The timestamps are image captures, and publication can lag.",
     };
   },

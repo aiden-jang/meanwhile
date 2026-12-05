@@ -63,6 +63,7 @@ export interface DriftLeg {
 }
 
 export interface ObservationFrame {
+  plateTrack?: import("./plateTrack").PlateTrack;
   swellStation?: import("./swellReading").SwellStation;
   driftLeg?: DriftLeg;
 
@@ -152,6 +153,9 @@ export interface ObservationView {
   cameraKey?: string;
   /** Consecutive views can frame the same geographic evidence at different scales. */
   surfaceKey?: string;
+  seekRain?: (at: number) => void;
+  seekPlate?: (at: number) => void;
+  epicSequence?: { archive: boolean; frames: readonly ObservationFrame[]; seek: (at: number) => void };
   seekSwell?: (at: number) => void;
   holdGeography?: boolean;
   showPlateBoundaries?: boolean;

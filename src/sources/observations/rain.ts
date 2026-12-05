@@ -1,4 +1,6 @@
 import type { ObservationSource } from "../../app/observations/types";
+import { californiaRain } from "./rainArchive";
+import { rainArchiveId } from "../../app/observations/rainCoastRecord";
 import { HOUR, MINUTE, utc } from "./common";
 
 const WMS = "https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi";
@@ -21,8 +23,13 @@ function frameUrl(at: number) {
 }
 
 export const rain: ObservationSource = {
+  options: [
+    { id: "recent", label: "Latest global scans" },
+    { id: rainArchiveId, label: "California storm · 5 Jan 2023" },
+  ],
   refreshMs: 30 * MINUTE,
-  async load(_option, _signal, restoreAt) {
+  async load(option, _signal, restoreAt) {
+    if (option === rainArchiveId) return californiaRain;
     const cadence = 30 * MINUTE;
     const latest = Math.floor((Date.now() - 8 * HOUR) / cadence) * cadence;
     const end =
