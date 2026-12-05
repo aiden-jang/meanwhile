@@ -83,20 +83,28 @@ test("the optical clock runs at observed pace and stops at 7.39 s", async ({ pag
   await page.goto("/#v=observe&story=megaflash&chapter=inspect");
   await page.getByRole("button", { name: "Watch the flash" }).click();
   const study = page.getByRole("region", { name: "Megaflash optical study" });
-  await study.getByRole("button", { name: "Play optical trace" }).click();
-  await expect
-    .poll(async () => Number.parseFloat(await study.locator("output").innerText()))
-    .toBeGreaterThan(0.35);
-  const clock = async () =>
-    study
-      .locator("output")
-      .evaluate((el) => ({ at: Number.parseFloat(el.textContent ?? "0"), wall: performance.now() / 1000 }));
-  const start = await clock();
-  await expect
-    .poll(async () => Number.parseFloat(await study.locator("output").innerText()))
-    .toBeGreaterThan(3.1);
-  const next = await clock();
-  expect(Math.abs(next.wall - start.wall - (next.at - start.at))).toBeLessThan(0.3);
+  const drift = study.locator("output").evaluate(
+    (output) =>
+      new Promise<number>((resolve) => {
+        let start: { at: number; wall: number } | undefined;
+        // Match each displayed reading to its animation frame, even when software rendering delays the test.
+        const observer = new MutationObserver(() => {
+          const at = Number.parseFloat(output.textContent ?? "");
+          const wall = Number(document.timeline.currentTime) / 1000;
+          if (!start && at > 0.35 && at < 3.1) start = { at, wall };
+          else if (start && at > 3.1 && at < 7.39) {
+            observer.disconnect();
+            resolve(Math.abs(wall - start.wall - (at - start.at)));
+          }
+        });
+        observer.observe(output, { childList: true, characterData: true, subtree: true });
+      }),
+  );
+  const [error] = await Promise.all([
+    drift,
+    study.getByRole("button", { name: "Play optical trace" }).click(),
+  ]);
+  expect(error).toBeLessThan(0.3);
   await expect(study.getByRole("button", { name: "Replay optical trace" })).toBeVisible();
   await expect(study.locator("output")).toHaveText("7.39 s");
   await expect(study.getByText("1,129 samples")).toBeVisible();
