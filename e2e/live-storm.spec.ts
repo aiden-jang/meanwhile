@@ -138,15 +138,14 @@ for (const { width, height, covered } of [
     await expect.poll(pose).not.toBe(before);
     const stormPose = pose();
     if (covered) await page.emulateMedia({ reducedMotion: "no-preference" });
-    await handoff.click();
     const katrina = page.getByRole("region", { name: "Eye of the Storm" });
+    const controls = page.getByRole("group", { name: "Eye of the Storm playback", exact: true });
+    const playback = katrina.locator(controls);
+    const approach = katrina.filter({ hasNot: controls }).getByText("Approaching the Gulf of Mexico…");
+    await Promise.all([covered && expect(approach).toBeVisible(), handoff.click()]);
     await expect(katrina.getByText("Recorded · August 2005", { exact: true })).toBeVisible();
-    const playback = katrina.getByRole("group", { name: "Eye of the Storm playback" });
-    if (covered) {
-      await expect(katrina.getByText("Approaching the Gulf of Mexico…")).toBeVisible();
-      await expect(playback).toBeHidden();
-    }
     await expect(playback.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+    await expect(katrina.getByText("Approaching the Gulf of Mexico…")).toBeHidden();
     await playback.getByRole("button", { name: "Landfall", exact: true }).click();
     await expect(katrina).toContainText("920 hPa");
     if (covered) await page.emulateMedia({ reducedMotion: "reduce" });

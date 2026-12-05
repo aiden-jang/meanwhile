@@ -20,16 +20,27 @@ test("an interrupted journey resumes its current moment without replacing the gl
   await page.setViewportSize({ width: 1440, height: 950 });
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
   await page.goto("/#v=observe&story=seafloor");
   const panel = page.getByRole("region", { name: "Seafloor Flight", exact: true });
   const time = panel.getByRole("slider").first();
+  const expectProgressAfter = (position: number) =>
+    expect
+      .poll(async () => {
+        await page.clock.runFor(160);
+        return Number(await time.inputValue());
+      })
+      .toBeGreaterThan(position);
   await expect(time).toHaveValue("0");
   await expect(panel.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
+  // Advance the descent explicitly so a busy renderer cannot finish it between input and assertion.
+  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
   await panel.getByRole("button", { name: "Begin the descent", exact: true }).click();
-  await expect.poll(async () => Number(await time.inputValue())).toBeGreaterThan(0);
+  await expectProgressAfter(0);
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   await page.mouse.move(1100, 350);
   await page.mouse.wheel(0, -180);
+  await page.clock.runFor(80);
   const resume = page.getByRole("button", { name: "Resume journey", exact: true });
   await expect(resume).toBeVisible();
   const held = Number(await time.inputValue());
@@ -38,7 +49,7 @@ test("an interrupted journey resumes its current moment without replacing the gl
   await expect(time).toHaveValue(String(held));
   await resume.click();
   expect(Number(await time.inputValue())).toBeGreaterThanOrEqual(held);
-  await expect.poll(async () => Number(await time.inputValue())).toBeGreaterThan(held);
+  await expectProgressAfter(held);
   expect((await camera(page)).manual).toBe(false);
   await expect(resume).toBeHidden();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
@@ -141,6 +152,7 @@ for (const width of [1440, 390, 320]) {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await installFeeds(page, { empty: true });
     await page.route("https://erddap.marine.ie/**", (route) => route.abort());
+    await page.clock.install();
     await page.goto("/#v=explore");
     await expect(page.getByRole("tab", { name: "Stories", exact: true })).toBeVisible();
     if (width < 768) {
@@ -153,7 +165,11 @@ for (const width of [1440, 390, 320]) {
     await openStories(page, "search");
     await page.getByRole("searchbox", { name: "Find a story" }).fill("Float Dive");
     await page.locator("#search-story-float").click();
-    await page.getByRole("button", { name: "Follow the rise", exact: true }).click();
+    const rise = page.getByRole("button", { name: "Follow the rise", exact: true });
+    await expect(rise).toBeVisible();
+    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await rise.click();
+    await page.clock.runFor(160);
     const transport = page.locator(".float-transport");
     await expect(transport).toBeVisible();
     await transport.getByRole("button", { name: "Pause", exact: true }).click();

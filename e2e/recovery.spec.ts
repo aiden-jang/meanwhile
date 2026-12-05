@@ -230,6 +230,11 @@ test("refreshing while a shared archive loads keeps the date, reading and cursor
 test("resetting Explore cancels its initial archive request", async ({ page }) => {
   await installFeeds(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(() => {
+    // Keep the held requests pending until the user resets, even on a slow renderer.
+    const deadline = AbortSignal.timeout.bind(AbortSignal);
+    AbortSignal.timeout = (ms) => (ms === 12_000 ? new AbortController().signal : deadline(ms));
+  });
   const day = "2011-03-11";
   const archiveQuery = (url: URL) => url.searchParams.get("starttime")?.slice(0, 10) === day;
   let release!: () => void;
@@ -252,6 +257,7 @@ test("resetting Explore cancels its initial archive request", async ({ page }) =
     const archiveField = page.getByLabel("Open archive date", { exact: true });
     await expect(archiveField).toHaveValue(day);
     await page.getByRole("button", { name: "View options", exact: true }).click();
+    expect(cancelled).toBe(0);
     await page.getByRole("button", { name: "Reset view & filters", exact: true }).click();
     await expect(archiveField).toHaveValue("");
     await expect.poll(() => cancelled).toBe(2);
