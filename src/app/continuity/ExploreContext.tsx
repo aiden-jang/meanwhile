@@ -72,7 +72,7 @@ export function ExploreContext({
   stories: boolean;
 }) {
   const { point, reading, layer } = visit.subject;
-  if (!reading && stories) return null;
+  if (!reading && (stories || (point.name === "San Francisco" && !layer))) return null;
   return (
     <section className="world-context" aria-label={`From ${visit.subject.from}`}>
       {reading && (

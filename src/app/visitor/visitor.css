@@ -82,3 +82,39 @@
     transition: fill 180ms ease-out;
   }
 }
+.rain-kept-scan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--color-hairline);
+  margin-block: 6px 10px;
+}
+.rain-kept-scan .observation-values,
+.rain-kept-scan .visit-save {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.rain-kept-scan .observation-values > div {
+  display: grid;
+  gap: 2px;
+}
+.rain-kept-scan .observation-values dd {
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.rain-kept-scan .visit-save {
+  display: contents;
+}
+.rain-kept-scan .visit-save > button {
+  min-height: 44px;
+  padding-inline: 7px;
+}
+.rain-kept-scan .visit-save span[role="status"]:empty {
+  display: none;
+}
+.rain-kept-scan .visit-save span[role="status"]:not(:empty) {
+  flex-basis: 100%;
+}

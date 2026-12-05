@@ -1,0 +1,81 @@
+.saved-coast-print {
+  color: #e8eee9;
+  background: #152725;
+}
+.saved-coast-print button {
+  width: 100%;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+  padding: 20px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.saved-coast-print button:focus-visible {
+  outline-offset: 2px;
+}
+.coast-print-date,
+.coast-print-foot,
+.coast-print-measure {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+.coast-print-date,
+.coast-print-foot {
+  font-size: 11px;
+}
+.saved-coast-print strong {
+  font:
+    600 34px/1 "Alumni Sans",
+    var(--font-sans);
+}
+.coast-print-section {
+  display: block;
+  position: relative;
+  margin: 7px 0 2px;
+  border: 1px solid #647a73;
+  background: #0d1a1e;
+}
+.coast-print-section img {
+  width: 100%;
+  height: 70px;
+  display: block;
+  image-rendering: pixelated;
+}
+.coast-print-section i {
+  position: absolute;
+  inset-inline: -3px;
+  border-top: 1.5px solid #fff;
+}
+.coast-print-section i::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: -4px;
+  border: 3px solid transparent;
+  border-left-color: #fff;
+}
+.coast-print-measure,
+.coast-print-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.coast-print-measure {
+  font-size: 12px;
+}
+.coast-print-measure b {
+  font-weight: 600;
+}
+.coast-print-foot {
+  color: #bbcdc0;
+  border-top: 1px solid #415852;
+  padding-top: 10px;
+  margin-top: 5px;
+}
+.saved-coast-print button:hover .coast-print-foot span:last-child {
+  color: white;
+  text-decoration: underline;
+}

@@ -1,5 +1,6 @@
+import { savedCoastScan } from "./savedCoastScan";
 import { journeys } from "../journeys/catalogue";
-import type { Library, Visit } from "./library";
+import { savedVisitKey, type Library, type Visit } from "./library";
 import { visitNote } from "./VisitShelf";
 import { mapLayerNames, type MapLayer } from "../layerVisibility";
 import { findStories, normalizeStoryQuery, storyById } from "../storyIndex";
@@ -29,6 +30,7 @@ const layers = (Object.keys(mapLayerNames) as MapLayer[]).map((id) => ({
 }));
 
 function stationSampleKey(visit: Visit) {
+  if (savedCoastScan(visit)) return savedVisitKey(visit);
   const moment = visit.position.moment;
   if (visit.id === "katrina" && moment?.chapter === "compare" && moment.at !== undefined)
     return `katrina/${moment.at}`;

@@ -1,3 +1,4 @@
+import { SanFranciscoCoast } from "./SanFranciscoCoast";
 import { CitySmokeLink } from "./CitySmokeLink";
 import { CitySkyLink } from "./CitySkyLink";
 import { StationCastLink } from "./StationCastLink";
@@ -120,6 +121,10 @@ export function PlaceInspection({
 }) {
   const coordinates = geographicCoordinates(point);
   const city = skyCities.find(({ lon, lat }) => distanceKm(point.lon, point.lat, lon, lat) <= 35);
+  if (point.name === "San Francisco" && city?.name === "San Francisco")
+    return (
+      <SanFranciscoCoast close={hasContext ? undefined : close} backLabel={backLabel} radarAt={radarAt} />
+    );
   return (
     <section className="place-context place-inspection" aria-labelledby="place-title">
       <header>

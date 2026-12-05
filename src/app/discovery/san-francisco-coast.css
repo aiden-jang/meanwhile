@@ -1,0 +1,164 @@
+.sf-coast {
+  padding: 13px 0 6px;
+  color: var(--color-ink);
+}
+.sf-coast header,
+.sf-coast button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.sf-coast h2 {
+  font:
+    600 clamp(35px, 3.7vw, 53px)/1 "Alumni Sans",
+    var(--font-sans);
+  margin: 0;
+}
+.sf-coast button {
+  text-align: start;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+  border: none;
+  min-height: 44px;
+}
+.sf-coast button:focus-visible {
+  outline: 2px solid #a6d4c9;
+  outline-offset: 2px;
+}
+.sf-coast .sf-coast-location {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  align-items: baseline;
+  margin: 8px 0 20px;
+  color: var(--color-dim);
+  font: 400 13px/1.4 var(--font-sans);
+}
+.sf-coast-location span,
+.sf-coast small {
+  font: 450 11px/1.4 var(--font-mono);
+  color: var(--color-dim);
+  font-variant-numeric: tabular-nums;
+}
+.sf-coast .sf-weather,
+.sf-coast .sf-replay {
+  display: flex;
+  width: 100%;
+  border-top: 1px solid var(--color-hairline);
+  padding: 14px 2px;
+  letter-spacing: 0;
+}
+.sf-coast :is(.sf-weather, .sf-replay) > span:last-child {
+  color: #b7d8cf;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.sf-coast strong,
+.sf-coast small {
+  display: block;
+}
+.sf-coast strong {
+  font: 550 16px/1.2 var(--font-sans);
+  text-wrap: balance;
+}
+.sf-coast small {
+  margin-top: 4px;
+}
+.sf-scan-field {
+  position: relative;
+  width: 54px;
+  height: 42px;
+  flex: none;
+  overflow: hidden;
+  background: #152a2d;
+  border-radius: 2px;
+}
+.sf-scan-field img {
+  width: 100%;
+  height: 100%;
+  opacity: 0.88;
+  object-fit: fill;
+  image-rendering: pixelated;
+}
+.sf-scan-field i {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68%;
+  height: 1px;
+  background: #eff7ec;
+}
+.sf-replay-copy {
+  flex: 1;
+}
+.sf-coast :is(.sf-weather, .sf-replay):is(:hover, :focus-visible) strong {
+  color: #c4f0e0;
+}
+.sf-coast .sf-coast-back {
+  font: 500 13px var(--font-sans);
+  color: var(--color-dim);
+}
+.frame:has(.sf-coast) .world-reading-cues {
+  display: none;
+}
+.frame:has(.world-reading-cue[data-reading-cue="sf-coast"]:not([data-cue-hidden]))
+  .place-labels
+  [data-reading-city="San Francisco"] {
+  visibility: hidden !important;
+}
+.world-reading-cue[data-reading-cue="sf-coast"] {
+  --reading-ink: #b6d6c9;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sf-scan-field i {
+    animation: sf-scan-appear 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  @keyframes sf-scan-appear {
+    from {
+      transform: translateY(-20px);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
+}
+@media (max-width: 767px) {
+  .sf-coast {
+    padding: 2px 0;
+  }
+  .sf-coast .sf-coast-location {
+    margin-bottom: 12px;
+  }
+  .sf-coast .sf-weather,
+  .sf-coast .sf-replay {
+    padding: 10px 2px;
+  }
+}
+@media (min-width: 900px) {
+  .frame[data-presentation="explore"] #chrome-rail:has(.sf-coast):has(#explorer-layers:not([hidden])) {
+    bottom: auto;
+    height: fit-content;
+    max-height: calc(100% - 138px);
+    container-type: inline-size;
+  }
+}
+.world-reading-cue[data-compact-cue] button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  justify-items: center;
+  align-content: center;
+  box-shadow: inset 0 0 0 1px #47645f;
+}
+.world-reading-cue[data-compact-cue] button > * {
+  display: none;
+}
+.world-reading-cue[data-compact-cue] button::before {
+  content: "SF ↗";
+  font:
+    600 20px/1 "Alumni Sans",
+    var(--font-sans);
+  color: #e5f0ea;
+}

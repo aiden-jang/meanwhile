@@ -51,12 +51,12 @@ export function FindObservatory({
 }) {
   const [query, setQuery] = useState(position?.query ?? "");
   const arrival = useRef(position);
-  const [heldRecent, setHeldRecent] = useState(position?.recent);
+  const [heldList, setHeldList] = useState(position);
   const [hovered, setHovered] = useState<string>();
   const [focused, setFocused] = useState<string>();
   const edit = (value: string) => {
     setQuery(value);
-    setHeldRecent(undefined);
+    setHeldList(null);
     setHovered(undefined);
     setFocused(undefined);
   };
@@ -73,8 +73,9 @@ export function FindObservatory({
     panel.scrollTop = restored?.scroll ?? 0;
     return () => panel.close();
   }, []);
-  const recent = heldRecent ?? library.recent;
-  const results = findObservatory(query, { ...library, recent });
+  const recent = heldList?.recent ?? library.recent;
+  const saved = heldList?.saved ?? library.saved;
+  const results = findObservatory(query, { ...library, recent, saved });
   const { entrances, places, stories, layers, journeys } = results;
   const term = normalizeStoryQuery(query);
   const showLuxor = results.luxorEclipse;
@@ -142,7 +143,7 @@ export function FindObservatory({
     const panel = dialog.current!;
     const scroll = panel.scrollTop;
     panel.close();
-    launch({ query, result, scroll, recent }, next);
+    launch({ query, result, scroll, recent, saved }, next);
   };
   return createPortal(
     <dialog
@@ -337,7 +338,7 @@ export function FindObservatory({
             const reason = unavailable(story.id);
             const region = storyPlace(story.id)?.label;
             const detail =
-              story.site?.label ??
+              (story.site?.story === "rain" ? "San Francisco · Replay 5 Jan 2023" : story.site?.label) ??
               (region && term && normalizeStoryQuery(region).includes(term)
                 ? region
                 : story.id === "pacific"

@@ -1,3 +1,4 @@
+import { savedCoastScan } from "./savedCoastScan";
 import { readSkyPosition, type SkyPosition } from "../tonight/skyMoment";
 import { searchStories } from "../storyIndex";
 import { readStoryMoment, writeStoryMoment, type StoryMoment } from "../observations/storyMoment";
@@ -40,6 +41,8 @@ export const MAX_SAVED_VISITS = ids.size + 24;
 export const LIBRARY_MAX_LENGTH = 50_000;
 
 export function savedVisitKey(visit: Visit): string {
+  const coast = savedCoastScan(visit);
+  if (coast) return `rain:california-2023:${coast.at}`;
   const river = visit.position.river;
   if (visit.id === "river" && river) return `river:${river.gauge}:${river.at}`;
   const float = visit.position.float;

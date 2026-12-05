@@ -1,3 +1,4 @@
+import { savedCoastScan } from "./savedCoastScan";
 import { keptFlashStep, BIN, DURATION } from "../megaflash/flashMoment";
 import { FIXES, savedStormFix } from "../storm/stormFixes";
 import { alohaReading, formatReading, source as alohaSource } from "../pacific/aloha";
@@ -45,6 +46,18 @@ export function visitEvidence(visit: Visit): VisitEvidence {
     source: "meanwhile.",
     url: "https://meanwhile.aidenjang.com/",
   };
+  const coast = savedCoastScan(visit);
+  if (coast)
+    return {
+      ...base,
+      place: "San Francisco",
+      time: layerTime(coast.at),
+      kind: "Archived satellite scan",
+      reading: coast.reading,
+      detail: "Estimated mean precipitation during the following half hour.",
+      source: "NASA GPM IMERG",
+      url: "https://gpm.nasa.gov/data/visualization/worldview",
+    };
   const flash = keptFlashStep(visit.position.moment);
   if (flash !== undefined) {
     return {

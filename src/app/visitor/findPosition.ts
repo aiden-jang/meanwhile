@@ -7,6 +7,7 @@ export interface FindPosition {
   result: string;
   scroll: number;
   recent?: Library["recent"];
+  saved?: Library["saved"];
   solarOffset?: number;
 }
 

@@ -1,3 +1,5 @@
+import { SavedCoastPrint } from "./SavedCoastPrint";
+import { savedCoastScan } from "./savedCoastScan";
 import { keptFlashStep } from "../megaflash/flashMoment";
 import { lazy, Suspense, useId, useLayoutEffect, useRef, useState } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
@@ -25,6 +27,7 @@ function KeptItem({ visit, onClose, returned }: { visit: Visit; onClose: () => v
   const [exporting, setExporting] = useState(false);
   const [status, setStatus] = useState("");
   const noteId = useId();
+  const coast = savedCoastScan(visit);
   const flash = keptFlashStep(visit.position.moment);
   const reopen = () => {
     const moment = visit.position.moment;
@@ -55,7 +58,14 @@ function KeptItem({ visit, onClose, returned }: { visit: Visit; onClose: () => v
   );
   return (
     <div className="kept-item" data-returned={returned || undefined}>
-      {flash !== undefined ? (
+      {coast ? (
+        <SavedCoastPrint
+          scan={coast}
+          id={`saved-entry-${key}`}
+          reopen={reopen}
+          disabled={!!navigation.unavailable(visit.id)}
+        />
+      ) : flash !== undefined ? (
         <Suspense
           fallback={
             <article aria-busy="true" className="kept-evidence">

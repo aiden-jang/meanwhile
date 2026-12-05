@@ -21,6 +21,7 @@ const berths = [
   [1, 0],
   [0, 2],
   [0, -2],
+  [0, 0],
   [-1, -2],
   [1, -2],
 ] as const;
@@ -42,6 +43,8 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
     lastX: NaN,
     lastY: NaN,
     berth: 0,
+    fullWidth: 0,
+    fullHeight: 0,
   }));
   const blockers = [...document.querySelectorAll(layoutObstacles)];
   let resized = true;
@@ -55,7 +58,11 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
     const camera = controls.state();
     let frame: DOMRect | undefined, surface: DOMRect | undefined;
     let blocks: DOMRect[] | undefined, markerBoxes: DOMRect[] | undefined;
-    for (const cue of anchors) {
+    const occupied: Box[] = [];
+    // Give the place closest to the camera first choice of space in the phone sky.
+    const distanceToCamera = (cue: (typeof anchors)[number]) =>
+      spanDeg(camera.lon, camera.lat, cue.lon, cue.lat);
+    for (const cue of [...anchors].sort((a, b) => distanceToCamera(a) - distanceToCamera(b))) {
       const hidden = cue.host.hasAttribute("data-cue-hidden");
       const distance = spanDeg(camera.lon, camera.lat, cue.lon, cue.lat);
       const point =
@@ -72,14 +79,22 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
         right = Math.min(frame.right, innerWidth) - 8;
       const top = Math.max(frame.top, 60) + 6,
         bottom = Math.min(frame.bottom, innerHeight) - 8;
-      blocks ??= blockers.map((el) => el.getBoundingClientRect()).filter((box) => box.width && box.height);
+      blocks ??= blockers
+        .filter((el) => el.checkVisibility({ visibilityProperty: true }))
+        .map((el) => el.getBoundingClientRect())
+        .filter((box) => box.width && box.height);
       markerBoxes ??= worldMarkers
         .map((marker) => marker.getBoundingClientRect())
         .filter((box) => box.width && box.height);
       const clear =
         x >= left && x <= right && y >= top && y <= bottom && !blocks.some((b) => crosses(x, y, 1, 1, b));
-      const w = cue.button.offsetWidth,
-        h = cue.button.offsetHeight;
+      const squeezed = cue.host.hasAttribute("data-compact-cue");
+      if (!squeezed) {
+        cue.fullWidth = cue.button.offsetWidth;
+        cue.fullHeight = cue.button.offsetHeight;
+      }
+      const w = cue.fullWidth,
+        h = cue.fullHeight;
       const narrow = innerWidth < 700,
         gap = narrow ? 13 : 22,
         rise = narrow ? 15 : 24;
@@ -101,7 +116,8 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
             bx + w > right ||
             by + h > bottom ||
             blocks.some((b) => crosses(bx, by, w, h, b)) ||
-            markerBoxes.some((b) => crosses(bx, by, w, h, b))
+            markerBoxes.some((b) => crosses(bx, by, w, h, b)) ||
+            occupied.some((b) => crosses(bx, by, w, h, b))
           )
             continue;
           const ex = side > 0 ? dx : side < 0 ? dx + w : 0;
@@ -113,17 +129,70 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
             cue.lastX = localX;
             cue.lastY = localY;
           }
-          if (hidden || resized || cue.berth !== i) {
+          if (hidden || squeezed || resized || cue.berth !== i) {
+            cue.host.removeAttribute("data-compact-cue");
             cue.button.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
             cue.line.setAttribute(
               "d",
               `M0 0 L${(ex - Math.sign(ex) * 6).toFixed(1)} ${ey.toFixed(1)} H${ex.toFixed(1)}`,
             );
           }
+          occupied.push({ left: bx, top: by, right: bx + w, bottom: by + h });
           cue.berth = i;
           placed = true;
           break;
         }
+      // At world scale on a short phone, the full coastal label can have no berth between Hawaii and the controls.
+      if (
+        !placed &&
+        narrow &&
+        cue.host.dataset["readingCue"] === "sf-coast" &&
+        x >= left &&
+        x <= right &&
+        y >= top &&
+        y <= bottom
+      ) {
+        const size = 48;
+        const limit = Math.min(bottom, (surface ?? canvas.getBoundingClientRect()).bottom - 2);
+        const obstacles = [...blocks, ...markerBoxes, ...occupied];
+        let best: { left: number; top: number; cost: number } | undefined;
+        const xs = [
+          x - size / 2,
+          left,
+          right - size,
+          ...obstacles.flatMap((b) => [b.left - size - 5, b.right + 5]),
+        ];
+        const ys = [
+          y - size / 2,
+          top,
+          limit - size,
+          ...obstacles.flatMap((b) => [b.top - size - 5, b.bottom + 5]),
+        ];
+        for (const cy of ys) {
+          if (cy < top || cy + size > limit) continue;
+          for (const cx of xs) {
+            if (cx < left || cx + size > right) continue;
+            const cost = (cx + size / 2 - x) ** 2 + (cy + size / 2 - y) ** 2;
+            if (best && cost >= best.cost) continue;
+            if (!obstacles.some((box) => crosses(cx, cy, size, size, box)))
+              best = { left: cx, top: cy, cost };
+          }
+        }
+        if (best) {
+          const dx = best.left - x,
+            dy = best.top - y;
+          const edgeX = Math.min(dx + size, Math.max(dx, 0)),
+            edgeY = Math.min(dy + size, Math.max(dy, 0));
+          cue.host.setAttribute("data-compact-cue", "");
+          cue.host.style.transform = `translate3d(${(x - frame.left).toFixed(2)}px,${(y - frame.top).toFixed(2)}px,0)`;
+          cue.button.style.transform = `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px)`;
+          cue.line.setAttribute("d", `M0 0 L${edgeX.toFixed(1)} ${edgeY.toFixed(1)}`);
+          occupied.push({ left: best.left, top: best.top, right: best.left + size, bottom: best.top + size });
+          cue.lastX = x - frame.left;
+          cue.lastY = y - frame.top;
+          placed = true;
+        }
+      }
       if (hidden === placed) cue.host.toggleAttribute("data-cue-hidden", !placed);
     }
     resized = false;

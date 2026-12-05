@@ -307,7 +307,7 @@ export function MapLayers({
             <LiveStormSources storm={storm.storm} />
           </>
         )}
-        <div hidden={!!rewindPoint || !!storm}>
+        <div hidden={!!rewindPoint || !!storm || (place.point?.name === "San Francisco" && !layer)}>
           {layer === null && Object.values(controls.enabled).every((on) => !on) && (
             <div className="layer-note">
               <p role="status">All layers are off.</p>

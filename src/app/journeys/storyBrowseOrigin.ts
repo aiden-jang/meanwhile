@@ -79,6 +79,8 @@ export function openStoryCatalogue(
 }
 
 export function storyReturnLabel(source: BrowseOrigin | null, active: string | null, trigger: string | null) {
+  if (source?.trigger === "coast-rain-replay" || source?.trigger === "coast-weather-now")
+    return "Back to San Francisco";
   if (source?.trigger === smokeTrigger) return "Back to New York";
   if (trigger === passageRecord) return "Back to Honolulu";
   if (source?.trigger === "open-layer-wind-story") return "Back to Surface wind";
@@ -113,6 +115,8 @@ export function returnThroughWorld(
 export function returnsThroughWorld(trigger: string, deckTrigger: string | null) {
   return (
     deckTrigger === passageRecord ||
+    trigger === "coast-rain-replay" ||
+    trigger === "coast-weather-now" ||
     trigger === smokeTrigger ||
     isWorldStoryMarker(trigger) ||
     trigger.startsWith("context-story-") ||

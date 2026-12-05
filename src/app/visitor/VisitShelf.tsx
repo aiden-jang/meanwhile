@@ -1,3 +1,4 @@
+import { savedCoastScan } from "./savedCoastScan";
 import { alohaReading } from "../pacific/aloha";
 import { timeLabel } from "../tonga/tongaTimeline";
 import { savedStormFix } from "../storm/stormFixes";
@@ -11,6 +12,8 @@ import { layerTime, storyObservationTime } from "../layerTime";
 import { discharge, riverGauge } from "../observations/riverGauges";
 
 export function visitNote(visit: Visit) {
+  const coast = savedCoastScan(visit);
+  if (coast) return `San Francisco · ${coast.time} · ${coast.reading}`;
   const river = visit.position.river;
   if (river) return `${riverGauge(river.gauge)?.label} · ${discharge(river.value)} · ${layerTime(river.at)}`;
   if (visit.observation) {
@@ -49,17 +52,20 @@ export function visitNote(visit: Visit) {
   if (visit.position.float) return "Saved float profile and depth";
   return "Opens the latest available view";
 }
-export function SaveVisit() {
+export function SaveVisit({ scan }: { scan?: Visit } = {}) {
   const navigation = useStoryNavigation();
   if (!navigation?.active || ["float", "tonga", "sun"].includes(navigation.active)) return null;
   const lunar = navigation.active === "moonfall" ? navigation.current()?.position.sky?.lunar : undefined;
   if (lunar && lunar.station !== null) return null;
+  const visit = scan ?? (navigation.active === "rain" ? navigation.current() : undefined);
+  const coast = visit && savedCoastScan(visit);
+  const coastKey = coast && visit ? savedVisitKey(visit) : undefined;
   return (
     <div className="visit-save">
       <button
         type="button"
         onClick={() => {
-          const visit = navigation.current();
+          const visit = scan ?? navigation.current();
           const previous =
             visit && navigation.library.saved.find((entry) => savedVisitKey(entry) === savedVisitKey(visit));
           if (!visit) return;
@@ -76,17 +82,21 @@ export function SaveVisit() {
           }
         }}
       >
-        {navigation.library.saved.some((entry) => savedVisitKey(entry) === navigation.active)
-          ? navigation.active === "river"
-            ? "Update river bookmark"
-            : navigation.active === "aurora"
-              ? "Update forecast bookmark"
-              : "Update saved view"
-          : navigation.active === "river"
-            ? "Bookmark river"
-            : navigation.active === "aurora"
-              ? "Bookmark forecast"
-              : "Save view"}
+        {coast
+          ? navigation.library.saved.some((entry) => savedVisitKey(entry) === coastKey)
+            ? "Update saved scan"
+            : "Save this scan"
+          : navigation.library.saved.some((entry) => savedVisitKey(entry) === navigation.active)
+            ? navigation.active === "river"
+              ? "Update river bookmark"
+              : navigation.active === "aurora"
+                ? "Update forecast bookmark"
+                : "Update saved view"
+            : navigation.active === "river"
+              ? "Bookmark river"
+              : navigation.active === "aurora"
+                ? "Bookmark forecast"
+                : "Save view"}
       </button>
       <span role="status" aria-label="Saved view status">
         {navigation.library.notice}

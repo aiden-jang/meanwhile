@@ -1,3 +1,5 @@
+import { savedCoastScan } from "./savedCoastScan";
+import { rainCity } from "../observations/rainCoastRecord";
 import { savedStormFix } from "../storm/stormFixes";
 import type { Visit } from "./library";
 import { alohaStation, pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
@@ -14,6 +16,7 @@ export function savedPressure(visit: Visit) {
 }
 
 export function savedStationPoint(visit: Visit) {
+  if (savedCoastScan(visit)) return { ...rainCity, label: "San Francisco" };
   if (visit.id === pacificId && readPacificPosition(visit.position.moment).position >= underwaterStart)
     return { lon: alohaStation.lon, lat: alohaStation.lat, label: alohaStation.name };
   const storm = savedStormFix(visit);

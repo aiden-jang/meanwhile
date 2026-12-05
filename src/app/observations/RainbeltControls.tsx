@@ -7,7 +7,7 @@ export function RainbeltControls({ pause, archive }: { pause: () => void; archiv
   if (archive)
     return (
       <div className="rain-archive-guide">
-        <p>Each row follows one scan from the Pacific to San Francisco. Drag up or down to change time.</p>
+        <p>Drag through half-hour satellite scans to watch the storm reach San Francisco.</p>
         <div className="rain-archive-key">
           <span>
             <i data-ramp="rain" />

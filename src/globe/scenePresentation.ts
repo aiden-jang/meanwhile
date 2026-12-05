@@ -15,6 +15,7 @@ import { createShadowChase } from "./shadowChase";
 import { positionObservationAnchors } from "./observationAnchors";
 import { createObservationArrival } from "./observationArrival";
 import { createObservationLayer } from "./observationLayer";
+import { projectSurvey } from "./surveyProjection";
 import type { ObservationView } from "../app/observations/types";
 import { createOrbitalFraming } from "./orbitalFraming";
 import type { createLayerEmphasis } from "./layerEmphasis";
@@ -369,7 +370,8 @@ export function createPresentation(
       fiji.apply(camera, section);
       framed = !!optics.frame;
       optics.frame?.(camera, canvas);
-      observations?.positionReadings(canvas, controls, camera);
+      if (observations) observations.positionReadings(canvas, controls, camera);
+      else projectSurvey(canvas, camera, controls, undefined, 0, 0);
       positionObservationAnchors(canvas, controls, !!activeObservation || !!skyView || planetarium);
       islands.draw(activeObservation?.target, zoom, activeObservation?.cameraKey === "oahu");
       placeDayline(dayline.value);

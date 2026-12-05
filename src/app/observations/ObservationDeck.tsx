@@ -1,5 +1,6 @@
 import { PlateScene } from "./PlateScene";
 import { RainCoastScene } from "./RainCoastScene";
+import { rainArchiveId } from "./rainCoastRecord";
 import { EpicExposure } from "./EpicExposure";
 import { lazy } from "react";
 import { SmokeCityMark } from "./SmokeScan";
@@ -66,6 +67,8 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
   const id = deck.entry;
   const journey = useStoryNavigation()?.route?.id;
   const cityArchive = id === "smoke" && !journey && initial?.choice === "new-york";
+  const coastalRain =
+    id === "rain" && (!!deck.view?.seekRain || (!deck.view && initial?.choice === rainArchiveId));
   const water = journey === "water-in-motion";
   const coast = journey === "reading-the-coast" && (id === "tsunami" || id === "tide");
   const wave = coast && id === "tsunami";
@@ -122,9 +125,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
         {id === "deep" && deck.view?.frame.plateTrack && deck.view.seekPlate && (
           <PlateScene track={deck.view.frame.plateTrack} at={deck.view.frame.at} seek={deck.view.seekPlate} />
         )}
-        {id === "rain" && deck.view?.seekRain && (
-          <RainCoastScene at={deck.view.frame.at} seek={deck.view.seekRain} />
-        )}
+        {coastalRain && <RainCoastScene at={deck.view?.frame.at} seek={deck.view?.seekRain} />}
         <StoryDeparture />
         {id === "swell" && deck.view?.frame.swellStation && deck.view.seekSwell && (
           <SwellScene
@@ -289,8 +290,9 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
             {id === "river" && !water && <SharedStory />}
             <ShareMoment />
             <ExperienceEnding
+              showSave={!coastalRain}
               showFinding={!coast}
-              autoRevealFinding={id !== "deep" && id !== "epic" && !deck.view?.seekRain}
+              autoRevealFinding={id !== "deep" && id !== "epic" && !coastalRain}
               showLocation={id !== "river"}
             />
           </div>

@@ -38,6 +38,7 @@ export function FindPlaceResults({
           </svg>
           <span>
             {place.name}
+            {place.name === "San Francisco" && <small>Weather now and the January 2023 storm</small>}
             {place.name === alohaStation.name && <small>Live reports and the recorded ocean cast</small>}
           </span>
           <span aria-hidden="true">→</span>

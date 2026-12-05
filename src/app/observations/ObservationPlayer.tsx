@@ -1,3 +1,4 @@
+import { CoastScanReading } from "./CoastScanReading";
 import { fieldView, usePreparedFrames } from "./usePreparedFrames";
 import { useBuoySelection } from "./useBuoySelection";
 import { ObservationPicker } from "./ObservationPicker";
@@ -125,10 +126,13 @@ export function ObservationPlayer({
   });
   const preparing = readiness === "preparing";
   const prior = presented.current?.option === option ? presented.current : undefined;
-  const datedReading = id === "deep" || id === "epic" || (id === "rain" && option === rainArchiveId);
+  const coastArchive = id === "rain" && option === rainArchiveId;
+  const datedReading = id === "deep" || id === "epic" || coastArchive;
   const held = status === "failed" && (datedReading || id === "rain") ? prior : undefined;
-  const heldFrame = (preparing ? presented.current : held)?.frame;
+  const previous = coastArchive ? prior : presented.current;
+  const heldFrame = (preparing ? previous : held)?.frame;
   const displayed = datedReading ? heldFrame : undefined;
+  const coastScan = coastArchive && (displayed ?? (readiness === "ready" ? frame : undefined));
   const heldTime = heldFrame ? (heldFrame.timeLabel ?? `${clock.format(heldFrame.at)} UTC`) : null;
   useStoryCompletion(
     selectedAt !== null &&
@@ -232,6 +236,11 @@ export function ObservationPlayer({
     };
   }, [frames, id, index, playing, status]);
 
+  const selectRecord = (value: string) => {
+    if ((!canHold || tide) && !cityArchive) setSelectedAt(null);
+    setPlaying(false);
+    (picker?.select ?? setOption)(value);
+  };
   return (
     <>
       {id === "rain" && (
@@ -258,24 +267,14 @@ export function ObservationPlayer({
           label={metadata.picker}
           option={option}
           folded={cityArchive}
-          select={(value) => {
-            if ((!canHold || tide) && !cityArchive) setSelectedAt(null);
-            setPlaying(false);
-            (picker?.select ?? setOption)(value);
-          }}
+          select={selectRecord}
         />
       )}
       {id === "tide" && !coast && option === "1612340" && (
         <BuoyLink at={frame?.at ?? Date.now()} map={map} archive />
       )}
-      {id === "deep" && (
-        <DeepTimePin
-          select={(value) => {
-            setPlaying(false);
-            setOption(value);
-          }}
-        />
-      )}
+      {id === "deep" && <DeepTimePin select={selectRecord} />}
+      {coastScan && <CoastScanReading frame={coastScan} map={map} />}
       {id === "rain" && <RainbeltControls archive={option === rainArchiveId} pause={pause} />}
       {drifter && data?.mapTarget && (
         <DrifterTrack
@@ -312,7 +311,7 @@ export function ObservationPlayer({
               {(frame.modeledArrival.at - frames[0]!.at) / HOUR} h
             </p>
           )}
-          {!cityArchive && (
+          {!cityArchive && !coastArchive && (
             <ScanMeasurements frame={displayed ?? frame} localLightning={!!lightningPlace} wave={wave} />
           )}
           {data.series &&

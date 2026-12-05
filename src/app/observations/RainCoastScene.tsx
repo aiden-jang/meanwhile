@@ -22,10 +22,17 @@ const coastSegments = coast.flatMap((polygon) =>
   }),
 );
 
-export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) => void }) {
+export function RainCoastScene({
+  at,
+  seek,
+}: {
+  at?: number | undefined;
+  seek?: ((at: number) => void) | undefined;
+}) {
   const small = useMedia("(max-width: 767px), (max-height: 500px) and (pointer: coarse)");
   const narrowPhone = useMedia("(max-width: 350px)");
-  const index = rainArchiveTimes.indexOf(at);
+  const index = at === undefined ? -1 : rainArchiveTimes.indexOf(at);
+  const ready = at !== undefined && index >= 0 && !!seek;
   const count = rainArchiveTimes.length;
   const width = narrowPhone ? 108 : small ? 128 : 240;
   const height = small ? 73 : 108;
@@ -36,9 +43,8 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
       const shore = view.ground(rainCity.lon, rainCity.lat, 1.01);
       const west = view.ground(-136.45, rainCity.lat, 1.01);
       const visible =
-        index >= 0 &&
         shore &&
-        west &&
+        (!ready || west) &&
         shore.x > 2 &&
         shore.x < view.width - 2 &&
         shore.y > 2 &&
@@ -57,6 +63,11 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
         .join("");
       attr(svg.querySelector(".rain-coastline"), "d", coastPath);
       place(svg.querySelector(".rain-cell"), shore);
+      const label = svg.querySelector("[data-rain-cell-label]");
+      const left = shore.x > view.width - (small ? 117 : 151);
+      attr(label, "text-anchor", left ? "end" : "start");
+      attr(label, "transform", "translate(" + (left ? -10 : 10) + ",-8)");
+      if (!ready || !west) return [];
       const state = view.ground(-118.65, 36.1, 1.01);
       if (state && Math.abs(state.y - shore.y) > (small ? 21 : 25))
         place(svg.querySelector(".rain-state-name"), state);
@@ -70,14 +81,12 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
       )
         place(svg.querySelector(".rain-southern-city"), south);
       else place(svg.querySelector(".rain-southern-city"), null);
-      const label = svg.querySelector("[data-rain-cell-label]");
-      const left = shore.x > view.width - (small ? 117 : 151);
-      attr(label, "text-anchor", left ? "end" : "start");
-      attr(label, "transform", "translate(" + (left ? -10 : 10) + ",-8)");
       const ground = Array.from({ length: 22 }, (_, i) =>
         view.ground(-136.45 + (14 * i) / 21, rainCity.lat, 1.01),
       ).flatMap((p) => (p ? [p] : []));
-      attr(svg.querySelector(".rain-sample-line"), "d", path(ground));
+      const transect = path(ground);
+      attr(svg.querySelector(".rain-sample-line"), "d", transect);
+      attr(svg.querySelector(".rain-transect-ink"), "d", transect);
       const minX = small ? 46 : 65;
       const maxX = view.width - width - 16;
       let x = Math.max(minX, Math.min(maxX, (west.x + shore.x - width) / 2));
@@ -101,7 +110,7 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
       attr(
         svg.querySelector(".rain-transect-leads"),
         "d",
-        path([west, { x, y: top }]) + path([shore, { x: x + width, y: top }]),
+        path([west, { x, y: top }]) + path([shore, { x: x + width, y: top + y }]),
       );
       return [
         rainArchiveTimes.map((_, i) => ({
@@ -111,7 +120,7 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
         })),
       ];
     },
-    (along) => seek(rainArchiveTimes[Math.round(along)]!),
+    (along) => seek?.(rainArchiveTimes[Math.round(along)]!),
   );
 
   return (
@@ -125,80 +134,90 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
         <path className="rain-coastline" />
         <path className="rain-transect-leads" />
         <path className="rain-sample-line" />
-        <text className="rain-state-name" textAnchor="middle">
-          California
-        </text>
-        <g className="rain-southern-city">
-          <circle r="2" className="rain-cell-core" />
-          <text x="5" y="4">
-            Los Angeles
+        <path className="rain-transect-ink" pathLength="1" />
+        {ready && (
+          <text className="rain-state-name" textAnchor="middle">
+            California
           </text>
-        </g>
+        )}
+        {ready && (
+          <g className="rain-southern-city">
+            <circle r="2" className="rain-cell-core" />
+            <text x="5" y="4">
+              Los Angeles
+            </text>
+          </g>
+        )}
         <g className="rain-cell">
           <circle className="rain-cell-ring" r="5" />
           <circle className="rain-cell-core" r="1.8" />
           <g data-rain-cell-label="">
             <text className="rain-city-name">San Francisco</text>
-            <text className="rain-cell-rate" y={small ? 15 : 20}>
-              {rainRange(index)}
-            </text>
+            {ready && (
+              <text className="rain-cell-rate" y={small ? 15 : 20}>
+                {rainRange(index)}
+              </text>
+            )}
           </g>
         </g>
-        <g className="rain-strip">
-          <rect
-            className="rain-strip-matte"
-            x={small ? -40 : -54}
-            y="-8"
-            width={width + (small ? 47 : 64)}
-            height={height + 46}
-            rx="2"
-          />
-          <rect className="rain-strip-base" width={width} height={height} />
-          <image width={width} height={height} href={strip} preserveAspectRatio="none" />
-          <path className="rain-scan-rule" d={`M-3,${y}h${width + 6}`} />
-          <path className="rain-scan-tab" d={`M-3,${y}l-5,-4v8z`} />
-          <text className="rain-clock" x="-9" y={Math.max(8, y + 4)} textAnchor="end">
-            {scanClock(at)}
-          </text>
-          <text className="rain-axis" y={height + 15}>
-            {small ? "Pacific" : "Pacific · 136.5°W"}
-          </text>
-          <text className="rain-axis" x={width} y={height + 15} textAnchor="end">
-            {small ? "Coast" : "Coast · 122.5°W"}
-          </text>
-          <text className="rain-gesture-label" y={height + 32}>
-            ↕ Drag scan · UTC
-          </text>
-          <rect
-            className="rain-strip-gesture"
-            x="-5"
-            y="-4"
-            width={width + 10}
-            height={height + 8}
-            role="slider"
-            {...focusableSurvey}
-            aria-orientation="vertical"
-            aria-label="Drag through California storm scans"
-            aria-valuemin={0}
-            aria-valuemax={count - 1}
-            aria-valuenow={index}
-            aria-valuetext={scanClock(at) + " UTC"}
-            onKeyDown={(event) => {
-              const next = {
-                ArrowDown: index + 1,
-                ArrowUp: index - 1,
-                ArrowRight: index + 1,
-                ArrowLeft: index - 1,
-                Home: 0,
-                End: count - 1,
-              }[event.key];
-              if (next === undefined) return;
-              event.preventDefault();
-              seek(rainArchiveTimes[Math.max(0, Math.min(next, count - 1))]!);
-            }}
-            {...surface.events}
-          />
-        </g>
+        {ready && (
+          <g className="rain-strip">
+            <rect
+              className="rain-strip-matte"
+              x={small ? -40 : -54}
+              y="-8"
+              width={width + (small ? 47 : 64)}
+              height={height + 46}
+              rx="2"
+            />
+            <rect className="rain-strip-base" width={width} height={height} />
+            <image width={width} height={height} href={strip} preserveAspectRatio="none" />
+            <path className="rain-scan-rule" d={`M-3,${y}h${width + 6}`} />
+            <circle className="rain-scan-endpoint" cx={width} cy={y} r="2.5" />
+            <path className="rain-scan-tab" d={`M-3,${y}l-5,-4v8z`} />
+            <text className="rain-clock" x="-9" y={Math.max(8, y + 4)} textAnchor="end">
+              {scanClock(at)}
+            </text>
+            <text className="rain-axis" y={height + 15}>
+              {small ? "Pacific" : "Pacific · 136.5°W"}
+            </text>
+            <text className="rain-axis" x={width} y={height + 15} textAnchor="end">
+              {small ? "Coast" : "Coast · 122.5°W"}
+            </text>
+            <text className="rain-gesture-label" y={height + 32}>
+              ↕ Drag scan · UTC
+            </text>
+            <rect
+              className="rain-strip-gesture"
+              x="-5"
+              y="-4"
+              width={width + 10}
+              height={height + 8}
+              role="slider"
+              {...focusableSurvey}
+              aria-orientation="vertical"
+              aria-label="Drag through California storm scans"
+              aria-valuemin={0}
+              aria-valuemax={count - 1}
+              aria-valuenow={index}
+              aria-valuetext={scanClock(at) + " UTC"}
+              onKeyDown={(event) => {
+                const next = {
+                  ArrowDown: index + 1,
+                  ArrowUp: index - 1,
+                  ArrowRight: index + 1,
+                  ArrowLeft: index - 1,
+                  Home: 0,
+                  End: count - 1,
+                }[event.key];
+                if (next === undefined) return;
+                event.preventDefault();
+                seek(rainArchiveTimes[Math.max(0, Math.min(next, count - 1))]!);
+              }}
+              {...surface.events}
+            />
+          </g>
+        )}
       </g>
     </svg>
   );
