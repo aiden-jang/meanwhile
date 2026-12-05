@@ -115,7 +115,7 @@
 .rain-archive-key [data-ramp="snow"] {
   background: linear-gradient(90deg, #b1faee, #71c1e4, #4a66c9, #5c30e2, #7a08a7);
 }
-@media (max-width: 760px) {
+@media (max-width: 767px), (max-height: 500px) and (pointer: coarse) {
   .rain-coast-scene .rain-city-name {
     font-size: 25px;
   }

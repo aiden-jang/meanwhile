@@ -73,6 +73,45 @@ for (const { query, story, gesture, opening, after, key } of readings) {
   });
 }
 
+test("Rainbelt leaves the city pin and the 04:30 reading clear on a short phone", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=explore&p=globe&at=-124.85,37.9,2.84&layers=earthquakes");
+  await page.getByRole("button", { name: "Find", exact: true }).click();
+  const find = page.getByRole("dialog", { name: "Find", exact: true });
+  await find.getByRole("searchbox").fill("California storm");
+  await find.getByRole("button", { name: "Rainbelt", exact: true }).click();
+  const reader = page.getByRole("region", { name: "Rainbelt", exact: true });
+  const scans = reader.getByRole("slider", { name: "Drag through California storm scans" });
+  await expect(scans).toHaveAttribute("aria-valuenow", "0");
+  for (let i = 0; i < 9; i++) await scans.press("ArrowDown");
+  for (const projection of ["Globe", "Map"]) {
+    if (projection === "Map") await reader.getByRole("button", { name: "Map", exact: true }).click();
+    await expect(page.locator("#globe-view")).toHaveAttribute("aria-label", projection);
+    await expect(scans).toHaveAttribute("aria-valuetext", "04:30 UTC");
+    const scene = reader.locator(".rain-coast-scene");
+    await expect(scene.locator(".rain-cell-ring")).toBeVisible();
+    await expect
+      .poll(() =>
+        scene.evaluate((svg) => {
+          const box = (selector: string) => svg.querySelector(selector)!.getBoundingClientRect();
+          const strip = box(".rain-strip-matte");
+          return [".rain-cell-ring", ".rain-city-name", ".rain-cell-rate"].every((selector) => {
+            const reading = box(selector);
+            return (
+              strip.right + 4 <= reading.left ||
+              strip.left >= reading.right + 4 ||
+              strip.bottom + 4 <= reading.top ||
+              strip.top >= reading.bottom + 4
+            );
+          });
+        }),
+      )
+      .toBe(true);
+  }
+});
+
 for (const sample of [
   {
     story: "Rainbelt",

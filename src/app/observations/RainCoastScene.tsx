@@ -1,7 +1,7 @@
 import coast from "../../sources/earth-stories/california-coast.json";
 import strip from "../../sources/observations/rain-coast/transect.png";
 import { attr, focusableSurvey, path, place, useSurveySurface } from "../earth-stories/survey/surface";
-import { useNarrow } from "../useNarrow";
+import { useMedia } from "../useNarrow";
 import { rainArchiveTimes, rainCity, rainRange, scanClock } from "./rainCoastRecord";
 import "./rain-coast.css";
 
@@ -23,10 +23,11 @@ const coastSegments = coast.flatMap((polygon) =>
 );
 
 export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) => void }) {
-  const small = useNarrow();
+  const small = useMedia("(max-width: 767px), (max-height: 500px) and (pointer: coarse)");
+  const narrowPhone = useMedia("(max-width: 350px)");
   const index = rainArchiveTimes.indexOf(at);
   const count = rainArchiveTimes.length;
-  const width = small ? 147 : 240;
+  const width = narrowPhone ? 108 : small ? 128 : 240;
   const height = small ? 73 : 108;
   const step = height / count;
   const y = (index + 0.5) * step;
@@ -77,11 +78,25 @@ export function RainCoastScene({ at, seek }: { at: number; seek: (at: number) =>
         view.ground(-136.45 + (14 * i) / 21, rainCity.lat, 1.01),
       ).flatMap((p) => (p ? [p] : []));
       attr(svg.querySelector(".rain-sample-line"), "d", path(ground));
-      const x = Math.max(small ? 46 : 65, Math.min(view.width - width - 16, (west.x + shore.x - width) / 2));
-      const top = Math.max(
+      const minX = small ? 46 : 65;
+      const maxX = view.width - width - 16;
+      let x = Math.max(minX, Math.min(maxX, (west.x + shore.x - width) / 2));
+      let top = Math.max(
         48,
         Math.min(view.height - height - (small ? 53 : 75), Math.max(shore.y, west.y) + (small ? 45 : 64)),
       );
+      // The visible coast reading needs its own space when the strip is clamped against the sheet.
+      const labelWidth = small ? 117 : 151;
+      const cityLeft = shore.x - (left ? labelWidth : 5);
+      const cityRight = shore.x + (left ? 5 : labelWidth);
+      const clearWest = cityLeft - 8 - width - (small ? 7 : 10);
+      const clearEast = cityRight + 8 + (small ? 40 : 54);
+      const above = shore.y - (small ? 36 : 48) - height - 38;
+      if (x > clearWest && x < clearEast && top > above && top - 8 < shore.y + 22) {
+        if (clearWest >= minX) x = clearWest;
+        else if (clearEast <= maxX) x = clearEast;
+        else top = Math.max(48, above);
+      }
       place(svg.querySelector(".rain-strip"), { x, y: top });
       attr(
         svg.querySelector(".rain-transect-leads"),
