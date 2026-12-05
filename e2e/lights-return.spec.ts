@@ -132,7 +132,21 @@ for (const mobile of [false, true]) {
       const start = await lensPoint();
       const end = { x: start.x - (mobile ? 35 : 57), y: start.y + 32 };
       const touch = mobile ? await context.newCDPSession(page) : undefined;
-      const activate = (control: Locator) => (mobile ? control.tap() : control.click());
+      const activate = async (control: Locator) => {
+        if (!touch) return control.click();
+        // Use one touch device through the drag and taps. Let Chromium process contact before lifting.
+        await control.tap({ trial: true });
+        const point = await control.evaluate((element) => {
+          const box = element.getBoundingClientRect();
+          const x = box.x + box.width / 2;
+          const y = box.y + box.height / 2;
+          if (!element.contains(document.elementFromPoint(x, y))) throw new Error("Touch target is covered");
+          return { x, y };
+        });
+        await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+        await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
+        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
       if (touch) {
         await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
         await expect(lens).toHaveAttribute("data-grabbing", "");
