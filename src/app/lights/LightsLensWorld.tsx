@@ -38,7 +38,7 @@ export function LightsLensWorld({
     handle.setPointerCapture(event.pointerId);
     handle.setAttribute("data-grabbing", "");
     handle.focus({ preventScroll: true });
-    event.preventDefault();
+    if (event.pointerType === "mouse") event.preventDefault();
     refreshAnnotations({ camera: "freeze" });
   }
 

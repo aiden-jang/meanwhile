@@ -132,23 +132,7 @@ for (const mobile of [false, true]) {
       const start = await lensPoint();
       const end = { x: start.x - (mobile ? 35 : 57), y: start.y + 32 };
       const touch = mobile ? await context.newCDPSession(page) : undefined;
-      const activate = async (control: Locator) => {
-        if (!touch) return control.click();
-        await control.scrollIntoViewIfNeeded();
-        await expect(control).toBeEnabled();
-        const point = await control.evaluate((element) => {
-          const box = element.getBoundingClientRect();
-          const x = box.x + box.width / 2;
-          const y = box.y + box.height / 2;
-          if (!element.contains(document.elementFromPoint(x, y))) throw new Error("Touch target is covered");
-          return { x, y };
-        });
-        await touch.send("Input.synthesizeTapGesture", {
-          ...point,
-          gestureSourceType: "touch",
-          duration: 65,
-        });
-      };
+      const activate = (control: Locator) => (mobile ? control.tap() : control.click());
       if (touch) {
         await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });
         await expect(lens).toHaveAttribute("data-grabbing", "");
@@ -184,8 +168,45 @@ for (const mobile of [false, true]) {
       await expect.poll(chapter).toMatch(/^lens:-\d+\.\d+,\d+\.\d+$/);
       const keptPlace = await chapter();
       const late = main.getByRole("button", { name: "Months 5–6", exact: true });
+      const contact = mobile
+        ? await page.evaluateHandle(() => {
+            const events: string[] = [];
+            for (const type of [
+              "pointerdown",
+              "pointerup",
+              "pointercancel",
+              "touchstart",
+              "touchend",
+              "click",
+            ]) {
+              window.addEventListener(
+                type,
+                (event) => {
+                  const target = event.target instanceof Element ? event.target : null;
+                  const button = target?.closest("button");
+                  events.push(
+                    type +
+                      " on " +
+                      (button?.getAttribute("aria-label") ?? button?.textContent ?? target?.tagName),
+                  );
+                },
+                { capture: true, once: true },
+              );
+            }
+            return events;
+          })
+        : null;
       await activate(late);
-      await expect(late).toHaveAttribute("aria-pressed", "true");
+      try {
+        await expect(late).toHaveAttribute("aria-pressed", "true");
+      } catch (error) {
+        if (contact) {
+          throw new Error(`The recovery tap delivered ${JSON.stringify(await contact.jsonValue())}`, {
+            cause: error,
+          });
+        }
+        throw error;
+      }
       await expect(page).toHaveURL(/choice=3/);
 
       await opener.scrollIntoViewIfNeeded();
