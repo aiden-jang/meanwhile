@@ -69,6 +69,9 @@ Tap a covered place and choose **Rewind radar** to step through recent scans wit
 
 In **Through the Pacific** and **Beneath Fiji**, scroll down over the scene to descend and up to rise.
 On a phone, drag the scene in the same direction. Both depth sliders also work with a keyboard.
+In **Beneath Fiji**, open **Below the Surface** beside Back to choose Through the Pacific, Float Dive
+or Seafloor Flight. At either quake, **Through the Pacific** takes you straight to the waterline at
+Station ALOHA. **Back to Beneath Fiji** restores your depth, selected earthquake and projection.
 **Through the Pacific** follows a ship’s instrument down its cable at Station ALOHA, north of Oʻahu.
 Scroll to trace the measured water temperature against the regional seafloor. Switch between Globe
 and Map at any depth. Back retraces the cast and restores the starting viewpoint.

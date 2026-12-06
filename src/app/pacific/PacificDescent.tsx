@@ -29,6 +29,8 @@ const stops = [
 
 export function PacificDescent({
   fromStation,
+  fromFiji,
+  approachOnOpen,
   origin,
   originMap,
   map,
@@ -42,6 +44,8 @@ export function PacificDescent({
   onSurface,
 }: {
   fromStation: boolean;
+  fromFiji: boolean;
+  approachOnOpen: boolean;
   origin: CameraState;
   originMap: boolean;
   map: boolean;
@@ -98,9 +102,12 @@ export function PacificDescent({
     if (initial.profile) closeProfile.current?.focus({ preventScroll: true });
     else back.current?.focus({ preventScroll: true });
     if (node && world.current) {
-      cast.current = attachPacificCast(world.current, node, origin);
+      cast.current = attachPacificCast(world.current, node, origin, fromFiji);
       cast.current.seek(initial.position);
-      if (fromStation && initial.position === 0) initialApproach.current(530);
+      if (approachOnOpen && initial.position === 0) {
+        if (fromFiji) initialApproach.current(underwaterStart - 12);
+        else if (fromStation) initialApproach.current(530);
+      }
     }
     return () => {
       cancelAnimationFrame(motionFrame.current);
@@ -108,7 +115,7 @@ export function PacificDescent({
       cast.current = null;
       node?.close();
     };
-  }, [fromStation, initial, origin, world]);
+  }, [approachOnOpen, fromFiji, fromStation, initial, origin, world]);
 
   function seek(next: number) {
     livePosition.current = Math.round(clamp(next / 1000) * 1000);
@@ -233,7 +240,7 @@ export function PacificDescent({
         <svg aria-hidden="true" viewBox="0 0 20 20" width="18" height="18">
           <path d="m11 5-5 5 5 5m-5-5h10" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
-        {fromStation ? "Back to Station ALOHA" : "Back"}
+        {fromFiji ? "Back to Beneath Fiji" : fromStation ? "Back to Station ALOHA" : "Back"}
       </button>
       <StoryProjection
         map={map}
@@ -296,9 +303,11 @@ export function PacificDescent({
             {exit === "surface"
               ? "Surfacing at Station ALOHA"
               : returning
-                ? fromStation
-                  ? "Returning to Station ALOHA"
-                  : "Returning to your globe"
+                ? fromFiji
+                  ? "Returning to Fiji"
+                  : fromStation
+                    ? "Returning to Station ALOHA"
+                    : "Returning to your globe"
                 : position === 0
                   ? `${gestureVerb} down to descend`
                   : position === 1000

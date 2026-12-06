@@ -7,7 +7,12 @@ import { alohaStation } from "./pacificMoment";
 import { attachPacificRelief } from "./pacificRelief";
 import { createPacificLayout, type Project } from "./pacificSectionLayout";
 
-export function attachPacificCast(world: PassageCamera, dialog: HTMLDialogElement, origin: CameraState) {
+export function attachPacificCast(
+  world: PassageCamera,
+  dialog: HTMLDialogElement,
+  origin: CameraState,
+  fromFiji = false,
+) {
   const layout = createPacificLayout(dialog);
   const terrain = attachPacificRelief(world);
   const framing = new Matrix4();
@@ -59,10 +64,14 @@ export function attachPacificCast(world: PassageCamera, dialog: HTMLDialogElemen
       world.optics.liveWeight = 1 - ease(0.035, 0.17, p);
       const t = ease(0, 0.29, p);
       const longitude = ((((alohaStation.lon - destination.lon) % 360) + 540) % 360) - 180;
+      const pullback = fromFiji ? 1 - 0.38 * Math.sin(Math.PI * t) : 1;
       const pose = {
         lon: destination.lon + longitude * t,
         lat: mix(destination.lat, alohaStation.lat, t),
-        zoom: destination.zoom * (Math.max(destination.zoom, 3.2) / destination.zoom) ** ease(0, 0.36, p),
+        zoom:
+          pullback *
+          destination.zoom *
+          (Math.max(destination.zoom, 3.2) / destination.zoom) ** ease(0, 0.36, p),
       };
       if (
         !previousPose ||

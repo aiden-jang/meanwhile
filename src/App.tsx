@@ -1,7 +1,6 @@
 import { EarthquakeDiscovery } from "./app/EarthquakeDiscovery";
 import { storyById } from "./app/storyIndex";
 import { FijiLocator } from "./app/FijiDescent";
-import { fijiFocus } from "./app/recordedCutaway";
 import { useFijiDescent } from "./app/useFijiDescent";
 import { usePacificDescent } from "./app/pacific/usePacificDescent";
 import { useWorldLayout } from "./app/useWorldLayout";
@@ -408,12 +407,13 @@ export function App(): JSX.Element {
     if (!direct || scene !== "live") flyTo.current(...next.camera);
     else setScrub(LIVE);
   };
-  const { fiji, exitDepth, openFiji, fijiStage } = useFijiDescent(
+  const { fiji, depthView, openFiji, fijiStage } = useFijiDescent(
     observatory,
     flat,
     stopTour,
     globeCamera,
     entrances.nearby,
+    pacific,
   );
   function returnHome() {
     observatory.home(() => {
@@ -867,7 +867,7 @@ export function App(): JSX.Element {
         data-presentation={observatory.presentation}
         data-landing={observatory.landing || undefined}
         data-pacific={pacific.visible || undefined}
-        data-fiji={!!fiji || undefined}
+        data-fiji={(!!fiji && !pacific.visible) || undefined}
         data-tonga-opening={observatory.observations.entry === "tonga" || undefined}
       >
         <SkipControls observing={observatory.observing} railShown={railShown} />
@@ -1074,7 +1074,7 @@ export function App(): JSX.Element {
             className={railShown ? "explorer-resize absolute hidden xl:block" : "hidden"}
             style={{ left: "calc(var(--rail-w) - 18px)" }}
           />
-          {fijiStage}
+          {!pacific.visible && fijiStage}
           <section
             id="globe-view"
             tabIndex={-1}
@@ -1098,15 +1098,7 @@ export function App(): JSX.Element {
                 landing={observatory.landing}
                 rotateLanding={observatory.rotation.enabled && !pacific.active}
                 depthSink={observatory.depth || sinkOn}
-                cutaway={
-                  observatory.observing
-                    ? exitDepth !== null && fiji
-                      ? fijiFocus(exitDepth)
-                      : observatory.depthFocus
-                    : flat
-                      ? null
-                      : cutaway
-                }
+                cutaway={observatory.observing ? depthView : flat ? null : cutaway}
                 slab={
                   ((!observatory.observing && slabOn) || (observatory.depth && !fiji)) && slabData.length > 0
                     ? slabData

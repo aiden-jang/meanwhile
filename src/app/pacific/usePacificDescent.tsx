@@ -21,6 +21,8 @@ type Visit = {
   position: PacificPosition;
   Scene: typeof Descent;
   fromStation: boolean;
+  fromFiji?: boolean;
+  approachOnOpen: boolean;
 };
 export interface PacificEntry {
   visible: boolean;
@@ -46,9 +48,9 @@ export function usePacificDescent(
   const progress = useRef<PacificPosition>(readPacificPosition());
 
   const open = useCallback(
-    async (button?: HTMLElement | null, at?: StoryMoment) => {
+    async (button?: HTMLElement | null, at?: StoryMoment, fromFiji = false) => {
       const surface = world.current;
-      if (!surface || loading.current) return;
+      if (!surface || loading.current) return false;
       loading.current = true;
       button?.focus({ preventScroll: true });
       checkpoint.current();
@@ -61,7 +63,7 @@ export function usePacificDescent(
       setPending(true);
       try {
         const { PacificDescent: Scene } = await import("./PacificDescent");
-        if (entry?.id !== sceneEntry()?.id || surface !== world.current) return;
+        if (entry?.id !== sceneEntry()?.id || surface !== world.current) return false;
         progress.current = readPacificPosition(at);
         setReturnMap(undefined);
         setVisit({
@@ -70,10 +72,14 @@ export function usePacificDescent(
           map: at?.map ?? map,
           position: progress.current,
           fromStation: button?.id === stationCastTrigger,
+          fromFiji,
+          approachOnOpen: !at,
           Scene,
         });
+        return true;
       } catch {
         setFailed(true);
+        return false;
       } finally {
         initialLink.current = undefined;
         loading.current = false;
@@ -101,9 +107,10 @@ export function usePacificDescent(
     status: failed ? "Couldn’t open. Try again." : pending ? "Opening the descent…" : "",
     current,
     open: (button?: HTMLElement | null, at?: StoryMoment) => void open(button, at),
+    openFromFiji: (button: HTMLElement) => open(button, undefined, true),
     history: {
       key: visit ? pacificId : "",
-      capture: () => (visit ? { ...visit, position: progress.current } : null),
+      capture: () => (visit ? { ...visit, position: progress.current, approachOnOpen: false } : null),
       restore,
     },
     surface: (continueAt: ContinueAt) =>
@@ -111,6 +118,8 @@ export function usePacificDescent(
         <visit.Scene
           world={world}
           fromStation={visit.fromStation}
+          fromFiji={!!visit.fromFiji}
+          approachOnOpen={visit.approachOnOpen}
           origin={visit.origin}
           originMap={visit.originMap}
           map={returnMap ?? visit.map}

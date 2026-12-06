@@ -6,6 +6,7 @@ import { sceneEntry } from "./continuity/sceneEntry";
 import type { useObservatory } from "./useObservatory";
 import type { useGlobeCamera } from "./useGlobeCamera";
 import type { DepthRecord } from "../data/depthRecords";
+import type { usePacificDescent } from "./pacific/usePacificDescent";
 
 export function useFijiDescent(
   observatory: ReturnType<typeof useObservatory>,
@@ -13,18 +14,23 @@ export function useFijiDescent(
   stopTour: () => void,
   { flyTo, world }: Pick<ReturnType<typeof useGlobeCamera>, "flyTo" | "world">,
   nearby: (record: DepthRecord, fromFiji?: boolean) => void,
+  pacific: Pick<ReturnType<typeof usePacificDescent>, "openFromFiji" | "visible" | "status">,
 ) {
   const fiji = observatory.observing && observatory.depthFocus?.descent ? observatory.depthFocus : null;
   const [exitDepth, setExitDepth] = useState<number | null>(null);
   const exitFrame = useRef(0);
   const fijiClosing = exitDepth !== null;
   useEffect(() => () => cancelAnimationFrame(exitFrame.current), []);
+  const inFiji = !!fiji;
+  useEffect(() => {
+    if (inFiji) void import("./pacific/PacificDescent").catch(() => {});
+  }, [inFiji]);
   useLayoutEffect(() => {
-    if (!fiji && fijiClosing) {
+    if ((!fiji || pacific.visible) && fijiClosing) {
       cancelAnimationFrame(exitFrame.current);
       setExitDepth(null);
     }
-  }, [fiji, fijiClosing]);
+  }, [fiji, fijiClosing, pacific.visible]);
   function leaveFiji(next: () => void) {
     if (fijiClosing) return;
     const from = fiji?.sweepKm ?? 0;
@@ -75,10 +81,25 @@ export function useFijiDescent(
       }
       onExplore={(record) => leaveFiji(() => nearby(record, true))}
       map={flat}
-      setMap={observatory.observations.setMap}
+      leave={leaveFiji}
+      openStatus={pacific.status}
+      onPacific={(opener) => {
+        opener.focus({ preventScroll: true });
+        leaveFiji(() => {
+          void pacific.openFromFiji(opener).then((opened) => {
+            if (!opened) setExitDepth(null);
+          });
+        });
+      }}
       controls={world.current?.controls}
       setDepth={(depth) => observatory.setDepthFocus(fijiFocus(depth))}
     />
   );
-  return { fiji, exitDepth, openFiji, fijiStage };
+  const depthView =
+    pacific.visible && fiji
+      ? null
+      : fiji && exitDepth !== null
+        ? fijiFocus(exitDepth)
+        : observatory.depthFocus;
+  return { fiji, depthView, openFiji, fijiStage };
 }

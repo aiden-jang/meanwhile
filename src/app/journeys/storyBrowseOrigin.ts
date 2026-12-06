@@ -1,3 +1,4 @@
+import { fijiPickerTrigger } from "../FijiStoryPicker";
 import { returnToScene, sceneEntry } from "../continuity/sceneEntry";
 import { smokeTrigger } from "../../sources/observations/smokeRecord";
 import { passageRecord } from "../tonga/honolulu";
@@ -19,8 +20,11 @@ export function captureBrowseOrigin(
   preview: Pick<BrowseOrigin, "camera" | "flat"> | null,
 ): BrowseOrigin | null {
   const collection = captureCollection(trigger);
+  const fromFiji = trigger === fijiPickerTrigger;
   const fromStory =
-    trigger.startsWith("related-story-") || ["open-observatory-find", "follow-nightfall"].includes(trigger);
+    fromFiji ||
+    trigger.startsWith("related-story-") ||
+    ["open-observatory-find", "follow-nightfall"].includes(trigger);
   if (!collection && !fromStory && (active !== null || previous)) return previous;
   const scrollTarget = views.observing ? "observatory-intro" : "chrome-rail";
   const panel = document.getElementById(scrollTarget);
@@ -37,6 +41,7 @@ export function captureBrowseOrigin(
     ...(previous ? { previous } : {}),
     label:
       (views.landing && isReadingCue(trigger) ? "Back to home" : undefined) ??
+      (fromFiji ? "Back to Beneath Fiji" : undefined) ??
       weatherOrigin(trigger) ??
       (isWorldStoryMarker(trigger) || trigger.startsWith("context-story-")
         ? backToExplore
@@ -115,6 +120,7 @@ export function returnThroughWorld(
 export function returnsThroughWorld(trigger: string, deckTrigger: string | null) {
   return (
     deckTrigger === passageRecord ||
+    trigger === fijiPickerTrigger ||
     trigger === "coast-rain-replay" ||
     trigger === "coast-weather-now" ||
     trigger === smokeTrigger ||

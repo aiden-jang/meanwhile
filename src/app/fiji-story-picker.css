@@ -1,0 +1,156 @@
+.fiji-stories-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #3a4c54;
+  border-radius: 5px;
+  background: #0c1b23ee;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.fiji-stories-toggle:is(:hover, :focus-visible, :has(+ :popover-open)) {
+  background: var(--color-raised);
+  border-color: #80999e;
+}
+.fiji-stories {
+  position: fixed;
+  inset: calc(var(--head-h) + 62px) auto auto var(--gutter);
+  margin: 0;
+  width: min(clamp(344px, 27vw, 450px), calc(100vw - 32px));
+  max-height: calc(100dvh - var(--head-h) - 75px);
+  overflow: auto;
+  padding: 12px 14px 14px;
+  border: 1px solid #445c64;
+  border-radius: 8px;
+  background: #0b1921;
+  color: #edf3f3;
+  pointer-events: auto;
+  overscroll-behavior: contain;
+}
+.fiji-stories:popover-open {
+  animation: fiji-picker-enter 170ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.fiji-stories header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline-start: 10px;
+  margin-bottom: 4px;
+}
+.fiji-stories h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.fiji-stories header button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 4px;
+  color: #b2c5c9;
+}
+.fiji-stories ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fiji-stories li + li {
+  border-top: 1px solid #273d45;
+}
+.fiji-stories-row {
+  width: 100%;
+  min-height: 57px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 10px;
+  text-align: left;
+}
+.fiji-stories-row strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+.fiji-stories-row small {
+  display: block;
+  margin-top: 2px;
+  color: #adc1c4;
+  font-size: 12px;
+}
+.fiji-stories-row[aria-current="true"] {
+  color: #ffd1a7;
+}
+.fiji-stories-current {
+  font-size: 11px;
+  color: #ead4bf;
+}
+.fiji-stories button:is(:hover, :focus-visible) {
+  color: #fff;
+  background: #1b303a;
+}
+.fiji-nearby {
+  justify-self: start;
+  min-height: 44px;
+  text-align: left;
+  font-size: 12px;
+  color: #c3d4d6;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.fiji-nearby:is(:hover, :focus-visible) {
+  color: #fff;
+}
+@keyframes fiji-picker-enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fiji-picker-travel, -5px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .fiji-stories {
+    --fiji-picker-travel: 18px;
+    inset: auto 0 0;
+    width: 100%;
+    max-height: min(80dvh, 420px);
+    padding-bottom: max(14px, env(safe-area-inset-bottom));
+    border-radius: 12px 12px 0 0;
+  }
+  .fiji-stories::backdrop {
+    background: rgb(3 14 21 / 45%);
+  }
+  .fiji-nearby {
+    min-height: 36px;
+    font-size: 11px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .fiji-nearby {
+    min-height: 28px;
+    font-size: 10px;
+  }
+  .fiji-stories {
+    inset-block-start: calc(var(--head-h) + 46px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fiji-stories:popover-open {
+    animation: none;
+  }
+}
+
+.fiji-open-status {
+  position: absolute;
+  inset: auto var(--gutter) 24px;
+  margin: 0;
+  color: #edf3f3;
+  text-align: center;
+  font-size: 13px;
+}

@@ -2,7 +2,9 @@ import { expect, test } from "@playwright/test";
 import { installFeeds } from "./feeds";
 
 for (const projection of ["map", "globe"] as const) {
-  test(`Find opens Fiji in ${projection} and Back restores the selected result`, async ({ page }) => {
+  test(`Find opens Fiji in ${projection} and Back from ALOHA restores the section, quake, and result`, async ({
+    page,
+  }) => {
     await installFeeds(page, { presentation: "fresh", empty: true });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto(`/#v=explore&p=${projection}&at=159,-12,1.74`);
@@ -20,11 +22,70 @@ for (const projection of ["map", "globe"] as const) {
     const fiji = page.getByRole("region", { name: "Beneath Fiji", exact: true });
     await expect(fiji).toBeVisible();
     await expect(world).toHaveAttribute("aria-label", name);
+    await expect(fiji.getByRole("button", { name: /^(Globe|Map)$/ })).toHaveCount(0);
     const depth = fiji.getByRole("slider");
+    const section = fiji.getByRole("img", { name: "Fiji earthquake cross section" });
     await depth.press("End");
-    await fiji.getByRole("button", { name: other, exact: true }).click();
+    const fromPicker = projection === "map";
+    const held = fromPicker ? "615" : "670.8";
+    const quake = fromPicker ? "us1000gcii" : "us2000h9e2";
+    const chooser = fiji.getByRole("button", { name: "Below the Surface", exact: true });
+    const onward = fiji.getByRole("button", { name: "Through the Pacific", exact: true });
+    if (fromPicker) {
+      await fiji.getByRole("button", { name: "August quake" }).click();
+      await depth.press("ArrowDown");
+    }
+    await expect(depth).toHaveValue(held);
+    await expect(section.locator("[data-current]")).toHaveAttribute("data-fiji-event", quake);
+    if (fromPicker) {
+      await chooser.click();
+      const picker = fiji.getByRole("region", { name: "Below the Surface stories" });
+      await expect(picker.locator('[aria-current="true"]')).toContainText("Beneath Fiji");
+      for (const title of ["Through the Pacific", "Float Dive", "Seafloor Flight"]) {
+        await expect(picker.getByText(title, { exact: true })).toBeInViewport();
+      }
+      await picker.getByRole("button", { name: /^Through the Pacific/ }).click();
+    } else {
+      await onward.click();
+    }
+    const pacific = page.getByRole("dialog", { name: "Through the Pacific" });
+    await expect(pacific).toHaveAttribute("data-region", "Waterline");
+    await expect(pacific.getByText("Station ALOHA", { exact: true }).first()).toBeInViewport();
+    await expect(fiji).toHaveCount(0);
+    await expect(world).toHaveAttribute("aria-label", name);
+    await pacific.getByRole("button", { name: "Deep ocean" }).click();
+    await expect(pacific).toHaveAttribute("data-region", "Deep ocean");
+    await pacific.getByRole("button", { name: other, exact: true }).click();
     await expect(world).toHaveAttribute("aria-label", other);
-    await expect(depth).toHaveValue("670.8");
+    expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
+      true,
+    );
+    if (fromPicker) {
+      const position = pacific.getByRole("slider", { name: "Descent position" });
+      await pacific.getByRole("button", { name: "Orbit", exact: true }).click();
+      await expect(position).toHaveValue("0");
+      await page.goBack();
+      await expect(section).toHaveAttribute("data-depth", held);
+      await expect(section.locator("[data-current]")).toHaveAttribute("data-fiji-event", quake);
+      await expect(chooser).toBeFocused();
+      await page.goForward();
+      await expect(pacific).toHaveAttribute("data-region", "Orbit");
+      await expect(position).toHaveValue("0");
+      await expect(world).toHaveAttribute("aria-label", other);
+    }
+    await pacific.getByRole("button", { name: "Back to Beneath Fiji" }).click();
+    await expect(pacific).toHaveCount(0);
+    await expect(world).toHaveAttribute("aria-label", name);
+    await expect(depth).toHaveValue(held);
+    await expect(depth).toBeEnabled();
+    await expect(section).toHaveAttribute("data-projected", "");
+    await expect(section).toHaveAttribute("data-depth", held);
+    await expect(section.locator("[data-current]")).toHaveAttribute("data-fiji-event", quake);
+    await expect(fiji.getByRole("link", { name: "USGS record" })).toHaveAttribute(
+      "href",
+      `https://earthquake.usgs.gov/earthquakes/eventpage/${quake}`,
+    );
+    await expect(fromPicker ? chooser : onward).toBeFocused();
     await fiji.getByRole("button", { name: "Back to previous view" }).click();
     await expect(query).toHaveValue("Fiji");
     await expect(result).toBeFocused();
@@ -88,7 +149,7 @@ test("Fiji enters from the landing and Back returns the same globe", async ({ pa
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
 });
 
-test("Fiji keeps the phone map, layer panel, and camera when returning from another projection", async ({
+test("Fiji keeps the phone map, layer panel, and camera after a descent in each orientation", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -126,7 +187,7 @@ test("Fiji keeps the phone map, layer panel, and camera when returning from anot
           [
             [".fiji-back", ".fiji-title"],
             [".fiji-title", ".fiji-reading"],
-            [".fiji-navigation .story-projection", ".fiji-depth-control"],
+            [".fiji-stories-toggle", ".fiji-depth-control"],
             [".fiji-reading", ".fiji-credit"],
           ].filter(([first, second]) => {
             const a = document.querySelector(first)!.getBoundingClientRect();
@@ -141,8 +202,8 @@ test("Fiji keeps the phone map, layer panel, and camera when returning from anot
   }
   await expect(page.locator(".creator-credit")).toBeHidden();
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await fiji.getByRole("button", { name: "Globe", exact: true }).click();
-  await expect(world).toHaveAttribute("aria-label", "Globe");
+  await expect(fiji.getByRole("button", { name: /^(Globe|Map)$/ })).toHaveCount(0);
+  await expect(world).toHaveAttribute("aria-label", "Map");
   await expect(depth).toHaveValue("670.8");
   await fiji.getByRole("button", { name: "Back to previous view" }).click();
   await expect(world).toHaveAttribute("aria-label", "Map");

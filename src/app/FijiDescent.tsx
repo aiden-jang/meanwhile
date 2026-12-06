@@ -6,7 +6,9 @@ import { FijiSection } from "./FijiSection";
 import type { Controls } from "../globe/controls";
 import { useDescentScrub, useDescentWheel } from "./useDescentScrub";
 import { useMedia } from "./useNarrow";
-import { StoryProjection } from "./observations/StoryProjection";
+import { FijiStoryPicker, type FijiStory } from "./FijiStoryPicker";
+import { useStoryNavigation } from "./journeys/StoryNavigation";
+import "./fiji-story-picker.css";
 import "./fiji-descent.css";
 
 const august = depthRecords[0];
@@ -38,24 +40,38 @@ export function FijiDescent({
   depth,
   displayDepth,
   map,
-  setMap,
   controls,
   setDepth,
   closing,
   onBack,
   onExplore,
+  onPacific,
+  leave,
+  openStatus,
 }: {
   depth: number;
   displayDepth: number;
   map: boolean;
-  setMap: (map: boolean) => void;
   controls: Controls | undefined;
   setDepth: (depth: number) => void;
   closing: boolean;
   onBack: () => void;
   onExplore: (record: DepthRecord) => void;
+  onPacific: (opener: HTMLButtonElement) => void;
+  leave: (next: () => void) => void;
+  openStatus: string;
 }) {
   const stage = useRef<HTMLElement>(null);
+  const navigation = useStoryNavigation();
+  const unavailable = navigation ? navigation.unavailable("pacific") : "Story playback needs the globe.";
+  function chooseStory(story: FijiStory, opener: HTMLButtonElement) {
+    if (!navigation || unavailable || closing) return;
+    if (story === "pacific") onPacific(opener);
+    else
+      leave(() =>
+        navigation.resume({ id: story, seen: Date.now(), position: {} }, opener.id, false, { map }),
+      );
+  }
   const back = useRef<HTMLButtonElement>(null);
   const [resumed] = useState(depth > 0);
   const [ready, setReady] = useState(resumed);
@@ -122,7 +138,7 @@ export function FijiDescent({
           </svg>
           Back
         </button>
-        <StoryProjection map={map} onMap={setMap} label="Fiji projection" />
+        <FijiStoryPicker onChoose={chooseStory} unavailable={unavailable} />
       </div>
       <div className="fiji-title">
         <h2>Beneath Fiji</h2>
@@ -189,13 +205,23 @@ export function FijiDescent({
               </a>
             </div>
             <StoryOnward
+              id="fiji-open-aloha"
+              label="Through the Pacific"
+              disabled={!!unavailable}
+              onClick={(event) => onPacific(event.currentTarget)}
+            />
+            <button
+              className="fiji-nearby"
+              type="button"
               id="fiji-explore-nearby"
-              label="Explore nearby earthquakes"
+              disabled={closing}
               onClick={(event) => {
                 event.currentTarget.focus({ preventScroll: true });
                 onExplore(record);
               }}
-            />
+            >
+              Explore nearby earthquakes
+            </button>
           </div>
         ) : (
           <p className="fiji-invitation">
@@ -207,6 +233,11 @@ export function FijiDescent({
           </p>
         )}
       </div>
+      {openStatus && (
+        <p className="fiji-open-status" role="status">
+          {openStatus}
+        </p>
+      )}
       <div className="fiji-credit">
         <button
           type="button"

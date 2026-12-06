@@ -208,7 +208,6 @@ test("Fiji carries the held earthquake to Layers and returns to its depth after 
   const launch = page.getByRole("button", { name: "Below the Surface", exact: true });
   await launch.click();
   const fiji = page.getByRole("region", { name: "Beneath Fiji" });
-  await fiji.getByRole("button", { name: "Map", exact: true }).click();
   const depth = fiji.getByRole("slider");
   await scrubScene(page, world(page).locator("canvas[data-engine]"), depth, isMobile);
   await depth.press("End");
@@ -220,12 +219,12 @@ test("Fiji carries the held earthquake to Layers and returns to its depth after 
   await expect(page.locator("#cutaway-nearby-title")).toBeVisible();
   await expect(page.locator(".place-reticle-label")).toHaveText("Fiji region");
   await expect.poll(async () => (await pose(page))?.split(",").slice(0, 2).join(",")).toBe("179.35,-18.47");
-  await expect(world(page)).toHaveAttribute("aria-label", "Map");
-  await page.getByRole("button", { name: "Globe", exact: true }).click();
   await expect(world(page)).toHaveAttribute("aria-label", "Globe");
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(world(page)).toHaveAttribute("aria-label", "Map");
   await page.getByRole("button", { name: "Back to Fiji" }).click();
   await expect(depth).toHaveValue("670.8");
-  await expect(world(page)).toHaveAttribute("aria-label", "Map");
+  await expect(world(page)).toHaveAttribute("aria-label", "Globe");
   await expect(explore).toBeFocused();
   await fiji.getByRole("button", { name: "Back to previous view" }).click();
   await expect(launch).toBeFocused();
