@@ -187,7 +187,7 @@ test("Fiji keeps the phone map, layer panel, and camera after a descent in each 
           [
             [".fiji-back", ".fiji-title"],
             [".fiji-title", ".fiji-reading"],
-            [".fiji-stories-toggle", ".fiji-depth-control"],
+            ["#fiji-story-picker", ".fiji-depth-control"],
             [".fiji-reading", ".fiji-credit"],
           ].filter(([first, second]) => {
             const a = document.querySelector(first)!.getBoundingClientRect();

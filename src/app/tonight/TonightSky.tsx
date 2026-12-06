@@ -1,3 +1,4 @@
+import { AfterDarkPicker } from "./AfterDarkPicker";
 import { SkyInvitation } from "./SkyInvitation";
 import type { CameraState } from "../../globe/controlsTypes";
 import { ShareMoment } from "../observations/StorySession";
@@ -39,6 +40,7 @@ export function TonightSky({
   onClose,
   preference,
   initialMode,
+  fromPicker,
   returnSky,
   initialPosition,
   nightfall = false,
@@ -58,6 +60,7 @@ export function TonightSky({
   onClose: () => void;
   preference: SkyCityPreference;
   initialMode: "sky" | "meteors" | "moonfall";
+  fromPicker: boolean;
   returnSky?: TonightView | null | undefined;
   initialPosition: SkyPosition | undefined;
   nightfall?: boolean | undefined;
@@ -180,8 +183,8 @@ export function TonightSky({
   useLayoutEffect(() => {
     if (!departure) return;
     document.getElementById("moonfall-back")?.focus({ preventScroll: true });
-    if (guided) onView(departure.aim);
-  }, [departure, guided, onView]);
+    if (guided || fromPicker) onView(departure.aim);
+  }, [departure, guided, fromPicker, onView]);
   const cityReference = mode === "sky" && !guided && !!initialPosition?.direct;
   const meteorEarth = mode === "meteors" && (projection.map || orbit);
   const meteorReturn = useMeteorReturn(current, onJourney, onLocalSky);
@@ -291,6 +294,10 @@ export function TonightSky({
       title={meteorEarth ? "Under the radiant" : title}
       label={meteorEarth ? `Back to ${city.name} sky` : returnLabel}
       back={back}
+      picker={
+        mode === "sky" &&
+        navigation && <AfterDarkPicker view={current} navigation={navigation} clock={format.clock} />
+      }
       onBack={meteorEarth ? meteorReturn.back : onClose}
       detail={mode === "sky" && (!!tabs || (observing && !guided))}
     />
@@ -326,15 +333,6 @@ export function TonightSky({
         <details className="scene-entry-details">
           <summary>Sky details</summary>
           {objects}
-          <button
-            type="button"
-            onClick={() => {
-              setMeteorDeparture(current);
-              setMode("meteors");
-            }}
-          >
-            Meteor Nights
-          </button>
           {share}
         </details>
       </>
@@ -368,7 +366,9 @@ export function TonightSky({
           city={city}
           view={view}
           initialPosition={initialMode === "meteors" ? initial : undefined}
-          initialLook={meteorDeparture?.city.name === city.name ? meteorDeparture.look : initial?.look}
+          initialLook={
+            !fromPicker && meteorDeparture?.city.name === city.name ? meteorDeparture.look : initial?.look
+          }
           onView={onView}
         />
       ) : (
@@ -379,7 +379,7 @@ export function TonightSky({
           {objects}
         </>
       )}
-      {!meteorEarth && (
+      {!meteorEarth && !(mode === "meteors" && fromPicker) && (
         <SkyModeSwitch
           mode={mode}
           sky={() => {

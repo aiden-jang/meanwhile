@@ -23,12 +23,14 @@ export function SkyHeading({
   back,
   onBack,
   detail,
+  picker,
 }: {
   title: string;
   label: string;
   back: RefObject<HTMLButtonElement>;
   onBack: () => void;
   detail?: boolean;
+  picker?: ReactNode;
 }) {
   if (detail)
     return (
@@ -39,12 +41,15 @@ export function SkyHeading({
         showBackLabel={skyCities.some((city) => label === `Back to ${city.name}`)}
         backRef={back}
         onBack={onBack}
-      />
+      >
+        {picker}
+      </DetailPanelHeading>
     );
   return (
     <div className="tonight-heading">
       <h2 id="local-sky-title">{title}</h2>
       <div className="observatory-actions tonight-back">
+        {picker}
         <button className="reading-back" type="button" ref={back} onClick={onBack}>
           {label}
         </button>

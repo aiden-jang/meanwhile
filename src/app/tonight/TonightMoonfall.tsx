@@ -7,7 +7,12 @@ import { moonfallShare } from "../moonfall/moonfallShare";
 import { ShareMoment } from "../observations/StorySession";
 import { skyPosition, skyStoryMoment, type SkyPosition } from "./skyMoment";
 
-const Moonfall = lazy(() => import("../moonfall/Moonfall").then(({ Moonfall }) => ({ default: Moonfall })));
+const loadMoonfall = () => import("../moonfall/Moonfall").then(({ Moonfall }) => ({ default: Moonfall }));
+const Moonfall = lazy(loadMoonfall);
+
+export function warmMoonfall() {
+  void loadMoonfall().catch(() => undefined);
+}
 
 export function TonightMoonfall({
   aim,
@@ -45,12 +50,14 @@ export function TonightMoonfall({
         <Moonfall sky={aim} onView={onView} resume={resume} />
       </Suspense>
       {view?.moonfall && (
-        <ShareMoment
-          current={() => skyStoryMoment("moonfall", skyPosition(view, false, false))}
-          share={moonfallShare}
-        />
+        <>
+          <ShareMoment
+            current={() => skyStoryMoment("moonfall", skyPosition(view, false, false))}
+            share={moonfallShare}
+          />
+          <ExperienceEnding id="moonfall" />
+        </>
       )}
-      <ExperienceEnding id="moonfall" />
     </>
   );
 }

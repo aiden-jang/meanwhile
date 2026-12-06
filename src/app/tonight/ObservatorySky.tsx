@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import type { ObservatoryProps } from "../observatoryProps";
+import { afterDarkPickerTrigger } from "./afterDarkOrigin";
 import { TonightSky } from "../ObservatoryViews";
 import { StoryLoading } from "../StoryLoading";
 
@@ -47,6 +48,7 @@ export function ObservatorySky({
         preference={skyCity}
         projection={observations}
         initialMode={tonight.entry.mode}
+        fromPicker={observations.trigger === afterDarkPickerTrigger}
         returnSky={tonight.entry.returnSky}
         initialPosition={tonight.entry.position}
         nightfall={tonight.entry.nightfall}

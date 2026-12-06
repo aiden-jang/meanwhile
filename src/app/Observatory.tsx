@@ -12,6 +12,7 @@ import { useObservatoryEscape } from "./useObservatoryEscape";
 import { Suspense, useLayoutEffect, useState } from "react";
 import { ObservatoryStage, SunCredits } from "./ObservatoryStage";
 import { ObservatoryEntrances, useSceneEntrances } from "./SceneEntrances";
+import { afterDarkPickerTrigger } from "./tonight/afterDarkOrigin";
 import { ObservatorySky } from "./tonight/ObservatorySky";
 import { ObservatoryTourControls } from "./ObservatoryTourControls";
 import { MoonfallReadout } from "./moonfall/MoonfallReadout";
@@ -74,6 +75,7 @@ function ObservatoryContent({
 }: ObservatoryProps & { entry: ReturnType<typeof useSceneEntrances> }): JSX.Element {
   const { sun, tonight, floatDive, observations, skyCity, closeStory, landing, navigation } = views;
   const floatFromExplore = floatDive.active && observations.trigger === floatExploreTrigger;
+  const skyPicker = observations.trigger === afterDarkPickerTrigger;
   const fromAfterDark = useAfterDarkSky({ explorer, views, tour, aurora });
   const navigationContext = useStoryNavigation();
   const guidedStorm = navigationContext?.route?.id === stormJourney;
@@ -180,7 +182,7 @@ function ObservatoryContent({
             if (tonight.view) tonight.update({ ...tonight.view });
           }}
         />
-      ) : tonight.active ? (
+      ) : tonight.active && skyPicker && tonight.entry.mode === "moonfall" ? null : tonight.active ? (
         <Suspense fallback={null}>
           <TonightCompass
             world={world}
@@ -219,6 +221,7 @@ function ObservatoryContent({
             data-sun-watch={solar || undefined}
             data-storm-radar={radar.active || undefined}
             data-tonight={tonight.active || undefined}
+            data-after-dark-return={(tonight.active && skyPicker) || undefined}
             data-float-dive={floatDive.active || undefined}
             data-float-explore={floatFromExplore || undefined}
             aria-label={observatoryReadingLabel(floatDive.active, tonight.active || radar.active)}
