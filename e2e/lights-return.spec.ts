@@ -134,8 +134,8 @@ for (const mobile of [false, true]) {
       const touch = mobile ? await context.newCDPSession(page) : undefined;
       const activate = async (control: Locator) => {
         if (!touch) return control.click();
-        // Keep a tap's duration independent of the time it takes to draw the globe.
-        await control.tap({ trial: true });
+        await control.scrollIntoViewIfNeeded();
+        await expect(control).toBeEnabled();
         const point = await control.evaluate((element) => {
           const box = element.getBoundingClientRect();
           const x = box.x + box.width / 2;
