@@ -134,7 +134,7 @@ for (const mobile of [false, true]) {
       const touch = mobile ? await context.newCDPSession(page) : undefined;
       const activate = async (control: Locator) => {
         if (!touch) return control.click();
-        // Use one touch device through the drag and taps. Let Chromium process contact before lifting.
+        // Keep a tap's duration independent of the time it takes to draw the globe.
         await control.tap({ trial: true });
         const point = await control.evaluate((element) => {
           const box = element.getBoundingClientRect();
@@ -143,9 +143,11 @@ for (const mobile of [false, true]) {
           if (!element.contains(document.elementFromPoint(x, y))) throw new Error("Touch target is covered");
           return { x, y };
         });
-        await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
-        await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
-        await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+        await touch.send("Input.synthesizeTapGesture", {
+          ...point,
+          gestureSourceType: "touch",
+          duration: 65,
+        });
       };
       if (touch) {
         await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [start] });

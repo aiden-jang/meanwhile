@@ -106,7 +106,8 @@ export function FijiDescent({
   const depthText = depth === september.depthKm ? "670.8" : String(Math.floor(depth));
   const jump = (target: number) => {
     scrub.stop();
-    scrub.move((target - depth) / september.depthKm, "wheel");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) setDepth(target);
+    else scrub.move((target - depth) / september.depthKm, "wheel");
   };
 
   return (
