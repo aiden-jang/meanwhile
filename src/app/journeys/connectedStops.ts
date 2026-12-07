@@ -1,3 +1,4 @@
+import type { MapLayerPresentation } from "../weatherLayers";
 import type { ObservationFrame } from "../observations/types";
 import type { CameraState } from "../../globe/controls";
 import type { StoryPlace } from "../discovery/places";
@@ -18,6 +19,7 @@ export interface JourneyArrival {
   departure?: StoryPlace | undefined;
   preview?: StoryPlace | undefined;
   openingCamera?: CameraState | undefined;
+  openingLayers?: MapLayerPresentation | null;
   aurora?: AuroraRun | undefined;
   city?: string | undefined;
 }

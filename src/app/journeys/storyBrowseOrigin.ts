@@ -1,3 +1,4 @@
+import { earthPickerTrigger } from "../earthPickerOrigin";
 import { afterDarkPickerTrigger } from "../tonight/afterDarkOrigin";
 import { fijiPickerTrigger } from "../FijiStoryPicker";
 import { returnToScene, sceneEntry } from "../continuity/sceneEntry";
@@ -24,6 +25,7 @@ export function captureBrowseOrigin(
   const fromFiji = trigger === fijiPickerTrigger;
   const fromStory =
     fromFiji ||
+    trigger === earthPickerTrigger ||
     trigger === afterDarkPickerTrigger ||
     trigger.startsWith("related-story-") ||
     ["open-observatory-find", "follow-nightfall"].includes(trigger);
@@ -42,6 +44,7 @@ export function captureBrowseOrigin(
     ...(collection ? { collection } : {}),
     ...(previous ? { previous } : {}),
     label:
+      (trigger === earthPickerTrigger ? "Back to live layers" : undefined) ??
       (views.landing && isReadingCue(trigger) ? "Back to home" : undefined) ??
       (trigger === afterDarkPickerTrigger ? "Back to Tonight’s Sky" : undefined) ??
       (fromFiji ? "Back to Beneath Fiji" : undefined) ??
@@ -123,6 +126,7 @@ export function returnThroughWorld(
 export function returnsThroughWorld(trigger: string, deckTrigger: string | null) {
   return (
     deckTrigger === passageRecord ||
+    trigger === earthPickerTrigger ||
     trigger === fijiPickerTrigger ||
     trigger === afterDarkPickerTrigger ||
     trigger === "coast-rain-replay" ||

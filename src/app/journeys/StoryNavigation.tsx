@@ -198,7 +198,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
               props.radar.open(
                 exploring ? currentRadarRegion : saved?.position.radar?.region,
                 false,
-                exploring ? props.explorer.radarAt : saved?.position.radar?.at,
+                exploring ? props.explorer.layers.radarAt : saved?.position.radar?.at,
                 arrival?.pose ?? (exploring ? props.explorer.read() : saved?.position.radar?.pose),
               );
               deck.setMap(map ?? saved?.position.radar?.map ?? false);

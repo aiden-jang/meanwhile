@@ -731,7 +731,7 @@ export function App(): JSX.Element {
   const observatoryProps: ObservatoryProps = {
     world: globeCamera.world.current,
     explorer: {
-      radarAt: mapLayers.radarAt,
+      layers: mapLayers,
       ...explorerCamera(readCamera, flyTo, flat, explorerView.restoreFlat),
       radarTime: (at) => mapLayers.selectTime("radar", at),
     },

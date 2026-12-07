@@ -3,7 +3,7 @@ import { layerTime } from "./layerTime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { loadSource } from "./observations/load";
 import { observations } from "./observations/catalogue";
-import type { ObservationSource } from "./observations/types";
+import type { ObservationFrame, ObservationSource } from "./observations/types";
 import { useObservationData } from "./observations/useObservationData";
 import {
   weatherLayers,
@@ -17,11 +17,12 @@ type Props = {
   id: WeatherLayerId;
   suspended: boolean;
   onView: (id: WeatherLayerId, view: WeatherLayerView | null) => void;
+  retained?: ObservationFrame | undefined;
   selectedAt: number | null;
   onSelect: (id: WeatherLayerId, at: number | null) => void;
 };
 
-export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended }: Props): JSX.Element {
+export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended, retained }: Props): JSX.Element {
   const [source, setSource] = useState<ObservationSource | null>(null);
   const [failed, setFailed] = useState(false);
   const [revision, retry] = useState(0);
@@ -50,6 +51,7 @@ export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended }: Pr
       id={id}
       onView={onView}
       source={source}
+      retained={retained}
       selectedAt={selectedAt}
       onSelect={onSelect}
     />
@@ -79,6 +81,7 @@ function WeatherPlayer({
   id,
   onView,
   source,
+  retained,
   suspended,
   selectedAt,
   onSelect,
@@ -86,10 +89,15 @@ function WeatherPlayer({
   const { data, state, lastCheck, retry } = useObservationData(source, id === "wind" ? "surface" : "");
   const select = useCallback((at: number | null) => onSelect(id, at), [id, onSelect]);
   const [playing, play] = useState(false);
-  const frame = weatherFrame(data, id, selectedAt, Date.now());
-  const frames = data?.frames;
+  const current = weatherFrame(data, id, selectedAt, Date.now());
+  const held = retained?.at === selectedAt && current?.at !== selectedAt ? retained : undefined;
+  const frame = held ?? current;
+  const frames = useMemo(
+    () => (held ? [...(data?.frames ?? []), held].sort((a, b) => a.at - b.at) : data?.frames),
+    [data?.frames, held],
+  );
   const index = frame ? (frames?.indexOf(frame) ?? 0) : 0;
-  const latestAt = frames?.at(-1)?.at;
+  const latestAt = data?.frames.at(-1)?.at;
   const feed = useMemo(() => weatherFeed(id, state, lastCheck, latestAt), [id, state, lastCheck, latestAt]);
   useLayoutEffect(
     () => onView(id, { frame, feed, lastAvailable: !!frame && state !== "ready" }),
@@ -189,6 +197,7 @@ function WeatherPlayer({
             ))}
         </>
       )}
+      {held && state === "ready" && <p>Reading kept from your visit.</p>}
       {state !== "ready" && frame && <p>Showing the last available data.</p>}
       {selectedAt !== null && frame && frame.at !== selectedAt && (
         <p role="status">The selected time is no longer available. Showing the nearest available step.</p>

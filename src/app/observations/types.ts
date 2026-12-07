@@ -158,6 +158,7 @@ export interface ObservationView {
   epicSequence?: { archive: boolean; frames: readonly ObservationFrame[]; seek: (at: number) => void };
   seekSwell?: (at: number) => void;
   holdGeography?: boolean;
+  fromLiveLayers?: boolean;
   showPlateBoundaries?: boolean;
   layerLocation?: { lon: number; lat: number };
   localSurveyProjection?: boolean;

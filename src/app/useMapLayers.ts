@@ -1,5 +1,6 @@
 import type { LiveStorm } from "./storm/useLiveStorm";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { ObservationFrame } from "./observations/types";
 import type { Filters } from "../data/types";
 import { stored, store } from "./stored";
 import {
@@ -12,10 +13,11 @@ import {
   type MapLayers,
 } from "./layerVisibility";
 import { layerTime } from "./layerTime";
+import { holdRadarScan } from "./radar/heldRadarScan";
 import type { RadarLayerView, RadarReveal, RadarView } from "./radar/radarCamera";
 import type { CityWeatherLayers } from "./tonight/cityWeather";
 import type { FeedRow } from "./feedStatus";
-import { latestLayerTimes, type LayerTimes, type SharedLayers } from "./layerLink";
+import { latestLayerTimes, playbackLayers, type LayerTimes, type SharedLayers } from "./layerLink";
 import {
   weatherLayers,
   weatherOverlay,
@@ -90,6 +92,7 @@ export function useMapLayers(
     setRewind(reveal ? { point, reveal } : { point });
   }
   const [radarView, updateRadar] = useState<RadarView | null>(null);
+  const retained = useRef<Partial<Record<WeatherLayerId, ObservationFrame>>>({});
   const [weather, setWeather] = useState<Partial<Record<WeatherLayerId, WeatherLayerView>>>({});
   const [inspector, inspect] = useState<MapLayer | null>(() =>
     archived || target?.startsWith("quake:") ? "earthquakes" : null,
@@ -229,6 +232,19 @@ export function useMapLayers(
         visit?.change(layer, on);
       } else change(layer, on);
     },
+    retained: retained.current,
+    holdReadings() {
+      if (enabled.radar && radarView) holdRadarScan(radarView);
+      const times = { ...selectedTimes };
+      for (const key of playbackLayers) {
+        if (!enabled[key]) continue;
+        const at =
+          key === "radar" ? (radarView?.selectedAt ?? times.radar ?? radar?.at) : weather[key]?.frame?.at;
+        if (at !== undefined) times[key] = at;
+        if (key !== "radar" && weather[key]?.frame) retained.current[key] = weather[key].frame;
+      }
+      setSelectedTimes(times);
+    },
     captureReading: () => ({ inspector, isolated, selectedTimes: savedTimes, rewind: rewind?.point }),
     restoreReading(saved: {
       inspector: MapLayer | null;
@@ -253,6 +269,7 @@ export function useMapLayers(
     radarAt: radarView?.selectedAt ?? selectedTimes.radar ?? undefined,
     selectTime,
     updateWeather,
+    presentation,
     weather,
     compose,
     feeds,

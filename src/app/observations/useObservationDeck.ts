@@ -1,3 +1,4 @@
+import { earthPickerTrigger } from "../earthPickerOrigin";
 import { passageRecord } from "../tonga/honolulu";
 import { readHistoryPanel, rememberHistoryQuery } from "../historyPanel";
 import { spanDeg } from "../../geo/sphere";
@@ -12,6 +13,7 @@ import type { ObservationId } from "./catalogue";
 import type { ReplayId } from "./replays";
 import type { ObservationView } from "./types";
 import type { CameraState } from "../../globe/controls";
+import type { MapLayerPresentation } from "../weatherLayers";
 import type { JourneyArrival } from "../journeys/connectedStops";
 
 export type AfterDarkArchive = "lights" | "shadow";
@@ -42,7 +44,7 @@ export function useObservationDeck(
   const departure = useRef<StoryPlace>();
   const destination = useRef<StoryPlace>();
   const preview = useRef<StoryPlace>();
-  const openingView = useRef<ObservationView>();
+  const openingView = useRef<ObservationView | MapLayerPresentation>();
   const setMap = useCallback((next: boolean) => {
     queuedProjection.current = undefined;
     setProjection(next);
@@ -59,6 +61,7 @@ export function useObservationDeck(
       if (active.current !== entry) return;
       const map = queuedProjection.current ?? projection.current;
       if (next || release) {
+        openingView.current = undefined;
         pending.current = false;
         published.current = next ? entry : null;
         if (next?.follow || (runningCameraKey.current && runningCameraKey.current !== next?.cameraKey))
@@ -78,6 +81,7 @@ export function useObservationDeck(
           ? {
               ...next,
               ...(crossing.current ? { crossing: true } : {}),
+              ...(trigger === earthPickerTrigger ? { fromLiveLayers: true } : {}),
               ...(folding.current ? { departing: true } : {}),
               ...(pose ? { target: pose, holdGeography: false } : {}),
               ...(localPoint ? { layerLocation: localPoint } : {}),
@@ -128,6 +132,7 @@ export function useObservationDeck(
     const id = active.current;
     if (id) memory.current.set(id, { ...memory.current.get(id), id, map: projection.current });
     pending.current = false;
+    openingView.current = undefined;
     published.current = null;
     departure.current = destination.current = undefined;
     preview.current = undefined;
@@ -147,6 +152,7 @@ export function useObservationDeck(
     sceneView: view ?? (pending.current ? openingView.current : undefined),
     capture: (camera?: CameraState) => ({ ...snapshot, moment: current(), camera }),
     restore(saved: typeof snapshot & { moment?: StoryMoment | undefined; camera?: CameraState | undefined }) {
+      openingView.current = undefined;
       recipient.current = saved.recipient;
       pending.current = false;
       departure.current = destination.current = undefined;
@@ -224,17 +230,19 @@ export function useObservationDeck(
       runningCameraKey.current = undefined;
       preview.current = arrival?.preview;
       const camera = arrival?.openingCamera;
-      openingView.current = camera
-        ? {
-            kind: "observation",
-            holdGeography: true,
-            layerLocation: camera,
-            target: camera,
-            frame: { at: Date.now() },
-            image: null,
-            capture: false,
-          }
-        : undefined;
+      openingView.current =
+        arrival?.openingLayers ??
+        (camera
+          ? {
+              kind: "observation",
+              holdGeography: true,
+              layerLocation: camera,
+              target: camera,
+              frame: { at: Date.now() },
+              image: null,
+              capture: false,
+            }
+          : undefined);
       const buoy =
         next === "tide" && published.current === "tsunami" ? view?.frame.modeledArrival : undefined;
       const fromPlace =

@@ -10,6 +10,7 @@ import { OBSERVATORY_SCENES } from "./SceneEntrances";
 import { resetStoryResults } from "./StorySearch";
 import { reportAnalytics } from "../../analytics/browser";
 import { ExploreContext, ExploreContextBack } from "./continuity/ExploreContext";
+import { EarthStoryPicker } from "./EarthStoryPicker";
 import { WorldStoryMarkers } from "./discovery/WorldStoryMarkers";
 import "./explore-panel.css";
 
@@ -160,6 +161,12 @@ export function ExplorerSidebar({
           ))}
         </div>
         <div className="explorer-tab-actions">
+          {!context.views.observing &&
+            context.explorer.layers.active &&
+            !world &&
+            browser.pane === "layers" && (
+              <EarthStoryPicker layers={context.explorer.layers} flat={context.explorer.flat} />
+            )}
           {!context.views.observing && world && <ExploreContextBack visit={world} back={backToWorld} />}
           {fold}
         </div>

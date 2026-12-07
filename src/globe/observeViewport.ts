@@ -1,5 +1,4 @@
-import { isLandingPresentation } from "../app/weatherLayers";
-import { isLocalView, type GlobePresentation } from "./presentationMode";
+import { isLocalView, liveLayerView, type GlobePresentation } from "./presentationMode";
 import { attachAnnotations } from "./annotationInput";
 import type { Controls } from "./controls";
 
@@ -32,10 +31,12 @@ export function drawLayerResize(
 ) {
   // Resizing clears the WebGL buffer before a landing, held reading or field view is composited.
   if (
-    isLandingPresentation(mode) ||
+    mode === "landing" ||
+    mode === null ||
+    liveLayerView(mode) ||
     (isLocalView(mode) &&
       mode.kind === "observation" &&
-      (mode.layerLocation || mode.surfaceKey !== undefined))
+      (mode.fromLiveLayers || mode.layerLocation || mode.surfaceKey !== undefined))
   )
     draw(true);
   else redraw();

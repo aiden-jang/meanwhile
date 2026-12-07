@@ -1,5 +1,6 @@
 import type { RefObject, ReactNode } from "react";
 import type { CameraState } from "../globe/controls";
+import type { useMapLayers } from "./useMapLayers";
 import type { Stop } from "./tour";
 import type { DiscoveriesData } from "./visitor/Discoveries";
 import type { useAuroraOverflight } from "./useAuroraOverflight";
@@ -11,7 +12,7 @@ import type { PacificEntry } from "./pacific/usePacificDescent";
 export interface ObservatoryProps {
   world: PassageCamera | null;
   explorer: {
-    radarAt: number | undefined;
+    layers: ReturnType<typeof useMapLayers>;
     flat: boolean;
     read: () => CameraState;
     restore: (camera: CameraState, flat?: boolean) => void;

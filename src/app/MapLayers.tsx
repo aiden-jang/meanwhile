@@ -365,6 +365,7 @@ export function MapLayers({
                         id={id}
                         suspended={controls.suspended}
                         onView={controls.updateWeather}
+                        retained={controls.retained[id]}
                         selectedAt={controls.selectedTimes[id]}
                         onSelect={controls.selectTime}
                       />

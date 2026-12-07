@@ -1,11 +1,13 @@
 import type { RadarScan } from "../../sources/radar";
 import { isGlobalRadar, type RadarView } from "./radarCamera";
 
-let held: { scan: RadarScan; global: boolean; image: HTMLCanvasElement } | undefined;
+let held: { scan: RadarScan; global: boolean; image?: HTMLCanvasElement } | undefined;
 
 export function holdRadarScan(view: RadarView) {
-  if (!view.image || !view.scan || view.at !== view.scan.at) return;
-  if (held?.scan === view.scan) return;
+  if (!view.scan) return;
+  const global = isGlobalRadar(view.region);
+  if (held?.global !== global || held.scan.at !== view.scan.at) held = { scan: view.scan, global };
+  if (held.image || !view.image || view.at !== view.scan.at) return;
   const image = document.createElement("canvas");
   image.width = view.image.width;
   image.height = view.image.height;
@@ -13,7 +15,7 @@ export function holdRadarScan(view: RadarView) {
   if (!context) return;
   // The player closes its bitmaps on unmount. Keep just the selected image across stops.
   context.drawImage(view.image, 0, 0);
-  held = { scan: view.scan, global: isGlobalRadar(view.region), image };
+  held.image = image;
 }
 
 export function readHeldRadarScan(global: boolean, at: number | undefined) {

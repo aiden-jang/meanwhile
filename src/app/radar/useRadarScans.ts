@@ -187,15 +187,18 @@ export function useRadarScans(
     };
     const saved = readHeldRadarScan(global, demand.current.initialAt);
     if (saved) {
+      held.current = saved.scan;
+      setData((old) => ({ ...old, scans: [saved.scan] }));
+    }
+    if (saved?.image) {
       void createImageBitmap(saved.image).then(
         (image) => {
           if (leaving) {
             image.close();
             return;
           }
-          held.current = saved.scan;
           images.set(saved.scan.id, image);
-          setData((old) => ({ ...old, scans: [saved.scan], images: new Map(images) }));
+          setData((old) => ({ ...old, images: new Map(images) }));
           void load();
         },
         () => void load(),

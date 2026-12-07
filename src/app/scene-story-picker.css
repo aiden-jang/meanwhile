@@ -126,7 +126,7 @@
   }
 }
 
-.scene-stories[data-theme="sky"] {
+.scene-stories:is([data-theme="sky"], [data-theme="earth"]) {
   --picker-width: min(330px, calc(100vw - 32px));
   width: var(--picker-width);
   inset: clamp(8px, var(--story-picker-top), calc(100dvh - min(255px, 82dvh))) auto auto
@@ -161,7 +161,7 @@
   color: #d8dff3;
 }
 @media (max-width: 699px) and (orientation: portrait) {
-  .scene-stories[data-theme="sky"] {
+  .scene-stories:is([data-theme="sky"], [data-theme="earth"]) {
     inset: auto 0 0;
     width: 100%;
     max-height: min(80dvh, 420px);
@@ -179,4 +179,29 @@
     align-self: start;
     background: var(--color-deck);
   }
+}
+
+.scene-stories[data-theme="earth"] .scene-stories-row[aria-current="true"],
+.scene-stories[data-theme="earth"] .scene-stories-current {
+  color: #b5dfd1;
+}
+.scene-stories[data-theme="earth"] button.scene-stories-row {
+  justify-content: start;
+  min-height: 65px;
+}
+.scene-stories[data-theme="earth"] .scene-stories-row img {
+  width: 57px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 3px;
+}
+.scene-stories[data-theme="earth"] .scene-stories-row svg {
+  margin-inline-start: auto;
+  flex: none;
+}
+.explorer-tab-actions #earth-stories-toggle {
+  padding-inline: 8px;
+  gap: 4px;
+  color: #c8d8dc;
+  font-size: 12px;
 }

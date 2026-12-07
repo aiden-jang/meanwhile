@@ -17,8 +17,8 @@ export function SceneStoryPicker<T extends string>({
   buttonLabel?: string;
   trigger: string;
   panelId: string;
-  theme: "depth" | "sky";
-  stories: readonly { id: T; title: string; detail: string }[];
+  theme: "depth" | "sky" | "earth";
+  stories: readonly { id: T; title: string; detail: string; image?: string }[];
   current: T;
   onChoose: (id: T, opener: HTMLButtonElement) => void;
   onOpen?: () => void;
@@ -43,12 +43,12 @@ export function SceneStoryPicker<T extends string>({
           if (!panel.current?.matches(":popover-open")) onOpen?.();
           opener.current?.focus({ preventScroll: true });
           const rect = opener.current?.getBoundingClientRect();
-          if (theme !== "sky" || !rect || !panel.current) return;
+          if (theme === "depth" || !rect || !panel.current) return;
           panel.current.style.setProperty("--story-picker-top", `${rect.bottom + 6}px`);
           panel.current.style.setProperty("--story-picker-right", `${rect.right}px`);
         }}
       >
-        {label}
+        {theme === "earth" ? buttonLabel : label}
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>
@@ -64,7 +64,7 @@ export function SceneStoryPicker<T extends string>({
         data-theme={theme}
       >
         <header>
-          <h3>{label}</h3>
+          <h3>{theme === "earth" ? buttonLabel : label}</h3>
           <button type="button" onClick={close} aria-label="Close story picker">
             <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
               <path d="m4 4 8 8m0-8-8 8" fill="none" stroke="currentColor" strokeWidth="1.5" />
@@ -72,7 +72,7 @@ export function SceneStoryPicker<T extends string>({
           </button>
         </header>
         <ul>
-          {stories.map(({ id, title, detail }) => (
+          {stories.map(({ id, title, detail, image }) => (
             <li key={id}>
               {id === current ? (
                 <div className="scene-stories-row" aria-current="true">
@@ -92,6 +92,7 @@ export function SceneStoryPicker<T extends string>({
                     if (opener.current) onChoose(id, opener.current);
                   }}
                 >
+                  {image && <img src={image} alt="" width="57" height="40" />}
                   <span>
                     <strong>{title}</strong>
                     <small>{unavailable ?? detail}</small>
