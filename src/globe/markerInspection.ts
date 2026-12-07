@@ -129,7 +129,9 @@ export function attachMarkerInspection(
       if (landing()) display(pick(e));
     }, 140);
   };
+  let openedLandingTouch = false;
   const down = (e: PointerEvent) => {
+    openedLandingTouch = false;
     const mode = read().globePresentation;
     if (
       isLocalView(mode) ||
@@ -153,7 +155,10 @@ export function attachMarkerInspection(
       quake !== null ? { kind: "quake", id: quake } : mark !== null ? { kind: "mark", id: mark } : null;
     if (landing() && e.pointerType !== "mouse" && target && !same(target, touchChoice))
       return display(target, true);
-    if (target) return open(target);
+    if (target) {
+      openedLandingTouch = landing() && e.pointerType === "touch";
+      return open(target);
+    }
     display(null);
     selectMark?.(null);
     select(null);
@@ -235,6 +240,16 @@ export function attachMarkerInspection(
   canvas.addEventListener("pointerdown", down, options);
   canvas.addEventListener("pointerup", up, options);
   canvas.addEventListener("pointercancel", cancel, options);
+  canvas.addEventListener(
+    "touchend",
+    (event) => {
+      if (!openedLandingTouch) return;
+      openedLandingTouch = false;
+      // The marker release opens Explore before the browser generates its follow-up click.
+      event.preventDefault();
+    },
+    { ...options, passive: false },
+  );
   canvas.addEventListener("pointerleave", leave, options);
   canvas.addEventListener("wheel", clear, { ...options, passive: true });
   canvas.addEventListener("focus", focus, options);

@@ -296,6 +296,9 @@ test.describe("landing marker inspection", () => {
     await page.touchscreen.tap(projected.x, projected.y);
     await expect(page.locator(".frame")).toHaveAttribute("data-presentation", "explore");
     await expect(label).toBeEmpty();
+    await expect
+      .poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("e"))
+      .toBe("usgs:preview-sample");
   });
 
   test("a keyboard visitor can dismiss and open a landing marker @dev", async ({ page }) => {
