@@ -1,5 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { openEarthquakeTools, openNearbyEarthquakes, reportButtons } from "./earthquakeInspector";
+import {
+  openEarthquakeTools,
+  openFullReport,
+  openNearbyEarthquakes,
+  reportButtons,
+} from "./earthquakeInspector";
 import { installFeeds, openLayer } from "./feeds";
 
 for (const viewport of [
@@ -65,6 +70,27 @@ for (const viewport of [
     ).toHaveAttribute("datetime", counterpart.time);
     await expect(page.locator(".zone-panel")).toBeHidden();
     await expect.poll(() => field("e")).toBe("usgs:report-0");
+
+    await openFullReport(page);
+    const report = page.getByRole("complementary", { name: "Pinned earthquake" });
+    const timeline = report.getByRole("figure", { name: "Nearby events by time and magnitude" });
+    const section = report.getByRole("button", { name: "Show depth cross-section" });
+    const sources = report.locator("summary").filter({ hasText: "Source details" });
+    await expect(report.getByRole("button", { name: "Close", exact: true })).toBeFocused();
+    await expect(timeline).toBeInViewport({ ratio: 1 });
+    await expect(section).toBeInViewport({ ratio: 1 });
+    expect((await timeline.boundingBox())!.y).toBeLessThan((await section.boundingBox())!.y);
+    expect((await section.boundingBox())!.y).toBeLessThan((await sources.boundingBox())!.y);
+    await expect(sources).toContainText(/USGS.*EMSC/);
+    const agencyReadings = report.locator(".agency-reading");
+    await expect(agencyReadings).toHaveCount(2);
+    await expect(agencyReadings.first()).toBeHidden();
+    await sources.press("Enter");
+    await expect(agencyReadings.filter({ hasText: "USGS" })).toContainText(/M 2\.2 ml/i);
+    await expect(agencyReadings.filter({ hasText: "EMSC" })).toContainText(/M 2\.4 mb/i);
+    await expect(agencyReadings.last()).toBeVisible();
+    await report.getByRole("button", { name: "Close", exact: true }).click();
+    await expect(rows.first()).toBeFocused();
 
     await rows.first().press("ArrowDown");
     await expect(rows.nth(1)).toBeFocused();

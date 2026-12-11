@@ -3,17 +3,19 @@ import { EventScience } from "./EventScience";
 import type { StartInspection } from "./useEventInspection";
 import { CopyLink } from "./CopyLink";
 import { EventTime } from "./EventTime";
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import type { Filters, Quake } from "../data/types";
 import type { RampName } from "../globe/ramp";
 import type { Store } from "../data/store";
-import { distanceKm } from "../geo/sphere";
-import { depthClass, findNearby, NEARBY_KM, stepsFrom } from "./nearby";
+import { depthClass, findNearby } from "./nearby";
 import { antipodeOf, FRONT_ARCS, frontLengthKm } from "../geo/antipode";
-import { Sequence } from "./Sequence";
+import { NearbyActivity } from "./NearbyActivity";
+import { QuakeSourceDetails } from "./QuakeSourceDetails";
 import { sectionThrough, type SectionLine } from "./section";
 import { daylight, solarClock, solarHour, sunElevation } from "../geo/sun";
-import { ago, boundaryNote, coordinates, depth, farSideNote, magnitude, place, SOURCE_NAMES } from "./format";
+import { ago, boundaryNote, coordinates, depth, farSideNote, magnitude, place } from "./format";
+
+import "./earthquake-report.css";
 
 /* The pinned event, in full. See ARCHITECTURE.md#srcappdetailpaneltsx. */
 
@@ -56,9 +58,9 @@ export interface DetailPanelProps {
 
 function Field({ label, value }: { label: string; value: string }): JSX.Element {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-[5px]">
-      <span className="text-[11px] text-dim">{label}</span>
-      <span className="font-mono text-[12px] text-ink">{value}</span>
+    <div>
+      <dt>{label}</dt>
+      <dd>{value}</dd>
     </div>
   );
 }
@@ -83,6 +85,7 @@ export function DetailPanel({
   boundaryKm,
   onSelect,
 }: DetailPanelProps): JSX.Element {
+  const title = useRef<HTMLHeadingElement>(null);
   const r = quake.primary;
   /* Recomputed on new data, not on the clock. See ARCHITECTURE.md#srcappdetailpaneltsx. */
   const near = useMemo(
@@ -90,21 +93,17 @@ export function DetailPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [store, quake.key, filters, revision],
   );
-  // Narrowed to a tuple rather than filtered in the markup, so the revision is non-optional by the time
-  // it is read. A `revision!` inside a map survives a refactor and then stops being true.
-  const revisions = quake.readings.flatMap((reading) =>
-    reading.revision ? [{ reading, revision: reading.revision }] : [],
-  );
   const klass = depthClass(r.depthKm);
-  const [a, b] = quake.readings;
-  const spread =
-    a && b
-      ? {
-          km: distanceKm(a.lon, a.lat, b.lon, b.lat),
-          seconds: Math.abs(a.time - b.time) / 1000,
-          mag: Math.abs(a.magnitude - b.magnitude),
-        }
-      : null;
+  const boundary = boundaryNote(boundaryKm);
+  const felt = feltNote(r.felt);
+  const shaking = shakingWord(r.shaking ?? 0);
+  function selectNearby(key: string) {
+    onSelect(key);
+    // A ranked row or the last step in a sequence can disappear when the new report opens.
+    requestAnimationFrame(() => {
+      if (document.activeElement === document.body) title.current?.focus();
+    });
+  }
   return (
     <aside
       aria-label="Pinned earthquake"
@@ -113,12 +112,12 @@ export function DetailPanel({
       aria-hidden={!open}
       className={
         inline
-          ? "cutaway-report-detail"
-          : "zone-panel flex w-[var(--panel-w)] flex-col overflow-y-auto border-l border-hairline bg-deck p-5 max-xl:w-full"
+          ? "quake-report cutaway-report-detail"
+          : "quake-report zone-panel flex w-[var(--panel-w)] flex-col overflow-y-auto border-l border-hairline bg-deck p-5 max-xl:w-full"
       }
     >
       {!inline && (
-        <div className="flex items-start justify-between">
+        <div className="rp-topline flex justify-between">
           <div className="label">Pinned event</div>
           <button
             type="button"
@@ -130,225 +129,72 @@ export function DetailPanel({
         </div>
       )}
 
-      <div className="mt-2 flex items-baseline gap-2">
-        {/* The panel's own display figure, one step under the rail's headline: this answers "which event"
-            and that one answers "how much is happening". */}
-        <span className="text-[40px] leading-none font-[620] tracking-[-0.012em]">{magnitude(r)}</span>
-        {/* Hooked, like the ramp and the map scale. Which magnitude scale a reading was measured on is the
-            field that proves this is a real catalogue entry, and "the first mono span in the panel" stopped
-            being that when the close key became lowercase mono. */}
-        <span data-magscale className="font-mono text-[12px] text-faint">
-          {r.scale}
-        </span>
-      </div>
-      <h2 className="event-place mt-3 text-[20px] leading-snug font-medium text-ink">{place(r.place)}</h2>
-      <div className="mt-1 text-[11px] text-faint">
-        <EventTime at={r.time} /> · {ago(r.time, now, archived)}
-      </div>
-      {/* A pinned event the filters now exclude. Kept rather than closed, because losing a pin to a nudged
-          slider is worse than holding one - and named, rather than kept quietly. */}
+      <header className="rp-headline">
+        <div className="rp-magnitude">
+          <span>{magnitude(r)}</span>
+          <span data-magscale>{r.scale}</span>
+        </div>
+        <div className="rp-identity">
+          <h2 className="event-place" ref={title} tabIndex={-1}>
+            {place(r.place).trim() || "Unnamed epicentre"}
+          </h2>
+          <div>
+            <EventTime at={r.time} /> · {ago(r.time, now, archived)}
+          </div>
+        </div>
+      </header>
       {excluded ? (
         <p className="mt-3 border-l border-hairline pl-2.5 text-[11px] leading-relaxed text-dim">
           Outside the current filters, so it is not on the globe. Everything below still describes it.
         </p>
       ) : null}
 
-      {revisions.length > 0 ? (
-        <div className="mt-2 border-l border-hairline pl-2.5">
-          {revisions.map(({ reading, revision }) => {
-            const magMoved = revision.fromMagnitude !== reading.magnitude;
-            const depthMoved =
-              revision.fromDepthKm !== null &&
-              Number.isFinite(reading.depthKm) &&
-              revision.fromDepthKm !== reading.depthKm;
-            return (
-              <div key={reading.source} className="text-[11px] leading-relaxed text-dim">
-                <span className="text-ink">{SOURCE_NAMES[reading.source]}</span> first said{" "}
-                {/* Only what actually moved. A revision usually touches one of the two, and an unchanged
-                    number beside a changed one reads as though both had shifted. */}
-                {magMoved ? (
-                  <>
-                    <span className="font-mono">M {revision.fromMagnitude.toFixed(1)}</span>
-                    {" → "}
-                    <span className="font-mono">M {reading.magnitude.toFixed(1)}</span>
-                  </>
-                ) : null}
-                {magMoved && depthMoved ? ", " : null}
-                {depthMoved ? (
-                  <>
-                    <span className="font-mono">{Math.round(revision.fromDepthKm!)} km</span>
-                    {" → "}
-                    <span className="font-mono">{Math.round(reading.depthKm)} km</span>
-                    {" deep"}
-                  </>
-                ) : null}
-                {revision.count > 1 ? ` · ${revision.count} changes` : ""}
-              </div>
-            );
-          })}
-          <div className="mt-1.5 text-[11px] leading-relaxed text-faint">
-            First estimates are automatic. A reviewed magnitude arriving later is the system working, not an
-            error.
-          </div>
-        </div>
-      ) : null}
-
       {r.kind !== "earthquake" ? (
-        // Named rather than drawn as an earthquake. A quarry blast is a real seismic event, and calling it
-        // something it is not would be the quiet kind of lie.
         <div className="mt-2 border-l border-hairline pl-2.5 text-[11px] text-dim">
           recorded as a {r.kind}
         </div>
       ) : null}
 
-      <div className="mt-4 border-t border-hairline pt-1.5">
-        <Field label="Depth" value={klass ? `${depth(r)} · ${klass}` : depth(r)} />
-        <Field label="Position" value={coordinates(r)} />
-        {/* With the coordinates rather than in prose, because it is the same kind of fact. On its own it
-            turns a place name into an explanation: "3,557 km from the nearest plate boundary" under
-            Pahala, Hawaii is the hotspot, without the app having to claim one. */}
-        {boundaryNote(boundaryKm) ? <Field label="Boundary" value={boundaryNote(boundaryKm)!} /> : null}
-        {/* Only when somebody reported. This app cannot tell "nobody felt it" from "nobody wrote in", and
-            only the second is a thing it knows. See ARCHITECTURE.md#srcappdetailpaneltsx. */}
-        {feltNote(r.felt) ? <Field label="Felt reports" value={feltNote(r.felt)!} /> : null}
-        {/* "May still change" is the whole reason to care: an automatic solution is a computer's answer
-            minutes after the ground stopped, and this used to be drawn at the same confidence as one a
-            seismologist had been through. */}
-        {/* "Up to" is doing the work: this is the peak of a whole shaking map, so it is higher than nearly
-            every individual account and a reader comparing it with the felt row would think one was wrong. */}
-        {shakingWord(r.shaking ?? 0) ? (
-          <Field label="Shaking" value={`up to ${shakingWord(r.shaking!)!}, modelled`} />
-        ) : null}
+      <NearbyActivity
+        nearby={near}
+        quake={quake}
+        store={store}
+        ramp={ramp}
+        onReplay={onInspect ?? null}
+        onSelect={selectNearby}
+      />
 
-        {r.review ? (
+      <section className="rp-facts" aria-label="Measurements">
+        <h3 className="rp-facts-heading">Measurements</h3>
+        <div className="rp-depth">
+          <div className="rp-depth-reading">
+            <span>{klass ? `Depth · ${klass}` : "Depth"}</span>
+            <strong>{depth(r)}</strong>
+          </div>
+          <button
+            type="button"
+            className="rp-section-action"
+            aria-label="Show depth cross-section"
+            onClick={() => onSection(sectionThrough(r.lon, r.lat, near.trendDeg))}
+          >
+            Depth cross-section
+          </button>
+        </div>
+        <dl className="rp-measurements">
+          <Field label="Position" value={coordinates(r)} />
+          {boundary && <Field label="Boundary" value={boundary} />}
+          {felt && <Field label="Felt reports" value={felt} />}
+          {shaking && <Field label="Shaking" value={`up to ${shaking}, modelled`} />}
           <Field
-            label="Review"
-            value={r.review === "automatic" ? "automatic, may still change" : "checked by a person"}
+            label="Local solar time at the epicenter"
+            value={`${solarClock(solarHour(r.lon, r.time))} · ${daylight(sunElevation(r.lon, r.lat, r.time))}`}
           />
-        ) : null}
-        {/* What the sky was doing there when it happened. An M6 at three in the morning is a different
-            event from the same rupture at three in the afternoon. See ARCHITECTURE.md#srcappdetailpaneltsx. */}
-        <Field
-          label="Local solar time at the epicenter"
-          value={`${solarClock(solarHour(r.lon, r.time))} · ${daylight(sunElevation(r.lon, r.lat, r.time))}`}
-        />
-        <Field
-          label="Reported by"
-          /* The relay, and in brackets whoever actually computed it. Both feeds aggregate: a Hawaiian
-             earthquake reported by USGS was solved at the Hawaiian Volcano Observatory. See ARCHITECTURE.md#srcappdetailpaneltsx. */
-          value={quake.readings
-            .map((x) =>
-              x.network === undefined ? SOURCE_NAMES[x.source] : `${SOURCE_NAMES[x.source]} (${x.network})`,
-            )
-            .join(" + ")}
-        />
-      </div>
+        </dl>
+      </section>
 
+      <QuakeSourceDetails quake={quake} />
       <EventScience quake={quake} onInspect={onInspect ?? null} onRupture={onRupture} />
 
-      {spread ? (
-        <div className="mt-4">
-          {/* The heading follows the numbers, not the other way round. It read "The two agencies disagree"
-              over 0.0 km and "same magnitude": across 50 real matched pairs the median separation was
-              0.0 km and 0.1 seconds, so the panel called almost every corroborated event a disagreement. */}
-          <div className="label">Both agencies reported this</div>
-          <div className="mt-2 border-l border-hairline pl-3">
-            <div className="text-[12px] leading-relaxed text-ink">
-              {spread.km < 1 && spread.seconds < 1 && spread.mag < 0.05
-                ? "They agree to the precision they publish."
-                : `They place it ${spread.km.toFixed(1)} km and ${spread.seconds.toFixed(1)} s apart` +
-                  `${spread.mag < 0.05 ? ", on the same magnitude." : `, ${spread.mag.toFixed(1)} apart on magnitude.`}`}
-            </div>
-            <div className="mt-2 text-[11px] leading-relaxed text-faint">
-              Neither reading is discarded. The marker is drawn from {SOURCE_NAMES[r.source]}, so it does not
-              move depending on which feed arrived first.
-            </div>
-          </div>
-          {quake.readings.map((reading, i) => (
-            <div
-              key={i}
-              className="agency-reading mt-2 grid grid-cols-2 gap-x-3 gap-y-1 font-mono text-[12px] text-dim"
-            >
-              <span className="text-ink">{SOURCE_NAMES[reading.source]}</span>
-              <span className="text-right">
-                M {reading.magnitude.toFixed(1)} {reading.scale}
-              </span>
-              <span className="min-w-0 text-[10.5px]">{coordinates(reading)}</span>
-              <span className="text-right text-[10.5px] text-faint">
-                <EventTime at={reading.time} compact />
-              </span>
-            </div>
-          ))}
-        </div>
-      ) : null}
-
-      <div className="mt-4">
-        <span className="text-[11px] text-faint">Within {NEARBY_KM} km</span>
-        {near.count === 0 ? (
-          <p className="mt-2 text-[11px] text-faint">No other matching reports within {NEARBY_KM} km.</p>
-        ) : (
-          <>
-            <p className="mt-2 text-[11px] leading-relaxed text-dim">
-              {near.count} other event{near.count === 1 ? "" : "s"} in this window
-              {near.largest !== null && near.largest > r.magnitude
-                ? `, the largest M ${near.largest.toFixed(1)}`
-                : ""}
-              .
-            </p>
-            {near.notable.map(({ quake: other, km }) => (
-              <button
-                key={other.key}
-                type="button"
-                onClick={() => onSelect(other.key)}
-                className="-mx-1 flex w-[calc(100%+0.5rem)] cursor-pointer items-baseline gap-2 rounded-[2px] px-1 py-1 text-left transition-colors hover:bg-raised"
-              >
-                <span className="w-[32px] shrink-0 font-mono text-[12px] text-ink">
-                  {other.primary.magnitude.toFixed(1)}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[11px] text-dim">
-                  {place(other.primary.place)}
-                </span>
-                <span className="shrink-0 font-mono text-[10.5px] text-faint">{Math.round(km)} km</span>
-              </button>
-            ))}
-            <Sequence nearby={near} quake={quake} store={store} ramp={ramp} onReplay={onInspect ?? null} />
-            {/* Walking the sequence, which was the missing half of the strip: you could read the shape of a
-                swarm and not visit it. See ARCHITECTURE.md#srcappdetailpaneltsx. */}
-            {(() => {
-              const { earlier, later } = stepsFrom(near.sequence);
-              if (!earlier && !later) return null;
-              return (
-                <div className="mt-2.5 flex gap-2">
-                  {earlier ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelect(earlier.key)}
-                      aria-label={`← M${earlier.magnitude.toFixed(1)}. Go to the previous event in this sequence.`}
-                      className="flex-1 cursor-pointer border border-hairline px-2 py-1.5 font-mono text-[10.5px] text-dim transition-colors hover:bg-raised hover:text-ink"
-                    >
-                      &larr; M{earlier.magnitude.toFixed(1)}
-                    </button>
-                  ) : null}
-                  {later ? (
-                    <button
-                      type="button"
-                      onClick={() => onSelect(later.key)}
-                      aria-label={`M${later.magnitude.toFixed(1)} →. Go to the next event in this sequence.`}
-                      className="flex-1 cursor-pointer border border-hairline px-2 py-1.5 font-mono text-[10.5px] text-dim transition-colors hover:bg-raised hover:text-ink"
-                    >
-                      M{later.magnitude.toFixed(1)} &rarr;
-                    </button>
-                  ) : null}
-                </div>
-              );
-            })()}
-          </>
-        )}
-      </div>
-
-      {/* The one thing telling anybody the measurement exists. It reuses the pin and the hover rather than
-          adding a mode, which leaves it nothing to advertise: the hint strip is for keys. So the panel
-          says it while an event is pinned, which is exactly when it is true. */}
       <p className="mt-4 text-[11px] leading-relaxed text-faint">
         Hover another event to measure from this one.
       </p>
@@ -362,15 +208,6 @@ export function DetailPanel({
       ) : null}
 
       <div className="mt-5 flex flex-wrap gap-2 pb-1">
-        {/* Offered on either view, because taking it switches to the map. A section only exists there, so
-            this names a slice rather than choosing a projection. */}
-        <button
-          type="button"
-          onClick={() => onSection(sectionThrough(r.lon, r.lat, near.trendDeg))}
-          className="cursor-pointer border border-hairline px-3 py-2 text-[11px] text-dim transition-colors hover:bg-raised hover:text-ink"
-        >
-          Show depth cross-section
-        </button>
         {/* Far-side rings show geometry, without claiming a modeled arrival time. */}
         <button
           type="button"

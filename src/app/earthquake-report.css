@@ -1,0 +1,338 @@
+.quake-report > * {
+  flex-shrink: 0;
+}
+
+.rp-topline,
+.rp-section-head,
+.rp-count-line,
+.rp-depth,
+.rp-navigate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rp-headline {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-block: 12px 2px;
+}
+
+.rp-magnitude {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+
+.rp-magnitude > :first-child {
+  font: 535 39px/0.98 var(--font-sans);
+  letter-spacing: -0.068em;
+  white-space: nowrap;
+}
+
+.rp-magnitude [data-magscale] {
+  color: var(--color-dim);
+  font: 500 11px/1.15 var(--font-mono);
+}
+
+.quake-report .rp-identity .event-place {
+  margin: 0;
+  font: 550 20px/1.13 var(--font-sans);
+  letter-spacing: -0.038em;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.rp-identity > :last-child {
+  margin: 5px 0 0;
+  color: var(--color-dim);
+  font: 400 11px/1.4 var(--font-sans);
+}
+
+.rp-near,
+.rp-facts,
+.rp-sources {
+  border-block-start: 1px solid var(--color-hairline);
+}
+
+.rp-near {
+  margin-top: 15px;
+  padding-top: 13px;
+}
+
+.rp-near:not(:has(.rp-chart)) {
+  padding-bottom: 12px;
+}
+
+.rp-section-head {
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.rp-count-line,
+.rp-section-head {
+  column-gap: 6px;
+}
+
+.rp-section-head h3,
+.rp-facts-heading {
+  margin: 0;
+  color: var(--color-ink);
+  font: 555 21px/1.14 var(--font-sans);
+  letter-spacing: -0.044em;
+}
+
+.rp-radius,
+.rp-split,
+.rp-disclosure-meta {
+  color: var(--color-dim);
+  font: 400 11px/1.35 var(--font-mono);
+}
+
+.rp-radius {
+  white-space: nowrap;
+}
+
+.quake-report .rp-count {
+  margin: 4px 0 0;
+  color: var(--color-dim);
+  font: 400 12px/1.4 var(--font-sans);
+}
+
+.rp-count-line:has(.rp-replay) .rp-count,
+.rp-split {
+  margin: 0;
+}
+
+.rp-replay,
+.rp-section-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  cursor: pointer;
+  color: var(--color-ink);
+  font: 500 12px/1.25 var(--font-sans);
+}
+
+.rp-replay {
+  flex-shrink: 0;
+  padding-inline: 7px 1px;
+}
+
+.rp-replay::before {
+  content: "";
+  border-block: 4px solid transparent;
+  border-inline-start: 6px solid currentColor;
+}
+
+.rp-chart {
+  margin: 6px 0 0;
+}
+
+.rp-chart > :first-child {
+  margin: 0;
+  border-block-end: 1px solid var(--color-hairline);
+}
+
+.rp-chart > :last-child {
+  margin-top: 5px;
+  font-size: 11px;
+}
+
+.rp-navigate {
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.rp-navigate button {
+  min-height: 44px;
+  padding-inline: 7px;
+  border-radius: 4px;
+  cursor: pointer;
+  color: var(--color-ink);
+  font: 500 12px/1.25 var(--font-sans);
+}
+
+.rp-navigate button:first-child {
+  margin-inline-start: -7px;
+}
+
+.rp-near-reports {
+  border-block-start: 1px solid var(--color-hairline);
+}
+
+.rp-near-reports button {
+  min-height: 44px;
+  align-items: center;
+}
+
+:is(.rp-near-reports, .rp-sources) > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--color-ink);
+  font: 520 14px/1.35 var(--font-sans);
+  list-style: none;
+}
+
+:is(.rp-near-reports, .rp-sources) > summary::-webkit-details-marker {
+  display: none;
+}
+
+:is(.rp-near-reports, .rp-sources) > summary::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 3px 3px 0;
+  border-right: 1.4px solid var(--color-dim);
+  border-bottom: 1.4px solid var(--color-dim);
+  transform: rotate(45deg);
+}
+
+:is(.rp-near-reports, .rp-sources)[open] > summary::after {
+  transform: rotate(225deg);
+  margin-bottom: -3px;
+}
+
+.rp-disclosure-meta {
+  min-width: 0;
+  margin-inline-start: auto;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.rp-facts {
+  padding-top: 13px;
+}
+
+.rp-facts-heading {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+
+.rp-depth {
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-bottom: 4px;
+}
+
+.rp-depth-reading {
+  display: grid;
+  gap: 2px;
+  padding-block: 3px;
+}
+
+.rp-depth-reading > :first-child {
+  color: var(--color-dim);
+  font: 400 12px/1.35 var(--font-sans);
+}
+
+.rp-depth-reading > :last-child {
+  color: var(--color-ink);
+  font: 545 21px/1.2 var(--font-sans);
+  letter-spacing: -0.045em;
+}
+
+.rp-section-action {
+  padding-inline: 11px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 6px;
+}
+
+.rp-section-action::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 11px;
+  border: 1px solid var(--color-dim);
+  border-block-start: 0;
+  background: linear-gradient(152deg, transparent 42%, #d9ad80 44% 52%, transparent 54%) center / 100% 85%
+    no-repeat;
+}
+
+.rp-measurements {
+  margin: 0;
+  font-size: 12px;
+}
+
+.rp-measurements > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 5px;
+}
+
+.rp-measurements dt {
+  color: var(--color-dim);
+}
+
+.rp-measurements dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+}
+
+.rp-sources {
+  margin-top: 10px;
+  padding-block: 2px;
+  border-block-end: 1px solid var(--color-hairline);
+}
+
+.rp-sources > summary {
+  font-size: 15px;
+}
+
+.rp-sources[open] {
+  padding-bottom: 10px;
+}
+
+.rp-sources > div {
+  margin-bottom: 3px;
+}
+
+.quake-report :is(button, summary, a):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  :is(
+    .rp-navigate button,
+    .rp-section-action,
+    .rp-replay,
+    .rp-sources > summary,
+    .rp-near-reports > summary
+  ):hover {
+    background: var(--color-raised);
+  }
+}
+
+@media (max-width: 599px) {
+  .rp-headline {
+    margin-top: 6px;
+  }
+
+  .rp-near {
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+}
+
+@media (forced-colors: active) {
+  .rp-chart [aria-hidden="true"] > span {
+    background: CanvasText !important;
+  }
+
+  .rp-chart [aria-hidden="true"] > :last-child {
+    background: Highlight !important;
+  }
+}

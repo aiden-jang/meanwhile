@@ -456,10 +456,13 @@ test("a revised magnitude says what the agency first said", async ({ page }) => 
   await expect(row).toHaveAccessibleName(/revised/);
 
   const panel = page.locator(".zone-panel");
-  // Both halves, and only the halves that moved.
-  await expect(panel).toContainText("USGS first said M 6.1 → M 6.4, 25 km → 41 km deep");
-  // The current value is what the headline and the marker use, not the first one.
-  await expect(panel.locator(".text-\\[40px\\]")).toContainText("6.4");
+  const sourceDetails = panel.locator("summary").filter({ hasText: "Source details" });
+  const change = panel.getByText(/USGS first said M 6\.1 → M 6\.4, 25 km → 41 km deep/);
+  await expect(sourceDetails).toContainText("revised");
+  await expect(change).toBeHidden();
+  await sourceDetails.click();
+  await expect(change).toBeVisible();
+  await expect(panel.locator("header").getByText("M 6.4", { exact: true })).toBeVisible();
   await openEarthquakeTools(page);
   await page.getByText("Report totals", { exact: true }).click();
   await expect(page.getByText("Reports revised", { exact: true }).locator("..").locator("dd")).not.toHaveText(
@@ -547,12 +550,18 @@ test("the sequence says whether the big one has already happened", async ({ page
   const panel = page.locator(".zone-panel");
   // Only the side that has something on it is printed. The empty half read "0 after" beside an axis already
   // rendering "this event" on the right. Asserted as the rule rather than as the string.
-  await expect(panel).toContainText("3 before");
+  await expect(panel.getByText("3 earlier events in this window", { exact: true })).toBeVisible();
   await expect(panel).not.toContainText("0 after");
   await expect(panel.getByText("this event")).toBeVisible();
-  await expect(panel).toContainText("The largest nearby was M 6.0, 2.5h before this one.");
+  const largest = panel.getByText("The largest nearby was M 6.0, 2.5h before this one.");
+  await expect(largest).toBeHidden();
+  await panel.locator("summary").filter({ hasText: "Nearby reports" }).click();
+  await expect(largest).toBeVisible();
   // One tick per neighbour plus the chrome marker for the pinned event.
-  await expect(panel.locator("[data-ramp] > div.relative > span")).toHaveCount(4);
+  const chart = panel.getByRole("figure", { name: "Nearby events by time and magnitude" });
+  await expect(chart.locator(":scope > div.relative > span")).toHaveCount(4);
+  await panel.getByRole("button", { name: /mainshock near Ruteng/i }).press("Enter");
+  await expect(panel.getByRole("heading", { name: /mainshock near Ruteng/i })).toBeFocused();
 });
 
 test("notches compound off where the camera is heading", { tag: "@dev" }, async ({ page }) => {
@@ -1464,7 +1473,7 @@ test("the largest event is a way in, in time as well as in space", async ({ page
   const panel = page.locator(".zone-panel");
   await expect(panel).toContainText("M 6.4");
   // With its sequence, which is the half of this the plan asked for by name.
-  await expect(panel).toContainText("Sequence");
+  await expect(panel.getByRole("figure", { name: "Nearby events by time and magnitude" })).toBeVisible();
 
   // Time: the window is held at that moment rather than at the present.
   await expect(page.getByText(/^Paused · /)).toBeVisible();

@@ -23,6 +23,8 @@ index to the matching implementation note.
 - [src/app/CrossSection.tsx](#srcappcrosssectiontsx)
 - [src/app/useSectionFold.ts](#srcappusesectionfoldts)
 - [src/app/DetailPanel.tsx](#srcappdetailpaneltsx)
+- [src/app/NearbyActivity.tsx](#srcappnearbyactivitytsx)
+- [src/app/QuakeSourceDetails.tsx](#srcappquakesourcedetailstsx)
 - [src/app/Dial.tsx](#srcappdialtsx)
 - [src/app/EventList.tsx](#srcappeventlisttsx)
 - [src/app/MagnitudeFilter.tsx](#srcappmagnitudefiltertsx)
@@ -416,14 +418,10 @@ Pinned event times show the viewer’s full local date and UTC offset. `EventTim
 keeps the machine-readable instant alongside the label. The offset distinguishes repeated
 clock times when daylight saving ends; each provider’s compact time retains the full title.
 
-**The pinned event, in full**
-
-The pinned event, in full.
-
-This panel was 81% empty, because it only ever said what one feed reported and for 94% of events only
-one feed reported. The project's whole subject - two agencies disagreeing - was invisible on almost
-every event a person could click. So it answers the questions a reader actually has, from data already
-held: how deep, what else happened around it, how far apart the two agencies put it, and how to share it.
+The desktop panel, phone sheet and inline cutaway report share the same reading order. The
+event summary leads into nearby activity. Measurements follow, with the cross-section action
+beside the reported depth. The action opens a local slice even when this event has no depth
+estimate. Source details precede the wave and arrival tools.
 
 **How many people said they felt it, and how hard. The only human number in this app**
 
@@ -462,13 +460,6 @@ Solar time, not clock time, and that is the keyless answer rather than a lazy on
 needs timezone boundaries, and this needs the sun. Labelled "solar" so nobody reads it as what a
 watch there would have said. At the event's own origin, not at `now`.
 
-**The relay, and in brackets whoever actually computed it. Both feeds aggregate: a Hawaiian **
-
-The relay, and in brackets whoever actually computed it. Both feeds aggregate: a Hawaiian
-earthquake reported by USGS was solved at the Hawaiian Volcano Observatory.
-
-Here rather than in the comparison table, which is already four columns in a 300px panel.
-
 **When it reached the nearest place with a name on it. A marker says an earthquake happened **
 
 When it reached the nearest place with a name on it. A marker says an earthquake happened at a
@@ -479,23 +470,19 @@ Nothing is authored: a list of cities written from memory would make confident c
 towns from latitudes a tenth of a degree out, and a tenth of a degree is two seconds. Absent when
 the agencies named only a region, because a centroid would be that same invention.
 
-**Walking the sequence, which was the missing half of the strip: you could read the shape of**
+### src/app/NearbyActivity.tsx
 
-Walking the sequence, which was the missing half of the strip: you could read the shape of a
-swarm and not visit it.
+The 150 km timeline uses the same filters and time window as the report. Earlier and later
+controls select the nearest event on each side in time. The nearby reports disclosure lists
+up to four events by magnitude and includes the decay comparison when enough later
+events exist. A neighbour with the same origin time is still a distinct report.
 
-Labelled with the neighbour's magnitude rather than "previous" and "next", because the useful
-question in a swarm is how big the next one was. Hidden at either end rather than disabled:
-a dead control is a question.
+### src/app/QuakeSourceDetails.tsx
 
-**A seam, because the fourth button is not the same kind of thing as the first three. Fly, S**
-
-A seam, because the fourth button is not the same kind of thing as the first three. Fly, Slice and
-Far side move the camera; Copy link changes nothing on screen.
-
-`ml-auto` rather than a separator: this row wraps, and a divider landing at the end of a line is
-an orphan. Not a wrapper either - grouping the first three would push them past the edge of a
-phone as one unsplittable item.
+The disclosure summary identifies the contributing agencies and any revision. The expanded
+view gives the originating network, the primary reading’s review status, and each agency’s
+original scale, epicentre and time when both reported. Magnitude differences are compared
+only for matching, known scales. A live revision stays attached to the agency that issued it.
 
 ### src/app/Dial.tsx
 
