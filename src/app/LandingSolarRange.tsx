@@ -37,16 +37,17 @@ export function LandingSolarRange({ at }: { at: number }) {
         <button
           id="landing-solar-now"
           type="button"
+          data-current={offset === 0 || undefined}
           onClick={() => setSolarOffsetMinutes(0)}
           title="Reset sunlight to the current time"
         >
-          Now
+          <span>Now</span>
         </button>
         <span className="sr-only" id="landing-solar-note">
-          Scrub sunlight. Radar and reports keep their source times.
+          The center marks the current time. Radar and reports keep their source times.
         </span>
       </section>
-      <div>
+      <div className="landing-solar-position">
         <span>Sun overhead</span> <strong>{geographicCoordinates(subsolarPoint(selected))}</strong>
       </div>
     </>

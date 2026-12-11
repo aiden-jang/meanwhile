@@ -86,7 +86,9 @@ export function GlobeHeader({
         <Wordmark onHome={onHome} />
         <div className="observatory-header-actions">
           {!observing && <ProjectionSwitch flat={flat} setFlat={setFlat} visible={headShown} />}
-          <HeaderNavigation exploring={!observing} />
+          <nav className="header-navigation" aria-label="Observatory">
+            <HeaderNavigation exploring={!observing} />
+          </nav>
           <FeedDot feeds={feeds} archiveFrom={snapshot.archive?.from ?? null} />
           <ObservatoryOptions
             clip={clip}

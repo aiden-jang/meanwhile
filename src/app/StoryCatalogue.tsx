@@ -84,8 +84,8 @@ export function StoryCatalogue({ ready, recent }: { ready: boolean; recent: Visi
           const buttonId = storyButtonId(id);
           const unavailable = navigation?.unavailable(id);
           return (
-            <div className="catalogue-pick" data-moon-path={id === "moonfall" || undefined} key={id}>
-              <StoryThumbnail id={id} />
+            <div className="catalogue-pick" data-pick={id} key={id}>
+              <StoryThumbnail id={id} featured={id === "float"} />
               <span>
                 <button
                   type="button"

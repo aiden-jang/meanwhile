@@ -62,6 +62,7 @@ export function ObservatoryOptions({
         {...{ popovertarget: id }}
         aria-controls={id}
         aria-label="View options"
+        title="View options"
         onClick={() => {
           const rect = trigger.current?.getBoundingClientRect();
           if (rect && panel.current) {
@@ -70,11 +71,18 @@ export function ObservatoryOptions({
           }
         }}
       >
-        View options
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.5" fill="currentColor" />
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" />
-          <circle cx="19" cy="12" r="1.5" fill="currentColor" />
+          <path
+            d="M3.5 7.5h8m5 0h4m-17 9h3m5 0h9"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+          />
+          <g fill="none" stroke="currentColor" strokeWidth="1.6">
+            <circle cx="14" cy="7.5" r="2.5" />
+            <circle cx="9" cy="16.5" r="2.5" />
+          </g>
         </svg>
       </button>
       <div

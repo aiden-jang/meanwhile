@@ -21,9 +21,10 @@
 }
 .layer-group h2 {
   margin-bottom: 8px;
-  font-size: 14px;
-  font-weight: 550;
-  color: var(--color-dim);
+  font-size: 18px;
+  font-weight: 570;
+  letter-spacing: -0.035em;
+  color: var(--color-ink);
 }
 .layer-row {
   display: grid;
@@ -42,27 +43,28 @@
 .layer-switch {
   display: flex;
   align-items: center;
-  width: 30px;
-  height: 18px;
-  padding: 3px;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
   border: 1px solid var(--color-faint);
   border-radius: 12px;
+  background: var(--color-deck);
   color: var(--color-dim);
 }
 .layer-switch > span {
-  width: 10px;
-  height: 10px;
+  width: 14px;
+  height: 14px;
   border-radius: 50%;
   background: currentColor;
   transition: transform 160ms ease-out;
 }
 .layer-visibility[aria-pressed="true"] .layer-switch {
-  background: var(--color-dim);
-  border-color: var(--color-dim);
+  background: var(--color-ink);
+  border-color: var(--color-ink);
   color: var(--color-deck);
 }
 .layer-visibility[aria-pressed="true"] .layer-switch > span {
-  transform: translateX(12px);
+  transform: translateX(14px);
 }
 .layer-visibility:disabled {
   cursor: default;

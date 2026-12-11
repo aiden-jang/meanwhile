@@ -68,6 +68,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         type="button"
         className="header-navigation-action header-explore"
         aria-label="Explore"
+        title="Explore"
         aria-current={exploring && !navigation.browsingStories ? "location" : undefined}
         aria-description="Browse live layers on the globe or map"
         onClick={(event) => {
@@ -96,6 +97,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         ref={findTrigger}
         id="open-observatory-find"
         aria-label="Find"
+        title="Find"
         aria-expanded={find}
         aria-haspopup="dialog"
         onClick={() => {
@@ -117,6 +119,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         type="button"
         className="header-navigation-action"
         aria-label="Saved observations and recent visits"
+        title="Saved observations and recent visits"
         aria-expanded={saved}
         aria-controls={saved ? "saved-observations" : undefined}
         onPointerEnter={warmCollection}

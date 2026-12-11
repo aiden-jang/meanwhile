@@ -21,11 +21,17 @@ colors:
   rim: "rgb(120 150 190 / 0.16)"
 typography:
   display:
-    fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
-    fontSize: "clamp(112px, 12vw, 176px)"
-    fontWeight: 600
-    lineHeight: 0.86
-    letterSpacing: "-0.025em"
+    fontFamily: '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
+    fontSize: "clamp(94px, 9.3vw, 148px)"
+    fontWeight: 500
+    lineHeight: 0.89
+    letterSpacing: "-0.078em"
+  pacific-feature:
+    fontFamily: '"Instrument Serif", Georgia, serif'
+    fontSize: "clamp(27px, 2.55vw, 38px)"
+    fontWeight: 400
+    lineHeight: 1
+    letterSpacing: "-0.018em"
   story-display:
     fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
     fontSize: "clamp(38px, 3.5vw, 54px)"
@@ -49,10 +55,10 @@ typography:
   metadata:
     fontSize: "11px"
   brand:
-    fontSize: "20px"
-    fontWeight: 600
+    fontSize: "24px"
+    fontWeight: 620
     lineHeight: 1.04
-    letterSpacing: "-0.035em"
+    letterSpacing: "-0.062em"
   explore-tab:
     fontSize: "22px"
     fontWeight: 550
@@ -108,8 +114,8 @@ components:
   explore-tab:
     typography: "{typography.explore-tab}"
   story-category:
-    rounded: "{rounded.projection}"
-    padding: "8px 5px"
+    rounded: "8px"
+    padding: "3px"
   story-category-selected:
     backgroundColor: "{colors.raised}"
     textColor: "{colors.ink}"
@@ -119,9 +125,9 @@ components:
   story-row:
     typography: "{typography.story-row}"
   story-search:
-    backgroundColor: "transparent"
+    backgroundColor: "color-mix(in srgb, var(--color-raised) 36%, transparent)"
     textColor: "{colors.ink}"
-    rounded: "{rounded.field}"
+    rounded: "10px"
     padding: "0 12px 0 38px"
   projection-current:
     backgroundColor: "{colors.raised}"
@@ -145,8 +151,8 @@ components:
 **Creative North Star: "Aperture"**
 
 Aperture is a dark observation deck with the planet as its observation surface. Deep teal
-space, pale ink and condensed display type give the invitation its scale. Quiet ruled controls
-leave room for real geography, observations and the sky; scientific colors retain their meaning.
+space and pale ink frame the large Geist invitation. The Pacific waterline introduces the
+featured story while neutral controls leave the scientific colors distinct.
 
 The same globe reframes from the invitation into exploration and cinematic stories. Composition
 is deliberate and open at the entrance, then dense where reading and operating require it. Motion
@@ -155,9 +161,9 @@ is finite and interruptible, and the interface settles once an interaction compl
 **Key Characteristics:**
 
 - One shared globe and map across the invitation, exploration and cinematic stories.
-- Alumni Sans for the invitation and selected story headings; Geist for readable interface text.
+- Geist for the invitation and interface, Instrument Serif for the Pacific feature and Alumni Sans for selected story headings.
 - Deep teal surfaces, pale ink and neutral controls with distinct scientific color encodings.
-- Recorded story imagery separated from its reading text, with complete discovery and return paths.
+- Story imagery paired with legible titles, with complete discovery and return paths.
 - A stable lower-left author credit and continuous, reversible world framing.
 
 [PRODUCT.md](PRODUCT.md) owns product truth, [SYSTEM.md](SYSTEM.md) owns the system map, and
@@ -228,34 +234,28 @@ viewer action and must identify what it measures.
 
 ## Typography
 
-**Display Font:** Self-hosted Alumni Sans, with Geist and the interface sans stack as fallbacks.
-**Body Font:** Self-hosted Geist Variable, with the interface sans stack as fallbacks.
-**Label/Mono Font:** Self-hosted Geist Mono Variable for coordinates, identifiers, timestamps and magnitudes.
-
-**Character:** Condensed Alumni Sans gives the invitation a clear silhouette. Geist keeps controls,
-source context and story descriptions readable; the mono family makes geographic readings steady.
-Alumni Sans is a variable upright font licensed by the adjacent SIL Open Font License file.
+The invitation and interface share self-hosted Geist Variable. Through the Pacific carries
+Instrument Serif from the landing feature into the descent. Condensed Alumni Sans identifies
+selected story and player headings. Geist Mono Variable keeps coordinates, identifiers,
+timestamps and magnitudes easy to compare.
 
 ### Hierarchy
 
 - **Display:** The frontmatter's display role belongs to “Look closer.” on the full landing view.
-  It has a deliberate two-line break, close line height and regular numeric forms. Tall layouts
-  below 900px use `clamp(76px, 23vw, 108px)`; tall phones at 380px or narrower use 60px and
-  viewports no taller than 620px use 52px. Desktop layouts from 621px to 860px high use
-  `clamp(88px, 15dvh, 124px)` so the headline leaves room for the description and actions.
+  The two-line desktop heading uses close spacing and regular numeric forms. Portrait phones
+  and short landscape screens bring both words onto one line to leave room for the entrances.
 - **Story display:** Alumni Sans uses the story-display role in observation, Tonight’s Sky,
   radar and Float Dive player headings. Other reading and scene headings retain their established type.
-- **Featured story title:** Alumni Sans uses the story-heading role above the source and short promise,
-  with a 34px phone treatment. This title is reading content, separate from the image. The landing
-  invitation uses a 28px condensed title beside its recorded thumbnail, or 23px on narrow tall phones.
+- **Featured story title:** Through the Pacific uses the pacific-feature role over the water image.
+  Topic features use the Alumni Sans story-heading role above their source and short description.
 - **Title and navigation:** Inspector headings use the inspector-heading role. Explore tabs use
   the explore-tab role, 19px on phones and `clamp(22px, 1.65vw, 26px)` at the wide breakpoint.
   Recommendation titles use the story-row role, 15px on phones and 18px at wide desktop widths.
 - **Body and controls:** Body/search, action, control and caption roles maintain the established
-  16–13px reading hierarchy. Landing prose has a 29ch measure, 14px desktop type and a 1.7 line
-  height, becoming 13px/1.6 on tall smaller screens. Labels and source metadata use their named roles.
-- **Wordmark:** The compact two-line “Everything / is fine.” uses the brand role, with 17px type
-  below 768px. Its identity and line break stay stable across home, Explore and players.
+  16–13px reading hierarchy. Landing prose has a 35ch measure and 15–18px type on tall desktops.
+  Labels and source metadata use their named roles.
+- **Wordmark:** The orbital mark and single-line “meanwhile.” use a fixed home position. Type
+  steps down on phones, with the name standing alone at widths below 360px.
 - **Scientific readings:** Keep the selected magnitude at 40px, detail/place headings at 20px,
   and each inspector's established count treatment. These values are reading hierarchy, not display decoration.
 
@@ -269,10 +269,10 @@ The full-viewport landing fits the globe beside a large invitation on desktop an
 phones. The first visible frame uses the overview lens and fits the whole planet in the canvas.
 On large and short landscape screens, the same starfield extends behind the invitation while the
 globe keeps its own right-hand framing at every zoom level.
-The introduction and its actions sit together in a 42% reading track with 34px horizontal and
+The introduction and its actions sit together in a 42% reading track capped at 504px, with 34px horizontal and
 64px bottom clearance.
-The Earth diagram opens the live Layers list. Above the diagrams, one Tonga story row follows the eruption to
-Honolulu’s recorded pressure trace and All stories opens the searchable catalogue. Category filters
+The Earth diagram opens the live Layers list. Above the three diagrams, Through the Pacific opens
+the descent from orbit to the seafloor. All stories opens the searchable catalogue. Category filters
 and returning-visit controls live in the catalogue. Feed availability remains accessible in the header.
 Desktop layouts from 621px to 860px high reduce the headline size and top inset.
 
@@ -355,8 +355,9 @@ Pinned phone detail cards respect the same band, with the selected marker center
 Float Dive keeps its reading allocation above the shared credit reservation.
 Background wind paths remain quieter than story paths.
 
-The wordmark stays anchored when entering Explore. Explore, Find, Saved, feed status and View options
-have dedicated header controls at every width. Hover and focus strengthen the fill and text without changing
+The wordmark stays anchored when entering Explore. Explore, Find and Saved share a rounded group
+on desktop and become compact icon controls on phones. Feed status and View options sit alongside
+the navigation. Hover and focus strengthen the fill and text without changing
 button dimensions. Feed status keeps a fixed slot as its label changes. Privacy and Terms sit beside the
 author credit, with location privacy also linked from the device-location control. On narrow phones,
 projection sits on the instrument strip. View options starts with the available controls for the
@@ -390,8 +391,8 @@ Focus rings and selection brackets are interaction signals, not ambient glows.
 
 ## Shapes
 
-The circle of the globe is the dominant silhouette. Search fields and featured image crops use the field radius.
-Projection controls use the projection
+The circle of the globe is the dominant silhouette. The Pacific and Float Dive feature images
+use 12px corners. The catalogue search field uses 10px corners. Projection controls use the projection
 radius, ordinary controls and recommendation thumbnails use the control radius, and the projection
 pair uses the card radius. Phone recommendations use open ruled rows. Explore and Observatory sheets
 use their separate rounded upper-corner roles. Cards remain open reading groups rather than
@@ -421,16 +422,16 @@ empty result. A failing source is named with its reason and retry, and must not
 blank working layers. An empty filter result has a useful widening/reset action.
 Empty phone lists occupy their status height rather than reserving absent rows.
 
-The landing Earth diagram uses pale ink with Live layers as its cue. The featured story row uses
-the existing satellite thumbnail and a single rule. Utility buttons use
-neutral borders and brightness-based hover; inputs remain transparent on the reading deck, with
-a visible hairline and square field corners. Compact Explore tabs use an ink underline. The story category strip sits below search, using matching diagrams, labels and selection rules. The shared focus treatment remains visible across each variant.
+The landing Earth diagram uses Live layers as its cue. The Pacific feature pairs its water image
+with a short caption and an All stories button. Compact Explore tabs use an ink underline.
+The story search field has a light tint. The topic filter below it uses a filled segment for the
+selected topic and keeps a visible keyboard focus outline.
 
 ### Observatory presentation and discovery
 
 A fresh visit leads with the real planet and “Look closer.” Direct content links expose their
 content without an introduction in front; existing saved presentation choices retain Explore.
-The compact two-line wordmark returns to the invitation. The globe stage carries a UTC readout
+The meanwhile. wordmark returns to the invitation. The globe stage carries a UTC readout
 and scene-specific reference where space allows. Phone and short-height layouts prioritize the
 reachable controls and source disclosure.
 
@@ -466,8 +467,10 @@ Back to local sky returns to the held night, time and direction. On short phones
 day–night cue clears source attribution and the sky's place label has its own line.
 The scene previews within the Story catalogue
 retain their historical entry paths.
-All topics clears the topic filter. Start here gives Float Dive, Moonfall and Kīlauea
-one-action entry to the rise controls, the Apollo 17 valley, and the shoreline comparison.
+All topics clears the topic filter. Start here opens with Float Dive. Its image is a capture
+of the schematic float near the surface, based on the recorded Argo profile for float 6901932,
+cycle 268. The title and action sit over the shaded edge of that image. Moonfall and Kīlauea
+follow in compact rows linking to the Apollo 17 valley and the shoreline comparison.
 More stories jumps directly to the compact catalogue below. Each story appears once in the catalogue.
 Filtering keeps the query, camera and filter controls in place.
 On taller panels, search and categories stay visible above the scrolling results. The sticky controls
@@ -491,8 +494,8 @@ From today’s feeds, and guided journeys remain available in All topics. Catego
 
 Story thumbnails show recorded captures of their actual views. Float Dive, Rupture Reveal and
 Moonfall retain native-resolution crops for the large feature; radar and sky previews are bounded
-600px-wide crops. Load these WebP assets lazily and keep capture origin, crop and conversion in
-adjacent sidecars. Scientific imagery must come from the app's real rendered content, never generated
+600px-wide crops. Load featured art eagerly and other WebP thumbnails lazily. Keep capture origin,
+crop and conversion in adjacent sidecars. Scientific imagery must come from the app's real rendered content, never generated
 data or design-mockup pixels. Guided journeys use quiet rows and each story's reading panel, with
 manual steps, visible source context and a return to free exploration. Onward links explain the
 relationship without implying shared dates or causation between independent records.
@@ -521,8 +524,10 @@ interaction ends the tour except within its narration and controls. Escape alway
 
 Earth traces the day–night boundary from the displayed Sun direction. The sweep settles into
 a thin reference line. Reduced motion shows the full boundary immediately. The landing scrubber
-moves sunlight across satellite terrain while the camera holds its angle. Radar, aurora and event
-markers keep their own source times and remain legible on either side of the boundary.
+moves sunlight across satellite terrain while the camera holds its angle. Its fixed center mark
+identifies the current time. The selected UTC time and Now reset sit beside the slider.
+Radar, aurora and event markers keep their own source times and remain legible on either
+side of the boundary.
 Presentation crossfades are finite and skipped under reduced motion.
 
 ### Shared world layout motion
@@ -871,9 +876,10 @@ its geometry. The preview appears only after recording ends and can be dismissed
 
 #### Curated discovery and story continuity
 
-The catalogue introduces the recorded Float Dive investigation, with its source context visible at every width. Its editorial priority does not depend on a recent feed
-response. Returning visitors keep Continue in the same place. No feed answer claims that rain
-or aurora is visible at the visitor’s location. The editorial catalogue order mixes Earth, ocean
+The catalogue introduces the recorded Float Dive investigation at every width. Opening the
+feature brings up the measured profile and its source. Returning visitors keep Continue in the
+same place. No feed answer claims that rain or aurora is visible at the visitor’s location.
+The editorial catalogue order mixes Earth, ocean
 and sky; the complete catalogue and search retain every experience.
 
 A completed story holds a concise finding before onward discovery. Findings distinguish measured
@@ -892,7 +898,7 @@ timeline timing stay intact. Reduced motion restores full configured resolution.
 ### Do:
 
 - **Do** keep the real globe as the shared observation surface and preserve geographic camera control.
-- **Do** use Alumni Sans for the invitation and selected player headings, Geist for reading, and tabular figures for updating numbers.
+- **Do** use Geist for the invitation, Instrument Serif for the Pacific feature, Alumni Sans for selected player headings and tabular figures for updating numbers.
 - **Do** use the three scene diagrams in the story browser and in Explore’s category strip.
 - **Do** separate recorded feature imagery from its source text and preserve capture provenance.
 - **Do** keep View all, Saved & recent and From today’s feeds discoverable, with unavailable reasons visible.
