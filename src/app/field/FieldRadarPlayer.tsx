@@ -35,6 +35,7 @@ export function FieldRadarPlayer({
     <div className="radar-inline field-player" role="group" aria-label="Radar scan controls">
       <div className="radar-clock">
         <time dateTime={new Date(scan.at).toISOString()} data-radar-displayed={displayed || undefined}>
+          <span className="field-clock-label">Selected scan</span>
           <strong>
             {shortRadarTime(scan.at)} <small>UTC</small>
           </strong>

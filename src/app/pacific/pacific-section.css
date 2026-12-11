@@ -142,9 +142,6 @@
   .pacific-preview .pacific-profile {
     max-height: max(110px, calc(100dvh - var(--pacific-profile-bottom) - var(--pacific-pin-y, 29dvh) - 12px));
   }
-  .pacific-preview .pacific-depth {
-    font-size: clamp(46px, 7dvh, 65px);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pacific-profile {

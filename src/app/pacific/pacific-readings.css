@@ -1,0 +1,274 @@
+.pacific-preview[data-underwater] {
+  --pacific-ink: #f1f3e9;
+  --pacific-muted: #adc1c5;
+  --pacific-gutter: clamp(24px, 4.45vw, 72px);
+}
+.pacific-preview[data-underwater] .pacific-title {
+  top: clamp(126px, 18dvh, 178px);
+  left: var(--pacific-gutter);
+  opacity: 1;
+  transform: none;
+}
+.pacific-preview[data-underwater] .pacific-title h2 {
+  padding: 0;
+  font-size: clamp(66px, 6.2vw, 108px);
+  line-height: 0.89;
+  letter-spacing: -0.042em;
+}
+.pacific-preview[data-underwater] .pacific-title p {
+  margin: 19px 0 0;
+  color: var(--pacific-muted);
+  opacity: 1;
+  font: 400 13px / 1.4 var(--font-sans);
+}
+.pacific-preview[data-underwater] .pacific-reading {
+  bottom: max(clamp(165px, 19dvh, 210px), calc(env(safe-area-inset-bottom) + 144px));
+  width: min(455px, calc(100% - 2 * var(--pacific-gutter)));
+}
+.pacific-reading[data-surfacing] {
+  opacity: 0;
+}
+.pacific-reading[data-surfacing] button {
+  pointer-events: none;
+}
+.pacific-caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 550;
+}
+.pacific-caption time {
+  padding-left: 12px;
+  border-left: 1px solid var(--pacific-rule);
+  color: var(--pacific-muted);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+.pacific-metrics {
+  display: flex;
+  align-items: baseline;
+  margin: 17px 0 23px;
+}
+.pacific-metrics > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-right: clamp(20px, 2.3vw, 40px);
+}
+.pacific-metrics > div + div {
+  border-left: 1px solid var(--pacific-rule);
+  padding: 0 0 0 clamp(20px, 2.25vw, 37px);
+}
+.pacific-metrics dt {
+  order: 2;
+  color: var(--pacific-muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+.pacific-metrics dd {
+  display: flex;
+  align-items: baseline;
+  margin: 0;
+  white-space: nowrap;
+  font:
+    400 clamp(46px, 4.65vw, 76px) / 0.98 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.043em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.pacific-depth {
+  min-width: 3ch;
+}
+.pacific-metrics small {
+  margin-left: 0.18em;
+  font: 400 clamp(16px, 1.3vw, 22px) / 1 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.pacific-reading-actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(15px, 1.6vw, 27px);
+  flex-wrap: wrap;
+}
+.pacific-reading-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 5px;
+  pointer-events: auto;
+}
+.pacific-surface {
+  gap: 13px;
+  padding: 0 15px;
+  border: 1px solid var(--pacific-cue);
+  background: var(--pacific-cue);
+  color: #172026;
+  font: 570 14px / 1.1 var(--font-sans);
+}
+.pacific-reading-actions .pacific-surface {
+  min-height: 45px;
+}
+.pacific-surface:hover {
+  background: #ffddb0;
+}
+.pacific-surface svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.pacific-profile-button {
+  gap: 7px;
+  padding: 0 1px;
+  background: transparent;
+  color: #d6e4df;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.pacific-profile-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.pacific-profile-button svg {
+  width: 15px;
+  color: #baccc9;
+}
+@media (max-width: 700px), (max-height: 640px) {
+  .pacific-preview[data-underwater] {
+    --pacific-gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+  .pacific-preview[data-underwater] .pacific-title {
+    top: calc(var(--pacific-top) + 62px);
+  }
+  .pacific-preview[data-underwater] .pacific-title h2 {
+    font-size: clamp(35px, 10.3vw, 51px);
+    line-height: 1;
+  }
+  .pacific-preview[data-underwater] .pacific-title br {
+    display: none;
+  }
+  .pacific-preview[data-underwater] .pacific-title p {
+    margin-top: 6px;
+    font-size: 12px;
+  }
+  .pacific-preview[data-underwater] .pacific-reading {
+    bottom: max(127px, calc(env(safe-area-inset-bottom) + 118px));
+  }
+  .pacific-caption {
+    gap: 9px;
+    font-size: 13px;
+  }
+  .pacific-caption time {
+    padding-left: 9px;
+    font-size: 11px;
+  }
+  .pacific-metrics {
+    margin: 7px 0 11px;
+  }
+  .pacific-metrics > div {
+    gap: 2px;
+    padding-right: 25px;
+  }
+  .pacific-metrics > div + div {
+    padding-left: 25px;
+  }
+  .pacific-metrics dd {
+    font-size: 40px;
+  }
+  .pacific-metrics small {
+    font-size: 16px;
+  }
+  .pacific-metrics dt {
+    font-size: 11.5px;
+  }
+  .pacific-reading-actions {
+    gap: 0 16px;
+  }
+  .pacific-reading-actions .pacific-surface {
+    min-height: 44px;
+    padding: 0 11px;
+    gap: 8px;
+    font-size: 12.5px;
+  }
+  .pacific-profile-button {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .pacific-profile-button svg {
+    width: 13px;
+  }
+  .pacific-preview .pacific-controls {
+    bottom: max(9px, env(safe-area-inset-bottom));
+    padding-top: 10px;
+  }
+  .pacific-preview .pacific-controls input {
+    height: 29px;
+    margin-top: 0;
+  }
+}
+@media (max-width: 374px), (max-width: 650px) and (max-height: 490px) and (orientation: landscape) {
+  .pacific-reading-actions {
+    column-gap: 8px;
+  }
+  .pacific-reading-actions .pacific-surface {
+    padding-inline: 8px;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .pacific-reading-actions svg {
+    display: none;
+  }
+}
+@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
+  .pacific-preview[data-underwater] .pacific-title {
+    top: calc(var(--pacific-top) + 46px);
+  }
+  .pacific-preview[data-underwater] .pacific-title h2 {
+    font-size: clamp(28px, 8.5vw, 35px);
+  }
+  .pacific-preview[data-underwater] .pacific-title p {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 700px) and (max-height: 660px) and (orientation: portrait) {
+  .pacific-metrics {
+    margin: 4px 0 7px;
+  }
+  .pacific-metrics dd {
+    font-size: 34px;
+  }
+}
+@media (max-height: 490px) and (orientation: landscape) {
+  .pacific-preview[data-underwater] .pacific-title {
+    top: calc(var(--pacific-top) + 48px);
+  }
+  .pacific-preview[data-underwater] .pacific-title h2 {
+    font-size: clamp(25px, 3.7vw, 38px);
+  }
+  .pacific-preview[data-underwater] .pacific-title p {
+    margin-top: 2px;
+    font-size: 10px;
+  }
+  .pacific-preview[data-underwater] .pacific-reading {
+    bottom: max(127px, calc(env(safe-area-inset-bottom) + 118px));
+  }
+  .pacific-metrics {
+    margin: 3px 0 5px;
+  }
+  .pacific-metrics dd {
+    font-size: 34px;
+  }
+}
+@media (max-height: 359px) and (orientation: landscape) {
+  .pacific-preview[data-underwater] .pacific-title {
+    top: var(--pacific-top);
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+  }
+}

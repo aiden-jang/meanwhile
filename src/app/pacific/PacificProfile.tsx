@@ -4,6 +4,43 @@ import { ShareMoment } from "../observations/StorySession";
 import type { StoryMoment } from "../observations/storyMoment";
 import { SaveVisit } from "../visitor/VisitShelf";
 import { deepestPressure, formatReading, profileLine, profilePoint, source } from "./aloha";
+import { castAt } from "./pacificMoment";
+
+const castDate = new Date(castAt);
+const castDay = castDate.toISOString().slice(0, 10);
+const shortCastDate = castDate.toLocaleDateString("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+export function PacificSample({
+  label,
+  depth,
+  temperature,
+}: {
+  label: string;
+  depth: string;
+  temperature: string;
+}) {
+  return (
+    <>
+      <p className="pacific-caption">
+        {label} <time dateTime={castDay}>{shortCastDate}</time>
+      </p>
+      <dl className="pacific-metrics">
+        <div>
+          <dt>Estimated depth</dt>
+          <dd className="pacific-depth">
+            {depth} <small>m</small>
+          </dd>
+        </div>
+        <div>
+          <dt>Water temperature</dt>
+          <dd>
+            {temperature} <small>°C</small>
+          </dd>
+        </div>
+      </dl>
+    </>
+  );
+}
 
 function Profile({ reading }: { reading: number[] }) {
   const [pressure, temperature] = reading;

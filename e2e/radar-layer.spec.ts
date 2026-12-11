@@ -104,12 +104,13 @@ test("a short phone keeps the radar heading and coverage in view when the inspec
   const heading = page.getByRole("heading", { name: "Storm radar", exact: true });
   await expect(heading).toBeFocused();
   await expect(heading).toBeInViewport({ ratio: 1 });
-  await expect(
-    page
-      .getByRole("region", { name: "Map layers" })
-      .getByText("Recent scans · worldwide network", { exact: true }),
-  ).toBeInViewport({ ratio: 1 });
+  const layers = page.getByRole("region", { name: "Map layers" });
+  await expect(layers.getByText("RainViewer composites", { exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(layers.getByText("Striped areas: No listed coverage", { exact: true })).toBeInViewport({
+    ratio: 1,
+  });
   const controls = page.getByRole("group", { name: "Radar scan controls" });
+  await expect(controls.getByText("Selected scan", { exact: true })).toBeVisible();
   const slider = controls.getByRole("slider", { name: "Radar scan time" });
   await expect(slider).toBeEnabled();
   await slider.press("Home");
@@ -276,7 +277,14 @@ for (const width of [1440, 390]) {
     await transport.getByRole("slider", { name: "Radar scan time" }).press("ArrowLeft");
     await expect(time).toHaveAttribute("datetime", new Date(times[1]!).toISOString());
     await page.evaluate(() => (document.documentElement.dataset["holdRadarImages"] = "true"));
-    await layers.getByRole("button", { name: /Follow a radar region/ }).click();
+    const follow = layers.getByRole("button", { name: /Follow a radar region/ });
+    const nearby = layers.getByRole("button", { name: /^Nearby earthquakes/ });
+    await expect(nearby).toHaveAttribute("aria-expanded", "false");
+    await follow.press("Tab");
+    await expect(nearby).toBeFocused();
+    await nearby.press("Shift+Tab");
+    await expect(follow).toBeFocused();
+    await follow.press("Enter");
     const guided = page.getByRole("region", { name: "Storm Radar", exact: true });
     await expect(guided.getByRole("combobox", { name: "Radar region", exact: true })).toHaveValue("current");
     await expect.poll(() => camera(page)).toEqual(mapCamera);
@@ -339,10 +347,16 @@ for (const { width, map } of [
     const rail = page.locator("#chrome-rail");
     const sheet = page.getByRole("separator", { name: "Sheet height", exact: true });
     if (map) await sheet.press("Shift+ArrowUp");
-    const row = page
-      .getByRole("region", { name: "Nearby earthquakes", exact: true })
-      .getByRole("button")
-      .first();
+    const nearby = page.getByRole("region", { name: /^Nearby earthquakes/ });
+    const toggle = nearby.getByRole("button", { name: /^Nearby earthquakes/ });
+    const row = nearby.getByRole("list").getByRole("button").first();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(row).toBeHidden();
+    await toggle.press("Enter");
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(row).toBeVisible();
+    const reportCount = await nearby.getByRole("listitem").count();
+    await expect(toggle).toHaveAccessibleName(new RegExp(`^Nearby earthquakes\\s*${reportCount}$`));
     await rail.evaluate((node) => node.scrollTo(0, 55));
     await row.scrollIntoViewIfNeeded();
     await row.focus();
@@ -371,12 +385,16 @@ for (const { width, map } of [
     await expect.poll(() => camera(page)).toEqual(pose);
     await expect(controls.locator("time")).toHaveAttribute("datetime", selected);
     await expect(displayed).toHaveAttribute("datetime", selected);
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
     await expect(page.locator(`#${rowId}`)).toBeFocused();
     await expect.poll(() => rail.evaluate((node) => node.scrollTop)).toBe(offset);
     if (height) await expect(sheet).toHaveAttribute("aria-valuenow", height);
     expect(
       await canvas!.evaluate((element) => element === document.querySelector("#globe-view canvas")),
     ).toBe(true);
+    await toggle.press("Space");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await expect(row).toBeHidden();
   });
 }
 

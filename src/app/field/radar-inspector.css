@@ -1,0 +1,242 @@
+.map-layers[data-field-radar] {
+  --radar-accent: #c2e8d9;
+  --radar-rule: #71857c69;
+  --radar-caption: #adbfba;
+}
+.map-layers[data-field-radar] .layer-inspector-return {
+  position: static;
+}
+.map-layers[data-field-radar] .layer-inspector-return h2 {
+  color: var(--color-ink);
+  font:
+    580 clamp(40px, 3.4vw, 55px)/0.94 "Alumni Sans",
+    var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.map-layers[data-field-radar] .layer-inspector-return .reading-back {
+  padding-inline: 2px;
+  font-size: 12px;
+}
+.map-layers[data-field-radar] .layer-inspector-return + .layer-inspector-heading {
+  margin-bottom: 14px;
+}
+.map-layers[data-field-radar] .layer-inspector-heading .field-radar-source {
+  color: var(--radar-caption);
+  font: 440 12px/1.5 var(--font-sans);
+}
+.map-layers[data-field-radar] .field-coverage-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  color: var(--radar-caption);
+  font: 440 11px/1.4 var(--font-sans);
+  white-space: nowrap;
+}
+.map-layers[data-field-radar] .field-coverage-key::before {
+  content: "";
+  width: 13px;
+  height: 11px;
+  border: 1px solid #72877d;
+  border-radius: 1px;
+  background: repeating-linear-gradient(135deg, transparent 0 2px, #94a9a1 2px 3px);
+}
+.map-layers[data-field-radar] #radar-layer-controls .radar-transport {
+  padding: 14px 0 0;
+  border-top: 1px solid var(--radar-rule);
+}
+.map-layers[data-field-radar] #radar-layer-controls .field-player {
+  margin: 0;
+  padding: 0;
+}
+.map-layers[data-field-radar] #radar-layer-controls .field-player .radar-clock {
+  margin: 0 0 12px;
+  align-items: center;
+  gap: 8px;
+}
+.map-layers[data-field-radar] .field-player .radar-clock time {
+  gap: 3px;
+}
+.map-layers[data-field-radar] .field-player .radar-clock time > span {
+  color: var(--radar-caption);
+  font: 440 12px/1.2 var(--font-sans);
+}
+.map-layers[data-field-radar] .field-player .radar-clock .field-clock-label {
+  font-weight: 500;
+  line-height: 1.35;
+}
+.map-layers[data-field-radar] .field-player .radar-clock time > strong {
+  color: var(--color-ink);
+  font:
+    550 48px/0.91 "Alumni Sans",
+    var(--font-sans);
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+.map-layers[data-field-radar] .field-player .radar-clock time > strong small {
+  color: var(--radar-caption);
+  font: 480 12px/1 var(--font-mono);
+  letter-spacing: 0;
+}
+.map-layers[data-field-radar] .field-transport {
+  gap: 1px;
+}
+.map-layers[data-field-radar] .field-transport .story-playback {
+  min-inline-size: 66px;
+  gap: 5px;
+  border: 1px solid #71857c75;
+  border-radius: 5px;
+  background: #263b34;
+  color: var(--color-ink);
+  font-weight: 540;
+}
+.map-layers[data-field-radar] .field-transport button:enabled:hover {
+  background: var(--color-raised);
+}
+.map-layers[data-field-radar] .field-scan {
+  margin: 0;
+}
+.map-layers[data-field-radar] .field-strip {
+  height: clamp(58px, 5.3vw, 78px);
+  border-radius: 4px;
+  outline: 1px solid #8fa99a35;
+  outline-offset: -1px;
+}
+.map-layers[data-field-radar] .field-strip:has(input:focus-visible) {
+  outline: 2px solid var(--radar-accent);
+  outline-offset: 3px;
+}
+.map-layers[data-field-radar] .field-playhead {
+  background: var(--radar-accent);
+}
+.map-layers[data-field-radar] .field-axis {
+  gap: 8px;
+  color: var(--radar-caption);
+}
+.map-layers[data-field-radar] .field-axis > span:nth-child(2) {
+  padding-left: 8px;
+  border-left: 1px solid var(--radar-rule);
+}
+.map-layers[data-field-radar] .field-axis .field-latest {
+  color: var(--color-ink);
+  font-size: 12px;
+}
+.map-layers[data-field-radar] #open-explorer-radar {
+  grid-template-columns: minmax(0, 1fr) 20px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  align-content: center;
+  gap: 3px 12px;
+  min-height: 62px;
+  margin: 9px 0 16px;
+  padding: 10px 15px;
+  border: 1px solid var(--radar-accent);
+  border-radius: 6px;
+  background: var(--radar-accent);
+  color: #0f241e;
+  font: 620 16px/1.2 var(--font-sans);
+  letter-spacing: -0.023em;
+}
+.map-layers[data-field-radar] #open-explorer-radar > span {
+  grid-column: 1;
+  color: #355448;
+  font: 470 12px/1.3 var(--font-sans);
+  letter-spacing: 0;
+}
+.map-layers[data-field-radar] .field-follow-arrow {
+  grid-column: 2;
+  grid-row: 1/3;
+  justify-self: end;
+}
+.map-layers[data-field-radar] #open-explorer-radar:hover {
+  background: #d1f0e2;
+}
+.map-layers[data-field-radar] .field-nearby {
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--radar-rule);
+}
+.map-layers[data-field-radar] .field-nearby-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 2px;
+  text-align: left;
+  cursor: pointer;
+}
+.map-layers[data-field-radar] .field-nearby-label {
+  color: var(--color-ink);
+  font: 540 15px/1.3 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.map-layers[data-field-radar] .field-nearby-count {
+  margin-left: auto;
+  color: var(--radar-caption);
+  font: 12px/1 var(--font-mono);
+}
+.map-layers[data-field-radar] .field-nearby-chevron {
+  flex: none;
+  color: var(--radar-caption);
+}
+.map-layers[data-field-radar] .field-nearby-toggle[aria-expanded="true"] .field-nearby-chevron {
+  transform: rotate(180deg);
+}
+.map-layers[data-field-radar] .field-nearby-content {
+  padding-bottom: 12px;
+}
+.map-layers[data-field-radar] .radar-warning {
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.map-layers[data-field-radar] .radar-retry {
+  min-height: 44px;
+  color: var(--radar-accent);
+}
+@media (max-width: 767px) {
+  .map-layers[data-field-radar] .layer-inspector-return h2 {
+    font-size: 36px;
+  }
+  .map-layers[data-field-radar] .layer-inspector-return + .layer-inspector-heading {
+    margin-bottom: 8px;
+  }
+  .map-layers[data-field-radar] #radar-layer-controls .radar-transport {
+    padding-top: 8px;
+  }
+  .map-layers[data-field-radar] #radar-layer-controls .field-player .radar-clock {
+    margin-bottom: 8px;
+  }
+  .map-layers[data-field-radar] .field-player .radar-clock time > strong {
+    font-size: 39px;
+  }
+  .map-layers[data-field-radar] .field-strip {
+    height: 52px;
+  }
+  .map-layers[data-field-radar] #open-explorer-radar {
+    min-height: 52px;
+    gap: 2px 8px;
+    margin: 3px 0 11px;
+    padding: 7px 13px;
+    font-size: 15px;
+  }
+  .map-layers[data-field-radar] .field-nearby-toggle {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .map-layers[data-field-radar] #open-explorer-radar {
+    transition: background-color 150ms ease;
+  }
+  .map-layers[data-field-radar] .field-nearby-chevron {
+    transition: transform 150ms ease;
+  }
+}
+@media (forced-colors: active) {
+  .map-layers[data-field-radar] .field-coverage-key::before {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+    background: repeating-linear-gradient(135deg, Canvas 0 2px, CanvasText 2px 3px);
+  }
+}

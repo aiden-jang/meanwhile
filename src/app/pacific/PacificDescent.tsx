@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, PointerEvent, RefObject } from "react";
 import type { StoryMoment } from "../observations/storyMoment";
 import type { WorldSubject } from "../continuity/worldSubject";
-import { PacificProfile } from "./PacificProfile";
+import { PacificProfile, PacificSample } from "./PacificProfile";
 import { PacificSection } from "./PacificSection";
 import { attachPacificCast } from "./pacificCamera";
 import { StoryProjection } from "../observations/StoryProjection";
@@ -89,10 +89,14 @@ export function PacificDescent({
             ? "Deep ocean"
             : "Seafloor";
   const { reading, depth } = alohaReading(position);
-  const valueText = under ? `${depth} m below sea level` : region;
+  const temperature = reading[1]!.toFixed(2);
+  const valueText = under ? `${depth} m below sea level, ${temperature} °C` : region;
+  const deepest = position === 1000;
+  const surfacingFromSample = exit === "surface" && !profileOpen;
   const visuals = {
     "--pacific-title-rise": ease(0.04, 0.39, p),
     "--pacific-address": ease(0.12, 0.41, p),
+    "--pacific-progress": `${position / 10}%`,
   } as CSSProperties;
 
   const initialApproach = useRef(animateTo);
@@ -169,7 +173,7 @@ export function PacificDescent({
       zoom: 1.85,
       reading: {
         label: "Recorded profile",
-        value: `${reading[1]!.toFixed(2)} °C · ${depth} m`,
+        value: `${temperature} °C · ${depth} m`,
         at: castAt,
         precision: "date",
       },
@@ -198,6 +202,7 @@ export function PacificDescent({
       className="pacific-preview"
       aria-labelledby="pacific-title"
       data-region={region}
+      data-underwater={under || undefined}
       data-returning={returning || undefined}
       style={visuals}
       onPointerDownCapture={scrub.stop}
@@ -251,40 +256,66 @@ export function PacificDescent({
       />
       <div className="pacific-title">
         <h2 id="pacific-title">
-          Through the
-          <br />
+          Through the <br />
           Pacific
         </h2>
-        <p>22°45′ N, 158° W</p>
+        <p>{under ? "Station ALOHA · North Pacific" : "22°45′ N, 158° W"}</p>
       </div>
-      {p >= 0.15 && (
-        <div className="pacific-reading">
-          <p className="pacific-region">{position === 1000 ? "Deepest sample" : region}</p>
+      {(p >= 0.15 || surfacingFromSample) && (
+        <div className="pacific-reading" data-surfacing={surfacingFromSample || undefined}>
           {under ? (
-            <p className="pacific-depth">
-              {depth}
-              <small>m</small>
-            </p>
-          ) : null}
-          {under ? (
-            <button
-              type="button"
-              ref={profile}
-              className="pacific-profile-button"
-              aria-expanded={profileOpen}
-              onClick={() => {
-                if (returning) return;
-                setProfileOpen(!profileOpen);
-                onProgress({ position: livePosition.current, profile: !profileOpen });
-                if (!profileOpen) requestAnimationFrame(() => closeProfile.current?.focus());
-              }}
-            >
-              Recorded profile
-              <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M2 15h16M3 12l4-1 2-5 4-2 4-1" stroke="currentColor" strokeWidth="1.4" />
-              </svg>
-            </button>
-          ) : null}
+            <PacificSample
+              label={deepest ? "Deepest sample" : region}
+              depth={depth}
+              temperature={temperature}
+            />
+          ) : (
+            <p className="pacific-region">{region}</p>
+          )}
+          <div className="pacific-reading-actions">
+            {(deepest || surfacingFromSample) && (
+              <button
+                type="button"
+                id="surface-from-deepest-sample"
+                className="pacific-surface"
+                aria-disabled={returning || undefined}
+                onClick={(event) => surface(event.currentTarget)}
+              >
+                <svg
+                  viewBox="0 0 20 20"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.65"
+                  strokeLinejoin="round"
+                >
+                  <path d="M10 14V3m-4 4 4-4 4 4M3 17h14" />
+                </svg>
+                Surface at Station ALOHA
+              </button>
+            )}
+            {under && (
+              <button
+                type="button"
+                ref={profile}
+                className="pacific-profile-button"
+                aria-expanded={profileOpen}
+                onClick={() => {
+                  if (returning) return;
+                  setProfileOpen(!profileOpen);
+                  onProgress({ position: livePosition.current, profile: !profileOpen });
+                  if (!profileOpen) requestAnimationFrame(() => closeProfile.current?.focus());
+                }}
+              >
+                Recorded profile
+                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                  <path d="M2 15h16M3 12l4-1 2-5 4-2 4-1" stroke="currentColor" strokeWidth="1.4" />
+                </svg>
+              </button>
+            )}
+          </div>
         </div>
       )}
       {profileOpen && (
@@ -337,6 +368,7 @@ export function PacificDescent({
             <button
               key={stop.name}
               type="button"
+              aria-current={position === stop.position ? "step" : undefined}
               disabled={returning}
               onClick={() => animateTo(stop.position)}
             >

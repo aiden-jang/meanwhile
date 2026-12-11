@@ -73,8 +73,10 @@ In **Beneath Fiji**, open **Below the Surface** beside Back to choose Through th
 or Seafloor Flight. At either quake, **Through the Pacific** takes you straight to the waterline at
 Station ALOHA. **Back to Beneath Fiji** restores your depth, selected earthquake and projection.
 **Through the Pacific** follows a ship’s instrument down its cable at Station ALOHA, north of Oʻahu.
-Scroll to trace the measured water temperature against the regional seafloor. Switch between Globe
-and Map at any depth. Back retraces the cast and restores the starting viewpoint.
+As you descend, the readout pairs estimated depth with the nearest recorded water temperature.
+Open **Recorded profile** to inspect the cast. At the deepest sample, **Surface at Station ALOHA**
+opens the station with your reading and its date. Switch between Globe and Map at any depth.
+Back retraces the cast and restores the starting viewpoint.
 The temperature and pressure come from the [19 December
 2024 Hawaiʻi Ocean Time-series cast](https://ftp.soest.hawaii.edu/hot/ctd/hot-355/h355a0203.ctd).
 
@@ -258,7 +260,8 @@ Enabled layers appear on the landing globe, Earth overview and Explore. Each wea
 keeps its own timestamp without moving the camera or changing the earthquake timeline. Turning
 one off cancels its requests and releases decoded images. Recent weather is unavailable in an
 archive; the archived date and return-to-live action remain accessible from any inspector.
-**Follow a radar region** opens the cinematic radar view using the layer's scan. Opening Storm Radar
+Below the scan strip, **Follow a radar region** opens the cinematic radar view using the selected scan.
+Expand **Nearby earthquakes** to see up to three reports near the center of the view. Opening Storm Radar
 from Explore’s Stories tab also preserves that scan and projection. Returning restores
 the Explore camera and preserves compatible worldwide scan times; NOAA detail has a separate source.
 RainViewer credit and the selected scan time remain together on the canvas, even with the panel folded.

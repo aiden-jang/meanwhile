@@ -74,7 +74,7 @@ export function createPacificLayout(dialog: HTMLDialogElement) {
     place(island, land);
     island.style.opacity = String(show);
     const phone = width < 680 && height > width;
-    const bottom = height - (phone ? Math.min(251, height * 0.37) : height < 500 ? 134 : 144);
+    const bottom = height - (phone ? Math.min(251, height * 0.46) : height < 500 ? 134 : 144);
     const sy = Math.max(0, (bottom - Math.max(start.y, end.y)) / sectionBase);
     const { meters, reading } = alohaReading(position);
     const window = Math.min(sectionBase, 760 * ease(0.34, 0.59, p) + meters * 1.08);

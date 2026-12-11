@@ -39,8 +39,19 @@ export function LayerInspectorHeading({
       </header>
       <div className="layer-inspector-heading">
         <div>
-          <p>{layerMetadata[layer].coverage}</p>
-          {!compact && <LayerVisibility layer={layer} on={enabled} disabled={disabled} onChange={onToggle} />}
+          {compact ? (
+            <>
+              <p className="field-radar-source">RainViewer composites</p>
+              <span className="field-coverage-key">
+                <span className="sr-only">Striped areas: </span>No listed coverage
+              </span>
+            </>
+          ) : (
+            <>
+              <p>{layerMetadata[layer].coverage}</p>
+              <LayerVisibility layer={layer} on={enabled} disabled={disabled} onChange={onToggle} />
+            </>
+          )}
         </div>
         {children}
       </div>

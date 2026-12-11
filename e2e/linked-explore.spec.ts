@@ -128,6 +128,25 @@ test("ALOHA carries a recorded profile into Explore and returns to the exact sam
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
 });
 
+test("the deepest Pacific sample surfaces directly and restores the keyboard action", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Through the Pacific", exact: true }).click();
+  const descent = page.getByRole("dialog", { name: "Through the Pacific" });
+  const depth = descent.getByRole("slider", { name: "Descent position" });
+  await depth.press("End");
+  const surface = descent.getByRole("button", { name: "Surface at Station ALOHA", exact: true });
+  const profile = descent.getByRole("region", { name: "Station ALOHA" });
+  await expect(profile).toBeHidden();
+  await surface.press("Enter");
+  const reading = context(page);
+  await expect(reading).toContainText("1.52 °C · 4,720 m");
+  await expect(reading.locator("time")).toHaveAttribute("datetime", "2024-12-19T00:00:00.000Z");
+  await page.getByRole("button", { name: "Back to Through the Pacific" }).click();
+  await expect(depth).toHaveValue("1000");
+  await expect(profile).toBeHidden();
+  await expect(surface).toBeFocused();
+});
+
 test("the Pacific cast stays registered to Station ALOHA across projections and browser history", async ({
   page,
 }) => {

@@ -1,3 +1,5 @@
+@import "./pacific-readings.css";
+
 @font-face {
   font-family: "Instrument Serif";
   src: url("./instrument-serif.woff2") format("woff2");
@@ -23,6 +25,8 @@
   --pacific-ink: #f3f6ef;
   --pacific-flare: #ffce98;
   --pacific-gutter: clamp(20px, 4vw, 62px);
+  --pacific-cue: #f0cf9e;
+  --pacific-rule: #afc4c15c;
   --pacific-top: max(18px, env(safe-area-inset-top));
   --pacific-profile-bottom: 145px;
   position: fixed;
@@ -91,8 +95,7 @@
   background: #07141edc;
   font-size: 14px;
 }
-.pacific-back:hover,
-.pacific-profile-button:hover {
+.pacific-back:hover {
   background: #143243;
 }
 
@@ -124,35 +127,6 @@
 .pacific-region {
   color: #e1edf0;
   font-size: 13px;
-}
-.pacific-depth {
-  font:
-    400 clamp(56px, 8vw, 118px) / 1 "Instrument Serif",
-    Georgia,
-    serif;
-  font-variant-numeric: tabular-nums lining-nums;
-}
-.pacific-depth small {
-  padding-inline-start: 8px;
-  font: 15px / 1 var(--font-mono);
-}
-.pacific-profile-button {
-  min-height: 44px;
-  padding: 0 10px;
-  margin-top: 10px;
-  display: inline-flex;
-  align-items: center;
-  gap: 15px;
-  background: #061521db;
-  border: 1px solid #c1d5db47;
-  border-radius: 4px;
-  font-size: 13px;
-  pointer-events: auto;
-}
-.pacific-profile-button svg,
-.pacific-sample {
-  color: var(--pacific-flare);
-  font-family: var(--font-mono);
 }
 .pacific-profile {
   position: absolute;
@@ -216,6 +190,8 @@
   display: none;
 }
 .pacific-sample {
+  color: var(--pacific-flare);
+  font-family: var(--font-mono);
   margin-top: 13px;
   font-size: 18px;
 }
@@ -235,9 +211,9 @@
   position: absolute;
   left: var(--pacific-gutter);
   right: var(--pacific-gutter);
-  bottom: max(17px, env(safe-area-inset-bottom));
+  bottom: max(13px, env(safe-area-inset-bottom));
   padding-block-start: 13px;
-  border-top: 1px solid #c1d5db50;
+  border-top: 1px solid var(--pacific-rule);
 }
 .pacific-controls-heading,
 .pacific-stops {
@@ -259,8 +235,55 @@
   width: 100%;
   height: 34px;
   margin: 7px 0 0;
-  accent-color: var(--pacific-flare);
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  accent-color: var(--pacific-cue);
   cursor: ew-resize;
+}
+.pacific-controls input::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(to right, #c4ac88 var(--pacific-progress), #64767b var(--pacific-progress));
+}
+.pacific-controls input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+  border: 2px solid var(--pacific-cue);
+  border-radius: 50%;
+  background: #101e24;
+}
+.pacific-controls input::-moz-range-track,
+.pacific-controls input::-moz-range-progress {
+  height: 3px;
+  border-radius: 3px;
+  background: #64767b;
+}
+.pacific-controls input::-moz-range-progress {
+  background: #c4ac88;
+}
+.pacific-controls input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--pacific-cue);
+  border-radius: 50%;
+  background: #101e24;
+}
+.pacific-stops button[aria-current="step"] {
+  color: var(--pacific-cue);
+  font-weight: 620;
+}
+@media (forced-colors: active) {
+  .pacific-controls input {
+    appearance: auto;
+  }
+  .pacific-controls input::-webkit-slider-thumb {
+    appearance: auto;
+  }
 }
 .pacific-stops button {
   min-height: 44px;
@@ -304,9 +327,6 @@
   .pacific-title h2 {
     font-size: 58px;
   }
-  .pacific-depth {
-    font-size: 54px;
-  }
 }
 @media (max-width: 650px) and (max-height: 620px) {
   .pacific-profile > svg {
@@ -329,9 +349,6 @@
   }
   .pacific-title h2 {
     font-size: clamp(45px, 11vh, 64px);
-  }
-  .pacific-depth {
-    font-size: 49px;
   }
   .pacific-controls {
     bottom: 4px;

@@ -96,8 +96,8 @@ export function MapLayers({
   const navigation = useStoryNavigation();
   const rewindPoint = controls.radar && !cityWeather && !storm ? controls.rewindPoint : undefined;
   const layer = rewindPoint || cityWeather || storm ? null : controls.inspector;
-  const destination =
-    layer === "aurora" ? "aurora" : layer === "wind" ? "wind" : layer === "lightning" ? "lightning" : null;
+  const fieldRadar = layer === "radar" && !archived;
+  const destination = layer === "aurora" || layer === "wind" || layer === "lightning" ? layer : null;
   const rewindAt = controls.radar?.image ? controls.radar.at : undefined;
   const { reveal, openRewind, closeRewind } = useRadarRewind(controls, readCamera);
   const panel = useRef<HTMLElement>(null);
@@ -198,6 +198,7 @@ export function MapLayers({
       hidden={cityWeather}
       className="map-layers"
       data-layer={layer ?? undefined}
+      data-field-radar={fieldRadar || undefined}
       aria-label="Map layers"
       onKeyDown={dismissReading}
     >
@@ -244,7 +245,7 @@ export function MapLayers({
         )}
         {layer && !reportReading && (
           <LayerInspectorHeading
-            compact={layer === "radar" && !storm && !cityWeather && !archived}
+            compact={fieldRadar}
             layer={layer}
             onBack={findBack ?? back}
             backLabel={findBack ? "Back to Find" : "Back to layers"}
