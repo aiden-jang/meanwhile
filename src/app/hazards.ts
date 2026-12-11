@@ -14,6 +14,9 @@ export interface HazardRow {
   name: string;
   /** The one number worth a column, already formatted, or empty when the feed carries none. */
   measure: string;
+  peakKmh?: number | null;
+  hectares?: number | null;
+  recordedStorm?: boolean;
   /** How long it has been running, or when the episode ended. Empty when the feed carries no dates. */
   age: string;
   reportedAt: number | null;
@@ -46,6 +49,7 @@ export function hazardGroups(
 ): HazardGroup[] {
   const groups: HazardGroup[] = [];
   const live = !archived;
+  const feed = archived ? "NASA EONET" : "GDACS";
 
   if (cyclones.length > 0) {
     groups.push({
@@ -57,10 +61,12 @@ export function hazardGroups(
           id: `cyclone:${c.id}`,
           kind: "cyclone" as const,
           name: c.name,
+          peakKmh: c.peakKmh,
+          recordedStorm: archived || !!(c.ended || c.recordedOnly),
           measure: c.peakKmh === null ? "" : `${Math.round(c.peakKmh)} km/h`,
           age: spanWords(c.startedAt, c.endedAt, now, live && !c.ended),
           reportedAt: c.endedAt ?? c.startedAt,
-          source: c.source ?? "GDACS",
+          source: c.source ?? feed,
           lon: c.lon,
           lat: c.lat,
         })),
@@ -77,11 +83,12 @@ export function hazardGroups(
           id: `fire:${f.id}`,
           kind: "fire" as const,
           name: f.country || "Forest fire",
+          hectares: f.hectares,
           // Square kilometres, the unit the legend's total uses, so the two read as the same quantity.
           measure: f.hectares === null ? "" : `${Math.round(f.hectares / 100).toLocaleString("en")} km²`,
           age: spanWords(f.startedAt, f.endedAt, now, false),
           reportedAt: f.endedAt ?? f.startedAt,
-          source: f.source ?? "GDACS",
+          source: f.source ?? feed,
           lon: f.lon,
           lat: f.lat,
         })),
@@ -102,7 +109,7 @@ export function hazardGroups(
           measure: "",
           age: spanWords(f.startedAt, f.endedAt, now, live),
           reportedAt: f.endedAt ?? f.startedAt,
-          source: f.source ?? "GDACS",
+          source: f.source ?? feed,
           lon: f.lon,
           lat: f.lat,
         })),
@@ -123,7 +130,7 @@ export function hazardGroups(
           measure: v.country,
           age: spanWords(null, v.endedAt, now, false),
           reportedAt: v.endedAt,
-          source: v.source ?? "GDACS",
+          source: v.source ?? feed,
           lon: v.lon,
           lat: v.lat,
         })),

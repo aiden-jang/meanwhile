@@ -86,10 +86,10 @@ describe("what each card says", () => {
     expect(wind.value).toMatch(/category/i);
   });
 
-  it("says a volcano is not erupting, which is the one thing this layer must not imply", () => {
+  it("distinguishes a recorded eruption from the current status", () => {
     const card = linesFor(findSubject("volcano:VO1", data)!, NOW);
-    expect(card.note).toContain("Not erupting now");
-    expect(card.lines.find((l) => l.label === "Episode ended")).toBeTruthy();
+    expect(card.note).toContain("Current status unknown");
+    expect(card.lines.find((l) => l.label === "Episode recorded")).toBeTruthy();
   });
 
   it("gives a fire its area in both units and how long it has burned", () => {
@@ -131,9 +131,10 @@ describe("an archived day changes the tense, not the facts", () => {
     );
   });
 
-  it("keeps the volcano's refusal in both tenses, because that is the claim it must never make", () => {
-    expect(linesFor(findSubject("volcano:VO1", data)!, NOW, false).note).toContain("Not erupting now");
-    expect(linesFor(findSubject("volcano:VO1", data)!, NOW, true).note).toContain("Not erupting then");
+  it("labels the archived volcano date as a closure and leaves eruption status unknown", () => {
+    const card = linesFor(findSubject("volcano:VO1", data)!, NOW, true);
+    expect(card.note).toContain("Eruption status on this date is unknown");
+    expect(card.lines.some((line) => line.label === "Record closed")).toBe(true);
   });
 
   it("leaves live copy exactly as it was", () => {

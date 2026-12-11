@@ -1,35 +1,75 @@
-.live-storm,
-.live-storm-track {
-  display: grid;
-  gap: 10px;
-}
-
 .live-storm {
-  margin-block: 4px 16px;
+  margin-block: 0 12px;
+  font-family: var(--font-sans);
 }
 
 .live-storm .reading-back {
-  justify-self: start;
+  display: block;
+  min-height: 44px;
+  margin-bottom: 5px;
 }
 
 .live-storm-kicker {
+  margin: 0 0 2px;
   color: var(--color-dim);
   font-size: 0.75rem;
 }
 
 .live-storm h2 {
-  font-family: "Alumni Sans", var(--font-sans);
-  font-size: clamp(2rem, 3.2vw, 3.4rem);
-  line-height: 1;
+  font: 560 clamp(1.5rem, 2.9vw, 2rem) / 1.08 var(--font-sans);
+  letter-spacing: -0.045em;
   overflow-wrap: anywhere;
-  margin-block-end: 4px;
+  margin-block-end: 14px;
+}
+
+.live-storm-summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border-top: 1px solid var(--color-hairline);
+  padding-block: 9px 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.live-storm-summary > div + div {
+  text-align: end;
+}
+
+.live-storm-summary dt {
+  color: var(--color-dim);
+  font-size: 0.75rem;
+}
+
+.live-storm-summary dd {
+  margin-top: 4px;
+  font: 510 clamp(1.9375rem, 3vw, 2.4375rem) / 1.07 var(--font-sans);
+  letter-spacing: -0.052em;
+}
+
+.live-storm-summary dd span {
+  color: var(--color-dim);
+  font-size: 1.0625rem;
+  font-weight: 450;
+  letter-spacing: -0.03em;
+}
+
+.live-storm-summary dd:has(time) {
+  margin-top: 9px;
+  font: 500 1rem / 1.25 var(--font-sans);
+  letter-spacing: -0.025em;
 }
 
 .live-storm-track {
-  --storm-track-ink: #f5ce93;
-  padding: 12px;
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--color-raised) 58%, transparent);
+  --storm-track-ink: var(--color-ink);
+  display: grid;
+  gap: 5px;
+  padding-top: 9px;
+  border-block: 1px solid var(--color-hairline);
+}
+
+.live-storm-track .observed-storm-track {
+  height: 47px;
 }
 
 .live-storm-track-header,
@@ -45,6 +85,10 @@
 .live-storm-radar h3 {
   font-size: 0.9rem;
   font-weight: 600;
+}
+
+.live-storm-track h3 {
+  font: 550 0.8125rem / 1.4 var(--font-sans);
 }
 
 .live-storm-track-header span,
@@ -65,6 +109,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   font-variant-numeric: tabular-nums;
+  border-top: 1px solid var(--color-hairline);
+  padding-top: 6px;
 }
 
 .live-storm-reading div {
@@ -108,13 +154,14 @@
 .live-storm-steps button {
   min-width: 44px;
   padding-inline: 8px;
-  border: 1px solid var(--color-hairline);
+  border: 1px solid transparent;
   border-radius: 6px;
   font-size: 1.2rem;
 }
 
 .live-storm-steps button:hover:not(:disabled) {
   background: var(--color-raised);
+  border-color: var(--color-hairline);
 }
 
 .live-storm-steps button:disabled {
@@ -159,25 +206,16 @@
   margin-top: 0;
 }
 
-@media (max-width: 767px) and (max-height: 700px) {
-  .live-storm,
-  .live-storm-track {
-    gap: 6px;
-  }
-
-  .live-storm {
-    margin-block: 0 10px;
-  }
-
-  .live-storm .reading-back {
-    margin-bottom: 0;
-  }
-
+@media (max-width: 520px) {
   .live-storm h2 {
-    font-size: 2rem;
+    margin-block-end: 9px;
   }
+  .live-storm-track .observed-storm-track {
+    height: 35px;
+  }
+}
 
-  .live-storm-track,
+@media (max-width: 767px) and (max-height: 700px) {
   .live-storm-radar {
     padding: 10px;
   }

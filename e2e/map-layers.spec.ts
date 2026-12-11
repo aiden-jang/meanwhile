@@ -10,7 +10,7 @@ test("editing a linked layer saves just that device preference", async ({ page }
   await page.goto("/#v=explore&layers=floods");
   const layers = page.getByRole("region", { name: "Map layers", exact: true });
   const wind = layers.getByRole("button", { name: "Surface wind", exact: true });
-  const details = layers.getByRole("button", { name: "Surface wind details", exact: true });
+  const details = page.getByRole("button", { name: "Surface wind details", exact: true });
   const coverage = "GFS forecast · global, 10 m above surface";
   await expect(wind).toHaveAttribute("aria-pressed", "false");
   await expect(details).toHaveAccessibleDescription(coverage);
@@ -191,17 +191,19 @@ test("Explore switches independent layers without rebuilding the globe @dev", as
   await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   const selection = page.locator(".zone-panel");
   await expect(selection).toBeVisible();
-  const selectedPlace = await selection.getByRole("heading").innerText();
+  const title = selection.getByRole("heading", { level: 2 });
+  const selectedPlace = await title.innerText();
   const selectedTime = await selection.locator("time").first().getAttribute("datetime");
   await layers.getByRole("button", { name: "Wildfires", exact: true }).click();
   await expect(selection).toBeVisible();
-  await expect(selection.getByRole("heading")).toHaveText(selectedPlace);
+  await expect(title).toHaveText(selectedPlace);
   await expect(selection.locator("time").first()).toHaveAttribute("datetime", selectedTime!);
   await earthquakes.click();
   await expect(selection).toBeHidden();
   await expect.poll(drawnEarthquakes).toBe(0);
   await expect(page.locator("#mag")).toHaveCount(0);
   await openLayer(page, "Tropical cyclones");
+  await page.getByRole("button", { name: /^Time window,/ }).click();
   await expect(page.getByRole("region", { name: "Layer time window", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   await expect(layers.getByRole("button", { name: "Tropical cyclones", exact: true })).toHaveAttribute(
@@ -347,7 +349,7 @@ test("GDACS reports survive an outage and reload with their original fetch time"
     await section.locator(`[data-hazard-row="${id}"]`).click();
     const reading = page.locator("#chrome-rail .report-reading");
     await expect(reading).toBeVisible();
-    const position = await reading.locator("dd").first().innerText();
+    const position = await reading.locator(".report-position").innerText();
     const cachedAt = await page.locator(".report-source-state:visible time").getAttribute("datetime");
     expect(cachedAt).toBeTruthy();
     const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
@@ -360,8 +362,8 @@ test("GDACS reports survive an outage and reload with their original fetch time"
     await retry.click();
     await expect(retry).toBeHidden();
     await expect(page.locator(".report-source-state:visible")).toHaveCount(0);
-    await expect(reading.getByRole("heading")).toHaveText("Fixtureland flood");
-    await expect(reading.locator("dd").first()).toHaveText(position);
+    await expect(reading.getByRole("heading")).toHaveText("Fixtureland");
+    await expect(reading.locator(".report-position")).toHaveText(position);
     expect(pose()).toBe(start);
     unavailable = true;
     await reading.getByRole("button", { name: /Back to reports/ }).click();
@@ -421,7 +423,7 @@ test("the world picker opens a reported fire in Layers and Back restores the wor
   const picker = page.getByRole("group", { name: "Nearby observations" });
   await expect(picker.getByRole("button", { name: /Wildfire · 71 km²/ })).toBeVisible();
   await picker.getByRole("button", { name: /Wildfire · 77 km²/ }).click();
-  const reading = rail.getByRole("region", { name: "Pinned event" });
+  const reading = rail.getByRole("region", { name: "Wildfire report" });
   await expect(reading).toContainText("7,716 ha");
   await expect(page.locator(".reported-location")).toBeVisible();
   expect(hash().get("at")).toBe(departure);

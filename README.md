@@ -255,6 +255,12 @@ shows available reports around one of the supported cities; **Locate** moves the
 **Find earthquake reports** searches
 reported earthquakes and regions within the earthquake inspector.
 
+Cyclone, wildfire, flood and volcano lists start with up to five reports ordered by distance from the map center.
+Open a report to see its source and dates. Wildfires show reported burned area in hectares,
+and cyclones distinguish peak wind from wind at the selected track position.
+**Show on map** locates the report or selected cyclone position. **Back to report** returns
+to the reading, and leaving the report restores the selected list row.
+
 Storm radar starts on unless previously switched off. Surface wind and lightning start off.
 Enabled layers appear on the landing globe, Earth overview and Explore. Each weather layer
 keeps its own timestamp without moving the camera or changing the earthquake timeline. Turning

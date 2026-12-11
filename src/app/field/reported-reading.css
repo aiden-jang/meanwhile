@@ -1,63 +1,150 @@
 .report-reading {
-  padding: 8px 0 16px;
+  min-width: 0;
+  padding: 0 0 18px;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
 .report-reading-nav {
   display: flex;
   align-items: center;
-  margin: 0 0 12px;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 3px;
+  color: var(--color-dim);
 }
 .report-reading-nav button {
   min-height: 44px;
   padding-inline: 6px;
   margin-inline-start: -6px;
-  color: var(--color-dim);
   font-size: 13px;
 }
-.report-reading-nav button:hover {
-  color: var(--color-ink);
-}
-.report-reading h2 {
-  font:
-    600 clamp(34px, 4.25vw, 52px)/0.94 "Alumni Sans",
-    var(--font-sans);
-  letter-spacing: -0.02em;
-  margin: 0 0 8px;
-  color: var(--color-ink);
-}
-.report-reading > p {
-  color: var(--color-dim);
-  font-size: 13px;
-  margin: 0 0 18px;
-}
-.report-reading dl {
-  margin: 0 0 14px;
-  border-top: 1px solid var(--color-hairline);
-}
-.report-reading dl > div {
-  display: flex;
-  justify-content: space-between;
-  gap: 9px;
-  padding-block: 9px;
-  border-bottom: 1px solid var(--color-hairline);
-  font-size: 13px;
-}
-.report-reading dt {
-  color: var(--color-dim);
-}
-.report-reading dd {
-  color: var(--color-ink);
-  margin: 0;
-  font-variant-numeric: tabular-nums;
+.report-reading-nav span {
+  font-size: 12px;
   text-align: end;
 }
-.report-reading > a {
+.report-reading-nav button:hover,
+.report-actions a:hover {
+  color: var(--color-ink);
+}
+.report-identity {
+  margin-bottom: 16px;
+}
+.report-reading h2 {
+  margin: 0;
+  font: 560 clamp(24px, 2.9vw, 32px)/1.08 var(--font-sans);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.report-identity p {
+  margin: 5px 0 0;
+  color: var(--color-dim);
+  font-size: 14px;
+}
+.report-identity .report-position,
+.report-time {
+  font: 400 12px/1.4 var(--font-mono);
+  white-space: pre-wrap;
+  letter-spacing: -0.02em;
+}
+.report-metric,
+.report-facts,
+.report-track {
+  margin: 0;
+  border-top: 1px solid var(--color-hairline);
+}
+.report-metric {
+  padding-block: 12px 14px;
+}
+.report-metric dt,
+.report-track figcaption {
+  color: var(--color-dim);
+  font: 450 12px/1.35 var(--font-sans);
+}
+.report-metric dd {
+  margin: 4px 0 0;
+  font: 510 clamp(31px, 3vw, 39px)/1.07 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.052em;
+  overflow-wrap: anywhere;
+}
+.report-reading:is([data-kind="volcano"], [data-kind="flood"]) .report-metric dd {
+  font-size: clamp(24px, 2.65vw, 32px);
+}
+.report-unit {
+  color: var(--color-dim);
+  font: 450 17px/1.1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.report-time {
+  display: block;
+  color: var(--color-dim);
+  margin-top: 5px;
+}
+.report-facts > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 7px;
+  font: 400 13px/1.4 var(--font-sans);
+}
+.report-facts > div + div {
+  padding-top: 0;
+}
+.report-facts dt {
+  color: var(--color-dim);
+}
+.report-facts dd {
+  margin: 0;
+  font-weight: 480;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+  white-space: pre-wrap;
+}
+.report-track {
+  padding-block: 10px 5px;
+}
+.report-track figcaption,
+.report-actions {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.report-track svg {
+  display: block;
+  width: 100%;
+  height: 55px;
+}
+.report-actions {
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--color-hairline);
+}
+.report-actions a,
+.report-actions > span {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+  gap: 4px;
   color: var(--color-dim);
+  font: 450 13px/1.4 var(--font-sans);
+}
+.report-actions a {
   text-decoration: underline;
-  text-underline-offset: 0.24em;
-  font-size: 13px;
+  text-underline-offset: 3px;
+}
+@media (max-width: 520px) {
+  .report-identity {
+    margin-bottom: 12px;
+  }
+  .report-metric {
+    padding-block: 9px 10px;
+  }
+  .report-track svg {
+    height: 45px;
+  }
 }
 .reported-location {
   position: absolute;

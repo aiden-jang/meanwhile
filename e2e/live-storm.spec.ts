@@ -258,6 +258,9 @@ test("retrying a storm advisory preserves its point and camera across projection
   await page.goto("/#v=explore&at=132,14,12&p=globe&layers=cyclones");
   await openLayer(page, "Tropical cyclones");
   await page.locator('[data-hazard-row="cyclone:9001"]').click();
+  const report = page.getByRole("region", { name: "FIXTURE", exact: true });
+  await expect(report.getByText("Peak wind", { exact: true })).toBeVisible();
+  await expect(report).toContainText(/185\s*km\/h/);
   const track = page.getByRole("group", { name: "Reported track" });
   const retry = track.getByRole("button", { name: "Retry advisory" });
   const position = track.getByRole("slider", { name: "Storm track position" });
@@ -282,6 +285,16 @@ test("retrying a storm advisory preserves its point and camera across projection
   await expect(track.locator("time")).toHaveAttribute("datetime", "2026-11-14T12:00:00.000Z");
   await expect(track).toContainText("54 km/h");
   await expect(position).toHaveValue("1");
+  const show = report.getByRole("button", { name: "Show on map", exact: true });
+  await show.click();
+  const map = page.getByRole("dialog", { name: "FIXTURE", exact: true });
+  const fix = map.getByRole("img", { name: /Reported position/ });
+  await expect(fix).toHaveAttribute("data-lon", "130");
+  await expect(fix).toHaveAttribute("data-lat", "12");
+  await page.keyboard.press("Escape");
+  await expect(show).toBeFocused();
+  await expect(position).toHaveValue("1");
+  await expect(report).toContainText(/185\s*km\/h/);
   expect(hash().get("at")).toBe(pose);
   expect(lookups).toBe(1);
 });

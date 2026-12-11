@@ -1,9 +1,12 @@
 import type { FeedStatus } from "../feedStatus";
 import { ReportSourceState } from "../field/ReportSourceState";
+import { ReportMapAction } from "../field/ReportMapAction";
+import { reportDate } from "../field/reportFormat";
 import type { Cyclone } from "../../sources/cyclones";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { layerTime } from "../layerTime";
 import { TimelineTrack } from "../observations/TimelineTrack";
+import { ObservedStormTrack } from "./ObservedStormTrack";
 import type { LiveStorm } from "./useLiveStorm";
 import "./live-storm.css";
 
@@ -30,6 +33,7 @@ export function LiveStormReading({
 }) {
   const label = point.at === null ? geographicCoordinates(point) : layerTime(point.at);
   const missing = loading || failed ? "—" : "Not reported";
+  const track = storm.track.length > 1 ? storm.track : fixes;
   return (
     <section className="live-storm" aria-labelledby="live-storm-title">
       <button className="reading-back" type="button" onClick={back}>
@@ -42,6 +46,28 @@ export function LiveStormReading({
       <h2 id="live-storm-title" tabIndex={-1}>
         {storm.name}
       </h2>
+      {(storm.peakKmh !== null || storm.endedAt !== null) && (
+        <dl className="live-storm-summary">
+          {storm.peakKmh !== null && (
+            <div>
+              <dt>Peak wind</dt>
+              <dd>
+                {Math.round(storm.peakKmh)} <span>km/h</span>
+              </dd>
+            </div>
+          )}
+          {storm.endedAt !== null && (
+            <div>
+              <dt>Latest report</dt>
+              <dd>
+                <time dateTime={new Date(storm.endedAt).toISOString()}>
+                  {reportDate.format(storm.endedAt)}
+                </time>
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
       <div className="live-storm-track" role="group" aria-labelledby="live-storm-track-title">
         <div className="live-storm-track-header">
           <h3 id="live-storm-track-title">Reported track</h3>
@@ -49,6 +75,7 @@ export function LiveStormReading({
             {index + 1} of {fixes.length}
           </span>
         </div>
+        <ObservedStormTrack points={track} />
         <div className="live-storm-position">
           {point.at !== null ? (
             <time dateTime={new Date(point.at).toISOString()}>{label}</time>
@@ -117,6 +144,7 @@ export function LiveStormReading({
           )}
         </div>
       </div>
+      <ReportMapAction kind="cyclone" label={storm.name} lon={point.lon} lat={point.lat} track={track} />
       <ReportSourceState
         source={feeds.rows.find(({ id }) => id === "cyclones")}
         hasReports

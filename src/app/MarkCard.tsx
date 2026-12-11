@@ -3,11 +3,7 @@ import type { Flood } from "../sources/floods";
 import type { Volcano } from "../sources/volcanoes";
 import type { Wildfire } from "../sources/wildfires";
 import { ago, latLon } from "./format";
-import { layerTime } from "./layerTime";
-import { createPortal } from "react-dom";
-import { useLayoutEffect } from "react";
-import { refreshAnnotations } from "../globe/annotationInput";
-import "./field/reported-reading.css";
+import { HazardReportReading } from "./field/HazardReportReading";
 
 /* What a storm, volcano, fire or flood says when you click it. Not the earthquake panel. That one is built
    around two agencies disagreeing, and a wildfire has no depth, no neighbours, no arrival time and no
@@ -104,13 +100,20 @@ export function linesFor(
     const v = found.subject;
     return {
       title: v.name,
-      // The second sentence is the one thing this layer must never imply, and it holds either way: not
-      // erupting now on a live day, not erupting then on an archived one.
-      note: `Volcano with a logged eruption episode. Not erupting ${archived ? "then" : "now"}.`,
+      note: archived
+        ? "Recorded eruption episode. Eruption status on this date is unknown."
+        : "Recorded eruption episode. Current status unknown.",
       lines: [
         ...(v.country ? [{ label: "Country", value: v.country }] : []),
         { label: "Position", value: latLon(v.lon, v.lat) },
-        ...(v.endedAt === null ? [] : [{ label: "Episode ended", value: ago(v.endedAt, now, archived) }]),
+        ...(v.endedAt === null
+          ? []
+          : [
+              {
+                label: archived ? "Record closed" : "Episode recorded",
+                value: ago(v.endedAt, now, archived),
+              },
+            ]),
       ],
     };
   }
@@ -162,28 +165,6 @@ export interface MarkCardProps {
   recorded?: boolean;
 }
 
-function ReportAnchor({ lon, lat, recorded }: { lon: number; lat: number; recorded: boolean }) {
-  useLayoutEffect(() => refreshAnnotations(), [lon, lat]);
-  const stage = document.getElementById("globe-view");
-  return (
-    stage &&
-    createPortal(
-      <span
-        className="reported-location"
-        data-recorded={recorded || undefined}
-        data-observation-anchor=""
-        data-priority-anchor=""
-        data-compact-anchor=""
-        data-lon={lon}
-        data-lat={lat}
-        data-anchor-radius="1.004"
-        aria-hidden="true"
-      />,
-      stage,
-    )
-  );
-}
-
 export function MarkCard({
   found,
   now,
@@ -193,66 +174,18 @@ export function MarkCard({
   fromWorld = false,
   recorded = false,
 }: MarkCardProps): JSX.Element {
-  const { title, note, lines } = linesFor(found, now, archived);
   if (inline) {
-    const { subject, kind } = found;
-    const stamp = subject.endedAt ?? ("startedAt" in subject ? subject.startedAt : null);
-    const factName = {
-      fire: "Last detection",
-      flood: "Report through",
-      volcano: "Episode recorded",
-      cyclone: "Last report",
-    }[kind];
-    const key = { fire: "WF", flood: "FL", volcano: "VO", cyclone: "TC" }[kind];
-    const source = subject.source ? subject.source + " via GDACS" : "GDACS";
-    const note =
-      kind === "volcano"
-        ? "Recorded episode · current status unknown"
-        : kind === "fire"
-          ? "Reported location and burned area"
-          : "Reported location";
-    const facts = lines.filter((line) => !["Episode ended", "Since", "Burning"].includes(line.label));
     return (
-      <section className="report-reading" aria-label="Pinned event">
-        <ReportAnchor {...subject} recorded={recorded} />
-        <div className="report-reading-nav">
-          <button id="close-report-reading" type="button" onClick={onClose}>
-            {fromWorld ? "‹ Back to previous view" : "‹ Back to reports"}
-          </button>
-        </div>
-        <h2>
-          {title}
-          {kind === "fire" ? " wildfire" : kind === "flood" ? " flood" : ""}
-        </h2>
-        <p>{note}</p>
-        <dl>
-          {facts.map(({ label, value }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-          {stamp !== null && (
-            <div>
-              <dt>{factName}</dt>
-              <dd>
-                <time dateTime={new Date(stamp).toISOString()}>{layerTime(stamp)}</time>
-              </dd>
-            </div>
-          )}
-        </dl>
-        {/^[0-9]+$/.test(subject.id) && (
-          <a
-            href={`https://www.gdacs.org/report.aspx?eventtype=${key}&eventid=${subject.id}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {source} ↗
-          </a>
-        )}
-      </section>
+      <HazardReportReading
+        found={found}
+        archived={archived}
+        recorded={recorded}
+        fromWorld={fromWorld}
+        onClose={onClose}
+      />
     );
   }
+  const { title, note, lines } = linesFor(found, now, archived);
   return (
     <aside
       aria-label="Pinned event"

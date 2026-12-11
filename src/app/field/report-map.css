@@ -1,0 +1,179 @@
+.report-map-action {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font: 500 13px/1.3 var(--font-sans);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+dialog.report-map {
+  --position-color: #efbf79;
+  width: min(920px, calc(100vw - 44px));
+  max-width: 100vw;
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #314954;
+  border-radius: 12px;
+  background: #0b1720;
+  color: var(--color-ink);
+  box-shadow: 0 32px 160px #0009;
+  font-family: var(--font-sans);
+}
+.report-map[data-kind="fire"] {
+  --position-color: #f5a175;
+}
+.report-map[data-kind="flood"] {
+  --position-color: #76d1eb;
+}
+.report-map[data-kind="volcano"] {
+  --position-color: #edaaa0;
+}
+.report-map::backdrop {
+  background: rgb(3 10 16 / 84%);
+}
+.report-map button {
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  min-height: 44px;
+  cursor: pointer;
+  font: 500 13px/1.2 var(--font-sans);
+}
+.report-map button:focus-visible {
+  outline: 2px solid var(--position-color);
+  outline-offset: -3px;
+}
+.report-map-bar,
+.report-map-heading,
+.report-map figcaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding-inline: 24px;
+}
+.report-map-bar {
+  align-items: center;
+  border-bottom: 1px solid #293d47;
+  color: var(--color-dim);
+  font-size: 13px;
+}
+.report-map-bar button {
+  min-height: 52px;
+  font-size: 14px;
+}
+.report-map-heading {
+  padding-block: 22px 18px;
+}
+.report-map-heading h2 {
+  font: 560 clamp(24px, 3.5vw, 37px)/1.09 var(--font-sans);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+}
+.report-map-heading p {
+  font: 400 12px/1.4 var(--font-mono);
+  color: var(--color-dim);
+  white-space: pre-wrap;
+}
+.report-map figure {
+  margin: 0;
+}
+.report-map-plot {
+  background: #101e2a;
+  position: relative;
+  height: clamp(240px, 54dvh, 520px);
+  overflow: hidden;
+}
+.report-map-plot svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.report-map-grid,
+.report-map-borders,
+.report-map-track {
+  fill: none;
+}
+.report-map-grid {
+  stroke: rgb(174 196 202 / 22%);
+  stroke-width: 0.65;
+}
+.report-map-borders {
+  stroke: rgb(222 236 225 / 48%);
+  stroke-width: 0.9;
+}
+.report-map-track {
+  stroke: var(--position-color);
+  stroke-width: 1.8;
+}
+.report-map-marker {
+  color: var(--position-color);
+  fill: currentColor;
+}
+.report-map-extent {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  background: #0a151ded;
+  border: 1px solid #38505c;
+  border-radius: 7px;
+  padding: 2px;
+}
+.report-map-extent button {
+  padding-inline: 13px;
+  border-radius: 4px;
+}
+.report-map-extent button[aria-pressed="true"] {
+  background: #2b424f;
+}
+.report-map figcaption {
+  padding-block: 13px 15px;
+  font-size: 13px;
+}
+.report-map figcaption span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.report-map figcaption span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--position-color);
+}
+.report-map figcaption small {
+  font-size: 11px;
+  color: var(--color-dim);
+}
+@media (max-width: 599px) {
+  dialog.report-map {
+    width: calc(100vw - 18px);
+    max-height: calc(100dvh - 22px);
+    border-radius: 9px;
+  }
+  .report-map-bar,
+  .report-map-heading,
+  .report-map figcaption {
+    padding-inline: 15px;
+  }
+  .report-map-heading {
+    display: grid;
+    padding-block: 14px;
+    gap: 5px;
+  }
+  .report-map-plot {
+    height: clamp(230px, 47dvh, 480px);
+  }
+  .report-map figcaption {
+    display: grid;
+    gap: 5px;
+  }
+}

@@ -24,7 +24,12 @@ describe("ordering each layer by the question it invites", () => {
       NOW,
     );
     expect(group!.rows.map((r) => r.name)).toEqual(["Strong", "Middling", "Weak"]);
-    expect(group!.rows[0]!.measure).toBe("241 km/h");
+    expect(group!.rows[0]).toMatchObject({ measure: "241 km/h", peakKmh: 241, recordedStorm: false });
+  });
+
+  it("credits a date-archive storm to EONET and identifies it as recorded", () => {
+    const [group] = hazardGroups({ ...none, cyclones: [storm("a", "Archived storm", null)] }, NOW, true);
+    expect(group!.rows[0]).toMatchObject({ source: "NASA EONET", recordedStorm: true, peakKmh: null });
   });
 
   it("ranks fires by burned area and states it in the legend's own unit", () => {
@@ -37,7 +42,7 @@ describe("ordering each layer by the question it invites", () => {
     );
     expect(group!.rows.map((r) => r.name)).toEqual(["Australia", "Angola"]);
     // km², matching the legend's total, so the two read as the same quantity.
-    expect(group!.rows[0]!.measure).toBe("1,393 km²");
+    expect(group!.rows[0]).toMatchObject({ measure: "1,393 km²", hectares: 139_348 });
   });
 
   it("ranks floods newest first and offers no measure, because the feed has none", () => {

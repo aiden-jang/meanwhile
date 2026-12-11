@@ -105,7 +105,7 @@ export function MapLayers({
     controls,
     feeds,
     archived,
-    layer,
+    storm && controls.inspector === "cyclones" ? "cyclones" : layer,
     aurora,
   );
   const latest =
@@ -338,6 +338,7 @@ export function MapLayers({
           <div hidden={layer !== "earthquakes"}>{children(layer === "earthquakes" && nearby)}</div>
           {reportLayer && (
             <ReportedLayer
+              key={reportLayer}
               layer={reportLayer}
               {...{ groups, feeds, archived, markId, retryHazard, quietCyclones, flat, readCamera, onHazard }}
               reading={reportReading}

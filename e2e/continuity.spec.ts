@@ -50,6 +50,73 @@ test("Back restores projection and sheet height without saving the old choices",
   await expect(sheet).toHaveAttribute("aria-valuenow", after);
 });
 
+test("a wildfire map returns to the selected report and its place in the expanded phone list", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const now = Date.parse("2026-12-11T12:00:00Z");
+  await page.clock.setFixedTime(new Date(now));
+  await installFeeds(page, { presentation: "explore", now });
+  await page.route(/geteventlist.*eventlist=WF/, (route) =>
+    route.fulfill({
+      json: {
+        type: "FeatureCollection",
+        features: [6, 2, 5, 3, 0, 4, 1].map((offset) => ({
+          type: "Feature",
+          geometry: { type: "Point", coordinates: [135 + offset, 30] },
+          properties: {
+            eventid: 100 + offset,
+            country: "Japan",
+            source: "GWIS",
+            iscurrent: "true",
+            fromdate: "2026-12-08T00:00:00Z",
+            todate: offset === 0 ? "2026-12-11T06:00:00Z" : "2026-12-09T12:00:00Z",
+            severitydata: { severity: 7000 + offset },
+          },
+        })),
+      },
+    }),
+  );
+  await page.goto("/#v=explore&at=135,30,3&w=168&p=map&layers=fires");
+  await openLayer(page, "Wildfires");
+  const list = page.getByRole("region", { name: "Wildfires reports", exact: true });
+  const rows = list.locator("[data-hazard-row]:visible");
+  await expect(list.getByRole("heading", { name: "7 fire reports" })).toBeVisible();
+  await expect(rows).toHaveCount(5);
+  await list.getByRole("button", { name: "Show 2 more" }).click();
+  await expect(rows).toHaveCount(7);
+  const order = () => rows.evaluateAll((items) => items.map((item) => item.getAttribute("data-hazard-row")));
+  const expected = Array.from({ length: 7 }, (_, index) => `fire:${100 + index}`);
+  await expect.poll(order).toEqual(expected);
+  const last = rows.last();
+  await last.scrollIntoViewIfNeeded();
+  const scroll = () => page.locator("#chrome-rail").evaluate((rail) => rail.scrollTop);
+  const before = await scroll();
+  await last.click();
+  const report = page.getByRole("region", { name: "Wildfire report", exact: true });
+  await expect(report).toContainText("7,006 ha");
+  const show = report.getByRole("button", { name: "Show on map" });
+  await show.click();
+  const map = page.getByRole("dialog", { name: "Japan", exact: true });
+  await expect(map.getByRole("img", { name: /Reported position/ })).toHaveAttribute("data-lon", "141");
+  await map.getByRole("button", { name: "World", exact: true }).click();
+  await expect(map.getByRole("button", { name: "World", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await map.getByRole("button", { name: "Back to report" }).click();
+  await expect(show).toBeFocused();
+  await report.getByRole("button", { name: /Back to reports/ }).click();
+  await expect(last).toBeFocused();
+  await expect.poll(scroll).toBe(before);
+  await expect.poll(order).toEqual(expected);
+  await list.getByRole("button", { name: "Time window, 7 days" }).click();
+  await list.getByRole("button", { name: "24h", exact: true }).click();
+  await expect(list.getByRole("heading", { name: "1 fire report" })).toBeVisible();
+  await expect.poll(order).toEqual(["fire:100"]);
+});
+
 test("quiet Layers open recorded reports and restore the live window and view", async ({ page }) => {
   const now = new Date("2026-11-30T12:00:00Z");
   await page.clock.setFixedTime(now);

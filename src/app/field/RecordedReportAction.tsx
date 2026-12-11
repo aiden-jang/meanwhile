@@ -1,17 +1,14 @@
 import type { RecordedSubject } from "./recordedReports";
 
-const reportDate = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-});
+import { reportDate } from "./reportFormat";
 
 export function RecordedReportAction({
   report,
+  returned,
   onOpen,
 }: {
   report: RecordedSubject;
+  returned: boolean;
   onOpen: (report: RecordedSubject) => void;
 }) {
   const { name, endedAt } = report.subject;
@@ -27,6 +24,7 @@ export function RecordedReportAction({
       <p role="status">No reports in this time window.</p>
       <button
         id="open-recorded-report"
+        data-returned={returned || undefined}
         className="layer-story-link"
         type="button"
         onClick={(event) => {

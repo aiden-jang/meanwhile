@@ -1,5 +1,4 @@
-.layer-note,
-.layer-reports > p {
+.layer-note {
   margin-block: 0 16px;
   font-size: 12px;
   line-height: 1.6;
@@ -301,10 +300,6 @@
 }
 .layer-sources p {
   margin-bottom: 12px;
-}
-.layer-reports .hazard-reports > div {
-  max-height: none;
-  overflow: visible;
 }
 .map-layers > .layer-sources {
   margin-top: 8px;
