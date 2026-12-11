@@ -315,10 +315,11 @@ the former panel edge on desktop and above the footer at the base of the world o
 On phones, a pinned event reading temporarily takes that space. Closing it brings back the button.
 
 Layers use compact icon rows grouped into Weather & sky and Reported events, with independent
-visibility switches and details controls. Coverage descriptions live in the inspector; loading and
-unavailable states stay beside the affected row. Place search precedes the groups, with an explicit
-Locate action so typing never moves the camera. All nine layers have equal weight; no inspector
-opens initially except for an archived or shared earthquake target.
+visibility switches and details controls. Each row names the source and describes its coverage or the
+type of report. The radar scan time, filtered earthquake count, and source status appear on a separate
+line in the affected row. Find a place follows the groups in live Explore. Its Locate button moves
+the camera only when selected. All nine layers have equal weight. An archived or shared earthquake
+target opens the earthquake inspector on arrival.
 One inspector shows readings, source meaning, coverage and contextual controls. Enabled players
 stay mounted when another inspector opens. Source failures are visible beside the affected layer.
 Temporary isolation restores the chosen combination without changing stored preferences.

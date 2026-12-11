@@ -234,6 +234,9 @@ for (const width of [1440, 812, 390]) {
       switches.evaluateAll((buttons) =>
         buttons.map((button) => [(button as HTMLElement).offsetTop, (button as HTMLElement).offsetLeft]),
       );
+    await expect(page.getByRole("button", { name: /^Feed status,/ })).toHaveAccessibleName(
+      /^Feed status, (All feeds available|7\/7 available)$/,
+    );
     const before = await switchPositions();
     await layers.getByRole("button", { name: "Wildfires", exact: true }).click();
     await expect(layers.getByRole("button", { name: "Wildfires", exact: true })).toHaveAttribute(
@@ -349,9 +352,10 @@ for (const width of [1440, 812, 390]) {
       "false",
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-    await expect(
-      layers.getByRole("button", { name: "Aurora forecast details", exact: true }),
-    ).toHaveAccessibleDescription("Polar forecast · check near the poles");
+    const aurora = layers.getByRole("button", { name: "Aurora forecast details", exact: true });
+    const coverage = "NOAA probability forecast · polar regions";
+    await expect(aurora.getByText(coverage, { exact: true })).toBeVisible();
+    await expect(aurora).toHaveAccessibleDescription(coverage);
     expect((await new AxeBuilder({ page }).include("#chrome-rail").analyze()).violations).toEqual([]);
   });
 }

@@ -27,3 +27,14 @@ it("explains coverage without claiming that a blank map is safe or dry", () => {
   expect(quietLayer("wind", [row("wind", "ok")], 0)).toBe("No wind vectors in this forecast step");
   expect(quietLayer("aurora", [row("aurora", "ok")], 0)).toBe("No modeled auroral activity in this forecast");
 });
+it("keeps empty scans and radar caveats in catalogue descriptions without repeating region labels", () => {
+  const rows = [row("aurora", "ok"), row("lightning", "ok"), row("radar", "ok")];
+  expect(quietLayer("aurora", rows, 1, false, "catalogue")).toBeNull();
+  expect(quietLayer("lightning", rows, 1, false, "catalogue")).toBeNull();
+  expect(quietLayer("lightning", rows, 0, false, "catalogue")).toBe(
+    "No detections in this scan · GOES-East coverage only",
+  );
+  expect(quietLayer("radar", rows, undefined, false, "catalogue")).toContain(
+    "blank does not always mean dry",
+  );
+});

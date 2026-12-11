@@ -58,6 +58,30 @@ export const layerMetadata: Record<
   },
 };
 
+export function catalogueCoverage(layer: MapLayer, archived: boolean): string {
+  const agency = archived ? "EONET" : "GDACS";
+  switch (layer) {
+    case "radar":
+      return "RainViewer scans · coverage varies";
+    case "wind":
+      return "GFS forecast · global, 10 m above surface";
+    case "lightning":
+      return "Satellite flash detections · GOES-East";
+    case "aurora":
+      return "NOAA probability forecast · polar regions";
+    case "earthquakes":
+      return "USGS & EMSC · global reports";
+    case "cyclones":
+      return `Reported storm tracks via ${agency}`;
+    case "fires":
+      return `Reported fire locations via ${agency}`;
+    case "floods":
+      return `Reported flood locations via ${agency}`;
+    case "volcanoes":
+      return `Reported eruption episodes via ${agency}`;
+  }
+}
+
 export function layerHealth(layer: MapLayer, rows: readonly FeedRow[]): string | null {
   const sources = rows.filter(({ id }) => layerMetadata[layer].sources.includes(id));
   if (!sources.length) return null;

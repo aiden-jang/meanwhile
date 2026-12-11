@@ -9,9 +9,15 @@ test("editing a linked layer saves just that device preference", async ({ page }
   await page.goto("/#v=explore&layers=floods");
   const layers = page.getByRole("region", { name: "Map layers", exact: true });
   const wind = layers.getByRole("button", { name: "Surface wind", exact: true });
+  const details = layers.getByRole("button", { name: "Surface wind details", exact: true });
+  const coverage = "GFS forecast · global, 10 m above surface";
   await expect(wind).toHaveAttribute("aria-pressed", "false");
+  await expect(details).toHaveAccessibleDescription(coverage);
   await wind.click();
   await expect(wind).toHaveAttribute("aria-pressed", "true");
+  await expect(details.getByText(coverage, { exact: true })).toBeVisible();
+  await expect(details.getByText("Feed unavailable", { exact: true })).toBeVisible();
+  await expect(details).toHaveAccessibleDescription(`${coverage} Feed unavailable`);
   await expect(layers.getByRole("button", { name: "Floods", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",

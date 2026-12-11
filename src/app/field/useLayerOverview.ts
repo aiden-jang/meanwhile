@@ -52,7 +52,8 @@ export function useLayerOverview(
   if (controls.weather.wind?.frame) counts.wind = controls.weather.wind.frame.paths?.length ?? 0;
   if (controls.weather.lightning?.frame)
     counts.lightning = controls.weather.lightning.frame.marks?.length ?? 0;
-  const quiet = (id: MapLayer) => quietLayer(id, feeds.rows, counts[id], archived);
+  const quiet = (id: MapLayer, view: "inspector" | "catalogue" = "inspector") =>
+    quietLayer(id, feeds.rows, counts[id], archived, view);
   const survey = useMemo(() => {
     if (layer !== "aurora" || !aurora || !currentForecast(aurora, Date.now())) return undefined;
     const route = auroraRoutes(aurora)[0];

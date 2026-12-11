@@ -7,6 +7,7 @@ export function quietLayer(
   rows: readonly FeedRow[],
   count?: number,
   archived = false,
+  view: "inspector" | "catalogue" = "inspector",
 ): string | null {
   const health = archived ? null : layerHealth(layer, rows);
   if (health) return health;
@@ -21,6 +22,7 @@ export function quietLayer(
       ? "No detections in this scan · GOES-East coverage only"
       : "No matching reports in this time window";
   if (layer === "radar") return "Coverage varies · blank does not always mean dry";
+  if (view === "catalogue") return null;
   if (layer === "lightning") return "GOES-East coverage only";
   if (layer === "aurora") return "Polar forecast · check near the poles";
   return null;
