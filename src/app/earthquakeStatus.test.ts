@@ -17,6 +17,7 @@ it("reports the coverage of the selected source and dates earlier days", () => {
   const coverage = earthquakeCoverage(snapshot, filters, now);
   expect(coverage).toMatchObject({ from: now - 2 * day, partial: true, waiting: false });
   expect(coverage.label).toMatch(/Partial source coverage · since 4 Nov 2026 at /);
+  expect(coverage.summary).toMatch(/^Since 4 Nov 2026 at .+ · Partial source coverage$/);
   expect(earthquakeCoverage(snapshot, { ...filters, sources: new Set(["usgs"]) }, now).partial).toBe(false);
 });
 

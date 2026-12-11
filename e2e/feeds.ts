@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { openEarthquakeTools } from "./earthquakeInspector";
 import { REPLAY_FRONT_MIN_MAG } from "../src/app/replay";
 
 /* Both feeds, served from the test. See ARCHITECTURE.md#e2efeedsts. */
@@ -565,6 +566,7 @@ export async function openLayer(page: Page, name = "Earthquakes") {
 
 export async function earthquakeOptions(page: Page) {
   await openLayer(page);
+  await openEarthquakeTools(page);
   const toggle = page.getByText("Display & alerts", { exact: true });
   if (!(await toggle.locator("..").getAttribute("open"))) {
     const open = await toggle.locator("..").evaluate((element) => element.hasAttribute("open"));
@@ -595,5 +597,6 @@ export function disableNativeFileSharing(page: Page) {
 
 export async function openEarthquakeArchives(page: Page) {
   await openLayer(page);
+  await openEarthquakeTools(page);
   await page.locator(".story-archive-actions summary").click();
 }

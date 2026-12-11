@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { installFeeds, openLayer, selectScene } from "./feeds";
 
 test("editing a linked layer saves just that device preference", async ({ page }) => {
@@ -15,8 +16,9 @@ test("editing a linked layer saves just that device preference", async ({ page }
   await expect(details).toHaveAccessibleDescription(coverage);
   await wind.click();
   await expect(wind).toHaveAttribute("aria-pressed", "true");
-  await expect(details.getByText(coverage, { exact: true })).toBeVisible();
-  await expect(details.getByText("Feed unavailable", { exact: true })).toBeVisible();
+  const windRow = layers.locator(".layer-row").filter({ has: details });
+  await expect(windRow.getByText(coverage, { exact: true })).toBeVisible();
+  await expect(windRow.getByText("Feed unavailable", { exact: true })).toBeVisible();
   await expect(details).toHaveAccessibleDescription(`${coverage} Feed unavailable`);
   await expect(layers.getByRole("button", { name: "Floods", exact: true })).toHaveAttribute(
     "aria-pressed",
@@ -184,7 +186,8 @@ test("Explore switches independent layers without rebuilding the globe @dev", as
     );
   await expect.poll(drawnEarthquakes).toBeGreaterThan(0);
   await openLayer(page);
-  await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await reportButtons(page).first().click();
+  await openFullReport(page);
   await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   const selection = page.locator(".zone-panel");
   await expect(selection).toBeVisible();
@@ -207,6 +210,7 @@ test("Explore switches independent layers without rebuilding the globe @dev", as
   );
   await earthquakes.click();
   await openLayer(page);
+  await openEarthquakeTools(page);
   await expect(page.locator("#mag")).toBeVisible();
   await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   await expect.poll(drawnEarthquakes).toBeGreaterThan(0);

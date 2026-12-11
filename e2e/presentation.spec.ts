@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { disableNativeFileSharing, openLayer, installFeeds, waitForData, saveImageButton } from "./feeds";
 
 for (const width of [1440, 390, 320]) {
@@ -15,6 +16,7 @@ for (const width of [1440, 390, 320]) {
     await page.goto("/");
     await waitForData(page);
     await openLayer(page);
+    await openEarthquakeTools(page);
     const feeds = page
       .getByText("Earthquake display & sky guides", { exact: true })
       .filter({ visible: true });
@@ -55,7 +57,8 @@ for (const width of [1440, 390, 320]) {
     await expect(cutaway).toHaveAttribute("aria-pressed", "false");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await feeds.click();
-    await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+    await reportButtons(page).first().click();
+    await openFullReport(page);
     if (width < 1280) await expect(page.locator(".zone-panel")).toHaveCSS("position", "absolute");
     expect(errors).toEqual([]);
   });
@@ -87,12 +90,14 @@ async function openSceneEffects(page: Page, reduced = false): Promise<void> {
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   await page.getByText("Earthquake display & sky guides", { exact: true }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "Constellations", exact: true }).filter({ visible: true }).click();
   await page.getByRole("button", { name: "Regional cutaway", exact: true }).filter({ visible: true }).click();
   await page.getByText("Earthquake display & sky guides", { exact: true }).filter({ visible: true }).click();
   if (!reduced) await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await reportButtons(page).first().click();
+  await openFullReport(page);
 }
 
 async function waitForRest(page: Page): Promise<void> {
@@ -159,6 +164,7 @@ test("switching the historical depth layer off removes its markers @dev", async 
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   await page.getByText("Earthquake display & sky guides", { exact: true }).filter({ visible: true }).click();
   const layer = () =>
     page.evaluate(() => {

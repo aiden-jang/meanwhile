@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openEarthquakeTools, openFullReport } from "./earthquakeInspector";
 import { earthquakeOptions, openLayer, installFeeds, waitForData, saveImageButton } from "./feeds";
 
 /*
@@ -71,6 +72,7 @@ test("the first live seed includes a useful backlog", async ({ page }) => {
   await openLayer(page);
 
   // The seed count is independent of the entrance replay's gradually revealed events.
+  await openEarthquakeTools(page);
   await page.getByText("Report totals", { exact: true }).click();
   const reported = page.getByText("Earthquakes before filters", { exact: true }).locator("..").locator("dd");
   await expect(reported).toBeVisible();
@@ -78,7 +80,9 @@ test("the first live seed includes a useful backlog", async ({ page }) => {
   await expect(page.getByText("All feeds available", { exact: true })).toBeVisible();
   // The window states its own left edge rather than claiming a full 24 hours it does not have.
   // Any live span, not one particular window: this is about the first frame being live.
-  await expect(page.locator(".zone-rail")).toContainText(/since \d\d:\d\d|last 24 hours|last 7 days/);
+  await expect(page.locator('[data-rail="headline"]')).toContainText(
+    /since \d\d:\d\d|last 24 hours|last 7 days/i,
+  );
 });
 
 test("a pinned selection survives a data refresh", { tag: "@dev" }, async ({ page }) => {
@@ -92,6 +96,7 @@ test("a pinned selection survives a data refresh", { tag: "@dev" }, async ({ pag
   await items.first().focus();
   const chosen = (await items.first().innerText()).trim();
   await page.keyboard.press("Enter");
+  await openFullReport(page);
 
   const panel = page.locator(".zone-panel");
   await expect(panel).toBeVisible();
@@ -166,6 +171,7 @@ test("the globe is operable with the canvas hidden", async ({ page }) => {
   expect(focusedIndex).toBe(3);
 
   await page.keyboard.press("Enter");
+  await openFullReport(page);
   await expect(page.locator(".zone-panel")).toBeVisible();
 });
 
@@ -248,6 +254,7 @@ test("a shared link restores the view on a fresh page", async ({ page }) => {
   const items = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button");
   await items.first().focus();
   await page.keyboard.press("Enter");
+  await openFullReport(page);
   await expect(page.locator(".zone-panel")).toBeVisible();
   const pinnedText = await page.locator(".zone-panel").innerText();
 
@@ -289,6 +296,7 @@ test("an hour can be held from the keyboard, and let go", async ({ page }) => {
   await waitForData(page);
   await openLayer(page);
 
+  await openEarthquakeTools(page);
   const strip = page.locator("[data-ramp]").filter({ has: page.locator(".gap-px") });
   const readout = strip.locator("span.font-mono").first();
   const bars = strip.locator(".gap-px > button");
@@ -316,11 +324,13 @@ test("a swarm can be walked one event at a time", async ({ page }) => {
 
   // Into the densest region, where a pinned event certainly has neighbours either side of it in time.
   await page
+    .locator('[data-rail="regions"]')
     .getByRole("button", { name: /Indonesia|Flores/ })
     .first()
     .click();
   const row = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first();
   await row.click();
+  await openFullReport(page);
 
   const panel = page.locator(".zone-panel");
   await expect(panel).toBeVisible();
@@ -368,6 +378,7 @@ test("the window buttons move the data and the headline follows", async ({ page 
 
   // A week reaches further back than a day, so it can only hold more. The fixture is a day wide, so the count
   // need not grow, but the label and the permalink both have to follow the button.
+  await openEarthquakeTools(page);
   await page.getByRole("button", { name: "7d", exact: true }).click();
   await expect(page.getByText("last 7 days")).toBeVisible();
   expect(await count()).toBeGreaterThanOrEqual(whole);
@@ -393,6 +404,7 @@ test("holding a bucket on the strip reads it, and lets go", async ({ page }) => 
   await waitForData(page);
   await openLayer(page);
 
+  await openEarthquakeTools(page);
   const strip = page.locator("[data-ramp]").filter({ has: page.locator(".gap-px") });
   const readout = strip.locator("span.font-mono").first();
   await expect(readout).toHaveText(/^peak \d+ · /);
@@ -436,12 +448,11 @@ test("a revised magnitude says what the agency first said", async ({ page }) => 
   const row = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button", { name: /Adak/ });
   await expect(row).toBeVisible({ timeout: 25_000 });
   await row.click();
+  await openFullReport(page);
 
   // The row says so too, so the header's count is reachable rather than a statistic about an
   // invisible set, and the label carries the value rather than a dead-end word.
   await expect(row).toContainText("revised");
-  // The row has no aria-label: its accessible name is computed from the content, so asserting the
-  // name is asserting that the word actually reaches a screen reader rather than only a sighted one.
   await expect(row).toHaveAccessibleName(/revised/);
 
   const panel = page.locator(".zone-panel");
@@ -449,6 +460,7 @@ test("a revised magnitude says what the agency first said", async ({ page }) => 
   await expect(panel).toContainText("USGS first said M 6.1 → M 6.4, 25 km → 41 km deep");
   // The current value is what the headline and the marker use, not the first one.
   await expect(panel.locator(".text-\\[40px\\]")).toContainText("6.4");
+  await openEarthquakeTools(page);
   await page.getByText("Report totals", { exact: true }).click();
   await expect(page.getByText("Reports revised", { exact: true }).locator("..").locator("dd")).not.toHaveText(
     "0",
@@ -475,8 +487,8 @@ test("before any data lands, the rail says what it is waiting for", async ({ pag
   await expect(recent.getByRole("button", { name: "Clear filters" })).toHaveCount(0);
   await expect(rail).not.toContainText("not quiet hours");
 
-  // Both tracks on screen from the first frame, empty, and saying which state they are in. The sentence above
-  // says the app is asking two agencies; these say which has replied.
+  // Opening the timeline exposes a separate coverage track for each pending agency.
+  await openEarthquakeTools(page);
   const activity = page.locator("[data-activity]");
   await expect(activity).toContainText("USGS");
   await expect(activity).toContainText("EMSC");
@@ -530,6 +542,7 @@ test("the sequence says whether the big one has already happened", async ({ page
     .getByRole("button", { name: /pinned/ });
   await expect(row).toBeVisible({ timeout: 25_000 });
   await row.click();
+  await openFullReport(page);
 
   const panel = page.locator(".zone-panel");
   // Only the side that has something on it is printed. The empty half read "0 after" beside an axis already
@@ -606,6 +619,7 @@ test("the globe is operable from the keyboard, and the keys are written down", a
 
   // A focused control keeps its own arrows. One global handler that fired regardless of focus would
   // break every slider it sits next to.
+  await openEarthquakeTools(page);
   await page.locator("#mag").focus();
   await page.keyboard.press("ArrowRight");
   await expect(page.locator(".zones")).toContainText("Magnitude 2.1 and above");
@@ -629,7 +643,7 @@ test("a dead feed says so, and does not claim a covered day", async ({ page }) =
    * being true once both feeds have answered no. Asserted as the rule rather than the sentence: what this
    * defends is that a dead feed says so.
    */
-  await expect(rail).not.toContainText("last 24 hours");
+  await expect(rail).not.toContainText(/last 24 hours/i);
   await expect(rail).not.toContainText("Loading earthquake reports for the last");
   await expect(rail).toContainText(/Neither feed is answering/);
   await expect(page.getByRole("region", { name: "Recent earthquakes" }).getByRole("status")).toHaveText(
@@ -741,11 +755,13 @@ test("a pinned event the filters exclude says so", async ({ page }) => {
   const row = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button", { name: /small/ });
   await expect(row).toBeVisible({ timeout: 25_000 });
   await row.click();
+  await openFullReport(page);
 
   const panel = page.locator(".zone-panel");
   await expect(panel).toBeVisible();
   await expect(panel).not.toContainText("Outside the current filters");
 
+  await openEarthquakeTools(page);
   await page.locator("#mag").fill("6");
   // Kept, because losing a pin to a nudged slider is worse than holding one. Named, because a full
   // panel beside an empty globe is the app describing something it is not showing.
@@ -1084,29 +1100,22 @@ test("holding the cursor part way through draws part of the window", async ({ pa
   const live = await waitForData(page);
   await openLayer(page);
 
+  await openEarthquakeTools(page);
   await page.getByRole("slider", { name: "Time in the window" }).fill("400");
   await page.waitForTimeout(700);
 
-  const held = Number(
-    (
-      await page
-        .locator(".zone-rail div")
-        .filter({ hasText: /^\d[\d,]*$/ })
-        .first()
-        .innerText()
-    ).replace(/,/g, ""),
-  );
+  const held = Number((await page.locator(".zone-rail [data-event-count]").innerText()).replace(/,/g, ""));
   // Fewer than the whole window and more than none: forty percent of a day is a real count, and
   // both of the ways this breaks land on one of those two edges.
   expect(held).toBeLessThan(live);
   expect(held).toBeGreaterThan(0);
   // The headline says which state it is in rather than going on claiming the window's total.
-  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Paused · /)).toBeVisible();
 
   // Escape gives it back, and the count returns to what it was.
   await page.keyboard.press("Escape");
   await page.waitForTimeout(600);
-  await expect(page.getByText("Paused", { exact: true })).toBeHidden();
+  await expect(page.getByText(/^Paused · /)).toBeHidden();
 });
 
 test("playing advances the cursor against the wall clock", async ({ page }) => {
@@ -1118,27 +1127,12 @@ test("playing advances the cursor against the wall clock", async ({ page }) => {
   await openLayer(page);
   await page.waitForTimeout(4000);
 
+  await openEarthquakeTools(page);
   await page.getByRole("button", { name: "Play the window through" }).click();
   await page.waitForTimeout(800);
-  const early = Number(
-    (
-      await page
-        .locator(".zone-rail div")
-        .filter({ hasText: /^\d[\d,]*$/ })
-        .first()
-        .innerText()
-    ).replace(/,/g, ""),
-  );
+  const early = Number((await page.locator(".zone-rail [data-event-count]").innerText()).replace(/,/g, ""));
   await page.waitForTimeout(2200);
-  const later = Number(
-    (
-      await page
-        .locator(".zone-rail div")
-        .filter({ hasText: /^\d[\d,]*$/ })
-        .first()
-        .innerText()
-    ).replace(/,/g, ""),
-  );
+  const later = Number((await page.locator(".zone-rail [data-event-count]").innerText()).replace(/,/g, ""));
 
   // Two readings, not one. The first version stepped by the interval it asked for rather than by the time
   // that passed, so a twelve second window took over fourteen. A single reading would have passed that.
@@ -1154,6 +1148,7 @@ test("the transport has a keyboard path, and the keys are written down", async (
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   await page.locator("#globe-view").focus();
 
   const shortcuts = await openKeyboardShortcuts(page);
@@ -1172,7 +1167,7 @@ test("the transport has a keyboard path, and the keys are written down", async (
   await page.keyboard.press(",");
   const three = Number(await cursor.inputValue());
   expect(Math.abs(three - (1000 - 3 * (1000 / 24)))).toBeLessThan(3);
-  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Paused · /)).toBeVisible();
 
   // Forward the same number of times comes back to live, rather than parking a second behind the
   // present with every event drawn and the headline still saying held.
@@ -1181,7 +1176,7 @@ test("the transport has a keyboard path, and the keys are written down", async (
   await page.keyboard.press(".");
   await page.keyboard.press(".");
   await expect(cursor).toHaveValue("1000");
-  await expect(page.getByText("Paused", { exact: true })).toBeHidden();
+  await expect(page.getByText(/^Paused · /)).toBeHidden();
 
   // Freeze only the transport phase; startup keeps its real timers.
   await page.clock.install();
@@ -1233,6 +1228,7 @@ test("the chrome says how far back each agency actually covers", async ({ page }
 
   // On the activity strip, against its own axis, rather than on the source toggles: the axis is what the
   // durations have to be read against, and both would be the same span measured twice.
+  await openEarthquakeTools(page);
   const activity = page.locator("[data-activity]");
   // USGS has no result cap, so a successful fetch of a feed vouches for the whole of it.
   await expect(activity).toContainText("24h");
@@ -1268,6 +1264,7 @@ test("with both agencies covering the window, nothing is caveated", async ({ pag
   await waitForData(page);
   await openLayer(page);
 
+  await openEarthquakeTools(page);
   const activity = page.locator("[data-activity]");
   // Both bars full, and no caveat, because there is no asymmetry to caveat.
   await expect(activity).toContainText("USGS");
@@ -1291,6 +1288,7 @@ test("the rail can be searched, and says what it cannot search", async ({ page }
   await expect(rail).toContainText("Regions");
 
   // A region, which is authored navigation and is offered whether or not anything is happening in it.
+  await openEarthquakeTools(page);
   await page.getByLabel("Find earthquake reports").fill("japan");
   await expect(rail.getByRole("button", { name: /Japan & Kurils/ })).toBeVisible();
   // The results stand in the region rows rather than beside them, so the rail keeps its height.
@@ -1326,6 +1324,7 @@ test("enter takes the first result, so the box does not swallow the query", asyn
   await openLayer(page);
   await page.waitForTimeout(4000);
 
+  await openEarthquakeTools(page);
   await page.getByLabel("Find earthquake reports").fill("flores");
   await page.getByLabel("Find earthquake reports").press("Enter");
   // The first hit for a place-only query is the place, which pins as well as flies.
@@ -1468,7 +1467,8 @@ test("the largest event is a way in, in time as well as in space", async ({ page
   await expect(panel).toContainText("Sequence");
 
   // Time: the window is held at that moment rather than at the present.
-  await expect(page.getByText("Paused", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Paused · /)).toBeVisible();
+  await openEarthquakeTools(page);
   await expect(page.getByRole("button", { name: "Return to live" })).toBeVisible();
   // And the globe is drawing that moment, not the end state. Twenty hours back of this fixture is the big one
   // and nothing else, against forty-one events live.
@@ -1485,7 +1485,7 @@ test("the largest event is a way in, in time as well as in space", async ({ page
 
   // Escape gives the present back and keeps the pin: one rung at a time, innermost first.
   await page.keyboard.press("Escape");
-  await expect(page.getByText("Paused", { exact: true })).toBeHidden();
+  await expect(page.getByText(/^Paused · /)).toBeHidden();
   await expect(panel).toContainText("M 6.4");
 });
 
@@ -1528,6 +1528,7 @@ test("the key folds away and the controls do not go with it", async ({ page }) =
   const key = page.getByRole("button", { name: "Sources & legend", exact: true });
   const closeKey = page.getByRole("button", { name: "Close sources and legend", exact: true });
   const explanation = only("Larger marks = higher magnitude");
+  await openEarthquakeTools(page);
   const slider = page.locator("#mag");
 
   // The glossary starts folded; the filter remains visible before and after opening it.
@@ -1554,6 +1555,7 @@ test("the key folds away and the controls do not go with it", async ({ page }) =
   await page.reload();
   await waitForData(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   await expect(only("Larger marks = higher magnitude")).toHaveCount(0);
   await expect(page.locator("#mag")).toBeVisible();
 
@@ -1575,6 +1577,7 @@ test("a copied link reopens the same event, not merely the same view", async ({ 
   await openLayer(page);
 
   await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await openFullReport(page);
   const panel = page.locator('.zone-panel[data-open="true"]');
   await expect(panel).toBeVisible();
 
@@ -1667,6 +1670,7 @@ test("pinning flies in, and the far side pulls back to the same place", { tag: "
   await cameraStill(page);
 
   await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await openFullReport(page);
   const panel = page.locator('.zone-panel[data-open="true"]');
   await expect(panel).toBeVisible();
 
@@ -1822,6 +1826,7 @@ test("fullscreen makes the window bigger and takes nothing away", async ({ page 
 
   // Pinned from inside fullscreen, because the detail is the thing the mode used to trade away.
   await page.locator("section[aria-label='Recent earthquakes'] button").first().click();
+  await openFullReport(page);
   await page.waitForTimeout(900);
   const pinned = await chrome();
   expect(pinned.panels, "an event still opens its panel").toBeGreaterThan(0);
@@ -2117,6 +2122,7 @@ for (const [w, h] of [
     const row = page.locator("section[aria-label='Recent earthquakes'] button").first();
     await row.scrollIntoViewIfNeeded();
     await row.click();
+    await openFullReport(page);
     // Three seconds, because this is an eased flight and the assertion is about where it stops.
     await page.waitForTimeout(3_200);
 

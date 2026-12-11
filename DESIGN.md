@@ -329,8 +329,11 @@ Tonight’s Sky and the Storm radar inspector share the quiet panel edge, headin
 Back control. Their primary instruments come before supporting links and sources. The sky and
 radar retain distinct measurement accents and their existing mobile playback placement.
 
-Earthquake counts, filters, timeline, search, archive, display choices, sound and tour controls belong
-together in the earthquake inspector. The radar row includes its compact scan player while enabled. The
+The Earthquakes inspector leads with the count and its coverage, followed by the five newest reports.
+Each row puts magnitude, locality and age first. Selecting a row centers the globe or map on the
+epicentre and reveals its UTC origin time, coordinates and each agency’s magnitude scale and depth.
+Open full report leads to the scientific tools. Nearby earthquakes and Timeline and controls follow
+the recent list. The radar row includes its compact scan player while enabled. The
 same mounted player expands
 in the inspector, preserving the selected scan and playback. Other reports use equally accessible
 inspectors with the

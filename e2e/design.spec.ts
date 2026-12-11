@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { earthquakeOptions, openLayer, installFeeds, waitForData } from "./feeds";
 
 /* DESIGN.md Do's and Don'ts, as tests rather than as a list. An audit performed once is worth very little: two
@@ -82,9 +83,10 @@ for (const bp of BREAKPOINTS) {
 
     // With something pinned, so the detail panel is audited too rather than skipped for being
     // absent, which is exactly how a panel ends up the one place a stray colour survives.
-    const items = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button");
+    const items = reportButtons(page);
     await items.first().focus();
     await page.keyboard.press("Enter");
+    await openFullReport(page);
     await expect(page.locator(".zone-panel")).toBeVisible();
 
     expect(await chromeHues(page)).toEqual([]);
@@ -370,71 +372,28 @@ test("the colourblind ramp survives a reload", async ({ page }) => {
 
 /* Left to eyes, deliberately. These are the section 13 rules a computer cannot judge: See ARCHITECTURE.md#e2edesignspects. */
 
-/*
- * Where the rail's blocks sit, which nothing asserted until five regressions had shipped past a green
- * run - the transport under the fold twice, the legend adrift, the legend clipped, the event list gone
- * entirely. The suite checked the canvas kept its share and that controls cleared 44px, and had nothing
- * to say about any of it.
- */
-test("the rail's controls stay above its fold", async ({ page }) => {
+test("opening Timeline and controls makes the transport and filters reachable", async ({ page }) => {
   await installFeeds(page);
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
-
-  /*
-   * Measured against the rail's own box, not the viewport. The rail is a scroll container with
-   * `contain: paint`, so a control 400px below its fold still reports a viewport position inside the
-   * window - which is how this test passed for a year while saying something it could not see.
-   */
-  const seen = async (): Promise<{ transport: boolean; magnitude: boolean; window: boolean }> =>
-    page.evaluate(() => {
-      const rail = document.querySelector(".rail") as HTMLElement;
-      const box = rail.getBoundingClientRect();
-      const inRail = (sel: string): boolean => {
-        const el = rail.querySelector(sel);
-        if (!el) return false;
-        const b = el.getBoundingClientRect();
-        return b.height > 0 && b.top >= box.top - 1 && b.bottom <= box.bottom + 1;
-      };
-      return {
-        transport: inRail("input.scrub-slider"),
-        magnitude: inRail("#mag"),
-        window: inRail('[role="group"][aria-label="Window"]'),
-      };
-    });
-
-  /*
-   * Where the rail is a tall column of its own, everything a person operates is on screen at once.
-   * The transport is the whole time dimension and it has gone under twice, both times as a side effect
-   * of something above it growing.
-   */
-  for (const [w, h] of [
+  await openEarthquakeTools(page);
+  for (const [width, height] of [
     [1440, 900],
     [1280, 800],
-  ] as const) {
-    await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(500);
-    const now = await seen();
-    expect(now.transport, `transport at ${w}x${h}`).toBe(true);
-    expect(now.magnitude, `magnitude slider at ${w}x${h}`).toBe(true);
-    expect(now.window, `window buttons at ${w}x${h}`).toBe(true);
-  }
-
-  // Smaller screens scroll the rail; controls must remain reachable rather than clipped out of it.
-  for (const [w, h] of [
     [1024, 768],
     [900, 1000],
     [390, 844],
   ] as const) {
-    await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(500);
-    await page.evaluate(() => {
-      document.querySelector("input.scrub-slider")!.scrollIntoView({ block: "center" });
-    });
-    await page.waitForTimeout(200);
-    const now = await seen();
-    expect(now.transport, `transport reachable at ${w}x${h}`).toBe(true);
+    await page.setViewportSize({ width, height });
+    for (const control of [
+      page.getByRole("slider", { name: "Time in the window", exact: true }),
+      page.locator("#mag"),
+      page.getByRole("group", { name: "Window", exact: true }),
+    ]) {
+      await control.evaluate((node) => node.scrollIntoView({ block: "center" }));
+      await expect(control, `control reachable at ${width}×${height}`).toBeInViewport({ ratio: 1 });
+    }
   }
 });
 
@@ -452,6 +411,10 @@ test("the desktop rail is the only thing in it that scrolls", async ({ page }) =
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
+
+  const more = page.getByRole("button", { name: "More reports" });
+  for (let count = 5; count < 60; count += 5) await more.click();
+  await expect(reportButtons(page)).toHaveCount(60);
 
   const seen = await page.evaluate(() => {
     const rail = document.querySelector(".rail") as HTMLElement;
@@ -508,41 +471,26 @@ test("scrolling over the regions box carries on into the rail", async ({ page })
   expect(after, "the wheel carried on into the rail").toBeLessThan(before.rail);
 });
 
-test("the events are reachable, not clipped out of the rail", async ({ page }) => {
-  /* The rail cannot hold everything at once. With the timeline in it the column runs about 600px past a
-     900px screen, so the event list sits below the fold and you scroll to it - deliberate, because the
-     alternative was pushing the transport under, and that one has regressed twice. See ARCHITECTURE.md#e2edesignspects. */
+test("recent reports start in view and additional reports stay reachable", async ({ page }) => {
   await installFeeds(page, { count: 400 });
-  await page.goto("/");
-  await waitForData(page);
-  await openLayer(page);
-
-  for (const [w, h] of [
+  for (const [width, height] of [
     [1440, 900],
     [1512, 982],
     [1024, 768],
+    [390, 844],
   ] as const) {
-    await page.setViewportSize({ width: w, height: h });
-    await page.waitForTimeout(600);
-    // Rows wholly inside the rail's own box, so a list that merely exists below the fold does not count.
-    const rows = await page.evaluate(() => {
-      const rail = document.querySelector(".rail") as HTMLElement;
-      rail.scrollTop = rail.scrollHeight;
-      const box = rail.getBoundingClientRect();
-      const tabs = rail.querySelector(".explorer-tabs")?.getBoundingClientRect();
-      const list = rail.querySelector("section[aria-label='Recent earthquakes']");
-      if (!list) return -1;
-      return Array.from(list.querySelectorAll("button")).filter((b) => {
-        const r = b.getBoundingClientRect();
-        return (
-          r.height > 0 &&
-          r.top >= Math.max(box.top, tabs?.bottom ?? box.top) - 1 &&
-          r.bottom <= box.bottom + 1
-        );
-      }).length;
-    });
-    expect(rows, `event rows reachable at ${w}x${h}`).toBeGreaterThan(0);
-    if (w === 1024 && process.env["EIF_CAPTURE_UI"])
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await waitForData(page);
+    await openLayer(page);
+    const rows = reportButtons(page);
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toBeInViewport({ ratio: 1 });
+    await page.getByRole("button", { name: "More reports" }).click();
+    await expect(rows).toHaveCount(10);
+    await rows.last().scrollIntoViewIfNeeded();
+    await expect(rows.last()).toBeInViewport({ ratio: 1 });
+    if (width === 1024 && process.env["EIF_CAPTURE_UI"])
       await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/rows-1024.png` });
   }
 });

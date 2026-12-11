@@ -5,7 +5,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("return to a reading panel", () => {
   it("restores scroll without moving the world and skips a hidden trigger", () => {
     const panel = { getClientRects: () => [1], scrollTo: vi.fn(), focus: vi.fn(), hasAttribute: () => false };
-    const trigger = { ...panel, getClientRects: () => [], focus: vi.fn() };
+    const trigger = { ...panel, getClientRects: () => [], closest: () => null, focus: vi.fn() };
     const fallback = { ...panel, focus: vi.fn() };
     const nodes: Record<string, typeof panel> = { panel, trigger, fallback };
     vi.stubGlobal("document", { getElementById: (id: string) => nodes[id], querySelector: () => null });
@@ -13,6 +13,28 @@ describe("return to a reading panel", () => {
     expect(panel.scrollTo).toHaveBeenCalledWith(0, 318);
     expect(trigger.focus).not.toHaveBeenCalled();
     expect(fallback.focus).toHaveBeenCalledWith({ preventScroll: true });
+  });
+  it("reopens the returning tour trigger's disclosure before checking its visibility", () => {
+    const disclosure = { open: false, getClientRects: () => [1] };
+    const trigger = {
+      getClientRects: () => (disclosure.open ? [1] : []),
+      closest: () => disclosure,
+      hasAttribute: () => false,
+      focus: vi.fn(),
+    };
+    const panel = {
+      getClientRects: () => [1],
+      contains: (node: unknown) => node === disclosure,
+      scrollTo: vi.fn(),
+    };
+    vi.stubGlobal("document", {
+      getElementById: (id: string) => (id === "panel" ? panel : trigger),
+      querySelector: () => null,
+    });
+    restorePanel({ scrollTarget: "panel", scroll: 318, focus: "start-story-tour" });
+    expect(disclosure.open).toBe(true);
+    expect(trigger.focus).toHaveBeenCalledWith({ preventScroll: true });
+    expect(panel.scrollTo).toHaveBeenCalledWith(0, 318);
   });
   it("restores the background rail scroll while Saved owns keyboard focus", () => {
     const panel = { getClientRects: () => [1], scrollTo: vi.fn(), focus: vi.fn() };

@@ -35,6 +35,7 @@ export function EarthquakeRail({
   filters,
   timeline,
   regionalResults,
+  nearby,
   query,
   setQuery,
   pick,
@@ -43,7 +44,7 @@ export function EarthquakeRail({
   near,
   hereLabel,
   onLargest,
-}: Pick<Inspector, "options" | "discovery" | "filters" | "timeline" | "regionalResults"> & {
+}: Pick<Inspector, "options" | "discovery" | "filters" | "timeline" | "regionalResults" | "nearby"> & {
   analysis: ReturnType<typeof useEarthquakeAnalysis>;
   snapshot: FeedSnapshot;
   archive: Pick<ReturnType<typeof useArchive>, "archiveBusy" | "archiveDay" | "loadedDay">;
@@ -101,7 +102,7 @@ export function EarthquakeRail({
                     ? `Asking USGS and EMSC for ${archiveDay}.`
                     : `Loading earthquake reports for the last ${compactSpan(windowMs)}…`,
             count,
-            coverage: analysis.coverage.label,
+            coverage: analysis.coverage.summary,
             moment: replayAt === null ? viewClock : clock(replayAt),
             replaying: replaying || view.playing,
           }}
@@ -115,11 +116,13 @@ export function EarthquakeRail({
               if (first) pick(first);
             },
           }}
+          nearby={nearby}
           clockBins={analysis.clockBins}
           regionalResults={regionalResults}
           list={{ ...list, quakes: analysis.recent, empty: emptyEarthquakes, now, archived }}
         />
       )}
+      {!enabled && nearby}
       {(!query || !enabled) && regionalResults}
       {!archived && archiveControls}
       <details className="context-fold" hidden={!enabled}>

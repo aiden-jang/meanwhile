@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { openLayer, installFeeds, waitForData } from "./feeds";
 
 test("archived earthquakes stay visible and selectable through projection and zoom @dev", async ({
@@ -55,6 +56,7 @@ test("archived earthquakes stay visible and selectable through projection and zo
   await expect(page.locator("#globe-view .bg-raised")).toHaveCSS("opacity", "1");
   await page.mouse.click(point!.x, point!.y);
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
+  await openEarthquakeTools(page);
   await page.getByRole("slider", { name: "Time in the window", exact: true }).press("Home");
   await expect
     .poll(() =>
@@ -172,6 +174,7 @@ test("a delayed linked earthquake cannot replace a manual selection", async ({ p
   await expect(manual).toBeVisible();
   expect(selected()).toBe("usgs:us-late");
   await manual.click();
+  await openFullReport(page);
   await expect.poll(selected).toBe("emsc:em-first");
   release();
   await expect(recent.getByRole("button", { name: /Delayed Japan report/ })).toBeVisible();
@@ -223,7 +226,11 @@ test("refreshing while a shared archive loads keeps the date, reading and cursor
   }
   await openLayer(page);
   await expect(page.getByText(`${day} UTC · Full day`, { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Linked Archive Report.*Currently pinned/ })).toBeVisible();
+  const report = page
+    .getByRole("region", { name: "Recent earthquakes" })
+    .getByRole("button", { name: /Linked Archive Report/ });
+  await expect(report).toBeVisible();
+  await expect(report).toHaveAttribute("aria-current", "true");
   expect(readLink()).toEqual({ d: day, e: event, k: mark, c: cursor });
 });
 
@@ -289,6 +296,7 @@ test("a fresh search excludes reports that aged out without a feed update", asyn
   await openLayer(page);
   const list = page.getByRole("region", { name: "Recent earthquakes" });
   await expect(list.getByRole("button", { name: /Window Edge Test/ })).toBeVisible();
+  await openEarthquakeTools(page);
   await page.getByRole("slider", { name: "Time in the window", exact: true }).press("ArrowLeft");
   const count = page.locator("[data-event-count]");
   await expect(count).toHaveText("1");
@@ -324,9 +332,10 @@ test("WebGL failure leaves events usable and can recover", async ({ page }) => {
   await expect(page.getByText("The globe could not start.", { exact: true })).toBeVisible();
   await waitForData(page);
   await openLayer(page);
-  const event = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first();
+  const event = reportButtons(page).first();
   await expect(event).toBeVisible();
   await event.click();
+  await openFullReport(page);
   await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
   await retryGraphics(page);
   await expect(page.locator("canvas").first()).toBeVisible();
@@ -372,6 +381,7 @@ test("an archive response cannot undo returning to live", async ({ page }) => {
   await page.getByLabel("Open archive date", { exact: true }).fill("2011-03-11");
   await page.getByRole("button", { name: "Open date", exact: true }).click();
   await expect(page.getByText("2011-03-11 UTC · Full day", { exact: true })).toBeVisible();
+  await openEarthquakeTools(page);
   await page.getByRole("slider", { name: "Time in the window", exact: true }).press("Home");
   let release!: () => void;
   const barrier = new Promise<void>((resolve) => {
@@ -407,6 +417,7 @@ test("an archive response cannot undo returning to live", async ({ page }) => {
   await waitForData(page);
   await expect(page.getByRole("button", { name: "back to live", exact: true })).toBeHidden();
   await expect(page.getByLabel("Open archive date", { exact: true })).toHaveValue("");
+  await openEarthquakeTools(page);
   await expect(page.getByRole("slider", { name: "Time in the window", exact: true })).toHaveValue("1000");
   await expect(page.locator(".stamp").getByText("2011-03-11 UTC · Full day", { exact: true })).toBeHidden();
 });
@@ -451,6 +462,7 @@ test("the shared URL follows a held cursor and returning to live", async ({ page
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   const cursor = page.getByRole("slider", { name: "Time in the window", exact: true });
   await cursor.press("Home");
   await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.slice(1)).has("c")).toBe(true);

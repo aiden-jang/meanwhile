@@ -86,25 +86,29 @@ export function LayerCatalogue({
             const prefix = `layer-${id}`;
             return (
               <div key={id} className="layer-row" hidden={controls.inspector !== null}>
-                <button
-                  type="button"
-                  id={`inspect-${id}`}
-                  className="layer-inspect"
-                  aria-label={`${mapLayerNames[id]} details`}
-                  aria-describedby={[
-                    `${prefix}-coverage`,
-                    detail && `${prefix}-detail`,
-                    hint && `${prefix}-hint`,
-                  ]
-                    .filter(Boolean)
-                    .join(" ")}
-                  onClick={() => onInspect(id)}
-                >
+                <div className="layer-summary">
+                  <button
+                    type="button"
+                    id={`inspect-${id}`}
+                    className="layer-inspect"
+                    aria-labelledby={`${prefix}-name`}
+                    aria-describedby={[
+                      `${prefix}-coverage`,
+                      detail && `${prefix}-detail`,
+                      hint && `${prefix}-hint`,
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onClick={() => onInspect(id)}
+                  />
                   <span className="field-layer-icon">
                     <LayerIcon layer={id} />
                     {healthy && <i data-healthy="" aria-hidden="true" />}
                   </span>
-                  <span className="layer-name">{mapLayerNames[id]}</span>
+                  <span className="layer-name" id={`${prefix}-name`}>
+                    {mapLayerNames[id]}
+                    <span className="sr-only"> details</span>
+                  </span>
                   <span id={`${prefix}-coverage`} className="layer-coverage">
                     {catalogueCoverage(id, archived)}
                   </span>
@@ -131,7 +135,7 @@ export function LayerCatalogue({
                   >
                     <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.5" />
                   </svg>
-                </button>
+                </div>
                 <LayerVisibility
                   layer={id}
                   on={controls.enabled[id]}

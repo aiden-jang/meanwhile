@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { reportButtons } from "./earthquakeInspector";
 import { openLayer, installFeeds } from "./feeds";
 
 const capture = process.env["EIF_CAPTURE_MOTION"] === "1";
@@ -33,9 +34,7 @@ for (const [width, height] of [
     await page.goto("/");
     await openLayer(page);
     await expect.poll(async () => (await pose(page))?.morph).toBe(0);
-    await expect(
-      page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first(),
-    ).toBeVisible({ timeout: 25_000 });
+    await expect(reportButtons(page).first()).toBeVisible({ timeout: 25_000 });
     const toggle = page.locator("#view-projection");
     await expect(toggle).toHaveText("Map");
     await expect(toggle).toHaveAttribute("aria-description", "Switch to map");

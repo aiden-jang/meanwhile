@@ -46,7 +46,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `worker/observations.ts` and `worker/development.ts` | Four cached read-only NOAA / NSF Unidata routes, shared by the Worker and local Vite servers |
 | `analytics/` | Closed event schema, privacy-aware browser transport and aggregate dataset writes |
 | `src/app/useArchive.ts` | Archive request ownership, stale-response protection, date navigation, source coverage |
-| `src/app/useEarthquakeAnalysis.ts` and `src/app/EarthquakeRail.tsx` | Earthquake queries, coverage, and rail composition. Catalogue revisions and a sampled display clock govern store scans. |
+| `src/app/useEarthquakeAnalysis.ts` and `src/app/EarthquakeRail.tsx` | Earthquake queries, coverage, and rail composition. Recent reports share event keys with globe pins and retain each agency’s readings. Catalogue revisions and a sampled display clock govern store scans. |
 | `src/app/useQuakeSelection.ts`, `useHazardSelection.ts` | Reading selection and pending link IDs, which yield to a user's newer selection |
 | `src/app/ArchiveControls.tsx` | Date entry, calendar, notable days, and eclipse controls |
 | `src/app/useEclipsePlayback.ts` | Eclipse replay clock, scrubbing and interruption |

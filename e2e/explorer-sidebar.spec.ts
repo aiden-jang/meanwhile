@@ -354,7 +354,9 @@ for (const width of [1440, 812, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     const aurora = layers.getByRole("button", { name: "Aurora forecast details", exact: true });
     const coverage = "NOAA probability forecast · polar regions";
-    await expect(aurora.getByText(coverage, { exact: true })).toBeVisible();
+    await expect(
+      layers.locator(".layer-row").filter({ has: aurora }).getByText(coverage, { exact: true }),
+    ).toBeVisible();
     await expect(aurora).toHaveAccessibleDescription(coverage);
     expect((await new AxeBuilder({ page }).include("#chrome-rail").analyze()).violations).toEqual([]);
   });

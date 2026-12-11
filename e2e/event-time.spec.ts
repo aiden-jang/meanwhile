@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { openFullReport, reportButtons } from "./earthquakeInspector";
 import { openLayer, installFeeds, waitForData } from "./feeds";
 
 test.use({ timezoneId: "America/New_York" });
@@ -14,7 +15,8 @@ test("pinned event timestamps name the local date and offset", async ({ page }) 
   await expect(page.getByRole("link", { name: "aiden jang", exact: true })).toHaveAccessibleDescription(
     "Opens in a new tab",
   );
-  await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await reportButtons(page).first().click();
+  await openFullReport(page);
   const panel = page.locator('.zone-panel[data-open="true"]');
   const time = panel.locator("time").first();
   await expect(time).toContainText("15 Oct 2026");

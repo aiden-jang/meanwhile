@@ -1,0 +1,383 @@
+.map-layers[data-layer="earthquakes"] .layer-inspector-heading {
+  margin-block-end: 6px;
+}
+.map-layers[data-layer="earthquakes"] .layer-inspector-heading > div {
+  min-height: 34px;
+}
+.map-layers[data-layer="earthquakes"] .layer-inspector-heading > div > p {
+  font-size: 13px;
+}
+.map-layers[data-layer="earthquakes"] .layer-inspector-heading > p {
+  margin: 0 0 8px;
+  font-size: 12px;
+}
+.map-layers[data-layer="earthquakes"] .layer-inspector-return {
+  margin-block-end: 0;
+}
+.earthquake-inspector {
+  --quake-selected-edge: #d9ad80;
+  color: var(--color-ink);
+}
+.q-stat {
+  padding: 9px 0 17px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.q-stat-line {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.q-count {
+  font: 520 44px/0.96 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.065em;
+}
+.q-count-unit {
+  color: var(--color-dim);
+  font-size: 15px;
+  line-height: 1.2;
+}
+.q-coverage {
+  margin: 7px 0 0;
+  color: var(--color-dim);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.q-toolbar {
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.q-toolbar h3 {
+  margin: 0;
+  font: 560 21px/1.2 var(--font-sans);
+  letter-spacing: -0.045em;
+}
+.q-filter,
+.q-more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 7px;
+  color: var(--color-dim);
+  font-size: 12px;
+  cursor: pointer;
+}
+.q-filter {
+  padding-inline: 8px 3px;
+}
+.q-filter svg {
+  width: 16px;
+  height: 16px;
+}
+.q-filter[aria-expanded="true"],
+.q-active-filter,
+.q-more:focus-visible {
+  color: var(--color-ink);
+}
+.q-choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 13px;
+  padding-bottom: 12px;
+}
+.q-recent .q-choose[hidden] {
+  display: none;
+}
+.q-choose input {
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 5px;
+  background: var(--color-deck);
+  padding: 6px 9px;
+  color: var(--color-ink);
+  font-size: 14px;
+}
+.q-mag-select {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  color: var(--color-dim);
+  font-size: 12px;
+}
+.q-mag-select select {
+  min-height: 44px;
+  padding: 2px 5px;
+  color: var(--color-ink);
+}
+.q-list,
+.q-item {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.q-item + .q-item {
+  border-top: 1px solid color-mix(in srgb, var(--color-hairline) 78%, transparent);
+}
+.q-report {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) max-content;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 64px;
+  border-radius: 4px;
+  padding: 8px 2px;
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.q-report:focus-visible,
+.q-report[aria-current="true"] {
+  background: var(--color-raised);
+}
+.q-report[aria-current="true"] {
+  box-shadow: inset 2px 0 var(--quake-selected-edge);
+}
+.q-magnitude,
+.q-body,
+.q-trailing {
+  display: flex;
+  flex-direction: column;
+}
+.q-magnitude {
+  align-items: flex-start;
+  gap: 2px;
+  padding-inline-start: 3px;
+}
+.q-magnitude strong {
+  font: 550 26px/0.96 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.065em;
+}
+.q-magnitude .q-scale {
+  color: var(--color-faint);
+  font: 400 10px/1.2 var(--font-mono);
+  letter-spacing: 0.01em;
+}
+.q-body {
+  min-width: 0;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+.q-place {
+  color: var(--color-ink);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 525;
+  letter-spacing: -0.018em;
+  text-wrap: pretty;
+}
+.q-row-meta {
+  color: var(--color-dim);
+  font-size: 11px;
+  line-height: 1.35;
+}
+.q-trailing {
+  align-items: flex-end;
+  gap: 4px;
+  padding-inline-end: 3px;
+  color: var(--color-dim);
+}
+.q-age {
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.q-trailing svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.68;
+}
+.q-report[aria-expanded="true"] .q-trailing svg {
+  transform: rotate(90deg);
+}
+.q-full-report {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-ink);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.q-expansion {
+  padding: 1px 8px 7px 11px;
+  border-inline-start: 2px solid var(--quake-selected-edge);
+}
+.q-facts {
+  margin: 0;
+  padding-top: 3px;
+}
+.q-fact {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 14px;
+  padding-block: 5px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.q-fact dt {
+  font-weight: 400;
+  color: var(--color-dim);
+}
+.q-fact dd {
+  margin: 0;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+.q-no-rows {
+  margin: 8px 0 15px;
+  font-size: 13px;
+  color: var(--color-dim);
+}
+.q-more {
+  min-height: 45px;
+  padding-inline: 4px;
+}
+.q-more svg {
+  width: 13px;
+  height: 13px;
+}
+.q-secondary {
+  border-block-start: 1px solid var(--color-hairline);
+}
+.q-secondary > summary {
+  padding: 1px 2px;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-ink);
+  font: 500 13px/1.4 var(--font-sans);
+  list-style: none;
+  cursor: pointer;
+}
+.q-secondary > summary::-webkit-details-marker {
+  display: none;
+}
+.q-secondary > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-inline: auto 3px;
+  flex: none;
+  border-right: 1.25px solid var(--color-dim);
+  border-bottom: 1.25px solid var(--color-dim);
+  transform: translateY(-2px) rotate(45deg);
+}
+.q-secondary[open] > summary::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.q-distance {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-dim);
+  font-size: 11px;
+  font-weight: 400;
+}
+.q-secondary > summary:has(.q-distance)::after {
+  margin-inline-start: 0;
+}
+.q-other-contents {
+  padding: 4px 0 10px;
+}
+.q-nearby .field-nearby {
+  border: 0;
+  margin: 0 0 8px;
+  padding: 0;
+}
+.q-nearby .field-nearby > h3 {
+  display: none;
+}
+.q-nearby .field-nearby > p {
+  margin: 0 0 8px;
+}
+:is(.q-report, .q-filter, .q-more, .q-full-report, .q-secondary > summary):focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  .q-report:hover {
+    background: var(--color-raised);
+  }
+  .q-filter:hover,
+  .q-more:hover {
+    color: var(--color-ink);
+  }
+}
+@media (max-width: 767px) {
+  .map-layers[data-layer="earthquakes"] .layer-inspector-heading {
+    margin-block-end: 0;
+  }
+  .map-layers[data-layer="earthquakes"] .layer-inspector-heading > div {
+    min-height: 28px;
+  }
+  .map-layers[data-layer="earthquakes"] .layer-inspector-heading .layer-visibility {
+    position: relative;
+    min-height: 34px;
+  }
+  .map-layers[data-layer="earthquakes"] .layer-inspector-heading .layer-visibility::after {
+    position: absolute;
+    content: "";
+    inset: -5px 0;
+  }
+  .q-stat {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 2px 6px;
+    padding: 4px 0 10px;
+  }
+  .q-count {
+    font-size: 31px;
+  }
+  .q-count-unit {
+    font-size: 13px;
+  }
+  .q-coverage {
+    font-size: 11px;
+    margin: 0;
+  }
+  .q-toolbar {
+    min-height: 43px;
+  }
+  .q-toolbar h3 {
+    font-size: 18px;
+  }
+  .q-report {
+    min-height: 54px;
+    grid-template-columns: 37px minmax(0, 1fr) max-content;
+    gap: 8px;
+    padding: 7px 1px;
+  }
+  .q-magnitude strong {
+    font-size: 23px;
+  }
+  .q-place {
+    font-size: 13px;
+  }
+  .q-age,
+  .q-row-meta {
+    font-size: 10.5px;
+  }
+  .q-trailing {
+    padding-inline-end: 0;
+  }
+}
+@media (forced-colors: active) {
+  .earthquake-inspector {
+    --quake-selected-edge: Highlight;
+  }
+  .q-report[aria-current="true"] {
+    border-inline-start: 2px solid Highlight;
+  }
+}

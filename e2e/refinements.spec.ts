@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { openLayer, installFeeds, waitForData } from "./feeds";
 
 test("event links remain copyable when clipboard access is refused", async ({ page }) => {
@@ -22,7 +23,8 @@ test("event links remain copyable when clipboard access is refused", async ({ pa
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
-  await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await reportButtons(page).first().click();
+  await openFullReport(page);
   await expect(page).toHaveURL((url) => new URLSearchParams(url.hash.slice(1)).get("e") === "usgs:fx4h");
   await expect(page.getByRole("button", { name: "Copy citation", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
@@ -63,10 +65,11 @@ test("forced colors keep event selection and sharing usable", async ({ page }) =
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
-  await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+  await reportButtons(page).first().click();
+  await openFullReport(page);
   const recent = page.getByRole("region", { name: "Recent earthquakes" });
   const selected = recent.locator('button[aria-current="true"]');
-  const other = recent.locator("button:not([aria-current])").first();
+  const other = recent.locator("li > button:not([aria-current])").first();
   await expect(selected).toBeVisible();
   await expect(selected).toHaveCSS("border-bottom-width", "4px");
   expect(await selected.evaluate((el) => getComputedStyle(el).borderBottomWidth)).not.toBe(
@@ -77,6 +80,7 @@ test("forced colors keep event selection and sharing usable", async ({ page }) =
     "color",
     await selected.evaluate((el) => getComputedStyle(el).color),
   );
+  await openEarthquakeTools(page);
   const activity = page.getByRole("group", { name: /^Activity by / });
   const bar = activity.locator("button > div[style]").first();
   await expect(bar).toHaveCSS(

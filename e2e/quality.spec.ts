@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFullReport, reportButtons } from "./earthquakeInspector";
 import { earthquakeOptions, openLayer, installFeeds, waitForData, saveImageButton } from "./feeds";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -71,7 +72,8 @@ for (const width of [320, 390, 768, 1024, 1440]) {
     await capture("share-recovery");
     await page.getByRole("button", { name: "Dismiss", exact: true }).click();
     await expect(page.getByRole("button", { name: "View options", exact: true })).toBeFocused();
-    await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+    await reportButtons(page).first().click();
+    await openFullReport(page);
     await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
     await capture("pinned");
   });
@@ -240,11 +242,13 @@ test("copy feedback belongs to the pinned link that requested it", async ({ page
   await page.goto("/");
   await waitForData(page);
   await openLayer(page);
-  const events = page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button");
+  const events = reportButtons(page);
   await events.nth(0).click();
+  await openFullReport(page);
   await page.getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(page.getByRole("button", { name: "Copying…", exact: true })).toBeDisabled();
   await events.nth(1).click();
+  await openFullReport(page);
   await page.evaluate(() =>
     (window as unknown as { finishCopy: (success: boolean) => void }).finishCopy(true),
   );

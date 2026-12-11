@@ -124,7 +124,7 @@ export function App(): JSX.Element {
     [archive, liveFilters],
   );
   const quakeSelection = useQuakeSelection(feed, snapshot, shared);
-  const { selected, missingShared, select: setSelected } = quakeSelection;
+  const { selected, pinned, lastPinned, missingShared, presentation, select: setSelected } = quakeSelection;
   const [query, setQuery] = useState("");
   const [replay, setReplay] = useState<{ at: number; revealed: number } | null>(null);
   const receiveReplay = useReplayAnalytics(setReplay);
@@ -284,7 +284,7 @@ export function App(): JSX.Element {
   const readings = explorerReadings(
     mapLayers,
     place,
-    [selected, setSelected],
+    quakeSelection,
     [markId, setMarkId],
     [sectionLine, setSectionLine],
     [scrub, setScrub],
@@ -392,10 +392,9 @@ export function App(): JSX.Element {
     if (archived || archiveBusy) backToLive();
     setScrub(LIVE);
   });
-  const closeReading = (kind: "quake" | "hazard" | "section") =>
+  const closeReading = (kind: "hazard" | "section") =>
     closeDetail(kind, () => {
-      if (kind === "quake") setSelected(null);
-      else if (kind === "hazard") setMarkId(null);
+      if (kind === "hazard") setMarkId(null);
       else setSectionLine(null);
     });
   const chooseEarthScene = (scene: EarthScene, direct = false): void => {
@@ -438,10 +437,7 @@ export function App(): JSX.Element {
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [feed.store, sectionLine, filters, snapshot.revision, slabOn, slabData, mapLayers.suspended],
   );
-  const pinned = selected ? feed.store.get(selected) : undefined;
-  const lastPinned = useRef(pinned);
-  if (pinned) lastPinned.current = pinned;
-  const shownQuake = mapLayers.suspended ? undefined : (pinned ?? lastPinned.current);
+  const shownQuake = mapLayers.suspended || presentation === "recent" ? undefined : (pinned ?? lastPinned);
   const quakeOverlay = !!(shownQuake && pinned && !explorerView.nearby);
   /* Must stay below the selection: the far-side figure is one of these marks and needs the pinned
   event's position, and it is gated on that event still being pinned - the toggle is in the panel, so
@@ -471,7 +467,7 @@ export function App(): JSX.Element {
   }, [explorerView.destination, setMarkId]);
   const nearbyOrigin = explorerView.nearby?.record,
     reportOpen = markId !== null && explorerView.destination === "report";
-  const { selectMark, selectRecorded, selectWorldMark, selectQuake } = useWorldSelection({
+  const { selectMark, selectRecorded, selectWorldMark, selectQuake, openRecentDetails } = useWorldSelection({
     onGlobe,
     openReport: entrances.report,
     reportOpen,
@@ -511,7 +507,7 @@ export function App(): JSX.Element {
       setMarkId(null);
       setSelected(null);
     },
-    closeReport: storm ? closeStorm : reportOpen ? () => history.back() : undefined,
+    closeReport: storm ? closeStorm : reportOpen ? () => history.back() : quakeSelection.closeRecentDetails,
   });
 
   const toggleSource = (id: SourceId): void => {
@@ -821,7 +817,7 @@ export function App(): JSX.Element {
         revision={snapshot.revision}
         now={now}
         archived={archived}
-        onClose={() => closeReading("quake")}
+        onClose={quakeSelection.closePanel}
         onRupture={() => observatory.openRecordedStory("rupture", "event-story-rupture")}
         onInspect={
           observatory.ready
@@ -1008,57 +1004,59 @@ export function App(): JSX.Element {
                   />
                 }
               >
-                <EarthquakeRail
-                  {...{
-                    analysis,
-                    snapshot,
-                    archiveControls,
-                    flat,
-                    now,
-                    ramp,
-                    view,
-                    viewClock,
-                    timeline,
-                    regionalResults,
-                    query,
-                    setQuery,
-                    pick,
-                    quiet,
-                    near,
-                  }}
-                  archive={archiveState}
-                  archiveInspector={mapLayers.inspector === "earthquakes"}
-                  enabled={mapLayers.enabled.earthquakes}
-                  replayAt={replay?.at ?? null}
-                  count={headline}
-                  windowMs={filters.windowMs}
-                  discovery={<EarthquakeDiscovery context={observatoryProps} />}
-                  options={
-                    <EarthquakeOptions ramp={ramp} setRamp={setRamp} sound={sound} setSound={setSound} />
-                  }
-                  filters={marksFilter}
-                  list={{
-                    selected,
-                    onSelect: selectQuake,
-                    announceAbove,
-                    onAnnounceAboveChange: setAnnounceAbove,
-                    onNews,
-                    onClearFilters: () => {
-                      setFilters((current) => ({
-                        ...current,
-                        minMagnitude: DEFAULT_FILTERS.minMagnitude,
-                        sources: new Set(DEFAULT_FILTERS.sources),
-                      }));
-                      document.getElementById("mag")?.focus();
-                    },
-                  }}
-                  hereLabel={here?.label ?? null}
-                  onLargest={(quake) => {
-                    setSelected(quake.key);
-                    flyTo.current(quake.primary.lon, quake.primary.lat, 1.9);
-                    setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
-                  }}
-                />
+                {(nearby) => (
+                  <EarthquakeRail
+                    nearby={nearby}
+                    {...{
+                      analysis,
+                      snapshot,
+                      archiveControls,
+                      flat,
+                      now,
+                      ramp,
+                      view,
+                      viewClock,
+                      timeline,
+                      regionalResults,
+                      query,
+                      setQuery,
+                      pick,
+                      quiet,
+                      near,
+                    }}
+                    archive={archiveState}
+                    archiveInspector={mapLayers.inspector === "earthquakes"}
+                    enabled={mapLayers.enabled.earthquakes}
+                    replayAt={replay?.at ?? null}
+                    count={headline}
+                    windowMs={filters.windowMs}
+                    discovery={<EarthquakeDiscovery context={observatoryProps} />}
+                    options={
+                      <EarthquakeOptions ramp={ramp} setRamp={setRamp} sound={sound} setSound={setSound} />
+                    }
+                    filters={marksFilter}
+                    list={{
+                      ...{ selected, announceAbove, onNews },
+                      onSelect: (key) => selectQuake(key, "recent"),
+                      onOpenDetails: openRecentDetails,
+                      onAnnounceAboveChange: setAnnounceAbove,
+                      onClearFilters: () => {
+                        setFilters((current) => ({
+                          ...current,
+                          minMagnitude: DEFAULT_FILTERS.minMagnitude,
+                          sources: new Set(DEFAULT_FILTERS.sources),
+                        }));
+                        document.getElementById("mag")?.focus();
+                      },
+                    }}
+                    hereLabel={here?.label ?? null}
+                    onLargest={(quake) => {
+                      setSelected(quake.key);
+                      flyTo.current(quake.primary.lon, quake.primary.lat, 1.9);
+                      setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
+                    }}
+                  />
+                )}
               </MapLayers>
             </ExplorerSidebar>
           </aside>

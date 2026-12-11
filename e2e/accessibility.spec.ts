@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openFullReport, reportButtons } from "./earthquakeInspector";
 import AxeBuilder from "@axe-core/playwright";
 import { openLayer, installFeeds, waitForData } from "./feeds";
 
@@ -12,7 +13,8 @@ for (const width of [390, 1440]) {
       await waitForData(page);
       await openLayer(page);
       if (state === "pinned") {
-        await page.getByRole("region", { name: "Recent earthquakes" }).getByRole("button").first().click();
+        await reportButtons(page).first().click();
+        await openFullReport(page);
         await expect(page.getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
       }
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("meanwhile.");

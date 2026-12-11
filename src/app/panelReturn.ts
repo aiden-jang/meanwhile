@@ -27,9 +27,14 @@ export function restorePanel(saved: PanelReturn) {
     panel.scrollTo(0, saved.scroll);
     return;
   }
-  const target = [saved.focus, saved.fallback, saved.scrollTarget]
-    .map((id) => (id ? document.getElementById(id) : null))
-    .find((element) => element?.getClientRects().length && !element.hasAttribute("disabled"));
+  const candidates = [saved.focus, saved.fallback, saved.scrollTarget].map((id) =>
+    id ? document.getElementById(id) : null,
+  );
+  const disclosure = candidates[0]?.closest<HTMLDetailsElement>("details[data-restore-focus]:not([open])");
+  if (disclosure?.getClientRects().length && panel.contains(disclosure)) disclosure.open = true;
+  const target = candidates.find(
+    (element) => element?.getClientRects().length && !element.hasAttribute("disabled"),
+  );
   target?.focus({ preventScroll: true });
   // A newly recorded Continue row can change the height above the selected story.
   const offset = saved.rowOffset;

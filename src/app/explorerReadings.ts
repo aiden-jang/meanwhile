@@ -1,5 +1,6 @@
 import { markBelongsToLayer, type MapLayer } from "./layerVisibility";
 import type { Scrub } from "./scrub";
+import type { useQuakeSelection } from "./useQuakeSelection";
 import type { useMapLayers } from "./useMapLayers";
 import type { usePlaceInspection } from "./discovery/usePlaceInspection";
 import type { SectionHinge, SectionLine } from "./section";
@@ -12,13 +13,18 @@ export function explorerReadings(
     "change" | "inspector" | "inspect" | "isolate" | "closeRewind" | "captureReading" | "restoreReading"
   >,
   place: ReturnType<typeof usePlaceInspection>,
-  [quake, selectQuake]: Selection<string | null>,
+  {
+    selected: quake,
+    select: selectQuake,
+    presentation,
+  }: Pick<ReturnType<typeof useQuakeSelection>, "selected" | "select" | "presentation">,
   [hazard, selectHazard]: Selection<string | null>,
   [section, selectSection]: Selection<(SectionLine & { hinge?: SectionHinge }) | null>,
   [time, setTime]: Selection<Scrub>,
 ) {
   const capture = () => ({
     quake,
+    presentation,
     hazard,
     section,
     point: place.point,
@@ -37,7 +43,7 @@ export function explorerReadings(
       if (markBelongsToLayer(hazard, layer)) selectHazard(null);
     },
     restore(saved: ReturnType<typeof capture>) {
-      selectQuake(saved.quake);
+      selectQuake(saved.quake, saved.presentation);
       selectHazard(saved.hazard);
       selectSection(saved.section);
       place.restore(saved.point);

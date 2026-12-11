@@ -190,13 +190,11 @@ Left to eyes, deliberately. These are the section 13 rules a computer cannot jud
   - whether the wavefront reads as arriving rather than decorating;
   - whether the copy contains a claim the data does not support.
 
-**The rail cannot hold everything at once. With the timeline in it the column runs about 600**
+**Earthquake reports and their controls**
 
-The rail cannot hold everything at once. With the timeline in it the column runs about 600px past a
-900px screen, so the event list sits below the fold and you scroll to it - deliberate, because the
-alternative was pushing the transport under, and that one has regressed twice.
-
-What must never happen is the list being unreachable: clipped by a parent that does not scroll.
+The first page of recent earthquakes sits below the headline. The layout tests measure visible and
+reachable rows at desktop and phone sizes. They also open Timeline and controls, then verify that
+the rail can scroll to the magnitude filter and the timeline transport.
 
 ### e2e/feeds.ts
 
@@ -527,22 +525,13 @@ The default threshold is deliberately high: silence that can be lowered is recov
 
 See `announce.ts` for the clock half: an event being new to this list is not the same as it being new.
 
-**A floor under the list, because flex-1 gives zero when there is nothing left to give**
+**Recent reports in the inspector**
 
-A floor under the list, because `flex-1` gives zero when there is nothing left to give.
-
-When the rail scrolls, `flex-1` resolved this section to height 0: the rows hung outside a zero-height
-box, below the rail's scrollable extent, so nothing could bring them into view. `min-h-0` is still
-what lets the scrollport shrink below its content; it just must not shrink to nothing.
-
-**A share of the viewport in the two single-column layouts, not just a floor**
-
-A share of the viewport in the two single-column layouts, not just a floor.
-
-`flex-1` cannot help here: that column is over-subscribed, so there is no free space for a grow
-factor to claim and this stayed at its 8.25rem floor - measured at 0% visible at 1440x900, every
-earthquake in the app below the fold. Between 768 and 1279 the grid gives it a column of its own
-and the floor is all it needs.
+The first five reports use the same filtered catalogue and clock as the expanded list. More reports
+reveals older entries in the rail’s existing scroll area. Each row uses the reconciled event key so
+reports at the same locality can be selected independently. Pinning from this list opens the agency
+readings inline and centers the globe. Open full report provides access to all event tools. Closing
+it returns to the selected row.
 
 ### src/app/MagnitudeFilter.tsx
 

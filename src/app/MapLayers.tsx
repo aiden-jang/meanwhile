@@ -77,7 +77,7 @@ export function MapLayers({
   feeds: FeedStatus;
   archived: boolean;
   aurora: Aurora | null;
-  children: ReactNode;
+  children: (nearby: ReactNode) => ReactNode;
   window: ReactNode;
   markId: string | null;
   onHazard: (id: string) => void;
@@ -176,6 +176,15 @@ export function MapLayers({
     } else back();
   };
 
+  const nearby = (layer === "radar" || layer === "earthquakes") && !archived && (
+    <NearbyReadings
+      {...{ reports, readCamera, inspecting: !!field.report }}
+      enabled={controls.visible.earthquakes}
+      enable={() => controls.change("earthquakes", true)}
+      select={(quake) => field.open({ quake, from: layer })}
+      follow={layer === "radar" ? () => navigation?.openRadar(controls.radarAt, flat) : undefined}
+    />
+  );
   if (place.cutaway)
     return (
       <section className="map-layers" aria-label="Map layers">
@@ -258,11 +267,9 @@ export function MapLayers({
               </p>
             ) : !controls.enabled[layer] ? (
               <p>This layer is hidden. Turn it on to show its observations.</p>
-            ) : layer !== "radar" &&
-              !(layer in weatherLayers) &&
-              layer !== "aurora" &&
-              (!reportLayer || (!health && !quietCyclones && !latest)) &&
-              quiet(layer) ? (
+            ) : layer === "earthquakes" && health && health !== "Partial source availability" ? (
+              <p role="status">{health}</p>
+            ) : reportLayer && !health && !quietCyclones && !latest && quiet(layer) ? (
               <p role="status">{quiet(layer)}</p>
             ) : null}
             {exampleLayer.current === layer &&
@@ -290,15 +297,7 @@ export function MapLayers({
             storm && !storm.storm.ended && stormRadar ? { ...storm.storm, visit: stormRadar } : undefined
           }
         />
-        {(layer === "radar" || layer === "earthquakes") && !archived && (
-          <NearbyReadings
-            {...{ reports, readCamera, inspecting: !!field.report }}
-            enabled={controls.visible.earthquakes}
-            enable={() => controls.change("earthquakes", true)}
-            select={(quake) => field.open({ quake, from: layer })}
-            follow={layer === "radar" ? () => navigation?.openRadar(controls.radarAt, flat) : undefined}
-          />
-        )}
+        {layer === "radar" && nearby}
         {storm && (
           <>
             {!storm.storm.ended && (
@@ -336,7 +335,7 @@ export function MapLayers({
               <PlaceContext {...reports} />
             </details>
           )}
-          <div hidden={layer !== "earthquakes"}>{children}</div>
+          <div hidden={layer !== "earthquakes"}>{children(layer === "earthquakes" && nearby)}</div>
           {reportLayer && (
             <ReportedLayer
               layer={reportLayer}

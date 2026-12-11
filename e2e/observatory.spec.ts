@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openEarthquakeTools } from "./earthquakeInspector";
 import {
   disableNativeFileSharing,
   openLayer,
@@ -163,6 +164,7 @@ test("tour controls pause, advance, stop and leave the readings accessible", asy
   await page.goto("/");
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await openLayer(page);
+  await openEarthquakeTools(page);
   const tour = page.getByRole("button", { name: "Earthquake tour" });
   await expect(tour).toBeEnabled();
   await tour.click();
@@ -319,6 +321,7 @@ test("an empty view stays honest and keeps exploration available", async ({ page
   await page.getByRole("tab", { name: "Layers", exact: true }).click();
   await expect(page.locator("#chrome-rail")).toBeVisible();
   await openLayer(page);
+  await openEarthquakeTools(page);
   await expect(page.getByRole("button", { name: "Earthquake tour" })).toBeDisabled();
   await expect(page.getByRole("region", { name: "Recent earthquakes" }).getByRole("status")).toHaveText(
     "No earthquakes reported in this window.",
@@ -334,6 +337,7 @@ test("unavailable earthquake feeds do not masquerade as an empty or loading view
   await expect(page.locator(".observatory-summary")).toContainText("Earthquake feeds unavailable.");
   await revealStoryTools(page);
   await openLayer(page);
+  await openEarthquakeTools(page);
   await expect(page.getByRole("button", { name: "Earthquake tour" })).toBeDisabled();
   await page.getByRole("tab", { name: "Layers", exact: true }).click();
   await expect(page.locator("#chrome-rail")).toBeVisible();
@@ -396,6 +400,7 @@ test("a shared map restores Explore and the Observatory preserves the held view"
   await page.goto("/");
   await openLayer(page);
   await page.getByRole("button", { name: "Map", exact: true }).click();
+  await openEarthquakeTools(page);
   const transport = page.getByRole("slider", { name: "Time in the window" });
   await transport.press("ArrowLeft");
   await expect(page).toHaveURL(/p=map&v=explore.*&c=/);
@@ -414,6 +419,7 @@ test("a shared map restores Explore and the Observatory preserves the held view"
     await recipient.goto(link);
     await expect(recipient.getByRole("button", { name: "Globe", exact: true })).toBeVisible();
     await openLayer(recipient);
+    await openEarthquakeTools(recipient);
     await expect(recipient.getByRole("button", { name: "Return to live", exact: true })).toBeVisible();
   } finally {
     await recipient.close();
@@ -432,6 +438,7 @@ test("an archived time returns to day end and partial coverage stays explicit", 
   await expect(back).toBeVisible();
   await expect(page.getByText(/EMSC · Couldn’t be reached/)).toBeVisible();
   await expect(page.getByText("EMSC archive reports couldn’t be reached for 2011-03-11.")).toBeVisible();
+  await openEarthquakeTools(page);
   const transport = page.getByRole("slider", { name: "Time in the window" });
   await transport.press("Home");
   await page.getByRole("button", { name: "Jump to end of day", exact: true }).click();

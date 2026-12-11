@@ -14,33 +14,28 @@ export function EarthquakeHeadline({
   replaying: boolean;
 }): JSX.Element {
   return (
-    <div className="titleblock">
-      <p className="view-mode">
-        Earthquakes · <span className="sr-only">View time </span>
+    <div className="q-stat" data-rail="headline">
+      <p className={time.startsWith("Archive") ? "view-mode q-coverage" : "view-mode sr-only"}>
+        <span className="sr-only">Earthquakes · View time </span>
         {time}
       </p>
-      <div className="tb-cell tb-wide" data-rail="headline">
-        {loading ? (
-          <div className="mt-2 max-w-[30ch] text-[14px] leading-snug text-dim">{loading}</div>
-        ) : (
-          <>
-            <div
-              data-event-count
-              className="mt-1.5 text-[38px] leading-none font-[650] tracking-[-0.015em] tabular-nums"
-            >
+      {loading ? (
+        <p className="q-coverage" role="status">
+          {loading}
+        </p>
+      ) : (
+        <>
+          <div className="q-stat-line">
+            <strong className="q-count" data-event-count>
               {count.toLocaleString("en-GB")}
-            </div>
-            {moment ? (
-              <div className="mt-1.5 flex items-baseline gap-2 text-[11px]">
-                <span className="font-mono text-ink">{moment}</span>
-                <span className="text-faint">{replaying ? "Replaying" : "Paused"}</span>
-              </div>
-            ) : (
-              <div className="mt-1.5 text-[11px] text-dim">{coverage}</div>
-            )}
-          </>
-        )}
-      </div>
+            </strong>
+            <span className="q-count-unit">{count === 1 ? "earthquake" : "earthquakes"}</span>
+          </div>
+          <p className="q-coverage">
+            {moment ? `${replaying ? "Replaying" : "Paused"} · ${moment}` : coverage}
+          </p>
+        </>
+      )}
     </div>
   );
 }

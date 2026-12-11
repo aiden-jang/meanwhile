@@ -31,19 +31,25 @@ export function earthquakeCoverage(
   });
   const waiting =
     !snapshot.archive && from === null && sources.some((id) => !earlierReportsUnavailable(snapshot, id));
+  const period = snapshot.archive
+    ? "UTC day"
+    : from === null
+      ? null
+      : windowLabel(now, filters.windowMs, from);
   const label =
     sources.length === 0
       ? "No earthquake sources selected"
-      : snapshot.archive
-        ? partial
-          ? "Partial source coverage · UTC day"
-          : "Full UTC day"
-        : from === null
-          ? waiting
-            ? "Loading report coverage"
-            : "Coverage unavailable"
-          : `${partial ? "Partial source coverage · " : ""}${windowLabel(now, filters.windowMs, from)}`;
-  return { from, partial, waiting, label };
+      : period === null
+        ? waiting
+          ? "Loading report coverage"
+          : "Coverage unavailable"
+        : partial
+          ? `Partial source coverage · ${period}`
+          : snapshot.archive
+            ? "Full UTC day"
+            : period;
+  const summary = period && partial ? `${period} · Partial source coverage` : label;
+  return { from, partial, waiting, label, summary: summary[0]!.toUpperCase() + summary.slice(1) };
 }
 
 export function earthquakeReach(

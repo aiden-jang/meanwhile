@@ -835,13 +835,6 @@
   padding-top: 4px;
   padding-bottom: 18px;
 }
-[aria-label="Recent earthquakes"] li button {
-  border-radius: 7px;
-  padding-block: 10px;
-}
-[aria-label="Recent earthquakes"] li button[aria-current="true"] {
-  box-shadow: inset 2px 0 var(--color-ink);
-}
 @media (max-width: 767px) {
   .zone-head {
     gap: 8px;
@@ -1025,13 +1018,6 @@
   font-size: 11px;
   line-height: 1.5;
   color: var(--color-faint);
-}
-
-@media (width < 768px) {
-  [aria-label="Recent earthquakes"][data-empty] {
-    min-height: 0;
-    flex: none;
-  }
 }
 
 input:is(:autofill, :-webkit-autofill),
