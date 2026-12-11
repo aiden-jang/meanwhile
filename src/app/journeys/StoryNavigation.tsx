@@ -283,7 +283,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         katrinaFromWeather: isKatrinaHandoff(deck.trigger),
         restoredCollection,
         restoredFind: find.position,
-        findWorld: props.world,
+        world: props.world,
         launchFromFind: find.launch,
         dismissFind: () => find.restore(null),
         dismissRestoration: () => setRestoredCollection(null),

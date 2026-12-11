@@ -44,7 +44,7 @@ export type StoryNavigationValue = {
   katrinaFromWeather: boolean;
   restoredCollection: CollectionPosition | null;
   restoredFind: FindPosition | null;
-  findWorld: ObservatoryProps["world"];
+  world: ObservatoryProps["world"];
   launchFromFind: (position: FindPosition, next: () => void) => void;
   dismissFind: () => void;
   dismissRestoration: () => void;

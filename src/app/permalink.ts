@@ -44,7 +44,7 @@ export interface Permalink extends SharedLayers {
 // nobody can aim with.
 const round = (value: number, places: number): number => Number(value.toFixed(places));
 /** Longitude back into [-180, 180). The camera's is not. See ARCHITECTURE.md#srcapppermalinkts. */
-const wrapLon = (lon: number): number => {
+export const wrapLon = (lon: number): number => {
   // Leave it alone when it already fits. The modulo turns 145.8 into 145.79999999999995, and then a
   // section stops equalling itself after a round trip.
   if (lon >= -180 && lon < 180) return lon;

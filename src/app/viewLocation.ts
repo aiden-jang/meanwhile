@@ -17,7 +17,7 @@ export function replaceViewLocation(url: string): void {
   window.dispatchEvent(new Event(VIEW_LOCATION_CHANGE));
 }
 
-function subscribe(onChange: () => void): () => void {
+export function subscribeViewLocation(onChange: () => void): () => void {
   window.addEventListener(VIEW_LOCATION_CHANGE, onChange);
   window.addEventListener("hashchange", onChange);
   window.addEventListener("popstate", onChange);
@@ -31,5 +31,5 @@ function subscribe(onChange: () => void): () => void {
 const currentLocation = (): string => location.href;
 
 export function useViewLocation(): string {
-  return useSyncExternalStore(subscribe, currentLocation);
+  return useSyncExternalStore(subscribeViewLocation, currentLocation);
 }

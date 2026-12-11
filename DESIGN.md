@@ -321,7 +321,9 @@ line in the affected row. Find a place follows the groups in live Explore. Its L
 the camera only when selected. All nine layers have equal weight. An archived or shared earthquake
 target opens the earthquake inspector on arrival.
 One inspector shows readings, source meaning, coverage and contextual controls. Enabled players
-stay mounted when another inspector opens. Source failures are visible beside the affected layer.
+stay mounted when another inspector opens. The Surface wind inspector plots modeled speed at the
+view center and pairs the selected UTC time with a downwind arrow. The chart and playback
+controls share one forecast time with the globe and map. Source failures appear beside the affected layer.
 Temporary isolation restores the chosen combination without changing stored preferences.
 Tonight’s Sky and the Storm radar inspector share the quiet panel edge, heading scale and trailing
 Back control. Their primary instruments come before supporting links and sources. The sky and

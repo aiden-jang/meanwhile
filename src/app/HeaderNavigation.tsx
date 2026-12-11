@@ -143,7 +143,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         <FindObservatory
           map={navigation.previewMap}
           position={navigation.restoredFind}
-          world={navigation.findWorld}
+          world={navigation.world}
           launch={navigation.launchFromFind}
           unavailable={navigation.unavailable}
           library={navigation.library}

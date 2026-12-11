@@ -75,11 +75,12 @@ export function createLocalLayerReading(canvas: HTMLCanvasElement, controls: Con
       if (!node.hidden) node.hidden = true;
       return;
     }
+    const threshold = layers.reading === "wind" ? 0 : 0.035;
     if (
       layers !== prior ||
       aurora !== grid ||
-      Math.abs(lastLon - pose.lon) > 0.035 ||
-      Math.abs(lastLat - pose.lat) > 0.035
+      Math.abs(lastLon - pose.lon) > threshold ||
+      Math.abs(lastLat - pose.lat) > threshold
     ) {
       prior = layers;
       grid = aurora;

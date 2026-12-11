@@ -343,6 +343,21 @@ test("a regional wind reading holds its scale and forecast time across projectio
   (await sources(page)).recover();
   await page.goto("/#v=explore&at=-10.65,51.8,5.5&p=globe&layers=wind");
   await openLayer(page, "Surface wind");
+  const panel = page.getByRole("region", { name: "Surface wind playback" });
+  const forecast = panel.getByRole("slider", { name: "Surface wind time", exact: true });
+  await expect(panel.getByRole("heading", { name: "Wind at view center" })).toBeVisible();
+  await expect(panel.getByRole("slider")).toHaveCount(1);
+  await expect(forecast).toHaveAttribute("aria-valuetext", /16:00 UTC.*8\.9 metres per second, toward NE/);
+  await panel.getByRole("button", { name: "Play", exact: true }).click();
+  await forecast.press("Home");
+  await expect(forecast).toHaveAttribute("aria-valuetext", /15:00 UTC.*4\.5 metres per second, toward NE/);
+  await expect(panel.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  await forecast.press("End");
+  await expect(forecast).toHaveAttribute("aria-valuetext", /17:00 UTC.*13\.4 metres per second, toward NE/);
+  await expect(panel.getByRole("button", { name: "Replay", exact: true })).toBeVisible();
+  await panel.getByRole("button", { name: "Current forecast", exact: true }).click();
+  await expect(forecast).toHaveAttribute("aria-valuetext", /16:00 UTC.*8\.9 metres per second, toward NE/);
+
   await page.getByRole("button", { name: "Hide Layers", exact: true }).click();
   const reading = page.locator('[data-field-reading="wind"]');
   await expect(reading.locator("strong")).toBeVisible();
@@ -363,6 +378,13 @@ test("a regional wind reading holds its scale and forecast time across projectio
     expect(Math.abs((await span()) / start - 1)).toBeLessThan(0.02);
     expect(await reading.innerText()).toEqual(value);
   }
+
+  await page.getByRole("button", { name: "Layers", exact: true }).click();
+  await expect(panel).toContainText("51.80°N");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.locator("#globe-view").press("ArrowUp");
+  await expect(panel).toContainText("59.80°N");
+  await expect(forecast).toHaveAttribute("aria-valuetext", /16:00 UTC.*8\.9 metres per second, toward NE/);
 });
 
 test("Lightning Live starts at the selected scan and Back restores the inspector @dev", async ({ page }) => {

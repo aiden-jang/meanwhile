@@ -3,7 +3,8 @@ import { layerTime } from "./layerTime";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { loadSource } from "./observations/load";
 import { observations } from "./observations/catalogue";
-import type { ObservationFrame, ObservationSource } from "./observations/types";
+import type { GeoPoint, ObservationFrame, ObservationSource } from "./observations/types";
+import { WindAtViewCenter } from "./wind/WindAtViewCenter";
 import { useObservationData } from "./observations/useObservationData";
 import {
   weatherLayers,
@@ -18,11 +19,13 @@ type Props = {
   suspended: boolean;
   onView: (id: WeatherLayerId, view: WeatherLayerView | null) => void;
   retained?: ObservationFrame | undefined;
+  readWindPoint?: (() => GeoPoint) | undefined;
   selectedAt: number | null;
   onSelect: (id: WeatherLayerId, at: number | null) => void;
 };
 
-export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended, retained }: Props): JSX.Element {
+export function WeatherLayer(props: Props): JSX.Element {
+  const { id, onView } = props;
   const [source, setSource] = useState<ObservationSource | null>(null);
   const [failed, setFailed] = useState(false);
   const [revision, retry] = useState(0);
@@ -46,15 +49,7 @@ export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended, reta
     };
   }, [id, onView, revision]);
   return source ? (
-    <WeatherPlayer
-      suspended={suspended}
-      id={id}
-      onView={onView}
-      source={source}
-      retained={retained}
-      selectedAt={selectedAt}
-      onSelect={onSelect}
-    />
+    <WeatherPlayer {...props} source={source} />
   ) : (
     <div role="status">
       <p>
@@ -80,6 +75,7 @@ export function WeatherLayer({ id, onView, selectedAt, onSelect, suspended, reta
 function WeatherPlayer({
   id,
   onView,
+  readWindPoint,
   source,
   retained,
   suspended,
@@ -124,6 +120,35 @@ function WeatherPlayer({
   }, [playing, frames, index, select, suspended]);
   const meta = weatherLayers[id];
   const time = frame ? layerTime(frame.at) : "";
+  const selectFrame = useCallback(
+    (nextIndex: number) => {
+      const next = frames?.[nextIndex];
+      if (!next) return;
+      play(false);
+      select(next.at);
+    },
+    [frames, select],
+  );
+  const clock = frame && frames && (
+    <>
+      <p className="weather-layer-time">
+        {id === "wind" ? "Forecast valid" : "Scan time"} ·{" "}
+        <time dateTime={new Date(frame.at).toISOString()}>{time}</time>
+      </p>
+      {frames.length > 1 && (
+        <input
+          className="scrub-slider"
+          type="range"
+          aria-label={`${meta.label} time`}
+          aria-valuetext={time}
+          min={0}
+          max={frames.length - 1}
+          value={index}
+          onChange={(event) => selectFrame(event.currentTarget.valueAsNumber)}
+        />
+      )}
+    </>
+  );
   const status =
     state === "loading"
       ? `Checking ${meta.source}…`
@@ -148,45 +173,37 @@ function WeatherPlayer({
       )}
       {frame && frames && (
         <>
-          <p className="weather-layer-time">
-            {id === "wind" ? "Forecast valid" : "Scan time"} ·{" "}
-            <time dateTime={new Date(frame.at).toISOString()}>{time}</time>
-          </p>
+          {id === "wind" && readWindPoint ? (
+            <WindAtViewCenter
+              readPoint={readWindPoint}
+              frames={frames}
+              index={index}
+              onSelect={selectFrame}
+              fallback={clock}
+            />
+          ) : (
+            clock
+          )}
           {frames.length > 1 && (
-            <>
-              <input
-                className="scrub-slider"
-                type="range"
-                aria-label={`${meta.label} time`}
-                aria-valuetext={time}
-                min={0}
-                max={frames.length - 1}
-                value={index}
-                onChange={(event) => {
-                  play(false);
-                  select(frames[event.currentTarget.valueAsNumber]!.at);
+            <div className="weather-layer-actions">
+              <PlaybackButton
+                playing={playing}
+                ended={index === frames.length - 1}
+                onClick={() => {
+                  if (!playing && index === frames.length - 1) select(frames[0]!.at);
+                  play(!playing);
                 }}
               />
-              <div className="weather-layer-actions">
-                <PlaybackButton
-                  playing={playing}
-                  ended={index === frames.length - 1}
-                  onClick={() => {
-                    if (!playing && index === frames.length - 1) select(frames[0]!.at);
-                    play(!playing);
-                  }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    play(false);
-                    select(null);
-                  }}
-                >
-                  {id === "wind" ? "Current forecast" : "Latest scan"}
-                </button>
-              </div>
-            </>
+              <button
+                type="button"
+                onClick={() => {
+                  play(false);
+                  select(null);
+                }}
+              >
+                {id === "wind" ? "Current forecast" : "Latest scan"}
+              </button>
+            </div>
           )}
           {frame.measurements
             ?.filter(({ label }) => label !== "Wind level")

@@ -33,9 +33,7 @@ import { LiveStormReading, LiveStormSources } from "./storm/LiveStormReading";
 import type { LiveStorm } from "./storm/useLiveStorm";
 import "./map-layers.css";
 import "./discovery/discovery.css";
-const WeatherLayer = lazy(() =>
-  import("./WeatherLayer").then(({ WeatherLayer }) => ({ default: WeatherLayer })),
-);
+const WeatherLayer = lazy(async () => ({ default: (await import("./WeatherLayer")).WeatherLayer }));
 
 export function MapLayers({
   controls,
@@ -97,6 +95,7 @@ export function MapLayers({
   const rewindPoint = controls.radar && !cityWeather && !storm ? controls.rewindPoint : undefined;
   const layer = rewindPoint || cityWeather || storm ? null : controls.inspector;
   const fieldRadar = layer === "radar" && !archived;
+  const windVisible = layer === "wind" && panelVisible && !archived && !field.report && !controls.suspended;
   const destination = layer === "aurora" || layer === "wind" || layer === "lightning" ? layer : null;
   const rewindAt = controls.radar?.image ? controls.radar.at : undefined;
   const { reveal, openRewind, closeRewind } = useRadarRewind(controls, readCamera);
@@ -364,6 +363,7 @@ export function MapLayers({
                     >
                       <WeatherLayer
                         id={id}
+                        readWindPoint={windVisible && id === "wind" ? readCamera : undefined}
                         suspended={controls.suspended}
                         onView={controls.updateWeather}
                         retained={controls.retained[id]}

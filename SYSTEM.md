@@ -442,7 +442,9 @@ GFS surface forecast and GOES-East GLM readers, lazy-load when enabled on the la
 and cancel requests when disabled or entering another scene. Radar keeps one mounted player beneath its
 catalogue row, compact in the overview and expanded in
 its inspector. Other inspectors expose their players while preserving the other layers' selections
-and independent timestamps. Selected times live above the players so a scene
+and independent timestamps. The Surface wind inspector samples the displayed GFS grid at the
+view center for each available forecast step. Scrubbing selects the same timestamp for the chart
+and wind field on both projections. Selected times live above the players so a scene
 detour, archive visit or disabled layer releases data resources without losing the chosen moment.
 Returning reopens paused; following latest remains distinct from holding a timestamp. An expired
 selection reports its fallback rather than silently presenting it as the same scan.
