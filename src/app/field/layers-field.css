@@ -430,9 +430,6 @@
   .field-depth-column {
     height: 46px;
   }
-  .map-layers[data-layer="radar"]:has(.field-scan) .layer-inspector-return {
-    position: static;
-  }
 }
 
 .field-nearby li button:focus {

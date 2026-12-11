@@ -203,10 +203,18 @@ test("quiet layers explain empty reports in the inspector without shifting their
     .filter({ has: page.getByRole("button", { name: "Wildfires details", exact: true }) });
   const toggle = row.getByRole("button", { name: "Wildfires", exact: true });
   if ((await toggle.getAttribute("aria-pressed")) !== "true") await toggle.click();
-  const before = await row.boundingBox();
+  await expect(
+    row.getByRole("button", { name: "Wildfires details", exact: true }),
+  ).toHaveAccessibleDescription(/No matching reports in this time window/);
+  await toggle.scrollIntoViewIfNeeded();
+  const layout = () => Promise.all([row.boundingBox(), toggle.boundingBox()]);
+  const before = await layout();
   await toggle.click();
-  expect(await row.boundingBox()).toEqual(before);
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  expect(await layout()).toEqual(before);
   await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(await layout()).toEqual(before);
   await openLayer(page, "Wildfires");
   await expect(page.getByRole("heading", { name: "Wildfires", exact: true })).toBeVisible();
   await expect(page.locator(".layer-inspector-heading")).toContainText(

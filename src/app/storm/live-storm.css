@@ -184,6 +184,11 @@
   border-top: 0;
 }
 
+/* Reserve both lines of the coverage reading while the radar catalogue loads. */
+.live-storm-radar:has(> h3) .radar-transport {
+  min-block-size: 2.25rem;
+}
+
 .live-storm-sources {
   margin-top: 8px;
 }
@@ -202,6 +207,7 @@
   text-underline-offset: 2px;
 }
 
+.live-storm-radar:has(> h3) .radar-warning,
 .live-storm-radar .radar-layer .radar-coverage {
   margin-top: 0;
 }

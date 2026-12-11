@@ -3,8 +3,10 @@
   --radar-rule: #71857c69;
   --radar-caption: #adbfba;
 }
-.map-layers[data-field-radar] .layer-inspector-return {
-  position: static;
+@media (min-width: 768px) {
+  .map-layers[data-field-radar] .layer-inspector-return {
+    position: static;
+  }
 }
 .map-layers[data-field-radar] .layer-inspector-return h2 {
   color: var(--color-ink);

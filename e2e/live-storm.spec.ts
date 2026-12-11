@@ -101,6 +101,7 @@ for (const { width, height, covered } of [
     await expect(track).toContainText("Not reported");
     const position = track.getByRole("slider", { name: "Storm track position" });
     const radar = page.getByLabel("Storm radar playback", { exact: true });
+    const noCoverage = radar.getByText("No radar coverage here.", { exact: true });
     if (covered) {
       await expect(position).toHaveValue("1");
       await position.press("Home");
@@ -121,10 +122,10 @@ for (const { width, height, covered } of [
         new Date(now).toISOString(),
       );
     } else {
-      await expect(radar.getByText("No radar coverage here.", { exact: true })).toBeVisible();
+      await expect(noCoverage).toBeVisible();
       await expect(radar.getByRole("slider")).toHaveCount(0);
       await expect(page.getByRole("link", { name: "Radar by RainViewer", exact: true })).toHaveCount(0);
-      await radar.getByText("No radar coverage here.", { exact: true }).scrollIntoViewIfNeeded();
+      await noCoverage.scrollIntoViewIfNeeded();
       await track.getByRole("button", { name: "Previous reported position" }).click();
     }
     const handoff = page.getByRole("button", { name: /Watch Katrina’s landfall/ });
@@ -154,6 +155,7 @@ for (const { width, height, covered } of [
       .click();
     await expect(handoff).toBeFocused();
     await expect.poll(pose).toBe(stormPose);
+    if (!covered) await expect(noCoverage).toBeVisible();
     await expect.poll(() => page.locator("#chrome-rail").evaluate((el) => el.scrollTop)).toBe(returnScroll);
     if (covered) {
       await expect(time).toHaveValue("0");

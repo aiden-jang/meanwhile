@@ -352,7 +352,7 @@ for (const width of [1440, 812, 390]) {
       "false",
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-    const aurora = layers.getByRole("button", { name: "Aurora forecast details", exact: true });
+    const aurora = page.getByRole("button", { name: "Aurora forecast details", exact: true });
     const coverage = "NOAA probability forecast · polar regions";
     await expect(
       layers.locator(".layer-row").filter({ has: aurora }).getByText(coverage, { exact: true }),

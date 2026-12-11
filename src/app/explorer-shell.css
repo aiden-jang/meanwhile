@@ -142,7 +142,7 @@
     --explorer-pad: 16px;
   }
   #chrome-rail {
-    --explorer-tabs-height: 52px;
+    --explorer-tabs-height: 56px;
   }
   .explorer-tabs {
     margin-bottom: 4px;

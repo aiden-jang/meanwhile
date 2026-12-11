@@ -259,29 +259,44 @@ test("every number that updates has tabular figures", async ({ page }) => {
 });
 
 test("no user-agent defaults left in the chrome", async ({ page }) => {
-  // The two that were. `::selection` was unstyled, so dragging across a place name painted the browser's
-  // saturated blue. Scrollbars were unstyled, invisible on macOS overlay scrollbars and a light channel down
-  // the darkest element on Windows, which is how it survived being looked at.
   await installFeeds(page);
-  await page.goto("/");
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto("/#v=explore");
+  const rail = page.locator("#chrome-rail");
+  await expect(rail).toBeVisible();
+  await expect
+    .poll(() =>
+      rail.evaluate((el) => {
+        el.scrollTop = 24;
+        return el.scrollTop;
+      }),
+    )
+    .toBe(24);
 
-  const rules = await page.evaluate(() => {
-    const all: string[] = [];
-    for (const sheet of Array.from(document.styleSheets)) {
-      try {
-        for (const rule of Array.from(sheet.cssRules)) all.push(rule.cssText);
-      } catch {
-        /* cross-origin sheet, none here */
-      }
-    }
-    return all.join("\n");
+  const appearance = await rail.evaluate((el) => {
+    const webkitScrollbar = CSS.supports("selector(::-webkit-scrollbar)");
+    const style = getComputedStyle(el);
+    const swatch = document.createElement("span");
+    swatch.style.color = "var(--explore-scroll-thumb)";
+    el.append(swatch);
+    const expectedThumb = getComputedStyle(swatch).color;
+    swatch.remove();
+    return {
+      selection: getComputedStyle(el, "::selection").backgroundColor,
+      width: webkitScrollbar
+        ? getComputedStyle(el, "::-webkit-scrollbar").width
+        : style.getPropertyValue("scrollbar-width"),
+      thumb: webkitScrollbar
+        ? getComputedStyle(el, "::-webkit-scrollbar-thumb").backgroundColor
+        : style.getPropertyValue("scrollbar-color"),
+      expectedThumb,
+      webkitScrollbar,
+    };
   });
 
-  expect(rules).toContain("::selection");
-  expect(rules).toContain("scrollbar-color");
-
-  const scroller = page.locator(".zone-rail .overflow-y-auto").first();
-  await expect(scroller).toHaveCSS("scrollbar-width", "thin");
+  expect(appearance.selection).toBe("rgba(148, 163, 184, 0.3)");
+  expect(appearance.width).toBe(appearance.webkitScrollbar ? "6px" : "thin");
+  expect(appearance.thumb).toContain(appearance.expectedThumb);
 });
 
 test("a shared link previews as something", async ({ page }) => {

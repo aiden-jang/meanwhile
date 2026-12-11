@@ -411,15 +411,21 @@ test("the default radar layer stays off in the earthquake archive @dev", async (
   const radar = page.getByRole("button", { name: "Storm radar", exact: true });
   const radarDetails = page.getByRole("button", { name: "Storm radar details", exact: true });
   const fires = page.getByRole("button", { name: "Wildfires details", exact: true });
+  const rows = page.getByRole("tabpanel", { name: "Layers", exact: true }).locator(".layer-row");
+  const radarRow = rows.filter({ has: radarDetails });
+  const fireRow = rows.filter({ has: fires });
   await expect(radar).toBeDisabled();
   await expect(radar).toHaveAttribute("aria-pressed", "false");
-  await expect(radarDetails.getByText("Unavailable in this archive", { exact: true })).toBeVisible();
-  await expect(fires.getByText("Reported fire locations via EONET", { exact: true })).toBeVisible();
+  await expect(radarRow.getByText("Unavailable in this archive", { exact: true })).toBeVisible();
+  await expect(radarDetails).toHaveAccessibleDescription(/Unavailable in this archive/);
+  await expect(fireRow.getByText("Reported fire locations via EONET", { exact: true })).toBeVisible();
+  await expect(fires).toHaveAccessibleDescription(/Reported fire locations via EONET/);
   await expect(page.getByRole("region", { name: "Storm radar playback" })).toHaveCount(0);
   expect(requests).toBe(0);
   await page.getByRole("button", { name: "back to live", exact: true }).click();
   await expect(radar).toHaveAttribute("aria-pressed", "true");
-  await expect(fires.getByText("Reported fire locations via GDACS", { exact: true })).toBeVisible();
+  await expect(fireRow.getByText("Reported fire locations via GDACS", { exact: true })).toBeVisible();
+  await expect(fires).toHaveAccessibleDescription(/Reported fire locations via GDACS/);
   await openLayer(page, "Storm radar");
   await expect(page.getByRole("status", { name: "Radar status" })).toHaveText(
     "No recent radar scans available.",
