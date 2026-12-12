@@ -4,10 +4,10 @@
 .frame:has(.sky-cinema) {
   --cinema-tools: calc(2 * (var(--cinema-size) + var(--cinema-gap)));
 }
-.frame:has(.tonga-recording) {
+.frame:has(.tonga-recording, .fiji-descent) {
   --cinema-tools: calc(var(--cinema-size) + var(--cinema-gap));
 }
-.frame:has(.sky-cinema, .tonga-recording) #chrome-head {
+.frame:has(.sky-cinema, .tonga-recording, .fiji-descent) #chrome-head {
   position: absolute;
   inset: var(--cinema-top) max(env(safe-area-inset-right), var(--cinema-gutter)) auto auto;
   z-index: 18;
@@ -17,10 +17,12 @@
   background: none;
   border: 0;
 }
-:is(.sky-cinema, .tonga-recording) .cinema-bar {
+:is(.sky-cinema, .tonga-recording, .fiji-descent) .cinema-bar {
   right: calc(max(env(safe-area-inset-right), var(--cinema-gutter)) + var(--cinema-tools));
 }
-.frame:has(.sky-cinema, .tonga-recording) #chrome-head :is(.wordmark-name, .feed-toggle, .feed-archive),
+.frame:has(.sky-cinema, .tonga-recording, .fiji-descent)
+  #chrome-head
+  :is(.wordmark-name, .feed-toggle, .feed-archive),
 .frame:has(.sky-cinema) #chrome-head .header-navigation,
 .frame:has(.tonga-recording) #chrome-head :is(.wordmark, #observatory-options, .header-explore span),
 .frame:has(.tonga-recording) #chrome-head .header-navigation-action:not(.header-explore) {
@@ -29,7 +31,7 @@
 .frame:has(.tonga-recording) #chrome-head .header-navigation {
   display: contents;
 }
-.frame:has(.sky-cinema) #chrome-head :is(.wordmark, #observatory-options),
+.frame:has(.sky-cinema, .fiji-descent) #chrome-head :is(.wordmark, #observatory-options),
 .frame:has(.tonga-recording) #chrome-head .header-explore {
   display: grid;
   place-items: center;
@@ -41,23 +43,23 @@
   color: #fffbf3;
   background: #07182859;
 }
-.frame:has(.sky-cinema) #chrome-head .wordmark-symbol,
+.frame:has(.sky-cinema, .fiji-descent) #chrome-head .wordmark-symbol,
 .frame:has(.tonga-recording) #chrome-head .header-explore svg {
   display: block;
   width: 22px;
   height: 22px;
 }
-.frame:has(.sky-cinema) #chrome-head :is(.wordmark, #observatory-options):hover,
+.frame:has(.sky-cinema, .fiji-descent) #chrome-head :is(.wordmark, #observatory-options):hover,
 .frame:has(.tonga-recording) #chrome-head .header-explore:hover {
   background: #4756648c;
 }
 .frame:has(.sky-cinema) .creator-credit {
   display: none;
 }
-.sky-cinema .cinema-home > span svg {
+:is(.sky-cinema, .fiji-descent) .cinema-home > span svg {
   display: none;
 }
-.sky-cinema .cinema-home > span::before {
+:is(.sky-cinema, .fiji-descent) .cinema-home > span::before {
   content: "";
   width: 12px;
   height: 12px;
@@ -66,7 +68,7 @@
   transform: rotate(45deg);
 }
 @media (max-width: 475px) {
-  .sky-cinema .cinema-home b {
+  :is(.sky-cinema, .fiji-descent) .cinema-home b {
     display: none;
   }
 }

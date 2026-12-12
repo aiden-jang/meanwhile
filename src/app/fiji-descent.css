@@ -38,7 +38,8 @@
 .frame[data-fiji] canvas[data-engine] {
   cursor: ns-resize;
 }
-.frame[data-fiji] :is(#chrome-head, .canvas-information, .camera-recenter, .creator-credit, [data-scale]) {
+.frame[data-fiji]
+  :is(.observatory-header-actions, .canvas-information, .camera-recenter, .creator-credit, [data-scale]) {
   display: none;
 }
 .fiji-descent {

@@ -315,7 +315,7 @@
   .frame .tonga-recording .replay-stage > .story-projection {
     display: flex;
     position: absolute;
-    inset: auto var(--record-right) calc(var(--record-floor) + 102px) auto;
+    inset: auto var(--record-right) calc(var(--record-floor) + 40px) auto;
     border-radius: 24px;
     padding: 0;
     margin: 0;
