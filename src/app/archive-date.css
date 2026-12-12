@@ -114,7 +114,7 @@
   font-size: 12px;
 }
 .archive-quick-days time {
-  color: var(--color-faint);
+  color: var(--color-dim);
   font: 11px/1.4 var(--font-mono);
 }
 .archive-active.stamp {

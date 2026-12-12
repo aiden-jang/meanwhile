@@ -80,7 +80,7 @@ export function TimeControls({
           type="button"
           className="time-follow"
           onClick={onLive}
-          aria-label={archived ? "Jump to end of day" : "Return to live"}
+          aria-description={archived ? "Jump to end of day" : "Return to live"}
         >
           {archived ? "Day end" : "Go live"}
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">

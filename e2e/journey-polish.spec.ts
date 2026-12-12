@@ -33,8 +33,8 @@ test("an interrupted journey resumes its current moment without replacing the gl
       .toBeGreaterThan(position);
   await expect(time).toHaveValue("0");
   await expect(panel.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
-  // Advance the descent explicitly so a busy renderer cannot finish it between input and assertion.
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+  // Pause before playback, far enough ahead that a busy renderer cannot pass the target first.
+  await page.clock.pauseAt(new Date(Date.now() + test.info().timeout + 1000));
   await panel.getByRole("button", { name: "Begin the descent", exact: true }).click();
   await expectProgressAfter(0);
   const canvas = await page.locator("#globe-view canvas").elementHandle();
@@ -167,7 +167,7 @@ for (const width of [1440, 390, 320]) {
     await page.locator("#search-story-float").click();
     const rise = page.getByRole("button", { name: "Follow the rise", exact: true });
     await expect(rise).toBeVisible();
-    await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 1000);
+    await page.clock.pauseAt(new Date(Date.now() + test.info().timeout + 1000));
     await rise.click();
     await page.clock.runFor(160);
     const transport = page.locator(".float-transport");

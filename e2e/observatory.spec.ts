@@ -420,7 +420,9 @@ test("a shared map restores Explore and the Observatory preserves the held view"
     await expect(recipient.getByRole("button", { name: "Globe", exact: true })).toBeVisible();
     await openLayer(recipient);
     await openEarthquakeTools(recipient);
-    await expect(recipient.getByRole("button", { name: "Return to live", exact: true })).toBeVisible();
+    const goLive = recipient.getByRole("button", { name: "Go live", exact: true });
+    await expect(goLive).toBeVisible();
+    await expect(goLive).toHaveAccessibleDescription("Return to live");
   } finally {
     await recipient.close();
   }
@@ -441,7 +443,9 @@ test("an archived time returns to day end and partial coverage stays explicit", 
   await openEarthquakeTools(page);
   const transport = page.getByRole("slider", { name: "Time in the window" });
   await transport.press("Home");
-  await page.getByRole("button", { name: "Jump to end of day", exact: true }).click();
+  const dayEnd = page.getByRole("button", { name: "Day end", exact: true });
+  await expect(dayEnd).toHaveAccessibleDescription("Jump to end of day");
+  await dayEnd.click();
   await expect(transport).toHaveAttribute("aria-valuetext", "End of day");
   await expect(back).toBeVisible();
   await back.click();

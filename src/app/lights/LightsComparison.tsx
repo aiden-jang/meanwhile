@@ -16,7 +16,21 @@ function Periods({
   return (
     <div className="recovery-choices" role="group" aria-label={label}>
       {recoveryPeriods.map(({ title, at }, i) => (
-        <button key={at} type="button" aria-pressed={index === i + 1} onClick={() => choose(i + 1)}>
+        <button
+          key={at}
+          type="button"
+          aria-pressed={index === i + 1}
+          onPointerUp={(event) => {
+            // After a lens drag the browser can deliver the next tap without a click.
+            // Touch captures its pointer, so check where the finger actually lifted.
+            if (event.pointerType !== "touch" || !event.isPrimary || event.button !== 0) return;
+            const hit = document.elementFromPoint(event.clientX, event.clientY);
+            if (event.currentTarget.contains(hit)) choose(i + 1);
+          }}
+          onClick={() => {
+            if (index !== i + 1) choose(i + 1);
+          }}
+        >
           {title}
         </button>
       ))}

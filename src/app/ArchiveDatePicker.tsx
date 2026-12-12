@@ -91,18 +91,18 @@ export function ArchiveDatePicker({ state }: { state: ReturnType<typeof useArchi
         {shortcuts.map((days) => {
           const at = newest - (days - 1) * 86_400_000;
           const iso = new Date(at).toISOString().slice(0, 10);
+          const date = dayLabel.format(at);
           const label = days === 1 ? "Yesterday" : `${days} days ago`;
           return (
             <button
               key={days}
               type="button"
-              aria-label={`${label}, ${iso} UTC`}
+              aria-label={`${label}, ${date} ${iso.slice(0, 4)} UTC`}
               aria-current={loadedDay === iso ? "date" : undefined}
               disabled={archiveBusy}
               onClick={() => void loadArchive(iso)}
             >
-              {label}
-              <time dateTime={iso}>{dayLabel.format(at)}</time>
+              {label} <time dateTime={iso}>{date}</time>
             </button>
           );
         })}

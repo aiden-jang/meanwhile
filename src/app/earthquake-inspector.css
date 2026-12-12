@@ -156,7 +156,7 @@
   letter-spacing: -0.065em;
 }
 .q-magnitude .q-scale {
-  color: var(--color-faint);
+  color: var(--color-dim);
   font: 400 10px/1.2 var(--font-mono);
   letter-spacing: 0.01em;
 }

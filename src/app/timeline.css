@@ -125,6 +125,7 @@
 }
 .time-ranges button {
   min-width: 46px;
+  font-variant-numeric: tabular-nums;
   font-size: 13px;
 }
 .time-ranges button[aria-pressed="true"] {

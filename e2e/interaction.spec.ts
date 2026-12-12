@@ -1478,7 +1478,9 @@ test("the largest event is a way in, in time as well as in space", async ({ page
   // Time: the window is held at that moment rather than at the present.
   await expect(page.getByText(/^Paused · /)).toBeVisible();
   await openEarthquakeTools(page);
-  await expect(page.getByRole("button", { name: "Return to live" })).toBeVisible();
+  const goLive = page.getByRole("button", { name: "Go live", exact: true });
+  await expect(goLive).toBeVisible();
+  await expect(goLive).toHaveAccessibleDescription("Return to live");
   // And the globe is drawing that moment, not the end state. Twenty hours back of this fixture is the big one
   // and nothing else, against forty-one events live.
   let held = live;
@@ -1733,7 +1735,7 @@ test("the live region speaks a new event and stays silent about an old one", asy
   await page.goto("/#at=142,38,2&m=2&w=24&s=usgs&r=thermal");
   await waitForData(page);
 
-  const live = page.locator('[aria-live="polite"]');
+  const live = page.locator('.q-recent [aria-live="polite"][aria-atomic="true"]');
   await expect(live).toContainText("justnow", { timeout: 25_000 });
   // The louder one is the silent one. `hoursago` is the larger magnitude and would win any ranking; it is four
   // hours old, so it is not news however big it was.

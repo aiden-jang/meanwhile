@@ -38,14 +38,22 @@ test("the phone timeline opens completed UTC dates and distinguishes day end fro
   await launch.click();
   await page.getByRole("button", { name: "Open archive calendar" }).click();
   await expect(page.locator("#archive-day")).toBeFocused();
-  await page.getByRole("button", { name: /^Yesterday, .* UTC$/ }).click();
+  const yesterday = page.getByRole("button", { name: /^Yesterday, .* UTC$/ });
+  const date = yesterday.locator("time");
+  const iso = await date.getAttribute("datetime");
+  await expect(yesterday).toHaveAccessibleName(
+    `Yesterday, ${await date.innerText()} ${iso?.slice(0, 4)} UTC`,
+  );
+  await yesterday.click();
   const back = page.locator("#archive-return");
   await expect(back).toBeVisible();
   await launch.click();
   const slider = page.getByRole("slider", { name: "Time in the window" });
   await slider.press("Home");
   await expect(slider).toHaveAttribute("aria-valuetext", "00:00 UTC");
-  await page.getByRole("button", { name: "Jump to end of day" }).click();
+  const dayEnd = page.getByRole("button", { name: "Day end", exact: true });
+  await expect(dayEnd).toHaveAccessibleDescription("Jump to end of day");
+  await dayEnd.click();
   await expect(slider).toHaveAttribute("aria-valuetext", "End of day");
   await page.getByRole("button", { name: "Close timeline" }).click();
   await back.click();
