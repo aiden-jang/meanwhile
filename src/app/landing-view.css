@@ -6,7 +6,7 @@
 }
 .frame[data-landing] .zone-canvas {
   --landing-sky-bleed: 36;
-  inset: calc(var(--head-h) - 18px) 0 42px 0;
+  inset: var(--head-h) 0 42px;
 }
 .frame[data-landing] .zone-canvas canvas[data-engine] {
   filter: brightness(1.14) saturate(1.08);
