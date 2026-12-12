@@ -1,0 +1,193 @@
+.film-player {
+  position: absolute;
+  left: 6.3%;
+  right: 6.3%;
+  bottom: clamp(12px, calc(135px - var(--film-hit) * 2), 47px);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 30px;
+}
+.film-root .film-toggle {
+  height: max(69px, var(--film-hit));
+  width: max(69px, var(--film-hit));
+  background: var(--film-accent);
+  color: #03101d;
+  border: none;
+}
+.film-toggle svg {
+  width: max(25px, calc(var(--film-hit) * 0.45));
+  height: auto;
+}
+.film-root .film-toggle:hover {
+  background: white;
+}
+.film-timeline {
+  min-width: 0;
+}
+.film-stops {
+  display: flex;
+  align-items: center;
+  gap: 38px;
+  font: 450 max(17px, calc(var(--film-hit) * 0.27)) var(--font-mono);
+  color: #f8f6efe0;
+}
+.film-stops span {
+  margin-left: auto;
+  color: var(--film-accent);
+  letter-spacing: 0.02em;
+}
+.film-stops button {
+  position: relative;
+  color: #f6f6f3cc;
+  min-height: max(44px, var(--film-hit));
+}
+.film-stage:not(.is-phone) .film-stops button {
+  min-width: var(--film-hit);
+}
+.film-stops button[aria-pressed="true"] {
+  color: var(--film-accent);
+}
+.film-stops button[aria-pressed="true"]::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--film-accent);
+  margin-right: 10px;
+}
+.film-stops button:hover {
+  color: white;
+}
+.film-track {
+  height: max(44px, var(--film-hit));
+  position: relative;
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+.film-track::after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  height: max(14px, calc(var(--film-hit) * 0.25));
+  background: repeating-linear-gradient(90deg, #ffffff57 0 1px, transparent 1px 1.667%);
+}
+.film-track input {
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: ew-resize;
+  background: none;
+  accent-color: var(--film-accent);
+}
+.film-track input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--film-accent);
+  width: 16px;
+  height: 16px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 18px #fffb;
+}
+.film-track input::-moz-range-thumb {
+  background: var(--film-accent);
+  border-radius: 50%;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #fffa;
+}
+.is-phone .film-player {
+  bottom: 30px;
+  gap: 16px;
+  left: 23px;
+  right: 23px;
+}
+.is-phone .film-toggle {
+  width: max(46px, var(--film-hit));
+  height: max(46px, var(--film-hit));
+}
+.is-phone .film-toggle svg {
+  width: max(20px, calc(var(--film-hit) * 0.42));
+}
+.is-phone .film-stops {
+  font-size: 11px;
+  line-height: 1;
+  gap: 12px;
+}
+.is-phone .film-stops button[aria-pressed="true"]::before {
+  display: none;
+}
+.is-phone .film-track::after {
+  height: 10px;
+}
+@media (max-height: 760px), (max-width: 360px) {
+  .film-stage:not([data-film="ambient"]) .film-player {
+    bottom: 12px;
+  }
+  .is-phone .film-player {
+    left: 12px;
+    right: 12px;
+    gap: 8px;
+  }
+  .is-phone .film-stops {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: max(12px, calc(var(--film-hit) * 0.245));
+    line-height: 1.1;
+  }
+  .is-phone .film-stops button {
+    min-width: var(--film-hit);
+  }
+  .is-phone .film-stops span {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: max(46px, var(--film-hit));
+    text-align: center;
+    font-size: 0.85em;
+    white-space: nowrap;
+  }
+  .is-phone .film-toggle {
+    margin-bottom: 1em;
+  }
+}
+[data-film="ambient"] .film-player {
+  bottom: clamp(12px, calc(159px - var(--film-hit)), 49px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  display: flex;
+  gap: 14px;
+}
+.film-root .film-pill {
+  border: 1px solid #ffffff55;
+  border-radius: 40px;
+  padding: 14px 26px;
+  background: #ffffff12;
+  font-size: 19px;
+  gap: 12px;
+  color: #fff;
+  min-height: max(44px, var(--film-hit));
+}
+.film-root .film-pill:hover {
+  background: #fff3;
+}
+.is-phone .film-pill {
+  font-size: 15px;
+  padding: 11px 20px;
+}
+@media (forced-colors: active) {
+  .film-root button,
+  .film-track input {
+    border: 1px solid ButtonText;
+  }
+  .film-stops button[aria-pressed="true"] {
+    text-decoration: underline;
+  }
+}

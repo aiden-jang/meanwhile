@@ -1,3 +1,4 @@
+import { FilmEntry } from "./film/FilmEntry";
 import type { MouseEventHandler } from "react";
 import { APRIL_ECLIPSE_DAY } from "../geo/aprilEclipse";
 import { replayIds, replays, type ReplayId } from "./observations/replays";
@@ -131,6 +132,7 @@ export function ArchiveControls({ archive, state, onCursor, watchEclipse, openSt
         </div>
       ) : null}
       <ArchiveDatePicker state={state} />
+      <FilmEntry place="archive" film="time" label="Time Machine" />
       {archiveNote && !archive ? (
         <p role="status" className="mt-1 text-[11px] text-faint">
           {archiveNote}

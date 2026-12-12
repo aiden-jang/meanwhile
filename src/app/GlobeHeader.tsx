@@ -1,3 +1,4 @@
+import { FilmHost } from "./film/FilmHost";
 import { ClipNotice } from "./capture/ClipControls";
 import type { Clip } from "./capture/useClip";
 import { ObservatoryOptions } from "./ObservatoryOptions";
@@ -135,6 +136,7 @@ export function GlobeHeader({
         <StillNotice message={notice} download={download} dismiss={dismiss} />
       </header>
 
+      <FilmHost />
       <ClipNotice clip={clip} />
       <CreatorCredit />
 

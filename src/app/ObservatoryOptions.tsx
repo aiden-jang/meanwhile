@@ -1,3 +1,4 @@
+import { FilmEntry } from "./film/FilmEntry";
 import { RecordButton } from "./capture/ClipControls";
 import type { Clip } from "./capture/useClip";
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -144,6 +145,12 @@ export function ObservatoryOptions({
           />
           {!ready && <p id={`${id}-capture-note`}>Image and video capture are unavailable for this view.</p>}
           <FullscreenButton />
+        </section>
+        <section className="view-option-group" aria-label="Cinema">
+          <h2>Cinema</h2>
+          <FilmEntry place="options" />
+          <FilmEntry place="ambient" film="ambient" label="Ambient Earth" />
+          <FilmEntry place="postcard" film="share" label="Make a postcard" />
         </section>
         {!landing && preferences}
       </div>

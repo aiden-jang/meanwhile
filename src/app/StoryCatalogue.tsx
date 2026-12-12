@@ -1,3 +1,4 @@
+import { FilmEntry } from "./film/FilmEntry";
 import { firstFloatProfile } from "./float/firstProfile";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { StoryRow } from "./StoryRow";
@@ -161,6 +162,7 @@ export function StoryCatalogue({ ready, recent }: { ready: boolean; recent: Visi
           </svg>
         </div>
       </section>
+      <FilmEntry place="browse" film="discover" label="Watch in Cinema" />
       <section className="stories-group catalogue-more" aria-labelledby="catalogue-more-title">
         <h3 id="catalogue-more-title" tabIndex={-1}>
           More stories

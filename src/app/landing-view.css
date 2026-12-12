@@ -149,13 +149,6 @@
   gap: 5px;
   margin-top: calc(var(--opening-gap) * -0.55);
 }
-.frame[data-landing] .landing-feature-label {
-  display: block;
-  font-size: 14px;
-  font-weight: 480;
-  letter-spacing: -0.02em;
-  color: var(--color-dim);
-}
 .frame[data-landing] #browse-stories {
   color: var(--paper);
   background: transparent;
@@ -375,9 +368,6 @@
     gap: 10px;
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .frame[data-landing] .landing-feature-label {
-    display: none;
-  }
   .frame[data-landing] .landing-story {
     grid-area: 1/1;
     border-radius: 12px;
@@ -451,8 +441,7 @@
     font-size: min(9vw, 13dvh);
   }
   .frame[data-landing] .observatory-story .observatory-description,
-  .frame[data-landing] .landing-story-arrow,
-  .frame[data-landing] .landing-feature-label {
+  .frame[data-landing] .landing-story-arrow {
     display: none;
   }
   .frame[data-landing] .landing-story {

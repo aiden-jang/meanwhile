@@ -1,3 +1,4 @@
+import { FilmEntry } from "./film/FilmEntry";
 import { useReadingArrival } from "./useReadingArrival";
 import { useRef, type ReactNode } from "react";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
@@ -176,6 +177,7 @@ export function StoriesDrawer({
           </div>
           {!deck.query.trim() && !showJourneys && (
             <>
+              {scene === "night" && <FilmEntry place="browse" film="discover" label="After Dark cinema" />}
               {showRelated && selection ? (
                 <ContextStories selection={selection} showAll={showAll}>
                   {nearby.map((story) => {

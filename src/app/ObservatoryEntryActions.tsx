@@ -1,3 +1,4 @@
+import { FilmEntry } from "./film/FilmEntry";
 import { WorldReadingCues } from "./discovery/WorldReadingCues";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import type { PacificEntry } from "./pacific/usePacificDescent";
@@ -11,7 +12,7 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
   return (
     <div className="landing-stories">
       {!pacific.visible && <WorldReadingCues />}
-      <span className="landing-feature-label">Featured story</span>
+      <FilmEntry place="landing" film="aurora" label="Cinema" />
       <div className="landing-story">
         <img className="story-thumbnail" src={waterline} alt="" width="800" height="534" />
         <span className="landing-story-text">

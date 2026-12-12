@@ -8,7 +8,7 @@ export function useObservatoryEscape(onClose: () => void, enabled = true) {
       if (event.target instanceof Element && event.target.closest("[data-open-compass]")) return;
       if (
         document.querySelector(
-          ".cinema-sources[open], #saved-observations, #observatory-find, [data-feed-popover]:popover-open, [data-view-popover]:popover-open, [data-scene-story-picker]:popover-open",
+          ".film-dialog[open], .cinema-sources[open], #saved-observations, #observatory-find, [data-feed-popover]:popover-open, [data-view-popover]:popover-open, [data-scene-story-picker]:popover-open",
         )
       )
         return;

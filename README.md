@@ -48,6 +48,13 @@ options recenters the current view without changing its projection, layers, filt
 Choose **Reset view & filters** to clear the selection, filters, and held time and replay the globe’s arrival.
 An interrupted story download can retry once at the linked moment. If it still fails, use **Try again** or return to browsing.
 Existing saved layouts and links to an event, archive, section, or held moment open the explorer directly.
+
+Open **Cinema** on the landing screen or in **All stories** to watch 18 illustrated scenes.
+Choose a scene, pause or scrub through it, then open **Scene notes** for the source and a link
+to the corresponding observation where available. The artwork and motion are illustrative.
+Press Escape to close notes or return to the previous view. Try [the aurora](https://meanwhile.aidenjang.com/?film=aurora),
+let **Ambient Earth** play, or save the northern lights as a 3:2, square or 4:5 JPEG postcard.
+
 **Save image** adds the displayed story’s title, time and source to supported canvas views.
 Photograph overlays and Sun Watch do not offer an incomplete canvas-only export.
 Use **Fullscreen** on desktop for a larger viewing area.

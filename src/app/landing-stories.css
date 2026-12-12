@@ -6,12 +6,6 @@
   min-width: 0;
   color: var(--color-ink);
 }
-.landing-feature-label {
-  grid-area: 1 / 1;
-  color: var(--color-dim);
-  font-size: 13px;
-  font-weight: 520;
-}
 .landing-stories button {
   pointer-events: auto;
   cursor: pointer;
