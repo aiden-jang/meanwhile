@@ -2,6 +2,11 @@ import { useRef, useState, type ReactNode } from "react";
 import { MAG_MAX, MAG_MIN, rampColorAt, type RampName } from "../globe/ramp";
 import { peakCount, type Bar } from "./histogram";
 import { WINDOWS } from "./windows";
+import { TimeNotes } from "./TimeNotes";
+import { TimeControls } from "./TimeControls";
+import { clock } from "./format";
+import type { PlaybackRate } from "./scrub";
+import "./timeline.css";
 
 /* The window as a strip of bars, with the transport under it. See ARCHITECTURE.md#srcapptimelinetsx. */
 
@@ -32,8 +37,10 @@ export interface TimelineProps {
   onStep: (buckets: number) => void;
   onPlayToggle: () => void;
   onLive: () => void;
-  /** The cursor's clock, already formatted, for the readout beside the transport. */
-  cursorLabel: string | null;
+  at: number | null;
+  end: number;
+  rate: PlaybackRate;
+  onRateChange: (rate: PlaybackRate) => void;
   /** An archive's right edge is its day end, never the present. */
   archived?: boolean;
   /**
@@ -42,8 +49,6 @@ export interface TimelineProps {
    * against, and a second one two blocks away would be the same span measured twice.
    */
   reaches: readonly { id: string; label: string; fraction: number; words: string }[];
-  /** What the bars mean, when they need saying. A list rather than one prop per sentence: these are all
-   * footnotes to the same picture, and a caveat belongs under the picture it is about. */
   notes: readonly string[];
   /**
    * More about the same events, under the footnotes and above the transport. The size distribution
@@ -53,12 +58,20 @@ export interface TimelineProps {
   children?: ReactNode;
 }
 
-const STRIP_PX = 44;
+const localDay = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const archiveDay = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+const utcTime = (at: number) => new Date(at).toISOString().slice(11, 16);
+const STRIP_PX = 56;
 
 /* The bars answer "how much" and never "which one". Five is countable on a strip this wide. */
 const NOTABLE = 5;
 /* The tallest bar stops short of the strip, so a peak reads as a peak rather than as clipping. */
-const BAR_MAX_PX = 39;
+const BAR_MAX_PX = 47;
 
 /*
  * Relative, not a clock time. The buckets are anchored to `now`, so the hour five bars back ends at 05:51
@@ -110,7 +123,10 @@ export function Timeline({
   onStep,
   onPlayToggle,
   onLive,
-  cursorLabel,
+  at,
+  end,
+  rate,
+  onRateChange,
   reaches,
   notes,
   archived = false,
@@ -149,287 +165,218 @@ export function Timeline({
   const heightOf = (count: number): number =>
     count === 0 ? 1 : Math.max(3, Math.round(Math.sqrt(count / peak) * BAR_MAX_PX));
 
+  const moment = at ?? (archived ? end - 1 : end);
+  const zone = archived ? "UTC" : "local";
+  const showTime = archived ? utcTime : clock;
+  const time = archived && !parked ? "24:00" : showTime(moment);
+  const lead = held?.lead;
+  const eventAt = lead ? end - (1 - lead.position) * hours * HOUR_MS : null;
+  const state = playing ? "Playing" : parked ? "Paused" : archived ? "Archive" : "Live";
   return (
-    // Paints the magnitude ramp outside the canvas, so it carries the marker the design contract excludes
-    // by name. See DESIGN.md Colors / Neutral.
-    <div data-ramp>
-      <div className="flex items-baseline justify-between gap-3">
-        {/* Still a label, just no longer an uppercase badge: the slider below needs an accessible name,
-            and swapping the element for a span quietly took it away. */}
-        {/* Buttons, not a label for a slider that no longer exists. The group names itself by what its
-            options are, which is what makes the word "Activity" redundant rather than missing. */}
-        <div className="flex items-center gap-1" role="group" aria-label="Window">
-          {WINDOWS.map((w) => (
-            <button
-              key={w.hours}
-              type="button"
-              onClick={() => onHoursChange(w.hours)}
-              aria-pressed={hours === w.hours}
-              className={`border px-1.5 py-0.5 font-mono text-[10.5px] ${
-                hours === w.hours
-                  ? // `border-hair` is not a token, so this fell back to `currentColor` and drew an `ink`
-                    // border - the brightest edge in the app, by accident.
-                    "border-faint bg-raised text-ink"
-                  : "border-transparent text-faint hover:text-dim"
-              }`}
-            >
-              {w.label}
-            </button>
-          ))}
+    <div className="quake-time" data-ramp>
+      <div className="time-heading">
+        <div className="time-reading">
+          <div>
+            {state} <span>{archived ? archiveDay.format(moment) : localDay.format(moment)}</span>
+          </div>
+          <time dateTime={new Date(moment).toISOString()}>
+            {time} <small>{zone}</small>
+          </time>
         </div>
-        {/* The held hour replaces the peak while hovering. Both read the same strip and only one is being
-            asked for, so showing them together left two numbers with nothing saying which was which. */}
-        <span className="font-mono text-[10.5px] text-faint">
-          {fetching
-            ? "Loading earlier reports…"
-            : held
-              ? !held.observed && held.count === 0
-                ? `Coverage unavailable · ${bucketAgo(held.bucketsAgo, bucketMs)}`
-                : `${held.count} ${held.count === 1 ? "event" : "events"} · ${bucketAgo(held.bucketsAgo, bucketMs)}`
-              : peak > 0 && tallest
-                ? `peak ${peak} · ${bucketAgo(tallest.bucketsAgo, bucketMs)}`
-                : empty}
-        </span>
-      </div>
-
-      {/* The transport, on its own track rather than on the strip. Moving across the strip holds an hour,
-          and a drag that both held an hour and moved the cursor would be two meanings for one gesture. */}
-      <div className="mt-4 flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onPlayToggle}
-          aria-label={playing ? "Pause" : "Play the window through"}
-          aria-keyshortcuts="Space"
-          // Same missing token and the same accident: a `dim` edge on a control whose neighbours are all
-          // hairline. The glyph is a symbol rather than a figure, so it sits on the sans step.
-          className="h-5 w-5 shrink-0 border border-hairline text-[11px] leading-none text-dim
-            hover:text-ink"
-        >
-          {playing ? "❚❚" : "▶"}
-        </button>
-        <input
-          type="range"
-          min={0}
-          max={1000}
-          step={1}
-          value={Math.round(cursor * 1000)}
-          onChange={(e) => onScrub(Number(e.target.value) / 1000)}
-          // Step by buckets so keyboard changes are visible even across a month.
-          onKeyDown={(e) => {
-            if (e.key === "Home" || e.key === "End") {
-              e.preventDefault();
-              if (e.key === "Home") onScrub(0);
-              else onLive();
-              return;
-            }
-            const by =
-              e.key === "ArrowRight" || e.key === "ArrowUp"
-                ? 1
-                : e.key === "ArrowLeft" || e.key === "ArrowDown"
-                  ? -1
-                  : 0;
-            if (by === 0) return;
-            e.preventDefault();
-            onStep(by);
-          }}
-          aria-label="Time in the window"
-          aria-valuetext={cursorLabel ?? (archived ? "End of day" : "Live")}
-          aria-keyshortcuts="ArrowLeft ArrowRight Home End Comma Period"
-          className="scrub-slider flex-1"
-        />
-        {parked ? (
-          <button
-            type="button"
-            onClick={onLive}
-            // The clock is already the headline's job, and printing it twice gave two readings of one
-            // number with nothing to say which was which.
-            className="shrink-0 font-mono text-[10.5px] text-dim hover:text-ink"
-          >
-            {archived ? "Jump to end of day" : "Return to live"}
-          </button>
+        {archived ? (
+          <span className="time-period">24 hours</span>
         ) : (
-          <span className="shrink-0 font-mono text-[10.5px] text-faint">{archived ? "day end" : "live"}</span>
-        )}
-      </div>
-
-      <div
-        className="relative mt-2.5"
-        style={{ height: `${STRIP_PX}px` }}
-        onPointerLeave={() => onFocusHourChange(null)}
-      >
-        <div
-          role="group"
-          aria-label={`Activity by ${unit.one}`}
-          className="flex h-full items-end gap-px"
-          onKeyDown={(e) => {
-            const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
-            if (step !== 0) {
-              e.preventDefault();
-              focusBar(barAt + step);
-              return;
-            }
-            if (e.key === "Home") {
-              e.preventDefault();
-              focusBar(0);
-              return;
-            }
-            if (e.key === "End") {
-              e.preventDefault();
-              focusBar(bars.length - 1);
-              return;
-            }
-            // Let go without leaving the strip, which a pointer does by moving away and a keyboard
-            // otherwise could not do at all.
-            if (e.key === "Escape") onFocusHourChange(null);
-          }}
-          /* Released when focus leaves the strip entirely, not when it moves between bars: `relatedTarget`
-             is the element gaining focus, and without this every arrow press clears the hold it just set. */
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onFocusHourChange(null);
-          }}
-        >
-          {bars.map((bar, i) => (
-            <button
-              key={bar.bucketsAgo}
-              ref={(node) => {
-                barRefs.current[i] = node;
-              }}
-              type="button"
-              tabIndex={i === barAt ? 0 : -1}
-              /* The same words the readout uses, so the two cannot drift, and an hour the buffer never
-                 covered says so rather than reading as a quiet hour. */
-              aria-label={
-                bar.observed
-                  ? `${bar.count} ${bar.count === 1 ? "event" : "events"}, ` +
-                    `${bucketAgo(bar.bucketsAgo, bucketMs)}` +
-                    (bar.lead === null ? "" : `, largest M${bar.lead.magnitude.toFixed(1)}`)
-                  : `Not covered, ${bucketAgo(bar.bucketsAgo, bucketMs)}`
-              }
-              onClick={() => {
-                if (bar.lead !== null) onSelect(bar.lead.key);
-              }}
-              onFocus={() => {
-                setBarAt(i);
-                onFocusHourChange(bar.bucketsAgo);
-              }}
-              onPointerEnter={() => onFocusHourChange(bar.bucketsAgo)}
-              className={`flex h-full flex-1 cursor-pointer items-end ${
-                // Chrome, not hue: the held hour is an interface state and the fills beside it are data.
-                // A tick at the top of the column plus a lifted backdrop - the backdrop alone was invisible,
-                // since the bar fills most of the cell.
-                bar.bucketsAgo === focusHour ? "border-t border-ink bg-raised" : "border-t border-transparent"
-              }`}
-            >
-              {bar.observed ? (
-                <div
-                  className="w-full"
-                  style={{
-                    height: `${heightOf(bar.count)}px`,
-                    background:
-                      bar.peak === null
-                        ? "var(--color-faint)"
-                        : rampColorAt(ramp, (bar.peak - MAG_MIN) / (MAG_MAX - MAG_MIN)),
-                    opacity: bar.count === 0 ? 0.35 : 1,
-                  }}
-                />
-              ) : (
-                /*
-                 * A filled block, not an empty bar. An hour the buffer did not cover drawn as a zero-height
-                 * bar says the planet was quiet; it says nothing of the sort, the page was not open.
-                 */
-                <div className="h-full w-full bg-raised" />
-              )}
-            </button>
-          ))}
-        </div>
-
-        {/* The notable events, over the bars they belong to. See ARCHITECTURE.md#srcapptimelinetsx. */}
-        {notable.map((bar) => (
-          <span
-            key={bar.lead!.key}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 h-[4px] w-[2px] -translate-x-1/2"
-            style={{
-              left: `${bar.lead!.position * 100}%`,
-              background: rampColorAt(ramp, (bar.lead!.magnitude - MAG_MIN) / (MAG_MAX - MAG_MIN)),
-            }}
-          />
-        ))}
-        {/* Everything after the cursor, veiled. The globe is only drawing up to the cursor, and a strip
-            showing the whole day beside it would be the two views disagreeing about what time it is.
-            Lighter than the window veil, because these hours are coming rather than excluded. */}
-        {parked ? (
-          <div
-            className="pointer-events-none absolute inset-y-0 right-0 bg-deck/62"
-            style={{ width: `${(1 - cursor) * 100}%` }}
-          />
-        ) : null}
-        {/* The cursor itself, on top of its own veil so the line reads as the edge of the fill. */}
-        {parked ? (
-          <div
-            className="pointer-events-none absolute inset-y-0 w-px bg-ink"
-            style={{ left: `${cursor * 100}%` }}
-          />
-        ) : null}
-      </div>
-
-      <div id="window-scale" className="mt-2 flex justify-between font-mono text-[10.5px] text-faint">
-        {/* The axis, and only the axis. It carried "last N hours" in the middle, which is the sentence the
-            headline already prints from the same number: two identical phrases in one rail, with nothing
-            to tell you which one you had just changed. */}
-        <span>{archived ? "day start" : spanLabel(hours)}</span>
-        <span>{archived ? "day end" : "now"}</span>
-      </div>
-
-      {/* How far back each feed reaches, against the axis above it. See ARCHITECTURE.md#srcapptimelinetsx. */}
-      {/* Folded: provenance, not a control. Opened, still tight to the axis it measures. */}
-      {reaches.length > 0 ? (
-        <details className="mt-1">
-          <summary className="disclose text-[11px] text-faint hover:text-dim">Coverage by source</summary>
-          {/* Tight to the axis, because these measure it. At 8 to 10px apart the axis, the two coverage
-              rules and the transport read as four peers, when they are one scale, two annotations and a
-              control. */}
-          <div className="mt-1">
-            {reaches.map((r) => (
-              <div key={r.id} className="flex items-center gap-2">
-                <span className="w-[34px] shrink-0 font-mono text-[10.5px] text-faint">{r.label}</span>
-                {/*
-                A rule, not a track, because this one cannot be dragged. The two readouts were the heavier
-                pair - 3px on a filled `raised` track against the transport's 2px hairline - so they looked
-                more like controls than the control did. Weight now says what is touchable.
-              */}
-                <span className="relative h-px min-w-0 flex-1 bg-hairline">
-                  <span
-                    className="absolute inset-y-0 right-0 bg-dim"
-                    style={{ width: `${Math.max(r.fraction > 0 ? 1 : 0, r.fraction * 100)}%` }}
-                  />
-                </span>
-                <span className="w-[72px] shrink-0 text-right font-mono text-[10.5px] text-faint tabular-nums">
-                  {r.words}
-                </span>
-              </div>
-            ))}
-            {notes.map((note) => (
-              <p key={note} className="mt-2 text-[11px] leading-relaxed text-faint">
-                {note}
-              </p>
+          <div className="time-ranges" role="group" aria-label="Window">
+            {WINDOWS.map((w) => (
+              <button
+                key={w.hours}
+                type="button"
+                onClick={() => onHoursChange(w.hours)}
+                aria-pressed={hours === w.hours}
+              >
+                {w.label}
+              </button>
             ))}
           </div>
-        </details>
-      ) : null}
+        )}
+      </div>
+      <div className="time-plot">
+        <div
+          className="relative time-bars"
+          style={{ height: `${STRIP_PX}px` }}
+          onPointerLeave={() => onFocusHourChange(null)}
+        >
+          <div
+            role="group"
+            aria-label={`Activity by ${unit.one}`}
+            className="flex h-full items-end gap-px"
+            onKeyDown={(e) => {
+              const step = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
+              if (step !== 0) {
+                e.preventDefault();
+                focusBar(barAt + step);
+                return;
+              }
+              if (e.key === "Home") {
+                e.preventDefault();
+                focusBar(0);
+                return;
+              }
+              if (e.key === "End") {
+                e.preventDefault();
+                focusBar(bars.length - 1);
+                return;
+              }
+              // Let go without leaving the strip, which a pointer does by moving away and a keyboard
+              // otherwise could not do at all.
+              if (e.key === "Escape") onFocusHourChange(null);
+            }}
+            /* Released when focus leaves the strip entirely, not when it moves between bars: `relatedTarget`
+             is the element gaining focus, and without this every arrow press clears the hold it just set. */
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onFocusHourChange(null);
+            }}
+          >
+            {bars.map((bar, i) => (
+              <button
+                key={bar.bucketsAgo}
+                ref={(node) => {
+                  barRefs.current[i] = node;
+                }}
+                type="button"
+                tabIndex={i === barAt ? 0 : -1}
+                /* The same words the readout uses, so the two cannot drift, and an hour the buffer never
+                 covered says so rather than reading as a quiet hour. */
+                aria-label={
+                  bar.observed
+                    ? `${bar.count} ${bar.count === 1 ? "event" : "events"}, ` +
+                      `${bucketAgo(bar.bucketsAgo, bucketMs)}` +
+                      (bar.lead === null ? "" : `, largest M${bar.lead.magnitude.toFixed(1)}`)
+                    : `Not covered, ${bucketAgo(bar.bucketsAgo, bucketMs)}`
+                }
+                onClick={() => {
+                  if (bar.lead !== null) {
+                    barRefs.current[i]?.closest<HTMLElement>(".time-dock")?.hidePopover();
+                    onSelect(bar.lead.key);
+                  }
+                }}
+                onFocus={() => {
+                  setBarAt(i);
+                  onFocusHourChange(bar.bucketsAgo);
+                }}
+                onPointerEnter={() => onFocusHourChange(bar.bucketsAgo)}
+                className={`flex h-full flex-1 cursor-pointer items-end ${
+                  // Chrome, not hue: the held hour is an interface state and the fills beside it are data.
+                  // A tick at the top of the column plus a lifted backdrop - the backdrop alone was invisible,
+                  // since the bar fills most of the cell.
+                  bar.bucketsAgo === focusHour
+                    ? "border-t border-ink bg-raised"
+                    : "border-t border-transparent"
+                }`}
+              >
+                {bar.observed ? (
+                  <div
+                    className="w-full"
+                    style={{
+                      height: `${heightOf(bar.count)}px`,
+                      background:
+                        bar.peak === null
+                          ? "var(--color-faint)"
+                          : rampColorAt(ramp, (bar.peak - MAG_MIN) / (MAG_MAX - MAG_MIN)),
+                      opacity: bar.count === 0 ? 0.35 : 1,
+                    }}
+                  />
+                ) : (
+                  /*
+                   * A filled block, not an empty bar. An hour the buffer did not cover drawn as a zero-height
+                   * bar says the planet was quiet; it says nothing of the sort, the page was not open.
+                   */
+                  <div className="time-gap h-full w-full" />
+                )}
+              </button>
+            ))}
+          </div>
 
-      {children}
-
-      {/* Explanations follow the timeline; playback stays beside its window controls. */}
-      {notable.length > 0 ? (
-        <p className="mt-2 text-[11px] leading-relaxed text-faint">
-          {notable.length === 1
-            ? "The tick marks the largest event. "
-            : `The ticks mark the ${notable.length} largest. `}
-          Click a bar to open the largest in it.
-        </p>
-      ) : null}
-
+          {/* The notable events, over the bars they belong to. See ARCHITECTURE.md#srcapptimelinetsx. */}
+          {notable.map((bar) => (
+            <span
+              key={bar.lead!.key}
+              aria-hidden="true"
+              className="pointer-events-none absolute top-0 h-[4px] w-[2px] -translate-x-1/2"
+              style={{
+                left: `${bar.lead!.position * 100}%`,
+                background: rampColorAt(ramp, (bar.lead!.magnitude - MAG_MIN) / (MAG_MAX - MAG_MIN)),
+              }}
+            />
+          ))}
+          {parked && (
+            <div className="time-future" aria-hidden="true" style={{ width: (1 - cursor) * 100 + "%" }} />
+          )}
+          <i className="time-cursor" aria-hidden="true" style={{ left: cursor * 100 + "%" }} />
+        </div>
+        <div className="time-scrub" style={{ backgroundSize: cursor * 100 + "% 3px" }}>
+          <input
+            type="range"
+            min={0}
+            max={1000}
+            step={1}
+            value={Math.round(cursor * 1000)}
+            onChange={(e) => onScrub(Number(e.target.value) / 1000)}
+            // Step by buckets so keyboard changes are visible even across a month.
+            onKeyDown={(e) => {
+              if (e.key === "Home" || e.key === "End") {
+                e.preventDefault();
+                if (e.key === "Home") onScrub(0);
+                else onLive();
+                return;
+              }
+              const by =
+                e.key === "ArrowRight" || e.key === "ArrowUp"
+                  ? 1
+                  : e.key === "ArrowLeft" || e.key === "ArrowDown"
+                    ? -1
+                    : 0;
+              if (by === 0) return;
+              e.preventDefault();
+              onStep(by);
+            }}
+            aria-label="Time in the window"
+            aria-valuetext={parked ? time + " " + zone : archived ? "End of day" : "Live"}
+            aria-keyshortcuts="ArrowLeft ArrowRight Home End Comma Period"
+            className="scrub-slider"
+          />
+        </div>
+        <div id="window-scale">
+          <span>{archived ? "00:00" : spanLabel(hours)}</span>
+          <span className="time-peak font-mono">
+            {fetching
+              ? "Loading earlier reports…"
+              : held
+                ? !held.observed && held.count === 0
+                  ? `Coverage unavailable · ${bucketAgo(held.bucketsAgo, bucketMs)}`
+                  : `${held.count} ${held.count === 1 ? "event" : "events"} · ${bucketAgo(held.bucketsAgo, bucketMs)}`
+                : peak > 0 && tallest
+                  ? `peak ${peak} · ${bucketAgo(tallest.bucketsAgo, bucketMs)}`
+                  : empty}
+          </span>
+          <span>{archived ? "24:00" : "now"}</span>
+        </div>
+      </div>
+      <TimeControls
+        {...{ playing, parked, cursor, archived, onStep, onPlayToggle, onLive, rate, onRateChange }}
+      />
+      {notable.length > 0 && (
+        <div className="time-guide">
+          {lead && eventAt !== null ? (
+            <span className="time-lead">
+              Largest M{lead.magnitude.toFixed(1)} · {showTime(eventAt)} {zone}
+            </span>
+          ) : (
+            "Select a bar to open its strongest event."
+          )}
+        </div>
+      )}
+      <TimeNotes {...{ reaches, notes }}>{children}</TimeNotes>
       {/* Only once some hours are observed. A caveat about the blocks, at the moment the whole strip is
           blocks, explains a state the sentence above the rail has already named. */}
       {unobserved ? (

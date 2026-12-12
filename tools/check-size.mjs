@@ -12,7 +12,6 @@ const ALREADY_OVER = {
   "src/globe/scene.ts": { lines: 589 },
   "src/app/MagnitudeFilter.tsx": { lines: 530 },
   "src/geo/land.ts": { lines: 477 },
-  "src/app/Timeline.tsx": { lines: 442 },
   "src/app/format.ts": { lines: 433 },
 };
 

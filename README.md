@@ -299,6 +299,11 @@ contiguous-US detail view. Uncovered areas are marked, rather than presented as 
 - Drag to orbit, scroll to zoom, or use the arrow keys and `+` / `-`. Press `0` to reset the camera.
 - Select an earthquake to pin its details and see each agency's original magnitude and scale.
 - Change magnitude, feeds, or the time window. Search by region or place.
+- Open **Timeline** beside the earthquake count for floating playback. Choose **24h**, **7d** or **30d**.
+  Drag the slider to pause at a time, or select an activity bar to inspect its strongest report.
+  The arrow buttons move one interval at a time. Playback speed ranges from 0.5× to 4×.
+- Choose the calendar in the timeline to enter a completed UTC date or jump to yesterday, seven days ago
+  or thirty days ago. **Day end** stays in the archive. **Back to live** restores current reports.
 - Zoom from a wide overview to 12× with the wheel, pinch or keyboard. On the map, dragging follows
   the pointer at the current magnification.
 - Choose **Map** to unfold the globe at its seam. Choose **Globe** to wrap it back up. On the flat map,

@@ -3,7 +3,7 @@ import { APRIL_ECLIPSE_DAY } from "../geo/aprilEclipse";
 import { replayIds, replays, type ReplayId } from "./observations/replays";
 import { NOTABLE_DAYS, NOTABLE_NOTE } from "./notableDays";
 import { ECLIPSE_DAYS, eclipseMoment } from "./eclipseDays";
-import { isArchivableDay, typedDay } from "./day";
+import { ArchiveDatePicker } from "./ArchiveDatePicker";
 import type { FeedSnapshot } from "./feed";
 import type { useArchive } from "./useArchive";
 
@@ -17,10 +17,7 @@ interface Props {
 
 export function ArchiveControls({ archive, state, onCursor, watchEclipse, openStory }: Props): JSX.Element {
   const {
-    archiveDay,
     setArchiveDay,
-    earlyDay,
-    dayFault,
     archiveBusy,
     archiveNote,
     loadedDay,
@@ -34,21 +31,16 @@ export function ArchiveControls({ archive, state, onCursor, watchEclipse, openSt
   } = state;
   const replay = replayIds.find((id) => replays[id].day === loadedDay);
   return (
-    <div data-rail="activity" aria-busy={archiveBusy}>
+    <div data-rail="activity" className="archive-controls" aria-busy={archiveBusy}>
       {archive ? (
-        <div className="stamp mb-3 bg-raised p-2.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <span className="label">Archive</span>
-            <button
-              type="button"
-              id="archive-return"
-              onClick={backToLive}
-              className="cursor-pointer border border-hairline px-2 py-1 font-mono text-[10.5px] text-dim transition-colors hover:bg-deck hover:text-ink"
-            >
-              back to live
+        <div className="stamp archive-active">
+          <div className="archive-picker-heading">
+            <strong>Archive</strong>
+            <button type="button" id="archive-return" aria-label="back to live" onClick={backToLive}>
+              Back to live
             </button>
           </div>
-          <p className="mt-1.5 text-[11px] leading-relaxed text-ink">
+          <p className="archive-status">
             {new Date(archive.from).toISOString().slice(0, 10)} UTC
             {archive.answered && Object.values(archive.answered).some((answer) => !answer || answer.truncated)
               ? " · Partial source coverage"
@@ -103,28 +95,21 @@ export function ArchiveControls({ archive, state, onCursor, watchEclipse, openSt
           {/* Disabled while a day is in flight: two archive loads race, and the second answer is not
                 necessarily the second request. */}
           {neighbours ? (
-            <div className="mt-2 flex items-center gap-1.5">
-              <button
-                type="button"
-                disabled={archiveBusy}
-                onClick={() => stepDay(-1)}
-                className="cursor-pointer border border-hairline px-2 py-1 font-mono text-[10.5px] text-dim transition-colors hover:bg-deck hover:text-ink disabled:cursor-default disabled:text-faint"
-              >
+            <div className="archive-day-steps">
+              <button type="button" disabled={archiveBusy} onClick={() => stepDay(-1)}>
                 ‹ {neighbours.prev}
               </button>
               <button
                 type="button"
                 disabled={archiveBusy || neighbours.next > newestDay}
                 onClick={() => stepDay(1)}
-                className="cursor-pointer border border-hairline px-2 py-1 font-mono text-[10.5px] text-dim transition-colors hover:bg-deck hover:text-ink disabled:cursor-default disabled:text-faint"
               >
                 {neighbours.next} ›
               </button>
             </div>
           ) : null}
           <p className="mt-1 text-[11px] leading-relaxed text-faint">
-            Storms, fires, floods and volcanoes come from NASA rather than the live feeds. No aurora: it is a
-            forecast, so there is no past to ask for.
+            NASA supplies archived storms, fires, floods and volcanoes. Aurora forecasts are live only.
           </p>
           {archiveNote && (
             <p role="status" className="mt-1 font-mono text-[10.5px] leading-relaxed text-faint">
@@ -145,95 +130,7 @@ export function ArchiveControls({ archive, state, onCursor, watchEclipse, openSt
             )}
         </div>
       ) : null}
-      <div className="mb-3">
-        <label className="label" htmlFor="archive-day">
-          Open archive date
-        </label>
-        <div className="mt-1 flex items-center gap-1.5">
-          {/* ISO text, not `type="date"`: the native widget wants `mm/dd/yyyy`, which this app never prints,
-                so a day could not be copied out of the list below and pasted in. */}
-          <input
-            id="archive-day"
-            type="text"
-            inputMode="numeric"
-            autoComplete="off"
-            spellCheck={false}
-            placeholder="YYYY-MM-DD"
-            aria-invalid={dayFault ? true : undefined}
-            aria-describedby={dayFault ? "archive-day-fault" : undefined}
-            value={archiveDay}
-            onChange={(e) => setArchiveDay(typedDay(e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !archiveBusy && isArchivableDay(archiveDay, Date.now())) {
-                e.preventDefault();
-                void loadArchive(archiveDay);
-              }
-            }}
-            className="min-w-0 flex-1 border border-hairline bg-transparent px-1.5 py-1 font-mono text-[10.5px] text-dim placeholder:text-faint"
-          />
-          <span className="relative inline-flex size-[26px] shrink-0 items-center justify-center border border-hairline text-faint hover:text-ink">
-            <svg viewBox="0 0 14 14" aria-hidden="true" className="size-[11px]">
-              <rect
-                x="1"
-                y="2.5"
-                width="12"
-                height="10.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.2"
-              />
-              <path d="M1 6 H13 M4.5 1 V4 M9.5 1 V4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-            </svg>
-            <input
-              type="date"
-              aria-label="Pick a day from a calendar"
-              max={newestDay}
-              value={isArchivableDay(archiveDay, Date.now()) ? archiveDay : ""}
-              onChange={(e) => {
-                const picked = e.target.value;
-                if (!picked) return;
-                setArchiveDay(picked);
-                if (isArchivableDay(picked, Date.now())) void loadArchive(picked);
-              }}
-              /* `showPicker` throws where it is unsupported, and the browser's own icon is invisible here. */
-              onClick={(e) => {
-                const el = e.currentTarget as HTMLInputElement & { showPicker?: () => void };
-                try {
-                  el.showPicker?.();
-                } catch {
-                  /* the field still takes a typed date */
-                }
-              }}
-              className="absolute inset-0 cursor-pointer opacity-0"
-            />
-          </span>
-          <button
-            type="button"
-            disabled={archiveBusy || !isArchivableDay(archiveDay, Date.now())}
-            onClick={() => void loadArchive(archiveDay)}
-            className="shrink-0 cursor-pointer border border-hairline px-2 py-1 font-mono text-[10.5px] text-dim transition-colors hover:bg-raised hover:text-ink disabled:cursor-default disabled:text-faint"
-          >
-            {archiveBusy ? "Loading…" : "Open date"}
-          </button>
-        </div>
-        {/* Said here, not through `archiveNote`: that renders in the other branch of this ternary, so a
-                day refused while live set a message nobody ever saw. */}
-        {dayFault ? (
-          <p id="archive-day-fault" className="mt-1 text-[11px] leading-relaxed text-faint">
-            {dayFault}
-          </p>
-        ) : (
-          /* The field takes any day that has ended, which includes the one anybody actually wants
-                     and would never think to try. One sentence, because the control for it already
-                     exists: a second field beside this one was the same field twice. */
-          <p className="mt-1 text-[11px] leading-relaxed text-faint">
-            {earlyDay
-              ? "Before about 1970 only the large ones were recorded anywhere. A quiet day back" +
-                " there may mean nobody was listening, not that the Earth was still."
-              : "Choose a completed UTC day."}
-          </p>
-        )}
-      </div>
+      <ArchiveDatePicker state={state} />
       {archiveNote && !archive ? (
         <p role="status" className="mt-1 text-[11px] text-faint">
           {archiveNote}

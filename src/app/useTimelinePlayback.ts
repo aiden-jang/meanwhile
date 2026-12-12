@@ -1,25 +1,32 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { step, type Scrub } from "./scrub";
+import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { createPlaybackClock, step, type PlaybackRate, type Scrub } from "./scrub";
 
 export function useTimelinePlayback(
   playing: boolean,
   windowMs: number,
   setScrub: Dispatch<SetStateAction<Scrub>>,
   archive: { from: number; to: number } | null,
-): void {
+) {
+  const [rate, setRate] = useState<PlaybackRate>(1);
+  const [clock] = useState(() => createPlaybackClock(rate));
+  const onRateChange = useCallback(
+    (next: PlaybackRate) => {
+      clock.setRate(next, performance.now());
+      setRate(next);
+    },
+    [clock],
+  );
+
   // Twenty ticks a second bounds the cost of re-rendering the rail and re-syncing the event layer.
   useEffect(() => {
     if (!playing) return;
-    let previous = performance.now();
     let timer = 0;
     function visibility() {
       window.clearInterval(timer);
       if (document.hidden) return;
-      previous = performance.now();
+      clock.reset(performance.now());
       timer = window.setInterval(() => {
-        const tick = performance.now();
-        const dt = (tick - previous) / 1000;
-        previous = tick;
+        const dt = clock.tick(performance.now());
         const at = Date.now();
         setScrub((scrub) => step(scrub, archive ?? { from: at - windowMs, to: at }, dt));
       }, 50);
@@ -30,5 +37,6 @@ export function useTimelinePlayback(
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [playing, windowMs, setScrub, archive]);
+  }, [clock, playing, windowMs, setScrub, archive]);
+  return { rate, onRateChange };
 }

@@ -3,11 +3,39 @@ import { BUCKETS } from "./histogram";
 /* The window, as somewhere you can stand rather than only a total. See ARCHITECTURE.md#srcappscrubts. */
 
 /**
- * How long a play-through of the whole window takes, in seconds. Linear, and slower than the entrance
+ * Seconds for the whole window at 1×. Linear, and slower than the entrance
  * replay's 2.8: that one is scenery watched once, and easing a clock somebody is reading times off would
  * misrepresent the thing it is a clock for.
  */
 export const PLAY_SECONDS = 12;
+export const PLAYBACK_RATES = [0.5, 1, 2, 4] as const;
+export type PlaybackRate = (typeof PLAYBACK_RATES)[number];
+
+export function createPlaybackClock(rate: PlaybackRate) {
+  let previous = 0;
+  let pending = 0;
+  const accumulate = (now: number) => {
+    pending += (now - previous) * rate;
+    previous = now;
+  };
+  return {
+    reset(now: number) {
+      previous = now;
+      pending = 0;
+    },
+    setRate(next: PlaybackRate, now: number) {
+      // A change between two ticks must charge the elapsed part at the previous speed.
+      accumulate(now);
+      rate = next;
+    },
+    tick(now: number) {
+      accumulate(now);
+      const seconds = pending / 1000;
+      pending = 0;
+      return seconds;
+    },
+  };
+}
 
 export interface Scrub {
   /** Origin time the cursor stands at, or null for live. Null is not "the right hand end": live means no

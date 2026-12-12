@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { BUCKETS } from "./histogram";
-import { atFraction, clamp, dragTo, fractionOf, LIVE, nudge, PLAY_SECONDS, step, togglePlay } from "./scrub";
+import {
+  atFraction,
+  clamp,
+  createPlaybackClock,
+  PLAYBACK_RATES,
+  dragTo,
+  fractionOf,
+  LIVE,
+  nudge,
+  PLAY_SECONDS,
+  step,
+  togglePlay,
+} from "./scrub";
 
 const HOUR = 3_600_000;
 const span = { from: 1_000_000_000_000, to: 1_000_000_000_000 + 24 * HOUR };
@@ -151,5 +163,37 @@ describe("stepping by the keyboard", () => {
     let s = nudge(LIVE, span, -1);
     for (let i = 1; i < BUCKETS; i += 1) s = nudge(s, span, -1);
     expect(s.at).toBe(span.from);
+  });
+});
+
+describe("playback rate", () => {
+  it.each(PLAYBACK_RATES)("finishes a static window at %s×", (rate) => {
+    const clock = createPlaybackClock(rate);
+    clock.reset(100);
+    const midpoint = 100 + (PLAY_SECONDS * 500) / rate;
+    const halfway = step(togglePlay(LIVE, span), span, clock.tick(midpoint));
+    expect(fractionOf(halfway, span)).toBe(0.5);
+    expect(step(halfway, span, clock.tick(100 + (PLAY_SECONDS * 1000) / rate))).toBe(LIVE);
+  });
+
+  it("applies changes between ticks without losing progress or rescaling elapsed time", () => {
+    const clock = createPlaybackClock(1);
+    clock.reset(0);
+    clock.setRate(4, 10);
+    clock.setRate(0.5, 30);
+    expect(clock.tick(50)).toBe(0.1);
+    expect(clock.tick(100)).toBe(0.025);
+  });
+
+  it("preserves the chosen rate through idle time without starting playback", () => {
+    const clock = createPlaybackClock(1);
+    clock.reset(0);
+    clock.setRate(2, 5000);
+    clock.reset(20000);
+    const dt = clock.tick(20050);
+    expect(dt).toBe(0.1);
+    const parked = dragTo(0.7, span);
+    expect(step(parked, span, dt)).toBe(parked);
+    expect(step(LIVE, span, dt)).toBe(LIVE);
   });
 });

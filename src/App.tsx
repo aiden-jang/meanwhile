@@ -174,7 +174,8 @@ export function App(): JSX.Element {
   const overflight = useAuroraOverflight(aurora, answered.aurora, observatory.aurora, !archived, minuteClock);
   const span = snapshot.archive ?? { from: now - filters.windowMs, to: now };
   const view = chase.frame ? { at: chase.frame.at, playing: chase.playing } : clampScrub(scrub, span);
-  const viewClock = view.at === null ? null : chase.frame ? eclipseClock(view.at) : clock(view.at);
+  const viewClock =
+    view.at === null ? null : archived || chase.frame ? eclipseClock(view.at) : clock(view.at);
   // Hourly hazard feeds advance in timeline buckets rather than on every playback frame.
   const revealStep = filters.windowMs / BUCKETS;
   const revealAt = view.at === null ? null : Math.floor(view.at / revealStep) * revealStep;
@@ -486,7 +487,7 @@ export function App(): JSX.Element {
       }),
     [onGlobe, farSide, motionOn, motionData, here, observatory.observing, mapLayers.suspended],
   );
-  useTimelinePlayback(
+  const playback = useTimelinePlayback(
     scrub.playing && !mapLayers.suspended && !chase.frame && !observatory.observing,
     filters.windowMs,
     setScrub,
@@ -657,8 +658,7 @@ export function App(): JSX.Element {
   const timeline = (
     <div data-activity>
       <Timeline
-        bars={bars}
-        onSelect={selectQuake}
+        {...{ bars, onSelect: selectQuake }}
         archived={archived}
         ramp={ramp}
         hours={hours}
@@ -675,7 +675,7 @@ export function App(): JSX.Element {
         onStep={(buckets) => setScrub(nudge(view, span, buckets))}
         onPlayToggle={() => setScrub(togglePlay(view, span))}
         onLive={() => setScrub(LIVE)}
-        cursorLabel={viewClock}
+        {...{ ...playback, at: view.at, end: snapshot.windowAt }}
         reaches={reaches}
         notes={timelineNotes}
       >

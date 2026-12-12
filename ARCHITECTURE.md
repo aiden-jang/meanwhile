@@ -34,6 +34,7 @@ index to the matching implementation note.
 - [src/app/Sequence.tsx](#srcappsequencetsx)
 - [src/app/Sizes.tsx](#srcappsizestsx)
 - [src/app/Timeline.tsx](#srcapptimelinetsx)
+- [src/app/TimeNotes.tsx](#srcapptimenotestsx)
 - [src/app/age.ts](#srcappagets)
 - [src/app/announce.ts](#srcappannouncets)
 - [src/app/arrival.ts](#srcapparrivalts)
@@ -647,55 +648,30 @@ sentence underneath has to say so.
 
 ### src/app/Timeline.tsx
 
-**The window as a strip of bars, with the transport under it**
+**Activity and playback**
 
-The window as a strip of bars, with the transport under it.
+The earthquake inspector mounts one timeline. Opening `TimelineDock` moves the controls from the
+inline disclosure to the floating panel. Both locations read the same cursor, speed and filters.
+The slider keeps its full width as playback switches between the live edge and a held time.
+A completed archive always spans one UTC day. Its right edge stays in the archive until the visitor
+explicitly returns to live feeds.
 
-The scale is the track, like the magnitude filter: the histogram is the legend and the thumb is the edge.
+**Reading and selecting bars**
 
-Name the window, never drag it. As a slider the strip showed a day and the globe showed part of it - the
-two views disagreeing by construction - and it fixed a bar at an hour, which caps the window.
+The chart divides the window into 24 equal intervals. A bar covers one hour, seven hours or
+thirty hours depending on the window. Heights use the square root of the report count to keep
+quieter intervals legible during a swarm. Ticks sit above the bars at the exact times of the
+strongest events and pass clicks through to the bar buttons. Each button opens the strongest
+report in its interval. Roving focus gives keyboard users one tab stop for the chart.
 
-**True before any feed has vouched for the window, so an empty strip is not blamed on the fi**
+### src/app/TimeNotes.tsx
 
-True before any feed has vouched for the window, so an empty strip is not blamed on the filters.
+**Coverage by source**
 
-`fetching` is not this: that is a pending window change, so at first paint it is false while the strip
-is genuinely empty, and the readout would claim nothing matched when nothing had arrived.
-
-**What one bucket is, named the way bucketAgo names a distance**
-
-What one bucket is, named the way `bucketAgo` names a distance.
-
-`BUCKETS` is fixed at 24 and the window is 24h, 7d or 30d, so a bucket is an hour on exactly one of the
-three. Two strings here said "hours" flatly, which made both wrong on two windows out of three.
-
-**The bars are real buttons, so holding an hour is not mouse-only**
-
-The bars are real buttons, so holding an hour is not mouse-only.
-
-Focus is the hold, so there is no second state to keep in step with the pointer's. One tab stop for the
-whole strip on a roving `tabIndex`: twenty-four tab stops in front of the rail would be a worse barrier
-than the one this removes.
-
-`STRIP_PX` is 44, exactly the touch minimum, so this costs no layout.
-
-**The notable events, over the bars they belong to**
-
-The notable events, over the bars they belong to.
-
-`pointer-events-none`, so the bar underneath still takes the click. The bars stop at 39px inside a
-44px strip, and this sits in that gutter rather than costing the rail another row.
-
-**How far back each feed reaches, against the axis above it**
-
-How far back each feed reaches, against the axis above it.
-
-The catalogue returns its most recent page whatever is asked of it, so at a month USGS vouches for
-thirty days and EMSC for eighteen hours. Widening the window widens one bar and not the other.
-
-Anchored right, because coverage reaches back from now. Both tracks are on screen from the first
-frame, empty, so the load state and the steady state are one picture.
+An interval without confirmed coverage is shaded. A zero count represents a covered interval
+with no matching reports. `TimeNotes` draws each source’s reach from the right edge of the window.
+USGS can cover the requested period while the EMSC catalogue returns only its most recent page.
+The displayed durations come from the current feed snapshot.
 
 ### src/app/age.ts
 
@@ -1263,6 +1239,12 @@ already correct on screen.
 Its own frame loop, started on a change and stopped on arrival: nothing animates while nothing is happening.
 
 ### src/app/scrub.ts
+
+**Playback speed**
+
+At 1× the whole window takes twelve seconds. The playback clock integrates elapsed time at the
+selected rate. A change between ticks accounts for time at the old rate first. Resuming after
+a pause or a hidden tab resets the clock so time away does not advance the cursor.
 
 **The window, as somewhere you can stand rather than only a total**
 

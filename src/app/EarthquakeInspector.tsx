@@ -1,4 +1,5 @@
-import { useRef, type ComponentProps, type ReactNode } from "react";
+import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { TimelineDock } from "./TimelineDock";
 import { EarthquakeHeadline } from "./EarthquakeHeadline";
 import { AnnounceEarthquakes, EventList } from "./EventList";
 import type { FeedSnapshot } from "./feed";
@@ -30,10 +31,14 @@ export function EarthquakeInspector({
   nearby: ReactNode;
   list: ComponentProps<typeof EventList>;
 }) {
+  const [floating, setFloating] = useState(false);
   const tools = useRef<HTMLDetailsElement>(null);
   return (
     <section className="earthquake-inspector" aria-label="Earthquake activity">
-      <EarthquakeHeadline {...headline} />
+      <div className="time-headline">
+        <EarthquakeHeadline {...headline} />
+        <TimelineDock onOpenChange={setFloating}>{floating && timeline}</TimelineDock>
+      </div>
       <EventList
         {...list}
         onClearFilters={() => {
@@ -54,7 +59,7 @@ export function EarthquakeInspector({
         <div className="q-other-contents">
           <div data-rail="legend">{filters}</div>
 
-          {timeline}
+          {!floating && timeline}
 
           <div data-rail="when">
             <div role="search" className="mb-1.5 flex flex-col gap-1 xl:flex-row xl:items-baseline xl:gap-2">
