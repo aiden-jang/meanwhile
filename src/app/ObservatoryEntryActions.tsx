@@ -12,20 +12,20 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
     <div className="landing-stories">
       {!pacific.visible && <WorldReadingCues />}
       <span className="landing-feature-label">Featured story</span>
-      <button
-        type="button"
-        id="open-pacific-descent"
-        className="landing-story"
-        aria-labelledby="landing-story-title"
-        aria-describedby="landing-story-summary"
-        aria-busy={pacific.loading || undefined}
-        aria-disabled={pacific.loading || undefined}
-        disabled={!ready}
-        onClick={(event) => pacific.open(event.currentTarget)}
-      >
+      <div className="landing-story">
         <img className="story-thumbnail" src={waterline} alt="" width="800" height="534" />
         <span className="landing-story-text">
-          <strong id="landing-story-title">Through the Pacific</strong>
+          <button
+            type="button"
+            id="open-pacific-descent"
+            aria-describedby="landing-story-summary"
+            aria-busy={pacific.loading || undefined}
+            aria-disabled={pacific.loading || undefined}
+            disabled={!ready}
+            onClick={(event) => pacific.open(event.currentTarget)}
+          >
+            Through the Pacific
+          </button>
           <small id="landing-story-summary" role="status">
             {pacific.status || "From orbit to the seafloor"}
           </small>
@@ -33,7 +33,7 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
         <span className="landing-story-arrow" aria-hidden="true">
           ↗
         </span>
-      </button>
+      </div>
       <button type="button" id="browse-stories" onClick={() => navigation?.browse(true)}>
         All stories
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">

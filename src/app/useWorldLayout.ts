@@ -34,6 +34,7 @@ export function useWorldLayout(layout: string) {
     if (!globe) return;
     const mode = `${layoutKey.current}:${globe.parentElement?.dataset.tongaPhase}`;
     if (lastMode.current === mode) return;
+    const landing = mode.startsWith("observe:true:") || lastMode.current?.startsWith("observe:true:");
     lastMode.current = mode;
     stopFold(globe);
     const from = previous.current
@@ -49,11 +50,11 @@ export function useWorldLayout(layout: string) {
     const bounds = globe.getBoundingClientRect();
     const [x = 0, y = 0] = getComputedStyle(globe).transformOrigin.split(" ").map(parseFloat);
     origin.current = [x + bounds.x - previous.current.x, y];
-    const flight = shiftGlobe(globe, from);
+    const flight = shiftGlobe(globe, from, "globe-presentation", landing);
     const panel = document.querySelector<HTMLElement>(
       globe.closest("[data-presentation=explore]") ? "#chrome-rail" : ".observatory-intro",
     );
-    const reading = panel?.hidden ? null : revealReadings(panel, "drift", 350);
+    const reading = panel?.hidden ? null : revealReadings(panel, "drift", landing ? 450 : 350);
     const controls = flight ? revealReadings(globe.querySelector(".canvas-information"), "fade", 320) : null;
     if (flight) motions.current.push(flight);
     if (reading) motions.current.push(reading);

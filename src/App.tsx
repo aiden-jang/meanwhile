@@ -42,6 +42,7 @@ import { reportAnalytics } from "../analytics/browser";
 import { useGlobeResources } from "./app/useGlobeResources";
 import { useGlobeTour } from "./app/useGlobeTour";
 import { GlobeLoading } from "./globe/GlobeLoading";
+import { useDiscoveries } from "./app/useDiscoveries";
 import { useFeedSnapshot } from "./app/useFeedSnapshot";
 import { useStill } from "./app/useStill";
 import { RegionalResults } from "./app/RegionalResults";
@@ -732,17 +733,16 @@ export function App(): JSX.Element {
       radarTime: (at) => mapLayers.selectTime("radar", at),
     },
     reports: { ...liveHazards, quakes: feed.store, revision: snapshot.revision, archived },
-    discoveries: {
+    discoveries: useDiscoveries({
+      store: feed.store,
+      snapshot,
+      filters,
       now: minuteClock,
-      quake:
-        !archived &&
-        view.at === null &&
-        journey.stops[0]?.reading &&
-        snapshot.statuses[journey.stops[0].reading.source].kind !== "failing"
-          ? (journey.stops[0] ?? null)
-          : null,
+      landing: observatory.landing,
+      held: view.at !== null,
+      top: journey.stops[0],
       inspect: selectQuake,
-    },
+    }),
     scene: observatory.scene,
     at: overflight.run?.forecast.forecastAt ?? litAt ?? minuteClock,
     ready: observatory.ready,

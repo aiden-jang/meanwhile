@@ -180,7 +180,7 @@ for (const [width, height] of [
         const footer = readout.getBoundingClientRect();
         return [...document.querySelectorAll(".landing-stories button, .creator-credit a")]
           .filter((node) => {
-            const control = node.getBoundingClientRect();
+            const control = (node.closest(".landing-story") ?? node).getBoundingClientRect();
             return (
               Math.min(footer.right, control.right) > Math.max(footer.left, control.left) &&
               Math.min(footer.bottom, control.bottom) > Math.max(footer.top, control.top)

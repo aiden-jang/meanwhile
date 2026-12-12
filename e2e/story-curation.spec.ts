@@ -270,6 +270,7 @@ test("the Moon shortcut opens a visible path for the selected city and restores 
   await page.getByRole("button", { name: "Map", exact: true }).click();
   const rail = page.locator("#chrome-rail");
   const shortcut = rail.getByRole("button", { name: "Drag the Moon", exact: true });
+  await expect(shortcut).toHaveAccessibleDescription("Tokyo");
   await shortcut.evaluate((row) => {
     const panel = row.closest("#chrome-rail")!;
     panel.scrollTop += row.getBoundingClientRect().top - panel.getBoundingClientRect().top - 165;

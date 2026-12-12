@@ -70,7 +70,7 @@ export function StorySearch({
               name="story"
               autoComplete="off"
               value={deck.query}
-              placeholder="Find a story…"
+              placeholder={shortPhone ? "Find…" : "Find a story…"}
               onInput={(e) => {
                 resetStoryResults(e.currentTarget);
                 onSearch();

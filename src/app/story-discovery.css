@@ -1,0 +1,146 @@
+#stories-panel.stories-drawer .story-tools {
+  gap: 4px;
+  padding-top: 7px;
+}
+#stories-panel.stories-drawer .story-search input {
+  min-height: 44px;
+  border-color: transparent;
+  background: color-mix(in srgb, var(--color-raised) 64%, transparent);
+}
+#stories-panel.stories-drawer .story-search input:focus-visible {
+  border-color: var(--color-dim);
+}
+#stories-panel.stories-drawer .story-search input::placeholder {
+  opacity: 1;
+}
+#stories-panel.stories-drawer .story-journey-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-color: transparent;
+  padding-inline: 8px;
+}
+#stories-panel.stories-drawer .story-journey-toggle svg {
+  color: var(--color-dim);
+}
+#stories-panel.stories-drawer .story-category {
+  grid-template-columns: 1.1fr 0.8fr 1.83fr 1.2fr;
+  gap: 0;
+  margin-bottom: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  border-bottom: 1px solid var(--color-hairline);
+}
+#stories-panel.stories-drawer .story-category button {
+  position: relative;
+  padding-inline: 1px;
+  font-size: clamp(11px, 3.6cqw, 13px);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+#stories-panel.stories-drawer .story-category [aria-pressed="true"] {
+  box-shadow: none;
+  background: transparent;
+  font-weight: 600;
+}
+#stories-panel.stories-drawer .story-category [aria-pressed="true"]::after {
+  position: absolute;
+  inset: auto 5% -1px;
+  height: 2px;
+  background: currentColor;
+  content: "";
+}
+#stories-panel.stories-drawer .story-category button:hover {
+  color: var(--color-ink);
+}
+#stories-panel.stories-drawer .story-search-line {
+  min-width: 0;
+}
+#stories-panel.stories-drawer .story-choice {
+  grid-template-columns: clamp(62px, 24cqw, 90px) minmax(0, 1fr) 44px;
+  padding-block: 12px;
+  column-gap: 11px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+#stories-panel.stories-drawer .story-choice .story-thumbnail {
+  width: 100%;
+  height: clamp(56px, 17cqw, 68px);
+  border-radius: 7px;
+}
+#stories-panel.stories-drawer .story-choice > button {
+  display: block;
+  border: 0;
+  padding: 0;
+  min-height: 20px;
+  font-size: 17px;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+}
+#stories-panel.stories-drawer .story-choice .story-promise {
+  font-size: 13px;
+  line-height: 1.38;
+  text-wrap: pretty;
+}
+#stories-panel.stories-drawer .featured-story[data-feature] .featured-story-art {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  isolation: isolate;
+  min-height: clamp(148px, 33cqh, 232px);
+  align-items: end;
+}
+#stories-panel.stories-drawer .featured-story-art img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  z-index: -1;
+}
+#stories-panel.stories-drawer .featured-caption {
+  align-content: end;
+  min-height: 130px;
+  padding: 16px;
+  background: linear-gradient(transparent, rgb(3 11 17 / 82%) 70%, rgb(3 11 17 / 96%));
+}
+#stories-panel.stories-drawer .featured-caption strong {
+  font-size: clamp(36px, 12cqw, 52px);
+  line-height: 0.98;
+}
+#stories-panel.stories-drawer .featured-story .featured-caption small {
+  color: var(--color-ink);
+  font-size: 13px;
+}
+@media (max-width: 599px) and (max-height: 740px) {
+  #stories-panel.stories-drawer .story-journey-toggle {
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  #stories-panel.stories-drawer .story-journey-toggle svg {
+    display: none;
+  }
+  #stories-panel.stories-drawer .story-topic-jump {
+    padding-inline: 6px;
+  }
+  #stories-panel.stories-drawer .story-search input {
+    padding-inline-start: 30px;
+  }
+  #stories-panel.stories-drawer .story-search:not(:has(.story-search-reset)) input {
+    padding-inline-end: 2px;
+  }
+  #stories-panel.stories-drawer .story-search > svg {
+    left: 8px;
+    width: 15px;
+  }
+}
+@container explorer (max-height: 359px) {
+  #stories-panel.stories-drawer .featured-story[data-feature] .featured-story-art {
+    min-height: 94px;
+  }
+  #stories-panel.stories-drawer .featured-caption {
+    min-height: 94px;
+    padding: 11px;
+  }
+  #stories-panel.stories-drawer .featured-caption strong {
+    font-size: 30px;
+  }
+}

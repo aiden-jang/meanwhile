@@ -200,7 +200,7 @@ test("the landing Earth entrance offers both archives from the layer list", asyn
   await page.goto("/");
   await page
     .getByRole("group", { name: "Explore by subject" })
-    .getByRole("button", { name: "Earth", exact: true })
+    .getByRole("button", { name: "Earth Live layers", exact: true })
     .click();
   const opener = page.getByRole("button", { name: "Earth stories", exact: true });
   await opener.click();

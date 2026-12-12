@@ -126,7 +126,7 @@ test("a short phone keeps the radar heading and coverage in view when the inspec
   await page.getByRole("button", { name: "meanwhile. Earth, ocean & sky, back to the Observatory" }).click();
   await page
     .getByRole("group", { name: "Explore by subject" })
-    .getByRole("button", { name: "After Dark" })
+    .getByRole("button", { name: "After Dark Local sky", exact: true })
     .click();
   await expect(page.getByRole("heading", { name: "Tonight’s Sky" })).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#observatory-intro")).toHaveCSS("padding-inline-start", inset);

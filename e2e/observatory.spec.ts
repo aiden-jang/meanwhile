@@ -51,6 +51,15 @@ for (const [width, height] of [
       expect(browse).toBeInViewport({ ratio: 1 }),
       expect(credit).toBeInViewport({ ratio: 1 }),
       expect(entrances).toBeInViewport({ ratio: 1 }),
+      expect(entrances.getByRole("button", { name: "Earth Live layers", exact: true })).toBeInViewport({
+        ratio: 1,
+      }),
+      expect(
+        entrances.getByRole("button", { name: "Below the Surface Quake depths", exact: true }),
+      ).toBeInViewport({ ratio: 1 }),
+      expect(entrances.getByRole("button", { name: "After Dark Local sky", exact: true })).toBeInViewport({
+        ratio: 1,
+      }),
       expect(entrances.getByText("Live layers", { exact: true })).toBeVisible(),
       expect(explore).toHaveCount(1),
       expect(entrances.getByText("Quake depths", { exact: true })).toBeVisible(),
@@ -71,11 +80,13 @@ for (const [width, height] of [
     const creditPosition = await credit.boundingBox();
     expect(height! - (creditPosition!.y + creditPosition!.height)).toBeLessThanOrEqual(24);
     const collisions = await page
-      .locator(".observatory-story, .observatory-scenes, .landing-stories > button, .creator-credit a")
+      .locator(
+        ".observatory-story, .landing-report, .observatory-scenes, .landing-stories button, .creator-credit a",
+      )
       .evaluateAll((nodes) => {
         const boxes = nodes.map((node) => ({
           name: node.textContent?.trim(),
-          box: node.getBoundingClientRect(),
+          box: (node.closest(".landing-story") ?? node).getBoundingClientRect(),
         }));
         return boxes.flatMap((a, i) =>
           boxes
@@ -386,7 +397,7 @@ test("a missing WebGL context still offers the source readings", async ({ page }
   await page.getByRole("button", { name: "meanwhile. Earth, ocean & sky, back to the Observatory" }).click();
   await page
     .getByRole("group", { name: "Explore by subject" })
-    .getByRole("button", { name: "Earth", exact: true })
+    .getByRole("button", { name: "Earth Live layers", exact: true })
     .click();
   await expect(page.getByRole("tab", { name: "Layers", exact: true })).toBeVisible();
 });

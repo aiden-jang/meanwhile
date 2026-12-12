@@ -514,12 +514,14 @@ test("the landing keeps Explore usable while the globe loads", async ({ page }) 
     await route.continue();
   });
   const entrances = page.getByRole("group", { name: "Explore by subject" });
-  const earth = entrances.getByRole("button", { name: "Earth", exact: true });
+  const earth = entrances.getByRole("button", { name: "Earth Live layers", exact: true });
   try {
     await page.goto("/", { waitUntil: "domcontentloaded" });
     await expect(earth).toBeEnabled();
-    await expect(entrances.getByRole("button", { name: "Below the Surface" })).toBeDisabled();
-    await expect(entrances.getByRole("button", { name: "After Dark" })).toBeDisabled();
+    await expect(
+      entrances.getByRole("button", { name: "Below the Surface Quake depths", exact: true }),
+    ).toBeDisabled();
+    await expect(entrances.getByRole("button", { name: "After Dark Local sky", exact: true })).toBeDisabled();
   } finally {
     releaseGlobe();
   }
@@ -562,7 +564,7 @@ test("Layers holds the radar scan and scene tabs restore each position", async (
   const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
   const tab = (name: string) =>
     page.getByRole("group", { name: "Explore by subject" }).getByRole("button", { name, exact: true });
-  await tab("Earth").click();
+  await tab("Earth Live layers").click();
   await expect(page.getByRole("button", { name: "Storm radar", exact: true })).toHaveAttribute(
     "aria-pressed",
     "false",
@@ -664,7 +666,7 @@ test("the phone sky exposes the selected object and returns from the Moon on the
   await page.addInitScript(() => localStorage.setItem("eif.sky-city", "Tokyo"));
   await page.goto("/");
   const canvas = await page.locator("#globe-view canvas").elementHandle();
-  await page.getByRole("button", { name: "After Dark", exact: true }).click();
+  await page.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
   const object = page.getByRole("combobox", { name: "Sky object" });
   const moonfall = page.getByRole("button", { name: "Moonfall", exact: true });
   await expect(object).toBeInViewport({ ratio: 1 });
@@ -933,7 +935,7 @@ test("Tokyo weather stays on the shared world and returns to the exact local sky
   const rail = page.locator("#chrome-rail");
   const button = (name: string) => page.getByRole("button", { name, exact: true });
   const entrances = page.getByRole("group", { name: "Explore by subject" });
-  await entrances.getByRole("button", { name: "After Dark", exact: true }).click();
+  await entrances.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
   const scrubber = page.getByRole("slider", { name: "City local time" });
   const facing = page.getByRole("group", { name: "Look around the local sky" });
   await scrubber.press("End");

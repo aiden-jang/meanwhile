@@ -1,7 +1,12 @@
 import { globeFramingRect } from "../globe/globeFraming";
 import { refreshAnnotations } from "../globe/annotationInput";
 
-export function shiftGlobe(globe: HTMLElement, from: DOMRect, id = "globe-presentation"): Animation | null {
+export function shiftGlobe(
+  globe: HTMLElement,
+  from: DOMRect,
+  id = "globe-presentation",
+  landing = false,
+): Animation | null {
   const to = globeFramingRect(globe);
   if (Math.min(from.width, from.height, to.width, to.height) < 1) return null;
   const scale = Math.min(from.width, from.height) / Math.min(to.width, to.height);
@@ -14,7 +19,9 @@ export function shiftGlobe(globe: HTMLElement, from: DOMRect, id = "globe-presen
   if (Math.abs(dx) < 1 && Math.abs(dy) < 1 && Math.abs(scale - 1) < 0.01) return null;
   const flight = globe.animate(
     [{ transform: `translate(${dx}px, ${dy}px) scale(${scale})` }, { transform: "translate(0, 0) scale(1)" }],
-    { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
+    landing
+      ? { duration: 660, easing: "cubic-bezier(0.25, 0.78, 0.23, 1)" }
+      : { duration: 560, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
   );
   flight.id = id;
   // The scene may already be idle when the browser finishes or interrupts this transform.

@@ -467,7 +467,11 @@ Their frames contribute paths and marks to
 the existing observation renderer, with stable geometry references and no additional canvas.
 The feed total includes each enabled source, reports failure independently, and retains its last
 successful check. Archived earthquakes and cinematic views do not mount current weather sources.
-On the landing, the Day–night control offsets solar lighting independently of feed selection.
+On the landing, `src/app/useDiscoveries.ts` selects the strongest matching earthquake from
+the last 24 hours. It uses the event’s primary reading and breaks magnitude ties by origin time.
+`LandingReport.tsx` opens that exact event in Explore. The shortcut stays hidden in held or
+archived views and whenever no eligible live report is available.
+The Day–night control offsets solar lighting independently of feed selection.
 It holds idle rotation while the visitor inspects another time. **Now** restores current sunlight.
 The landing and live explorer share the satellite basemap across projections. Specialized stories
 keep their own surfaces. The globe can draw the vector geography while satellite imagery loads.

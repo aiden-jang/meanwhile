@@ -13,6 +13,7 @@ import { inStoryTopic, searchStories } from "./storyIndex";
 import { ContextStories, storiesForSelection, type StorySelection } from "./continuity/ExploreContext";
 import { StoryCatalogue } from "./StoryCatalogue";
 import "./stories.css";
+import "./story-discovery.css";
 
 type Observatory = ReturnType<typeof useObservatory>;
 export function StoriesDrawer({
@@ -153,6 +154,19 @@ export function StoriesDrawer({
               aria-controls="journeys-panel"
               onClick={toggleJourneys}
             >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                aria-hidden="true"
+              >
+                <circle cx="4" cy="15.5" r="2.25" />
+                <circle cx="16" cy="4.5" r="2.25" />
+                <path d="M6.25 15.5H13a2.75 2.75 0 0 0 0-5.5H7a2.75 2.75 0 0 1 0-5.5h6.75" />
+              </svg>
               Journeys
             </button>
           }

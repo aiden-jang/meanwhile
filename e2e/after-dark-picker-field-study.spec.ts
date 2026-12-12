@@ -7,7 +7,7 @@ for (const story of ["Moonfall", "Meteor Nights"] as const) {
     await page.clock.setFixedTime(new Date("2026-11-24T10:00:00Z"));
     await installFeeds(page, { presentation: "fresh" });
     await page.goto("/");
-    await page.getByRole("button", { name: "After Dark", exact: true }).click();
+    await page.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
     const canvas = await page.locator("#globe-view canvas").elementHandle();
     const sky = page.getByRole("region", { name: "Tonight’s Sky", exact: true });
     await sky.getByRole("combobox", { name: "City", exact: true }).selectOption("Tokyo");
@@ -83,7 +83,7 @@ test("a pending lunar survey keeps the sky and its return available", async ({ p
   });
   try {
     await page.goto("/");
-    await page.getByRole("button", { name: "After Dark", exact: true }).click();
+    await page.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
     const city = page.getByRole("combobox", { name: "City", exact: true });
     await city.selectOption("Tokyo");
     await page.getByRole("slider", { name: "City local time" }).fill("164");

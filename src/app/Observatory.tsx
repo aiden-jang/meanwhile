@@ -41,6 +41,7 @@ import { DepthReading } from "./DepthReading";
 import { AuroraReading } from "./journeys/AuroraReading";
 import { stormJourney } from "./journeys/stormJourney";
 import "./journeys/aurora-journey.css";
+import { LandingReport } from "./LandingReport";
 import { PassageEntry } from "./tonga/PassageEntry";
 export function Observatory(props: ObservatoryProps): JSX.Element {
   const entry = useSceneEntrances(props);
@@ -55,6 +56,7 @@ export function Observatory(props: ObservatoryProps): JSX.Element {
 function ObservatoryContent({
   world,
   layerReadout,
+  discoveries,
   explorer,
   scene,
   at,
@@ -275,16 +277,7 @@ function ObservatoryContent({
                 )}
                 <div className="observatory-story" aria-live="polite" aria-atomic="true">
                   {!guidedAurora && <StoryIdentity id={navigationContext?.active} heading={title} />}
-                  <h2 key={title}>
-                    {landing ? (
-                      <>
-                        Look
-                        <br /> closer.
-                      </>
-                    ) : (
-                      title
-                    )}
-                  </h2>
+                  <h2 key={title}>{title}</h2>
                   <p key={description} className="observatory-description">
                     {guidedAurora
                       ? solar
@@ -309,8 +302,11 @@ function ObservatoryContent({
                 {solar && <SunCredits />}
                 {landing && (
                   <>
-                    <LandingStories pacific={pacific} ready={ready} />
+                    <div className="landing-activity">
+                      <LandingReport data={discoveries} />
+                    </div>
                     {entrances}
+                    <LandingStories pacific={pacific} ready={ready} />
                   </>
                 )}
                 {active ? (

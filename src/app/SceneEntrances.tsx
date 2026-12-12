@@ -110,8 +110,8 @@ export function ObservatoryEntrances({
           id={trigger(id)}
           type="button"
           onClick={(event) => open(id, event.currentTarget)}
-          aria-label={name}
-          aria-description={!active ? sceneCues[id] : undefined}
+          aria-label={landing ? undefined : name}
+          aria-description={!landing && !active ? sceneCues[id] : undefined}
           aria-pressed={active ? active === id : undefined}
           disabled={(starting && !(landing && id === "live")) || (!ready && id !== "live")}
         >

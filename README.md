@@ -21,14 +21,15 @@ pnpm install --frozen-lockfile
 pnpm run dev
 ```
 
-Open <http://localhost:31600>. Fonts and map geometry are bundled. Aperture’s display type is
-Alumni Sans, self-hosted under the [SIL Open Font License](src/assets/fonts/OFL.txt); Geist carries controls and readings. Most feeds load directly in
+Open <http://localhost:31600>. Fonts and map geometry are bundled. Instrument Serif sets the opening title.
+[Alumni Sans](src/assets/fonts/OFL.txt) sets selected story headings. Geist carries controls and readings. Most feeds load directly in
 the browser; GFS and Coral Reef Watch use fixed cached same-origin routes because their providers
 do not support browser CORS. The local server supplies the same routes without a key or account.
 
 ## Observe and explore
 
-A fresh visit opens a compact introduction beside the shared globe, with no scene selected.
+A fresh visit opens on the shared globe. When a live feed has a matching earthquake from the
+last 24 hours, select the strongest report to open its details in Explore.
 Drag the globe to rotate it. The **Day–night** slider moves sunlight up to six hours either side of
 the current time. Watch the boundary cross the same terrain and city lights appear after dusk.
 **Now** restores current sunlight. Radar keeps its scan time and each report keeps its observation time.
@@ -38,7 +39,7 @@ In Layers, open **Find a place**. **Use device location** requests browser permi
 rounded before framing the view. No location is sent to analytics or stored in an app database.
 Camera coordinates can appear in shared view links. See the
 [location privacy notice](https://accounts.aidenjang.com/privacy#legal-location-in-everything-is-fine).
-**Explore the globe** opens Layers beside the shared world. **Browse stories** opens the catalogue.
+**Explore** opens Layers beside the shared world. **All stories** opens the catalogue.
 The **Stories** tab in Explore offers the same catalogue. Choose **Earth**, **Below the Surface**
 or **After Dark** directly below search. **All stories** clears the category and keeps your query. Choose Float Dive and then **Follow the rise** to see a
 measured Argo profile and keep its finding. The wordmark returns to the landing view.

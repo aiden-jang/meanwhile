@@ -127,7 +127,7 @@ test("Nightfall connects After Dark to a shareable Apollo 17 stop and restores t
   await configure(page, "2026-11-20T23:50:00Z");
   await page.goto("/#v=observe&at=-74,40,1");
   const globe = await page.locator("#globe-view canvas").elementHandle();
-  await page.getByRole("button", { name: "After Dark", exact: true }).click();
+  await page.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
   const localTime = page.getByRole("slider", { name: "City local time", exact: true });
   await localTime.press("End");
   const localMinute = await localTime.getAttribute("aria-valuetext");

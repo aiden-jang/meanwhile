@@ -94,11 +94,13 @@ test("rapid scene and presentation changes finish at the latest choice @dev", as
   await page.emulateMedia({ reducedMotion: "no-preference" });
   const entrances = page.getByRole("group", { name: "Explore by subject" });
   const home = page.getByRole("button", { name: "meanwhile. Earth, ocean & sky, back to the Observatory" });
-  await entrances.getByRole("button", { name: "After Dark", exact: true }).click();
+  await entrances.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
   await home.dispatchEvent("click");
-  await entrances.getByRole("button", { name: "Below the Surface", exact: true }).dispatchEvent("click");
+  await entrances
+    .getByRole("button", { name: "Below the Surface Quake depths", exact: true })
+    .dispatchEvent("click");
   await home.dispatchEvent("click");
-  await entrances.getByRole("button", { name: "Earth", exact: true }).dispatchEvent("click");
+  await entrances.getByRole("button", { name: "Earth Live layers", exact: true }).dispatchEvent("click");
   await expect(page.locator("#explorer-fold")).toBeVisible();
   await expect(page.locator("#chrome-rail")).toBeVisible();
   await expect

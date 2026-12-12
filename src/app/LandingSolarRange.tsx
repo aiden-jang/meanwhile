@@ -18,7 +18,22 @@ export function LandingSolarRange({ at }: { at: number }) {
   return (
     <>
       <section className="landing-solar-bar" aria-label="Solar lighting">
-        <label htmlFor="landing-solar-time">Day–night</label>
+        <label htmlFor="landing-solar-time">
+          <svg
+            viewBox="0 0 24 24"
+            width="19"
+            height="19"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.45"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="6.5" />
+            <path d="M12 5.5a6.5 6.5 0 0 0 0 13Z" fill="currentColor" />
+            <path d="M12 1v2m0 18v2M1 12h2m18 0h2M4.2 4.2l1.4 1.4m12.8 12.8 1.4 1.4M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+          </svg>
+          Day–night
+        </label>
         <input
           id="landing-solar-time"
           aria-label="Day–night time"

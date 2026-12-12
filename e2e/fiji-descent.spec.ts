@@ -105,7 +105,7 @@ test("Fiji enters from the landing and Back returns the same globe", async ({ pa
   await page.goto("/#v=observe&at=155,-14,1");
   const globe = page.getByRole("region", { name: "Globe", exact: true });
   const canvas = await globe.locator("canvas[data-engine]").elementHandle();
-  const opener = page.getByRole("button", { name: "Below the Surface", exact: true });
+  const opener = page.getByRole("button", { name: "Below the Surface Quake depths", exact: true });
   const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
   await expect.poll(pose).toBe("155,-14,1");
   await page.emulateMedia({ reducedMotion: "no-preference" });

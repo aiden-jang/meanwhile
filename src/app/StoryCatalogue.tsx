@@ -11,7 +11,7 @@ import "./story-catalogue.css";
 
 const picks = [
   { id: "float", title: "Float Dive", promise: "Drag through measured depths." },
-  { id: "moonfall", title: "Moonfall", promise: "Visit Apollo 17." },
+  { id: "moonfall", title: "Moonfall", promise: "Follow the Apollo 17 rover." },
   { id: "kilauea", title: "Kīlauea", promise: "See how lava redrew the coast." },
 ] as const;
 const catalogueLeads: Record<string, [number, string]> = {
@@ -40,6 +40,7 @@ function opening(id: (typeof picks)[number]["id"], map: boolean): VisitPosition 
 export function StoryCatalogue({ ready, recent }: { ready: boolean; recent: Visit | undefined }) {
   const navigation = useStoryNavigation();
   const progress = navigation?.journeyProgress;
+  const moonUnavailable = navigation?.unavailable("sky");
   const unfinished = journeys.find(({ id }) => id === progress?.id);
   return (
     <>
@@ -87,6 +88,7 @@ export function StoryCatalogue({ ready, recent }: { ready: boolean; recent: Visi
             <div className="catalogue-pick" data-pick={id} key={id}>
               <StoryThumbnail id={id} featured={id === "float"} />
               <span>
+                {id === "float" && <span className="catalogue-origin">North Atlantic</span>}
                 <button
                   type="button"
                   id={buttonId}
@@ -104,35 +106,60 @@ export function StoryCatalogue({ ready, recent }: { ready: boolean; recent: Visi
                 </button>
                 <small id={`${buttonId}-note`}>{unavailable ?? promise}</small>
               </span>
-              {id === "moonfall" && (
-                <button
-                  className="catalogue-moon-path"
-                  id="open-moon-path"
-                  type="button"
-                  disabled={!ready || !!unavailable}
-                  onClick={(event) => {
-                    if (!navigation) return;
-                    event.currentTarget.focus({ preventScroll: true });
-                    const now = Date.now();
-                    navigation.resume(
-                      {
-                        id: "sky",
-                        seen: now,
-                        position: { sky: moonPathOpening(navigation.previewCity, now) },
-                      },
-                      event.currentTarget.id,
-                    );
-                  }}
-                >
-                  Drag the Moon
-                </button>
-              )}
               <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
                 <path d="M3 10h13m-5-5 5 5-5 5" stroke="currentColor" fill="none" strokeWidth="1.5" />
               </svg>
             </div>
           );
         })}
+        <div className="catalogue-moon-path">
+          <button
+            aria-describedby="moon-path-city"
+            id="open-moon-path"
+            type="button"
+            disabled={!ready || !!moonUnavailable}
+            onClick={(event) => {
+              if (!navigation) return;
+              event.currentTarget.focus({ preventScroll: true });
+              const now = Date.now();
+              navigation.resume(
+                {
+                  id: "sky",
+                  seen: now,
+                  position: { sky: moonPathOpening(navigation.previewCity, now) },
+                },
+                event.currentTarget.id,
+              );
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinejoin="round"
+            >
+              <path d="M20.7 14.6a9 9 0 0 1-11.3-11.3 9 9 0 1 0 11.3 11.3Z" />
+              <path d="M16.5 3v6m-3-3h6" />
+            </svg>
+            Drag the Moon
+          </button>
+          <small id="moon-path-city">{moonUnavailable ?? navigation?.previewCity.name}</small>
+          <svg
+            aria-hidden="true"
+            width="16"
+            height="16"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          >
+            <path d="M3 10h13m-5-5 5 5-5 5" />
+          </svg>
+        </div>
       </section>
       <section className="stories-group catalogue-more" aria-labelledby="catalogue-more-title">
         <h3 id="catalogue-more-title" tabIndex={-1}>

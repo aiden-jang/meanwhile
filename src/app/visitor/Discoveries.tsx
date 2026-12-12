@@ -12,10 +12,10 @@ const SkyDiscovery = lazy(() =>
 
 export interface DiscoveriesData {
   now: number;
-  quake: Stop | null;
+  quake: Pick<Stop, "key" | "reading"> | null;
   inspect: (key: string) => void;
 }
-export function recentHighlight(stop: Stop | null, now: number) {
+export function recentHighlight(stop: DiscoveriesData["quake"], now: number) {
   const reading = stop?.reading;
   if (!stop?.key || !reading || reading.time > now || now - reading.time > 86_400_000) return null;
   return {

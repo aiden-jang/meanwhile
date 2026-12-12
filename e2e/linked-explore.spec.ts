@@ -224,7 +224,7 @@ test("Fiji carries the held earthquake to Layers and returns to its depth after 
   isMobile,
 }) => {
   await page.goto("/#v=observe&at=155,-14,1");
-  const launch = page.getByRole("button", { name: "Below the Surface", exact: true });
+  const launch = page.getByRole("button", { name: "Below the Surface Quake depths", exact: true });
   await launch.click();
   const fiji = page.getByRole("region", { name: "Beneath Fiji" });
   const depth = fiji.getByRole("slider");

@@ -14,18 +14,30 @@ for (const width of [1440, 844, 320]) {
     await expect.poll(pose).toBe("-121,41,1.17");
     const feature = page.getByRole("button", { name: "Through the Pacific", exact: true });
     const browse = page.getByRole("button", { name: "All stories", exact: true });
+    const artwork = page.locator(".landing-story").filter({ has: feature });
+    await expect(artwork).toBeInViewport({ ratio: 1 });
     await expect(feature).toBeInViewport({ ratio: 1 });
     await expect(feature).toHaveAccessibleDescription("From orbit to the seafloor");
     await expect(browse).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "Follow nightfall", exact: true })).toHaveCount(0);
     if (width === 320) {
       const subjects = await page.getByRole("group", { name: "Explore by subject" }).boundingBox();
+      const story = await artwork.boundingBox();
       const footer = await page.locator(".creator-credit").boundingBox();
+      expect(subjects!.y + subjects!.height, "subject links precede the story").toBeLessThanOrEqual(story!.y);
+      expect(story!.y + story!.height, "featured story clears the legal footer").toBeLessThanOrEqual(
+        footer!.y,
+      );
       expect(subjects!.y + subjects!.height, "subject links clear the legal footer").toBeLessThanOrEqual(
         footer!.y,
       );
     }
     if (width === 1440) await page.emulateMedia({ reducedMotion: "no-preference" });
+    const opensFromArtwork = await feature.evaluate((button) => {
+      const card = button.closest(".landing-story")!.getBoundingClientRect();
+      return button.contains(document.elementFromPoint(card.left + card.width / 2, card.top + 8));
+    });
+    expect(opensFromArtwork, "the whole Pacific image opens the story").toBe(true);
     await feature.click();
 
     const descent = page.getByRole("dialog", { name: "Through the Pacific" });
@@ -85,7 +97,10 @@ for (const { width, height } of [
     await installFeeds(page, { presentation: "fresh", empty: true });
     await page.goto("/");
     const subjects = page.getByRole("group", { name: "Explore by subject" });
-    const depthShortcut = subjects.getByRole("button", { name: "Below the Surface", exact: true });
+    const depthShortcut = subjects.getByRole("button", {
+      name: "Below the Surface Quake depths",
+      exact: true,
+    });
     await depthShortcut.click();
     const fiji = page.getByRole("region", { name: "Beneath Fiji", exact: true });
     await expect(fiji.getByRole("heading", { name: "Beneath Fiji", exact: true })).toBeInViewport({
@@ -100,7 +115,7 @@ for (const { width, height } of [
     await backFromFiji.click();
     await expect(depthShortcut).toBeFocused();
 
-    const afterDark = subjects.getByRole("button", { name: "After Dark", exact: true });
+    const afterDark = subjects.getByRole("button", { name: "After Dark Local sky", exact: true });
     await afterDark.click();
     await expect(page.getByRole("heading", { name: "Tonight’s Sky", exact: true })).toBeInViewport({
       ratio: 1,
