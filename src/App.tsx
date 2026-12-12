@@ -25,7 +25,7 @@ import { hasLegendMarks, visibleHazards } from "./app/layerVisibility";
 import { SourceFilter } from "./app/SourceFilter";
 import { observatoryCaption } from "./app/observatoryCaption";
 import { useSharedLocation } from "./app/useSharedLocation";
-import { explorerCamera, useGlobeCamera } from "./app/useGlobeCamera";
+import { explorerCamera, flyToEvent, useGlobeCamera } from "./app/useGlobeCamera";
 import { WaveReplayControls } from "./app/WaveReplayControls";
 import { useEventInspection } from "./app/useEventInspection";
 import { SequenceReplayControls } from "./app/SequenceReplayControls";
@@ -550,7 +550,7 @@ export function App(): JSX.Element {
       return;
     }
     setSelected(hit.strongest.key);
-    flyTo.current(hit.strongest.primary.lon, hit.strongest.primary.lat, 2.2);
+    flyToEvent(flyTo.current, hit.strongest.primary, 2.2);
   };
 
   // `useRolling` is handed the animate-or-jump distinction rather than inferring it, because the two
@@ -917,7 +917,7 @@ export function App(): JSX.Element {
           {observatory.observing && !fiji ? <Observatory {...observatoryProps} /> : null}
           {observatory.observing ? null : (
             <ExploreSheet
-              {...{ flat, height: sheetCanvas }}
+              {...{ flat, height: sheetCanvas, selection: markId ?? selected }}
               onResize={setSheetCanvas}
               visible={railShown && (!markSubject || inlineMark) && !quakeOverlay}
             />
@@ -1052,7 +1052,7 @@ export function App(): JSX.Element {
                     hereLabel={here?.label ?? null}
                     onLargest={(quake) => {
                       setSelected(quake.key);
-                      flyTo.current(quake.primary.lon, quake.primary.lat, 1.9);
+                      flyToEvent(flyTo.current, quake.primary, 1.9);
                       setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
                     }}
                   />
@@ -1079,7 +1079,7 @@ export function App(): JSX.Element {
             aria-label={(pacific.projection ?? flat) ? "Map" : "Globe"}
             className="zone-canvas relative bg-void"
           >
-            <Suspense fallback={<GlobeLoading />}>
+            <Suspense fallback={<GlobeLoading flat={pacific.projection ?? flat} />}>
               <Globe
                 feed={feed}
                 filters={mapLayers.globeFilters}

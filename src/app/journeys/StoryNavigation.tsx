@@ -42,10 +42,10 @@ import {
 } from "./storyBrowseOrigin";
 import { isKatrinaHandoff } from "../storm/weatherHandoff";
 import { smokeTrigger } from "../../sources/observations/smokeRecord";
+import { StoryMarkers } from "../discovery/StoryMarkers";
 import { isReadingCue } from "../discovery/worldStoryMarker";
 
 const Navigation = createContext<StoryNavigationValue | null>(null);
-
 export const useStoryNavigation = () => useContext(Navigation);
 export function StoryNavigation({ children, ...props }: ObservatoryProps & { children: ReactNode }) {
   const panelReturn = usePanelReturn();
@@ -393,7 +393,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
       }}
     >
       <HazardReports data={props.reports} open={findTarget}>
-        {children}
+        <StoryMarkers exploring={!props.views.observing}>{children}</StoryMarkers>
       </HazardReports>
     </Navigation.Provider>
   );

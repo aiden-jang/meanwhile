@@ -9,6 +9,7 @@ import type { CameraGuidance } from "./cameraGuidance";
 import { GlobeOverlays } from "./GlobeOverlays";
 import { GlobeUnavailable } from "./GlobeUnavailable";
 import { createProjectionTravel } from "./projectionTravel";
+import { createEventZoom } from "./eventZoom";
 import { animationDelta } from "./animation";
 import { createAnimationFrame } from "./animationFrame";
 import { attachMarkerInspection, type MarkerTarget } from "./markerInspection";
@@ -187,7 +188,6 @@ export function Globe({
     const mayStall = () => reduced.matches || isShadowChase(live.current.globePresentation);
     const animation = createAnimationFrame(mayStall);
     let last = 0;
-    let lastZoom = globe.controls.state().zoom;
     let focusFade = 0;
     const project = createProjectionTravel(globe, live.current.flat, !!live.current.cutaway?.descent);
     let plateReveal = reduced.matches ? 1 : 0;
@@ -234,14 +234,6 @@ export function Globe({
           });
         }
         replaying = true;
-        globe.events.sync(
-          feed.store,
-          live.current.filters,
-          clockAt(),
-          globe.controls.state().zoom,
-          replay.at() ?? undefined,
-          live.current.focus,
-        );
         const at = replay.at();
         onReplayRef.current?.(replay.done() || at === null ? null : { at, revealed });
         if (replay.done()) startReveal();
@@ -268,23 +260,10 @@ export function Globe({
       }
 
       const expanding = globe.rings.step(dt, visibleRing) > 0;
-      // Clustering depends on zoom, so a zoom has to redraw the layer, not merely the camera.
       const zoomNow = globe.controls.state().zoom;
       if (redrawPending) syncReadings();
-      else if (Math.abs(zoomNow - lastZoom) > 0.001) {
-        globe.beginRegroup(reduced.matches);
-        lastZoom = zoomNow;
-        // Cheap: the layer decides for itself whether the change is worth a rebuild.
-        globe.setMarkZoom(zoomNow);
-        globe.events.sync(
-          feed.store,
-          live.current.filters,
-          clockAt(),
-          zoomNow,
-          revealUntil(),
-          live.current.focus,
-        );
-      }
+      else if (replaying) eventZoom.refresh(zoomNow, clockAt());
+      else eventZoom.move(zoomNow, clockAt(), reduced.matches);
       const presenting = globe.stepPresentation(dt, reduced.matches, rawDt, moving);
       draw();
       placeOverlays();
@@ -331,18 +310,14 @@ export function Globe({
         quake.primary.time <= (revealUntil() ?? Infinity)
       );
     };
+    const eventZoom = createEventZoom(globe, (zoom, now) =>
+      globe.events.sync(feed.store, live.current.filters, now, zoom, revealUntil(), live.current.focus),
+    );
     const syncReadings = (): void => {
       redrawPending = false;
       globe.rings.step(0, visibleRing);
       globe.cancelRegroup();
-      globe.events.sync(
-        feed.store,
-        live.current.filters,
-        clockAt(),
-        globe.controls.state().zoom,
-        revealUntil(),
-        live.current.focus,
-      );
+      eventZoom.refresh(globe.controls.state().zoom, clockAt());
     };
     const redraw = () => {
       redrawPending = true;
@@ -433,14 +408,7 @@ export function Globe({
        * Carries the cursor and the held hour: an arrival is not a reason to abandon either. Without them, a
        * live arrival while parked mid-window revealed the whole window until something else moved.
        */
-      globe.events.sync(
-        feed.store,
-        live.current.filters,
-        clockAt(),
-        globe.controls.state().zoom,
-        revealUntil(),
-        live.current.focus,
-      );
+      eventZoom.refresh(globe.controls.state().zoom, clockAt());
       // A front per arrival, except on the seed. See `frontsFor`.
       const fronts = frontsFor(snapshot);
       for (const quake of fronts) {

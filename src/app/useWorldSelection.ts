@@ -4,7 +4,7 @@ import type { QuakePresentation } from "./useQuakeSelection";
 import type { DepthRecord } from "../data/depthRecords";
 import type { visibleHazards } from "./layerVisibility";
 import type { createFeed } from "./feed";
-import type { useGlobeCamera } from "./useGlobeCamera";
+import { flyToEvent, type useGlobeCamera } from "./useGlobeCamera";
 import type { RecordedSubject } from "./field/recordedReports";
 import { findSubject, reportLayerFor, type MarkSubject } from "./MarkCard";
 import { stormCamera } from "./storm/stormCamera";
@@ -64,7 +64,7 @@ export function useWorldSelection({
         openStorm && (recorded || camera.current.zoom < 11.9)
           ? stormCamera(found.subject)
           : { ...found.subject, zoom: Math.max(camera.current.zoom, 2.2) };
-      flyTo.current(target.lon, target.lat, target.zoom, openStorm ? liftForPanel() : 0);
+      flyToEvent(flyTo.current, target, target.zoom, openStorm ? liftForPanel() : 0);
     },
     [camera, flyTo],
   );
@@ -95,9 +95,9 @@ export function useWorldSelection({
       if (presentation !== "recent-detail") reportAnalytics({ name: "event_opened" });
       if (nearbyOrigin) revealReadingInWorld(quake.primary, nearbyOrigin);
       else
-        flyTo.current(
-          quake.primary.lon,
-          quake.primary.lat,
+        flyToEvent(
+          flyTo.current,
+          quake.primary,
           Math.max(camera.current.zoom, 1.9),
           presentation === "recent" ? 0 : liftForPanel(),
         );

@@ -8,6 +8,10 @@ import type { Permalink } from "./permalink";
 import { mayLocateInitially } from "./location/position";
 import { requestApproximateLocation } from "./location/approximate";
 
+export function flyToEvent(fly: FlyTo, point: Pick<CameraState, "lon" | "lat">, zoom: number, lift = 0) {
+  fly(point.lon, point.lat, zoom, lift, "event");
+}
+
 export function useGlobeCamera(shared: Partial<Permalink>, setReady: (ready: boolean) => void) {
   const world = useRef<PassageCamera | null>(null);
   const flyTo = useRef<FlyTo>(() => {});

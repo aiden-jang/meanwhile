@@ -13,3 +13,16 @@ export function sheetStops(height: number, reserved = 0): [number, number, numbe
     Math.round(last),
   ];
 }
+
+export function sheetSizes(height: number, footer: number, header: number) {
+  const [expanded, half, compact] = sheetStops(height, footer);
+  const balanced = Math.min(compact, half + (height >= 600 ? 32 : 0));
+  // The grip straddles the sheet edge. Keep its entire 44px target below the header.
+  const full = Math.min(expanded, Math.ceil(header) + 22);
+  const preview = Math.min(compact, Math.max(balanced, Math.min(half + 100, compact - 56)));
+  return { full, expanded, balanced, compact, preview };
+}
+
+export function nearestStop(value: number, stops: readonly number[]) {
+  return stops.reduce((a, b) => (Math.abs(a - value) < Math.abs(b - value) ? a : b));
+}

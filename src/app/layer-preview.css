@@ -1,0 +1,105 @@
+.layer-list .layer-summary {
+  grid-template-columns: 48px minmax(0, 1fr) 12px;
+  column-gap: 10px;
+}
+
+.layer-summary :is(.layer-coverage, .field-layer-detail) {
+  text-wrap: balance;
+}
+
+.layer-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--color-faint);
+  border-radius: 6px;
+  background: var(--color-deck);
+}
+
+.layer-row:has(> .layer-visibility[aria-pressed="true"]) .layer-preview,
+.layer-inspect:focus-visible ~ .field-layer-icon .layer-preview {
+  color: var(--color-ink);
+  background: var(--color-raised);
+}
+
+.layer-preview + [data-healthy] {
+  box-sizing: content-box;
+  border-width: 2px;
+  bottom: -3px;
+  right: -3px;
+}
+
+.layer-row:has(> .layer-visibility:disabled) .layer-preview {
+  opacity: 0.55;
+}
+
+.layer-visibility:disabled .layer-switch > span {
+  width: 10px;
+  height: 2px;
+  margin-inline: auto;
+  border-radius: 1px;
+}
+
+@container explorer (max-width: 350px) {
+  .layer-list .layer-summary {
+    grid-template-columns: 40px minmax(0, 1fr) 10px;
+    column-gap: 7px;
+    padding-inline: 0 4px;
+  }
+}
+
+@container explorer (max-width: 300px) {
+  .layer-list .layer-summary {
+    grid-template-columns: 34px minmax(0, 1fr) 10px;
+  }
+}
+
+@media (hover: hover) {
+  .layer-inspect:hover ~ .field-layer-icon .layer-preview {
+    color: var(--color-ink);
+    background: var(--color-deck);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer-preview,
+  .layer-visibility .layer-switch {
+    transition:
+      color 200ms ease-out,
+      background-color 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+
+  .layer-visibility .layer-switch > span {
+    transform-origin: left;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .layer-visibility[aria-pressed="true"] .layer-switch > span {
+    transform-origin: right;
+  }
+
+  .layer-visibility:active:enabled .layer-switch > span {
+    transform: scaleX(1.22);
+  }
+
+  .layer-visibility[aria-pressed="true"]:active .layer-switch > span {
+    transform: translateX(14px) scaleX(1.22);
+  }
+
+  .layer-summary .layer-chevron {
+    transition:
+      transform 160ms ease-out,
+      opacity 160ms ease-out;
+  }
+
+  .layer-inspect:is(:hover, :focus-visible) ~ .layer-chevron {
+    transform: translateX(2px);
+  }
+}
+
+@media (forced-colors: active) {
+  .layer-visibility .layer-switch > span {
+    background: ButtonText;
+  }
+}

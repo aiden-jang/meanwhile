@@ -59,10 +59,12 @@ result or drawer entry, including its category, filter, scroll, focus and viewpo
 observations and time period. **Share this moment** copies the story, timestamp, projection, and selected
 city or chapter. Float Dive links retain the profile, selected sample and projection chosen in Locate. Links open paused; recent feeds explain when the linked observation has expired.
 
-On desktop, **Globe / Map** switches the shared view. **Sources & times** and **Legend**
-sit below the canvas. On phones, **Globe info** opens scan times and the legend together, next to the
-fixed projection switch. Use the sheet handle or **More controls / More globe** to change the space
-available. Radar attribution stays visible. Open **Storm radar details** to scrub scans and return
+Switch between **Globe** and **Map** in the desktop header or above the phone panel.
+**Sources & legend** shows scan times and the map key. In Explore, turn off **Story markers**
+under **View options** to hide story shortcuts while keeping live events visible.
+On phones, **Full panel** makes room for reading. **Restore panel** returns to your previous
+split. Selecting a new event brings the map back into view.
+Open **Storm radar details** to scrub scans and return
 to Layers with the selected frame held.
 Tap a covered place and choose **Rewind radar** to step through recent scans with that place in view.
 **Copy radar link** shares the displayed frame while RainViewer still has it. **Back to live** returns to the latest scan.
@@ -283,10 +285,9 @@ and held radar, wind and lightning times. Opening a link does not overwrite devi
 Older links keep their behavior, and shared event targets remain visible. Playback reopens paused;
 an expired weather selection explains which available frame replaced it.
 **About this layer & sources** explains meaning, coverage and source availability. Forecast, observation
-and source-check times remain distinct, with explicit UTC dates. The phone's sheet shortcut follows
-the current pane: Layers, Stories or Layer details. Tap its up control for half height, again to expand;
-the down control gives the globe more room. Drag the handle between those positions, or use its arrow
-keys and Home/End. Phone keyboard help is in View options. Earthquake display choices, sound alerts, tours,
+and source-check times remain distinct, with explicit UTC dates. Drag the phone panel handle or use its arrow keys and Home/End.
+Tap the handle or press Enter to alternate between a compact panel and a split view.
+Phone keyboard help is in View options. Earthquake display choices, sound alerts, tours,
 archive browsing and extra context stay within the earthquake inspector.
 The feed counter covers seven background sources plus radar, wind and lightning while active on the landing globe or in Explore.
 Disabled weather layers stay listed as off but are excluded from the total. Other views check their own sources when opened; a recorded

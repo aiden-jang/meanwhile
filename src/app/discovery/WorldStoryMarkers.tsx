@@ -4,6 +4,7 @@ import { refreshAnnotations } from "../../globe/annotationInput";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { firstFloatProfile, floatExploreTrigger } from "../float/firstProfile";
 import { TongaLocator } from "../tonga/TongaLocator";
+import { useShowStoryMarkers } from "./StoryMarkers";
 import { WorldReadingCues } from "./WorldReadingCues";
 import { HawaiiMarkers } from "./HawaiiMarkers";
 import { eruptionMarker, honolulu, honoluluReading, honoluluTrigger } from "../tonga/honolulu";
@@ -39,7 +40,12 @@ export function WorldStoryMarkers({ map }: { map: boolean }) {
   const navigation = useStoryNavigation();
   const [stage, setStage] = useState<HTMLElement | null>(null);
   useLayoutEffect(() => setStage(document.getElementById("globe-view")), []);
-  const show = !!stage && !!navigation && !navigation.previewOpen && !navigation.unavailable("tonga");
+  const show =
+    useShowStoryMarkers() &&
+    !!stage &&
+    !!navigation &&
+    !navigation.previewOpen &&
+    !navigation.unavailable("tonga");
   useLayoutEffect(() => {
     if (show) refreshAnnotations();
   }, [show]);

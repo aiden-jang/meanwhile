@@ -1,5 +1,6 @@
 import { useLayoutEffect, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { EventFrame } from "../../globe/EventFrame";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import type { MarkSubject } from "../MarkCard";
 import { ObservedStormTrack } from "../storm/ObservedStormTrack";
@@ -28,7 +29,9 @@ export function ReportAnchor({ lon, lat, recorded }: { lon: number; lat: number;
         data-lat={lat}
         data-anchor-radius="1.004"
         aria-hidden="true"
-      />,
+      >
+        <EventFrame />
+      </span>,
       stage,
     )
   );

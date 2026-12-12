@@ -1,4 +1,5 @@
 import { CameraRecenter } from "./CameraRecenter";
+import { EventFrame } from "./EventFrame";
 import { PlaceLabels } from "./PlaceLabels";
 import type { CameraGuidance } from "./cameraGuidance";
 import { geographicCoordinates } from "./orbitReadout";
@@ -70,14 +71,14 @@ export function GlobeOverlays({
           </span>
         </div>
       ) : null}
-      {/* Achromatic: a coloured ring would be a hue meaning nothing beside hues that mean magnitude. */}
       <div
         ref={marker}
         className="pick pointer-events-none absolute top-0 left-0 size-7 opacity-0 transition-opacity duration-150"
       >
-        <span key={selected} className="pick-corners absolute inset-0" />
+        <span key={selected} className="pick-corners absolute inset-0">
+          <EventFrame />
+        </span>
       </div>
-      {/* Lighter than the selection ring, because hovering is not choosing. */}
       <div
         ref={hoverRing}
         className="pointer-events-none absolute top-0 left-0 size-5 rounded-full border border-dim opacity-0 transition-opacity duration-100"

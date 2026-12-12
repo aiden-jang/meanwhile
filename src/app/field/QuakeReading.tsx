@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import type { CameraState } from "../../globe/controls";
 import type { Quake } from "../../data/types";
 import { geographicCoordinates } from "../../globe/orbitReadout";
+import { EventFrame } from "../../globe/EventFrame";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import { layerTime } from "../layerTime";
 import { place } from "../format";
@@ -146,6 +147,7 @@ export function QuakeReading({
               data-lon={primary.lon}
               data-lat={primary.lat}
             >
+              <EventFrame />
               <i />
               <b>
                 Epicentre{" "}

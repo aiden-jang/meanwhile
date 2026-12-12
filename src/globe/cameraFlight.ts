@@ -10,15 +10,51 @@ export interface CameraTarget extends CameraPose {
   arc?: { span: number; pull: number; fromZoom: number };
   intro?: { elapsed: number; from: CameraPose };
   crossing?: { elapsed: number; from: CameraPose };
+  event?: {
+    elapsed: number;
+    from: CameraPose;
+    duration: number;
+    turn: number;
+    overview: number;
+    reach: number;
+  };
 }
 const INTRO_SECONDS = 2.2;
 const clamp = (n: number): number => Math.max(0, Math.min(1, n));
 
-export function cameraDestination(from: CameraPose, to: CameraPose, crossing: boolean): CameraTarget {
+export function cameraDestination(from: CameraPose, to: CameraPose, route: boolean | "event"): CameraTarget {
   const span = spanDeg(from.lon, from.lat, to.lon, to.lat);
-  if (crossing && span >= 24) return { ...to, crossing: { elapsed: 0, from } };
+  if (route === "event") {
+    const delta = to.lon - from.lon;
+    const turn = delta - 360 * Math.round(delta / 360);
+    const distance = Math.max(span, Math.abs(turn) * 0.5);
+    const duration =
+      0.32 + 0.85 * Math.sqrt(clamp(distance / 145)) + 0.1 * clamp(Math.abs(Math.log2(to.zoom / from.zoom)));
+    const reach = clamp((distance - 15) / 75);
+    const overview = Math.min(from.zoom, to.zoom, Math.max(0.9, 75 / Math.max(1, distance)));
+    return { ...to, event: { elapsed: 0, from, duration, turn, overview, reach } };
+  }
+  if (route && span >= 24) return { ...to, crossing: { elapsed: 0, from } };
   const pull = 0.45 * clamp((span - 25) / (110 - 25));
   return pull > 0 ? { ...to, arc: { span, pull, fromZoom: from.zoom } } : to;
+}
+
+// The widest view straddles the fastest part of a long turn. Local selections zoom directly.
+export function eventPose(to: CameraTarget, dt: number, clampZoom: (z: number) => number): CameraPose {
+  const event = to.event!;
+  const { from, duration, turn, overview, reach } = event;
+  event.elapsed = Math.min(duration, event.elapsed + dt);
+  const t = event.elapsed / duration;
+  if (t >= 1) return { lon: to.lon, lat: to.lat, zoom: to.zoom };
+  const ease = (n: number) => n * n * (3 - 2 * n);
+  const along = ease(t);
+  const out = ease(clamp(t / (1 - 0.5 * reach)));
+  const into = ease(clamp((t - 0.4 * reach) / (1 - 0.4 * reach)));
+  return {
+    lon: from.lon + turn * along,
+    lat: from.lat + (to.lat - from.lat) * along,
+    zoom: clampZoom(overview * (from.zoom / overview) ** (1 - out) * (to.zoom / overview) ** into),
+  };
 }
 
 export function entranceFrom(to: CameraPose): CameraPose {
@@ -74,6 +110,11 @@ export function cameraRigTarget(to: CameraTarget | null, at: CameraPose): { bank
     const t = clamp(to.intro.elapsed / INTRO_SECONDS);
     const fade = 1 - t * t * (3 - 2 * t);
     return { bank: fade ? -0.15 * fade : 0, lift: 0.9 * fade ** 1.5 };
+  }
+  if (to?.event) {
+    const { turn, elapsed, duration, reach } = to.event;
+    const bank = Math.max(-1, Math.min(1, turn / 90)) * 0.065 * reach;
+    return { bank: bank * Math.sin((Math.PI * elapsed) / duration) ** 2, lift: 0 };
   }
   if (!to?.arc) return { bank: 0, lift: 0 };
   const progress = clamp(1 - spanDeg(at.lon, at.lat, to.lon, to.lat) / to.arc.span);

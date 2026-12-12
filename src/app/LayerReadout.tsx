@@ -50,6 +50,21 @@ export function LayerReadout({
           if (trigger.current && panel.current) positionReadout(trigger.current, panel.current);
         }}
       >
+        {withLegend && (
+          <svg
+            viewBox="0 0 20 20"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M8 5h9M8 10h9M8 15h9" />
+            <path d="M3 5h.4M3 10h.4M3 15h.4" strokeWidth="2.5" />
+          </svg>
+        )}
         {withLegend ? (
           <span>
             Sources<span className="layer-times-suffix"> &amp; legend</span>

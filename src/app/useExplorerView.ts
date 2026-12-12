@@ -7,7 +7,7 @@ import { useFloatingChrome } from "./useNarrow";
 import { useStoredFlag } from "./useStored";
 import type { useObservatory } from "./useObservatory";
 import { reportAnalytics } from "../../analytics/browser";
-import type { useGlobeCamera } from "./useGlobeCamera";
+import { flyToEvent, type useGlobeCamera } from "./useGlobeCamera";
 import type { explorerReadings } from "./explorerReadings";
 import { findHeadings, type ExploreTarget, type ReportTarget } from "./visitor/observatorySearch";
 import { restorePanel } from "./panelReturn";
@@ -223,8 +223,8 @@ export function explorerEntrances(
       readings.inspect(target.kind === "layer" ? target.id : null);
       explorer.openFind(target, backToFind);
     });
-    const point = target.kind === "report" ? target.report : target;
-    if ("lon" in point) camera.flyTo.current(point.lon, point.lat, 2.2);
+    if (target.kind === "report") flyToEvent(camera.flyTo.current, target.report, 2.2);
+    else if (target.kind === "place") camera.flyTo.current(target.lon, target.lat, 2.2);
     requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
   function pickDate() {

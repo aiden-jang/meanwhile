@@ -1,6 +1,7 @@
 import { RecordButton } from "./capture/ClipControls";
 import type { Clip } from "./capture/useClip";
 import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { StoryMarkerToggle } from "./discovery/StoryMarkers";
 import { FullscreenButton } from "./FullscreenButton";
 import "./observatory-options.css";
 
@@ -118,6 +119,7 @@ export function ObservatoryOptions({
             >
               {children}
             </div>
+            <StoryMarkerToggle />
           </section>
         )}
         <section className="view-option-group" aria-label="Capture">

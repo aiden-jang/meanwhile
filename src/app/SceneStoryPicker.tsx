@@ -39,6 +39,7 @@ export function SceneStoryPicker<T extends string>({
         type="button"
         {...{ popovertarget: panelId }}
         aria-label={buttonLabel}
+        title={theme === "earth" ? buttonLabel : undefined}
         onClick={() => {
           if (!panel.current?.matches(":popover-open")) onOpen?.();
           opener.current?.focus({ preventScroll: true });
@@ -48,7 +49,27 @@ export function SceneStoryPicker<T extends string>({
           panel.current.style.setProperty("--story-picker-right", `${rect.right}px`);
         }}
       >
-        {theme === "earth" ? buttonLabel : label}
+        {theme === "earth" ? (
+          <>
+            <svg
+              width="19"
+              height="19"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="2.5" y="6.5" width="19" height="14" rx="3" />
+              <path d="M6.5 3.25h11M10.25 10.5l4.75 3-4.75 3z" />
+            </svg>
+            <span>{buttonLabel}</span>
+          </>
+        ) : (
+          label
+        )}
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
           <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>

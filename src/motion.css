@@ -1,5 +1,7 @@
 /* Finite chrome effects; scene motion is advanced only by the globe's existing wake/sleep loop. */
-.pick-corners {
+.pick > .pick-corners,
+.reported-location .event-frame,
+.field-epicentre .event-frame {
   animation: pin-settle 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -60,7 +62,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pick-corners,
+  .pick > .pick-corners,
+  .reported-location .event-frame,
+  .field-epicentre .event-frame,
   .zone-panel::before {
     animation: none;
   }

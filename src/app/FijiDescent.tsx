@@ -7,6 +7,7 @@ import type { Controls } from "../globe/controls";
 import { useDescentScrub, useDescentWheel } from "./useDescentScrub";
 import { useMedia } from "./useNarrow";
 import { FijiStoryPicker, type FijiStory } from "./FijiStoryPicker";
+import { useShowStoryMarkers } from "./discovery/StoryMarkers";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import "./fiji-story-picker.css";
 import "./fiji-descent.css";
@@ -17,6 +18,7 @@ const september = depthRecords[1];
 const recordUrl = (id: string) => `https://earthquake.usgs.gov/earthquakes/eventpage/${id}`;
 
 export function FijiLocator({ onOpen }: { onOpen: (opener: HTMLElement) => void }) {
+  if (!useShowStoryMarkers()) return null;
   return (
     <button
       id="fiji-locator"

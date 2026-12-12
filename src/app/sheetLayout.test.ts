@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sheetStops } from "./sheetLayout";
+import { nearestStop, sheetSizes, sheetStops } from "./sheetLayout";
 
 describe("phone sheet space", () => {
   it("keeps the existing stops when no footer space is reserved", () => {
@@ -22,5 +22,23 @@ describe("phone sheet space", () => {
         expect(last + footer).toBeLessThanOrEqual(height * 0.82 + 1);
       }
     }
+  });
+
+  it("reserves header and grip space for full reading without moving the split or compact stops", () => {
+    const { full, expanded, balanced, compact } = sheetSizes(844, 60, 60);
+    expect([full, expanded, balanced, compact]).toEqual([82, 150, 335, 632]);
+    expect(sheetSizes(568, 60, 60).balanced).toBe(220);
+    expect(sheetSizes(844, 94, 103.5).full).toBe(126);
+    expect(sheetSizes(375, 60, 60).compact).toBe(248);
+  });
+
+  it("snaps to full height only after pulling past the midpoint above expanded", () => {
+    const { full, expanded, balanced, compact } = sheetSizes(568, 60, 60);
+    const stops = [full, expanded, balanced, compact];
+    expect(nearestStop(100, stops)).toBe(full);
+    expect(nearestStop(116, stops)).toBe(expanded);
+    expect(nearestStop(160, stops)).toBe(expanded);
+    expect(nearestStop(240, stops)).toBe(balanced);
+    expect(nearestStop(385, stops)).toBe(compact);
   });
 });

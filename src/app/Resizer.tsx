@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { nearestStop } from "./sheetLayout";
 
 /* A draggable edge, horizontal or vertical. See ARCHITECTURE.md#srcappresizertsx. */
 
@@ -14,7 +15,7 @@ export interface ResizerProps {
   /** Draws a short bar across the middle instead of a hairline. For a handle nobody can hover: on a phone
    * the hairline only appears on reach, and a touch never reaches. */
   grip?: boolean;
-  snap?: number[];
+  snap?: { stops: readonly number[]; preview: (value: number | null) => void };
   onTap?: () => void;
   valueText?: string;
   caption?: string;
@@ -38,34 +39,45 @@ export function Resizer({
   className,
   style,
 }: ResizerProps): JSX.Element {
-  const dragging = useRef<{ id: number; origin: number } | null>(null);
+  const dragging = useRef<{ id: number; origin: number; start: number } | null>(null);
   const lastValue = useRef<number | null>(null);
   const latest = useRef({ measure, onChange, snap, onTap });
   latest.current = { measure, onChange, snap, onTap };
 
   useEffect(() => {
+    let frame: number | undefined;
     const onMove = (e: PointerEvent): void => {
       const pointer = dragging.current;
       if (!pointer || e.pointerId !== pointer.id) return;
       e.preventDefault();
-      const { measure: m, onChange: change } = latest.current;
+      const { measure: m, onChange: change, snap: snapping } = latest.current;
       const position = m(e);
-      if (lastValue.current === null && latest.current.onTap && Math.abs(position - pointer.origin) < 4)
+      const delta = position - pointer.origin;
+      if (lastValue.current === null && latest.current.onTap && Math.abs(delta) < 4) return;
+      if (!snapping) {
+        lastValue.current = Math.max(min, Math.min(max, position));
+        change(lastValue.current);
         return;
-      lastValue.current = Math.max(min, Math.min(max, position));
-      change(lastValue.current);
+      }
+      // Follow the initial grab offset. Only the final stop belongs in persistent preferences.
+      lastValue.current = Math.max(snapping.stops[0]!, Math.min(max, pointer.start + delta));
+      if (frame === undefined)
+        frame = requestAnimationFrame(() => {
+          frame = undefined;
+          latest.current.snap?.preview(lastValue.current);
+        });
     };
     const onUp = (event?: Event): void => {
       const pointer = dragging.current;
       if (!pointer || (event instanceof PointerEvent && event.pointerId !== pointer.id)) return;
       dragging.current = null;
-      const stops = latest.current.snap;
-      if (lastValue.current !== null && stops?.length) {
-        const current = lastValue.current;
-        latest.current.onChange(
-          stops.reduce((a, b) => (Math.abs(a - current) < Math.abs(b - current) ? a : b)),
-        );
-      } else if (lastValue.current === null && event?.type === "pointerup") latest.current.onTap?.();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      frame = undefined;
+      const { snap: snapping, onTap: tap, onChange: change } = latest.current;
+      if (snapping && lastValue.current !== null) {
+        snapping.preview(null);
+        if (event?.type === "pointerup") change(nearestStop(lastValue.current, snapping.stops));
+      } else if (lastValue.current === null && event?.type === "pointerup") tap?.();
       lastValue.current = null;
       document.body.style.cursor = "";
       // Text selection is off during a drag, because dragging across a list of place names otherwise
@@ -98,7 +110,7 @@ export function Resizer({
       // horizontal line. Naming it after the gesture is the reading that feels right and is wrong.
       aria-orientation={horizontal ? "horizontal" : "vertical"}
       aria-valuenow={Math.round(value)}
-      aria-valuemin={min}
+      aria-valuemin={Math.min(value, min)}
       aria-valuemax={max}
       aria-valuetext={valueText}
       title={valueText}
@@ -106,7 +118,8 @@ export function Resizer({
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary || dragging.current) return;
         e.preventDefault();
-        dragging.current = { id: e.pointerId, origin: measure(e.nativeEvent) };
+        dragging.current = { id: e.pointerId, origin: measure(e.nativeEvent), start: value };
+        if (snap && e.isTrusted) e.currentTarget.setPointerCapture?.(e.pointerId);
         lastValue.current = null;
         document.body.style.cursor = horizontal ? "row-resize" : "col-resize";
         document.body.style.userSelect = "none";

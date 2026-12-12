@@ -19,6 +19,7 @@ import {
   cameraRigTarget,
   cameraDestination,
   crossingPose,
+  eventPose,
   crossingDone,
   entranceFrom,
   entrancePose,
@@ -69,7 +70,7 @@ export function createControls(
   let depthScrub: ScrubDepth | null = null;
   const flightPose = { lon, lat, zoom },
     flightVelocity = { lon: 0, lat: 0, zoom: 0 };
-  const intended = (): CameraState => (target && !target.intro ? target : { lon, lat, zoom });
+  const intended = (): CameraState => (target && !target.intro && !target.event ? target : state());
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const guidance = createCameraGuidance();
   const project = createGeographicProjection(camera, canvas);
@@ -96,7 +97,6 @@ export function createControls(
   const dist = (): number => distAt(zoom);
   const clampZoom = (zoom: number): number => distance.clamp(zoom, morph);
 
-  /** Pixels per unit of projected height at the origin plane. */
   const focalPx = (): number => (camera.zoom * rig.framedHeight()) / (2 * Math.tan((fovDeg / 2) * DEG));
 
   const angleAt = (px: number, atZoom = zoom): number => {
@@ -127,13 +127,7 @@ export function createControls(
   };
 
   const clampLat = (v: number): number => Math.max(-LAT_LIMIT, Math.min(LAT_LIMIT, v));
-  /**
-   * Zoom about a pixel rather than the middle of the screen: read what is under the pointer, change the
-   * magnification, read it again, move by the difference. Twice, because one pass is visibly short near
-   * the limb where the projection compresses hardest.
-   */
-  /* Compounds off where the camera is heading, not where it is. Off the animated value, two quick
-     notches land on 1.59 rather than 1.70. */
+  // Compound successive nudges at the intended pose, but interrupt arrivals at the displayed pose.
   const aim = (dest: { lon: number; lat: number; zoom: number }, instant = reduced.matches): void => {
     if (instant) {
       lon = dest.lon;
@@ -145,8 +139,6 @@ export function createControls(
       apply();
       return;
     }
-    // Velocity is not zeroed here, unlike flyTo. These are streams of small inputs, and resetting on
-    // each one turns a scroll or a held key into a stutter.
     target = dest;
   };
 
@@ -214,6 +206,7 @@ export function createControls(
       blocked: horizon.active,
       depthScrub: () => depthScrub,
       grab: () => {
+        if (target?.event) target = null;
         vLon = vLat = 0;
       },
       begin: () => {
@@ -267,6 +260,9 @@ export function createControls(
       if (target.intro) {
         ({ lon, lat, zoom } = entrancePose(target, dt));
         if (entranceDone(target)) target = null;
+      } else if (target.event) {
+        ({ lon, lat, zoom } = eventPose(target, dt, clampZoom));
+        if (target.event.elapsed >= target.event.duration) target = null;
       } else if (target.crossing) {
         ({ lon, lat, zoom } = crossingPose(target, dt));
         if (crossingDone(target)) target = null;
@@ -295,7 +291,13 @@ export function createControls(
     return moving;
   };
 
-  function flyTo(toLon: number, toLat: number, toZoom = zoom, crossing = false, moveHeld = false): void {
+  function flyTo(
+    toLon: number,
+    toLat: number,
+    toZoom = zoom,
+    route: boolean | "event" = false,
+    moveHeld = false,
+  ): void {
     sky.resume();
     const clamped = { lon: toLon, lat: clampLat(toLat), zoom: clampZoom(toZoom) };
     if (reduced.matches || (holdOverflight && !moveHeld)) {
@@ -303,10 +305,8 @@ export function createControls(
       aim(clamped, true);
       return;
     }
-    vLon = 0;
-    vLat = 0;
-    vZoom = 0;
-    target = cameraDestination({ lon, lat, zoom }, clamped, crossing);
+    vLon = vLat = vZoom = 0;
+    target = cameraDestination(state(), clamped, route);
   }
 
   return {

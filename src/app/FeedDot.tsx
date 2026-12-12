@@ -54,6 +54,7 @@ export function FeedDot({
     );
   }
   const unavailable = feeds.rows.filter(({ state }) => state === "failed").length;
+  const count = `${feeds.arrived}/${feeds.total}`;
   const state = unavailable || storyFailed ? "failed" : feeds.settling ? "pending" : "ok";
   return (
     <>
@@ -66,7 +67,11 @@ export function FeedDot({
         data-story-failed={storyFailed || undefined}
         onClick={position}
       >
-        <span className="feed-indicator" data-state={state} aria-hidden="true" />
+        <span
+          className="feed-indicator motion-safe:transition-colors"
+          data-state={state}
+          aria-hidden="true"
+        />
         <span className="sr-only">Feed status,</span>
         <span className="feed-wide">
           {storyFailed
@@ -74,21 +79,14 @@ export function FeedDot({
             : active && feeds.phrase === "All feeds available"
               ? "Background feeds available"
               : feeds.phrase}
+          {state === "pending" && ` · ${count}`}
         </span>
         <span className="feed-count">
-          {feeds.settling ? (
-            <>
-              <span aria-hidden="true">…</span>
-              <span className="sr-only">{feeds.phrase}</span>
-            </>
-          ) : (
-            <>
-              <span>
-                {feeds.arrived}/{feeds.total}
-              </span>
-              <span className="sr-only"> available</span>
-            </>
-          )}
+          <span className="inline-flex items-center gap-1">
+            {feeds.settling && <span className="feed-indicator" data-state={state} aria-hidden="true" />}
+            {count}
+          </span>
+          <span className="sr-only"> available{feeds.settling && `. ${feeds.phrase}`}</span>
           {storyFailed && source && <span className="sr-only">. {source.title} source unavailable</span>}
         </span>
         <svg width="9" height="6" viewBox="0 0 9 6" fill="none" aria-hidden="true">
@@ -144,7 +142,11 @@ export function FeedDot({
           {feeds.rows.map(({ id: key, label, state, message }) => (
             <li key={key}>
               <span id={`${id}-${key}-state`} className="feed-row-state" title={LABEL[state]}>
-                <span className="feed-indicator" data-state={state} aria-hidden="true" />
+                <span
+                  className="feed-indicator motion-safe:transition-colors"
+                  data-state={state}
+                  aria-hidden="true"
+                />
                 <span className="sr-only">{LABEL[state]}</span>
               </span>
               <a

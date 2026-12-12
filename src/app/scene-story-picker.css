@@ -202,6 +202,32 @@
 .explorer-tab-actions #earth-stories-toggle {
   padding-inline: 8px;
   gap: 4px;
-  color: #c8d8dc;
   font-size: 12px;
+  min-width: 44px;
+  justify-content: center;
+  background: none;
+  border-color: transparent;
+  color: var(--color-dim);
+  border-radius: 8px;
+}
+.explorer-tab-actions #earth-stories-toggle:is(:hover, :focus-visible, :has(+ :popover-open)) {
+  color: var(--color-ink);
+  background: var(--color-raised);
+}
+@container explorer (max-width: 376px) {
+  #earth-stories-toggle > :is(span, svg:last-child) {
+    display: none;
+  }
+  .explorer-tabs .explorer-tab-actions {
+    gap: 0;
+  }
+}
+@container explorer (max-width: 253px) {
+  .explorer-tabs {
+    --explorer-tab-gap: 12px;
+    gap: 2px;
+  }
+  .explorer-tab-options button {
+    font-size: 16px;
+  }
 }

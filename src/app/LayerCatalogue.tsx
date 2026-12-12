@@ -2,7 +2,8 @@ import { mapLayerNames, type MapLayer } from "./layerVisibility";
 import type { FeedStatus } from "./feedStatus";
 import { catalogueCoverage, layerHealth, layerMetadata } from "./layerMetadata";
 import type { useMapLayers } from "./useMapLayers";
-import { LayerIcon } from "./LayerIcon";
+import { LayerPreview } from "./LayerPreview";
+import "./layer-preview.css";
 
 const groups: { name: string; layers: MapLayer[] }[] = [
   { name: "Weather & sky", layers: ["radar", "wind", "lightning", "aurora"] },
@@ -25,7 +26,9 @@ export function LayerVisibility({
       type="button"
       className="layer-visibility"
       aria-label={mapLayerNames[layer]}
-      aria-description={`Toggle ${mapLayerNames[layer].toLowerCase()} visibility`}
+      aria-description={
+        disabled ? "Unavailable in this archive" : `Toggle ${mapLayerNames[layer].toLowerCase()} visibility`
+      }
       aria-pressed={on && !disabled}
       disabled={disabled}
       onClick={() => onChange(!on)}
@@ -102,7 +105,7 @@ export function LayerCatalogue({
                     onClick={() => onInspect(id)}
                   />
                   <span className="field-layer-icon">
-                    <LayerIcon layer={id} />
+                    <LayerPreview layer={id} />
                     {healthy && <i data-healthy="" aria-hidden="true" />}
                   </span>
                   <span className="layer-name" id={`${prefix}-name`}>
