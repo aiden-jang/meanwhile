@@ -45,6 +45,7 @@ export function useSavedReports() {
 
   return {
     saved,
+    sessionOnly: sessionFallback !== null,
     ...feedback,
     canUndo: removed !== null,
     async save(report: HazardReport) {

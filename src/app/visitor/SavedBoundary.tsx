@@ -4,10 +4,12 @@ import { createPortal } from "react-dom";
 
 export function SavedPanel({
   count,
+  temporaryReports,
   onClose,
   children,
 }: {
   count: number;
+  temporaryReports: boolean;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -62,7 +64,7 @@ export function SavedPanel({
       </div>
       <div className="saved-readings-heading">
         <h3>Saved readings</h3>
-        <p>Kept on this device.</p>
+        <p>{temporaryReports ? "Report changes last only for this visit." : "Kept on this device."}</p>
       </div>
       {children}
     </dialog>,

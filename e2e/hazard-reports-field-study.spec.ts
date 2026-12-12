@@ -85,7 +85,9 @@ for (const viewport of [
     await page.reload();
     await button("Saved observations and recent visits").click();
     const collection = page.getByRole("dialog", { name: "Saved observations", exact: true });
-    const entry = collection.getByRole("button", { name: /^Open saved report Kermadec Ridge 12/ });
+    const entry = collection.getByRole("button", {
+      name: /^Open saved report Earthquake Kermadec Ridge 12 ml 4\.2 USGS/i,
+    });
     await expect(entry).toContainText(/ml 4\.2/i);
     await expect(entry).toContainText("USGS");
     await entry.click();
@@ -130,4 +132,31 @@ test("a wildfire kept from the inspector is searchable by place after the feed c
   await expect(row).toContainText("4,200 ha");
   await row.click();
   await expect(page.locator("#hazard-report-title")).toHaveText("Fixtureland");
+});
+
+test("Saved discloses a temporary report when the browser refuses storage", async ({ page }) => {
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === "eif.hazard-reports-v1") throw new DOMException("Denied", "QuotaExceededError");
+      set.call(this, key, value);
+    };
+  });
+  await installFeeds(page, { empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#v=explore&layers=fires");
+  await openLayer(page, "Wildfires");
+  await page.locator('[data-hazard-row="fire:9003"]').click();
+  const reading = page.locator(".report-reading");
+  await reading.getByRole("button", { name: "Save report", exact: true }).click();
+  await expect(reading).toContainText("Saved for this visit.");
+  await reading.getByRole("button", { name: /Back to reports/ }).click();
+  await page.getByRole("button", { name: "Saved observations and recent visits" }).click();
+  const saved = page.getByRole("dialog", { name: "Saved observations", exact: true });
+  await expect(saved).toContainText("Report changes last only for this visit.");
+  await expect(saved.getByRole("button", { name: /^Open saved report Wildfire Fixtureland/ })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "Saved observations and recent visits" }).click();
+  await expect(saved).toBeVisible();
+  await expect(saved.getByRole("region", { name: "Saved reports" })).toHaveCount(0);
 });

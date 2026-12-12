@@ -181,7 +181,11 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         />
       )}
       {saved && (
-        <SavedPanel count={navigation.library.saved.length + reports.saved.length} onClose={() => close()}>
+        <SavedPanel
+          count={navigation.library.saved.length + reports.saved.length}
+          temporaryReports={reports.sessionOnly}
+          onClose={() => close()}
+        >
           <SavedBoundary>
             <Suspense
               fallback={

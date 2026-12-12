@@ -183,13 +183,12 @@ function SavedReports({ onClose, returned }: { onClose: () => void; returned: st
             <button
               type="button"
               id={id}
-              aria-label={`Open saved report ${label}`}
-              aria-description={report.value}
               onClick={() => {
                 reports.openSaved(report, id);
                 onClose();
               }}
             >
+              <span className="sr-only">Open saved report </span>
               <small>{kind}</small>
               <strong>
                 {report.title}
