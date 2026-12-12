@@ -16,9 +16,13 @@ import "./fiji-section.css";
 const WIDTH = FIJI_SECTION_KM;
 const BASE = FIJI_SECTION_BASE_KM;
 const bottomProfile = seafloor.elevationM
-  .map((metres, i) => `${i ? "L" : "M"}${i * seafloor.intervalKm} ${-metres / 1000}`)
+  .map((metres, i) => `${i ? "L" : "M"}${i * seafloor.intervalKm} ${(-metres * 4) / 1000}`)
   .join("");
-const levels = [100, 200, 300, 400, 500, 600, 700];
+const levels = [150, 300, 450, 600];
+const quakes = depthRecords.slice(0, 2).map((record) => ({
+  record,
+  x: projectFijiSection(record.lon, record.lat).alongKm,
+}));
 
 const Catalogue = memo(function Catalogue() {
   const [paths, setPaths] = useState<string[]>([]);
@@ -52,28 +56,35 @@ export function FijiSection({
   onScrub: ScrubDepth;
 }) {
   const floor = fijiSectionFloor(depth);
+  const selected = depth >= depthRecords[1].depthKm ? 1 : depth >= depthRecords[0].depthKm ? 0 : -1;
+  const focus = quakes[selected];
   return (
     <>
       <svg className="fiji-section" data-depth={depth} aria-label="Fiji earthquake cross section" role="img">
         <desc>
           A 900 kilometre section through the two 2018 Fiji earthquakes. The seabed follows GEBCO 2026
-          elevations sampled every five kilometres. Other points show USGS earthquakes within 100 kilometres
-          either side, magnitude 4.5 and above and at least 300 kilometres deep, August 2020 to August 2025.
-          Each event is projected onto the section at its reported depth.
+          elevations sampled every five kilometres and shown at four times the vertical scale. Other points
+          show USGS earthquakes within 100 kilometres either side, magnitude 4.5 and above and at least 300
+          kilometres deep, August 2020 to August 2025. Each event is projected onto the section at its
+          reported depth.
         </desc>
         <defs>
           <linearGradient id="fiji-cut-face" x2="0" y2="1" gradientUnits="objectBoundingBox">
-            <stop stopColor="#182c35" />
-            <stop offset=".36" stopColor="#111f28" />
-            <stop offset="1" stopColor="#0b161d" />
+            <stop stopColor="#0b3443" />
+            <stop offset=".32" stopColor="#122e39" />
+            <stop offset=".55" stopColor="#232931" />
+            <stop offset="1" stopColor="#53332b" />
           </linearGradient>
+          <radialGradient id="fiji-focus">
+            <stop stopColor="#ec7130" stopOpacity=".3" />
+            <stop offset="1" stopColor="#ec7130" stopOpacity="0" />
+          </radialGradient>
           <clipPath id="fiji-surveyed-depth">
             <rect width={WIDTH} height={depth} />
           </clipPath>
           <linearGradient id="fiji-slice-wall" x1="0" x2=".28" y1="0" y2="1">
-            <stop stopColor="#587578" />
-            <stop offset=".23" stopColor="#304951" />
-            <stop offset="1" stopColor="#142831" />
+            <stop stopColor="#0a2532" />
+            <stop offset="1" stopColor="#40221e" />
           </linearGradient>
           <clipPath id="fiji-section-bottom">
             <rect width={WIDTH} height={floor} />
@@ -87,19 +98,18 @@ export function FijiSection({
         </g>
         <g data-section-face="" clipPath="url(#fiji-section-bottom)">
           <rect width={WIDTH} height={BASE} fill="url(#fiji-cut-face)" />
+          {focus && (
+            <ellipse cx={focus.x} cy={focus.record.depthKm} rx="324" ry="282" fill="url(#fiji-focus)" />
+          )}
           {levels.map((z) => (
             <line key={z} x2={WIDTH} y1={z} y2={z} className="fiji-section-rule" />
           ))}
-          {depthRecords.slice(0, 2).map((r) => {
-            const { alongKm } = projectFijiSection(r.lon, r.lat);
-            return <line key={r.id} x1={alongKm} x2={alongKm} y2={r.depthKm} className="fiji-section-stem" />;
-          })}
-          <use href="#fiji-catalogue-marks" stroke="#7495a6" opacity=".38" />
+          <use href="#fiji-catalogue-marks" stroke="#a9dcda" opacity=".26" />
           <use
             href="#fiji-catalogue-marks"
             clipPath="url(#fiji-surveyed-depth)"
-            stroke="#acd6dd"
-            opacity=".82"
+            stroke="#a9dcda"
+            opacity=".62"
           />
           <path d={`${bottomProfile}L${WIDTH} 0H0Z`} fill="#45676f" />
           <path d={bottomProfile} className="fiji-section-bed" />
@@ -112,36 +122,27 @@ export function FijiSection({
             <line key={x} x1={x} x2={x} y1="-4" y2="4" className="fiji-section-cap" />
           ))}
         </g>
-        <g className="fiji-section-type" data-section-type="">
+        <g data-section-type="">
           <g data-section-scale="">
-            {[300, 600].map((z) => (
-              <text className="fiji-section-depth" key={z} data-grid-km={z} x="5" y="-4">
+            {levels.map((z) => (
+              <text className="fiji-section-depth" key={z} data-grid-km={z} x="9" y="-6">
                 {z} km
               </text>
             ))}
-            <text className="fiji-section-distance" textAnchor="end" data-section-distance="">
-              900 km across
-            </text>
           </g>
-          {depthRecords.slice(0, 2).map((r, i) => (
+          {quakes.map(({ record }, i) => (
             <g
-              key={r.id}
-              data-fiji-event={r.id}
+              key={record.id}
+              data-fiji-event={record.id}
               className="fiji-section-quake"
-              data-current={
-                (depth >= r.depthKm - 0.05 && (i === 1 || depth < depthRecords[1].depthKm - 0.05)) ||
-                undefined
-              }
-              data-lit={depth >= r.depthKm - 0.05 || undefined}
+              data-current={selected === i || undefined}
             >
-              <circle className="fiji-event-outer" r="11" />
-              <circle className="fiji-event-ring" r="6.8" />
-              <circle className="fiji-event-centre" r="2.7" />
-              <text x={i === 0 ? 14 : -14} y="4" textAnchor={i === 0 ? "start" : "end"}>
-                {i === 0 ? "19 Aug" : "6 Sep"}
-                <tspan className="fiji-section-mag" x={i === 0 ? 14 : -14} dy="-14">
-                  {r.scale} {r.magnitude}
-                </tspan>
+              <circle className="fiji-event-glow" r="29" />
+              <circle className="fiji-event-outer" r="18" />
+              <circle className="fiji-event-ring" r="11" />
+              <circle className="fiji-event-centre" r="5" />
+              <text x={i === 0 ? 20 : -20} y="-2" textAnchor={i === 0 ? "start" : "end"}>
+                {record.scale} {record.magnitude.toFixed(1)}
               </text>
             </g>
           ))}
@@ -154,10 +155,11 @@ export function FijiSection({
           </text>
         </g>
       </svg>
-      {depthRecords.slice(0, 2).map((event) => (
+      {quakes.map(({ record: event }, i) => (
         <FijiQuakeButton
           key={event.id}
           event={event}
+          selected={i === selected}
           exposed={floor - event.depthKm >= 6}
           choose={onSelectDepth}
           scrub={onScrub}

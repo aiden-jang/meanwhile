@@ -5,6 +5,8 @@ import {
   END,
   ERUPTION,
   START,
+  LAST_INFRARED,
+  surveyElapsed,
   WAVE_ORIGIN,
   infrared,
   latestScan,
@@ -56,4 +58,17 @@ it("gives the global wave room and reveals each station only from its recorded p
     expect(signalStation(station.peak + 44, station)).toBeUndefined();
     expect(signalStation(station.peak)).toBe(station);
   }
+});
+
+it("round trips every infrared scan and station sample through the shared playback clock", () => {
+  expect(LAST_INFRARED).toBe(320);
+  for (const { minute } of infrared) expect(minuteAt(surveyElapsed(minute), true)).toBe(minute);
+  for (const station of stations) {
+    for (let i = 0; i < station.values.length; i++) {
+      const minute = station.start + i;
+      expect(minuteAt(surveyElapsed(minute), true)).toBe(minute);
+    }
+  }
+  expect(minuteAt(surveyElapsed(START - 1), true)).toBe(START);
+  expect(minuteAt(surveyElapsed(END + 1), true)).toBe(END);
 });

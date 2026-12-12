@@ -228,6 +228,7 @@ export function TonightCompass({
             className="compass-disclosure"
             ref={toggle}
             type="button"
+            aria-label="Directions"
             aria-controls={menu}
             aria-expanded={directions}
             onClick={(event) => {
@@ -235,7 +236,15 @@ export function TonightCompass({
               setDirections(!directions);
             }}
           >
-            Directions
+            <span className="compass-caption">Directions</span>
+            <span className="bearing-scale" aria-hidden="true">
+              {[-40, -20, 0, 20, 40].map((offset) => (
+                <span key={offset}>
+                  {offset === 0 && bearingLabel(view.look.azimuth) + " "}
+                  {(Math.round(view.look.azimuth) + offset + 360) % 360}°
+                </span>
+              ))}
+            </span>
           </button>
           <div
             id={menu}

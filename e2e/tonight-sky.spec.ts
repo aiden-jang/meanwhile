@@ -68,6 +68,7 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await expect(projection.getByRole("button", { name: "Local sky" })).toHaveAttribute("aria-pressed", "true");
   const horizon = page.getByRole("group", { name: "Local horizon" });
   await expect(horizon).toContainText("Tokyo · Local horizon");
+  await directions.click();
   await horizon.getByRole("button", { name: "Look east" }).click();
   await expect(horizon).toContainText("Facing E · 90°");
   const compass = horizon.getByRole("group", { name: "Look around the local sky" });
@@ -79,15 +80,22 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await page.mouse.move(box.x + box.width * 0.64, box.y + box.height * 0.48, { steps: 4 });
   await page.mouse.up();
   await expect(compass).not.toContainText("Facing E · 96°");
+  await directions.click();
   await horizon.getByRole("button", { name: "Look east" }).click();
   const time = sky.locator("time");
   await slider.press("Home");
   const sunset = await time.getAttribute("datetime");
+  const guide = sky.getByRole("button", { name: "About the data" });
+  const dismiss = sky.getByRole("button", { name: "Close information" });
+  await guide.click();
   const sunsetReadings = await targets.innerText();
+  await dismiss.click();
   await slider.press("End");
   const sunrise = await time.getAttribute("datetime");
   expect(Date.parse(sunrise!) - Date.parse(sunset!)).toBeGreaterThan(10 * 3_600_000);
+  await guide.click();
   await expect(targets).not.toHaveText(sunsetReadings, { useInnerText: true });
+  await dismiss.click();
   await expect(horizon).toContainText("Facing E · 90°");
   await projection.getByRole("button", { name: "Orbit" }).click();
   await expect(horizon).toContainText("Tokyo · Orbit");
@@ -98,6 +106,7 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await expect(horizon).toContainText("Facing E · 90°");
   await expect(nightPath).toHaveCount(1);
   await expect(time).toHaveAttribute("datetime", sunrise!);
+  await guide.click();
   const sunriseReadings = await targets.innerText();
   await sky.getByRole("button", { name: "Meteor Nights", exact: true }).click();
   const linkedMeteor = page.getByRole("region", { name: "Meteor Nights" });
@@ -109,9 +118,10 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await linkedMeteor.getByRole("button", { name: "Sky view", exact: true }).click();
   await expect(city).toHaveValue("Tokyo");
   await expect(time).toHaveAttribute("datetime", sunrise!);
-  await expect(targets).toHaveText(sunriseReadings, { useInnerText: true });
   await expect(horizon).toContainText("Facing E · 90°");
   await expect(horizon.locator("[data-radiant-arc]")).toHaveCount(0);
+  await guide.click();
+  await expect(targets).toHaveText(sunriseReadings, { useInnerText: true });
   await sky.getByRole("button", { name: "Meteor Nights", exact: true }).click();
   await linkedMeteor.getByRole("combobox", { name: "City" }).selectOption("London");
   await linkedMeteor.getByRole("button", { name: "Sky view", exact: true }).click();
@@ -121,6 +131,7 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await expect(time).not.toHaveAttribute("datetime", sunrise!);
   await city.selectOption("Tokyo");
   await slider.press("End");
+  await directions.click();
   await horizon.getByRole("button", { name: "Look east" }).click();
   expect(await canvas.evaluate((element, prior) => element === prior, original)).toBe(true);
   await page.setViewportSize({ width: 812, height: 375 });
@@ -144,10 +155,12 @@ test("Tonight’s Sky follows the selected city and time on the same globe", asy
   await expect(horizon.locator("[data-radiant-arc]")).toHaveAttribute("d", /^M/);
   await meteor.getByRole("button", { name: "Sky view", exact: true }).click();
   await expect(page.getByRole("region", { name: "Tonight’s Sky", exact: true })).toBeVisible();
+  await guide.click();
   await expect(page.getByRole("button", { name: "Sky view", exact: true })).toHaveAttribute(
     "aria-pressed",
     "true",
   );
+  await dismiss.click();
   await page.keyboard.press("Escape");
   await expect(meteorButton).toBeFocused();
   await openStories(page);
@@ -172,9 +185,15 @@ test("Moonfall reuses the sky canvas and restores the city, time, and bearing", 
   await page.getByRole("button", { name: "Tonight’s Sky", exact: true }).click();
   const sky = page.getByRole("region", { name: "Tonight’s Sky" });
   await sky.getByRole("combobox", { name: "City" }).selectOption("Tokyo");
-  await sky.getByRole("slider", { name: "City local time" }).press("End");
+  const clock = sky.getByRole("slider", { name: "City local time" });
+  await clock.press("End");
+  await expect(clock).toBeFocused();
+  await page.keyboard.press("ArrowLeft");
+  await expect(clock).toHaveValue(String(Number(await clock.getAttribute("max")) - 1));
+  await page.keyboard.press("End");
   const time = await sky.locator("time").getAttribute("datetime");
   const horizon = page.getByRole("group", { name: "Local horizon" });
+  await horizon.getByRole("button", { name: "Directions", exact: true }).click();
   await horizon.getByRole("button", { name: "Look east" }).click();
   const canvas = page.locator("#globe-view canvas");
   const original = await canvas.elementHandle();
@@ -203,7 +222,7 @@ test("Moonfall reuses the sky canvas and restores the city, time, and bearing", 
   await expect(valley).toContainText("Taurus–Littrow Valley");
   await distance.press("End");
   await expect(distance).toHaveValue("250");
-  await moonfall.getByRole("button", { name: "Replay" }).click();
+  await moonfall.getByRole("button", { name: "Replay", exact: true }).click();
   await expect.poll(async () => Number(await distance.inputValue())).toBeLessThan(250);
   await moonfall.getByRole("button", { name: "Pause" }).click();
   await page.setViewportSize({ width: 812, height: 375 });
@@ -235,7 +254,20 @@ test("Moonfall returns to the Earth map with the same sky time", async ({ page }
   await page.getByRole("button", { name: "Tonight’s Sky", exact: true }).click();
   const sky = page.getByRole("region", { name: "Tonight’s Sky" });
   const projection = page.getByRole("group", { name: "Sky reference projection" });
-  await sky.getByRole("slider", { name: "City local time" }).press("Home");
+  const clock = sky.getByRole("slider", { name: "City local time" });
+  const original = await clock.elementHandle();
+  const track = (await clock.boundingBox())!;
+  await page.mouse.move(track.x + track.width * 0.25, track.y + track.height / 2);
+  await page.mouse.down();
+  const first = Number(await clock.inputValue());
+  await page.mouse.move(track.x + track.width * 0.75, track.y + track.height / 2, { steps: 4 });
+  expect(await clock.evaluate((node, previous) => node === previous, original)).toBe(true);
+  const dragged = Number(await clock.inputValue());
+  expect(dragged).toBeGreaterThan(first + Number(await clock.getAttribute("max")) * 0.4);
+  await page.mouse.up();
+  await expect(sky.getByRole("button", { name: "Play night" })).toBeVisible();
+  await expect(clock).toHaveValue(String(dragged));
+  await clock.press("Home");
   const at = await sky.locator("time").getAttribute("datetime");
   await projection.getByRole("button", { name: "Map" }).click();
   await sky.locator("#open-moonfall").click();
@@ -265,8 +297,10 @@ test("dragging the Moon scrubs time without moving the sky and Moonfall returns 
   const timeline = page.getByRole("slider", { name: "City local time" });
   const compass = page.getByRole("group", { name: "Look around the local sky" });
   await expect(moon).toBeVisible();
-  const bearing = (await compass.innerText()).split("\n")[0]!;
   const before = Number(await timeline.inputValue());
+  await expect(page.locator(".sky-reading")).toContainText("Moon · 96% illuminated");
+  await expect(page.locator(".sky-altitude")).toHaveText("62° above the horizon");
+  const bearing = (await compass.innerText()).split("\n")[0]!;
   await moon.press("ArrowRight");
   await expect(timeline).toHaveValue(String(before + 5));
   await expect(moon).toBeFocused();
@@ -325,4 +359,10 @@ test("dragging the Moon scrubs time without moving the sky and Moonfall returns 
   await expect(compass).toContainText(bearing);
   await expect(moonfall).toBeFocused();
   await expect(moon).toBeVisible();
+
+  const play = page.getByRole("button", { name: "Play night", exact: true });
+  await play.click();
+  await expect.poll(async () => Number(await timeline.inputValue())).toBeGreaterThan(Number(held));
+  await page.getByRole("button", { name: "Pause night", exact: true }).click();
+  await expect(play).toBeVisible();
 });

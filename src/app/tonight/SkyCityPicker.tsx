@@ -36,6 +36,9 @@ export function SkyCityPicker({
   return (
     <label className="tonight-city">
       <span>City</span>
+      <span className="sky-city-name" aria-hidden="true">
+        {city}
+      </span>
       <select value={city} onChange={(event) => select(event.currentTarget.value)}>
         {names.map((name) => (
           <option key={name}>{name}</option>

@@ -1,3 +1,6 @@
+import type { CSSProperties } from "react";
+import type { useSkyScrub } from "./useSkyScrub";
+import { NightPlayback } from "./NightPlayback";
 import { TimelineTrack } from "../observations/TimelineTrack";
 import type { localNight } from "../../geo/tonight";
 import type { skyTimeFormats } from "./SkyEarthReading";
@@ -5,37 +8,51 @@ import type { skyTimeFormats } from "./SkyEarthReading";
 const minute = 60_000;
 
 export function SkyTimeline({
-  id,
+  range,
   at,
   night,
   format,
   kept,
   onSeek,
   compact,
+  city,
 }: {
-  id: string;
+  range: ReturnType<typeof useSkyScrub>["range"];
   at: number;
   night: ReturnType<typeof localNight>;
   format: ReturnType<typeof skyTimeFormats>;
   kept?: readonly number[] | undefined;
-  onSeek: (at: number) => void;
+  onSeek: (at: number, trace?: boolean) => void;
+  city?: string | undefined;
   compact?: boolean;
 }) {
   const max = Math.floor((night.end - night.start) / minute);
+  const position = (at - night.start) / minute;
+  const zone = city && format.local.formatToParts(at).find(({ type }) => type === "timeZoneName")?.value;
   return (
     <div className={compact ? "entry-scrub tonight-time" : "tonight-time"}>
       <div className="tonight-clock">
-        <label htmlFor={id}>{compact ? "Scrub the night" : "City local time"}</label>
-        <time dateTime={new Date(at).toISOString()}>{format.local.format(at)}</time>
+        <label htmlFor={range.id}>
+          {city ? (zone ? city + " · " + zone : city) : compact ? "Scrub the night" : "City local time"}
+        </label>
+        <time dateTime={new Date(at).toISOString()}>
+          {city ? format.clock.format(at) : format.local.format(at)}
+        </time>
       </div>
-      <TimelineTrack max={max} current={(at - night.start) / minute} kept={kept}>
+      {city && <NightPlayback key={city} start={night.start} at={at} end={night.end} seek={onSeek} />}
+      <TimelineTrack max={max} current={position} kept={kept}>
         <input
-          id={id}
+          {...range}
           type="range"
           className="scrub-slider tonight-scrub"
           min={0}
           max={max}
-          value={(at - night.start) / minute}
+          value={position}
+          style={
+            city
+              ? ({ "--sky-progress": `${(position * 100) / Math.max(1, max)}%` } as CSSProperties)
+              : undefined
+          }
           aria-label="City local time"
           aria-valuetext={format.local.format(at)}
           onChange={(event) => onSeek(night.start + event.currentTarget.valueAsNumber * minute)}

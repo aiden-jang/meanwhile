@@ -8,11 +8,12 @@ const trace = castTrace
   .map(([temperature, depth]) => `${temperature.toFixed(3)},${depth.toFixed(2)}`)
   .join(" ");
 
-export const PacificSection = memo(function PacificSection() {
+export const PacificSection = memo(function PacificSection({ immersed }: { immersed: boolean }) {
   return (
     <svg
       className="pacific-section"
       role="img"
+      aria-hidden={immersed}
       aria-label="Station ALOHA to Oʻahu, with the cast descending from its surface location and the measured temperature profile beside it."
     >
       <defs>

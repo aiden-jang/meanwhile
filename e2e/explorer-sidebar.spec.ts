@@ -32,6 +32,13 @@ for (const viewport of [
       await page.goto(`/#v=observe&story=${id}`);
       if (id === "sky") await expect(reading.locator("[data-tonight]")).toBeVisible();
       else await expect(page.getByRole("region", { name: region, exact: true })).toBeVisible();
+      if (id === "tonga") {
+        const recording = page.locator(".tonga-recording");
+        await expect(recording.getByRole("slider", { name: "Replay time" })).toBeVisible();
+        await expect(page.getByRole("button", { name: "Explore", exact: true })).toBeVisible();
+        await recording.getByRole("button", { name: "Follow the wave" }).click();
+        await expect(recording).toHaveCount(0);
+      }
       await expect(reading).toHaveCSS("background-image", surface);
       await expect(reading.locator(".observatory-intro")).toHaveCSS("background-image", "none");
     }

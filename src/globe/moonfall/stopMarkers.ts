@@ -11,6 +11,7 @@ export function createStopMarkers() {
     const drawing = canvas.getBoundingClientRect();
     const bounds = overlay.getBoundingClientRect();
     const buttons = overlay.querySelectorAll<HTMLButtonElement>("button");
+    let previous: { x: number; y: number; button: HTMLButtonElement } | undefined;
     buttons.forEach((button, i) => {
       const stop = stops[i];
       if (!stop) {
@@ -24,6 +25,15 @@ export function createStopMarkers() {
         x >= 22 && x <= bounds.width - 22 && y >= 22 && y <= bounds.height - 22 && Math.abs(screen.z) < 1;
       button.toggleAttribute("data-visible", fits);
       if (fits) {
+        button.removeAttribute("data-hit-edge");
+        // In a shallow viewport the two North Massif stops are close enough
+        // for one touch target to cover the other marker. Expand outwards.
+        if (previous && Math.abs(x - previous.x) < 32 && Math.abs(y - previous.y) < 22) {
+          previous.button.dataset.hitEdge = x > previous.x ? "left" : "right";
+          button.dataset.hitEdge = x > previous.x ? "right" : "left";
+        }
+        previous = { x, y, button };
+        button.toggleAttribute("data-label-left", x > bounds.width - 158);
         const transform = `translate(${x}px, ${y}px)`;
         if (button.style.transform !== transform) button.style.transform = transform;
       }

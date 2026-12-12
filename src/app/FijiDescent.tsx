@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
+import { StoryBar } from "./cinema/StoryBar";
 import { StoryOnward } from "./continuity/StoryOnward";
 import { depthRecords, type DepthRecord } from "../data/depthRecords";
 import { FijiSection } from "./FijiSection";
@@ -77,7 +78,7 @@ export function FijiDescent({
   const back = useRef<HTMLButtonElement>(null);
   const [resumed] = useState(depth > 0);
   const [ready, setReady] = useState(resumed);
-  const [notes, setNotes] = useState(false);
+
   const reached = depth >= august.depthKm;
   const record = depth >= september.depthKm ? september : august;
   const directTouch = useMedia("(pointer: coarse)");
@@ -105,7 +106,7 @@ export function FijiDescent({
     return () => cancelAnimationFrame(frame);
   }, [controls, ready]);
 
-  const depthText = depth === september.depthKm ? "670.8" : String(Math.floor(depth));
+  const depthText = String(Math.round(depth * 10) / 10);
   const jump = (target: number) => {
     scrub.stop();
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) setDepth(target);
@@ -128,24 +129,50 @@ export function FijiDescent({
       style={{ "--fiji-fraction": depth / september.depthKm } as CSSProperties}
     >
       <FijiSection depth={displayDepth} onSelectDepth={jump} onScrub={scrub.move} />
-      <div className="fiji-navigation">
-        <button
-          ref={back}
-          type="button"
-          className="fiji-back"
-          onClick={onBack}
-          aria-label="Back to previous view"
-        >
-          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true">
-            <path d="m11.5 4.5-5.5 5.5 5.5 5.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-          </svg>
-          Back
-        </button>
+      <StoryBar
+        title="Below the Surface"
+        back={
+          <button
+            ref={back}
+            type="button"
+            className="fiji-back"
+            onClick={onBack}
+            aria-label="Back to previous view"
+          >
+            Back
+          </button>
+        }
+        infoId="fiji-method"
+        info={
+          <>
+            <p>
+              This 900 km section passes through two earthquake origins in the USGS catalogue. The smaller
+              points are earthquakes recorded within 100 km of either side, projected onto the section.
+            </p>
+            <p>
+              The background catalogue covers magnitude 4.5 and above at depths of at least 300 km, from
+              August 2020 to August 2025. Surface relief comes from{" "}
+              <a href="/fiji/relief-source.txt" target="_blank" rel="noreferrer">
+                GEBCO 2026
+              </a>
+              .
+            </p>
+            <p>
+              Vertical scale <span data-section-ratio="">section closed</span>. Seafloor relief is exaggerated
+              fourfold. The shading is illustrative.
+            </p>
+          </>
+        }
+        shareUrl={() => location.href}
+      >
         <FijiStoryPicker onChoose={chooseStory} unavailable={unavailable} />
-      </div>
-      <div className="fiji-title">
-        <h2>Beneath Fiji</h2>
-        <p>Two deep earthquakes, 2018</p>
+      </StoryBar>
+      <div className="fiji-title cinema-hero">
+        <div className="cinema-kicker">
+          Fiji Islands <span>·</span> 2018
+        </div>
+        <h2 className="cinema-title">Beneath Fiji</h2>
+        <p>Two earthquakes struck 18 days apart. The second began 70.8 km deeper.</p>
       </div>
       <div className="fiji-depth-control">
         <span aria-hidden="true">0</span>
@@ -179,53 +206,21 @@ export function FijiDescent({
         <span aria-hidden="true">670.8</span>
       </div>
       <div className="fiji-reading">
-        <p className="fiji-caption">
-          <span>{depth === 0 ? "Sea level" : "Below sea level"}</span>
-          <strong>
-            {depthText}
-            <small>km</small>
-          </strong>
-        </p>
         {reached ? (
-          <div className="fiji-record">
-            <p>
-              {record.scale} {record.magnitude.toFixed(1)} <span>·</span>{" "}
-              {depth > record.depthKm
-                ? `crossed at ${record.depthKm} km`
-                : record === august
-                  ? "19 August 2018"
-                  : "6 September 2018"}
-            </p>
-            <div className="fiji-record-actions">
-              <button
-                type="button"
-                onClick={() => jump(record === august ? september.depthKm : august.depthKm)}
-              >
-                {record === august ? "September quake" : "August quake"}
-              </button>
-              <a href={recordUrl(record.id)} target="_blank" rel="noreferrer">
-                USGS record
-              </a>
-            </div>
-            <StoryOnward
-              id="fiji-open-aloha"
-              label="Through the Pacific"
-              disabled={!!unavailable}
-              onClick={(event) => onPacific(event.currentTarget)}
-            />
-            <button
-              className="fiji-nearby"
-              type="button"
-              id="fiji-explore-nearby"
-              disabled={closing}
-              onClick={(event) => {
-                event.currentTarget.focus({ preventScroll: true });
-                onExplore(record);
-              }}
-            >
-              Explore nearby earthquakes
-            </button>
-          </div>
+          <button
+            className="fiji-nearby"
+            type="button"
+            id="fiji-explore-nearby"
+            disabled={closing}
+            aria-label={`Explore nearby earthquakes · ${record.title}`}
+            title="Explore nearby earthquakes"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              onExplore(record);
+            }}
+          >
+            {record.title.replace(", Fiji", "")} <span aria-hidden="true">↗</span>
+          </button>
         ) : (
           <p className="fiji-invitation">
             {depth === 0
@@ -235,6 +230,41 @@ export function FijiDescent({
               : "August quake at 600 km"}
           </p>
         )}
+        <div className="fiji-metrics">
+          <div>
+            <strong>
+              {depthText}
+              <small> km</small>
+            </strong>
+            {depth === 0 ? "Sea level" : "Below sea level"}
+          </div>
+          {reached && (
+            <div>
+              <strong>{record.magnitude.toFixed(1)}</strong>
+              {depth > record.depthKm
+                ? `${record.scale} at ${record.depthKm} km`
+                : `Magnitude · ${record.scale}`}
+            </div>
+          )}
+        </div>
+        <div className="fiji-dates" role="group" aria-label="Compare earthquakes">
+          {[august, september].map((quake) => {
+            const first = quake === august;
+            const date = first ? "19 Aug 2018" : "6 Sep 2018";
+            return (
+              <button
+                key={quake.id}
+                type="button"
+                aria-pressed={reached && record === quake}
+                aria-label={`${date} · ${first ? "August" : "September"} quake`}
+                disabled={closing}
+                onClick={() => jump(quake.depthKm)}
+              >
+                <time dateTime={quake.at}>{date}</time>
+              </button>
+            );
+          })}
+        </div>
       </div>
       {openStatus && (
         <p className="fiji-open-status" role="status">
@@ -242,30 +272,39 @@ export function FijiDescent({
         </p>
       )}
       <div className="fiji-credit">
-        <button
-          type="button"
-          aria-expanded={notes}
-          aria-controls="fiji-method"
-          onClick={() => setNotes(!notes)}
-        >
-          Section notes
-        </button>
-        <div id="fiji-method" hidden={!notes} data-descent-reading="">
-          <p>
-            The section runs 900 km through the two 2018 USGS quake origins. The smaller points are recorded
-            earthquakes within 100 km of either side, projected onto the section.
-          </p>
-          <p>
-            The background catalogue includes USGS M4.5+ events at least 300 km deep, August 2020 to August
-            2025. Surface relief comes from{" "}
+        <div className="fiji-legend">
+          <span>2020–25 earthquakes</span>
+          <span>900 km across</span>
+        </div>
+        <div className="fiji-record">
+          <span>
+            {reached ? (
+              <a aria-label="USGS record" href={recordUrl(record.id)} target="_blank" rel="noreferrer">
+                USGS
+              </a>
+            ) : (
+              "USGS"
+            )}
+            {" · "}
             <a href="/fiji/relief-source.txt" target="_blank" rel="noreferrer">
-              GEBCO 2026
+              GEBCO
             </a>
-            .
-          </p>
-          <p>
-            Displayed vertical scale <span data-section-ratio="">section closed</span>.
-          </p>
+          </span>
+          {reached && (
+            <StoryOnward
+              id="fiji-open-aloha"
+              label="Through the Pacific"
+              disabled={!!unavailable}
+              onClick={(event) => onPacific(event.currentTarget)}
+            />
+          )}
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => document.getElementById("fiji-method")?.click()}
+          >
+            Section notes <span aria-hidden="true">↗</span>
+          </button>
         </div>
       </div>
     </section>

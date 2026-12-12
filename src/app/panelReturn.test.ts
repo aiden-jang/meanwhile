@@ -36,6 +36,27 @@ describe("return to a reading panel", () => {
     expect(trigger.focus).toHaveBeenCalledWith({ preventScroll: true });
     expect(panel.scrollTo).toHaveBeenCalledWith(0, 318);
   });
+  it("restores a story link inside its information dialog and lets it scroll into view", () => {
+    const dialog = { showModal: vi.fn() };
+    const trigger = {
+      getClientRects: () => (dialog.showModal.mock.calls.length ? [1] : []),
+      closest: () => dialog,
+      hasAttribute: () => false,
+      focus: vi.fn(),
+    };
+    const panel = {
+      getClientRects: () => [1],
+      contains: (node: unknown) => node === dialog,
+      scrollTo: vi.fn(),
+    };
+    vi.stubGlobal("document", {
+      getElementById: (id: string) => (id === "panel" ? panel : trigger),
+      querySelector: () => null,
+    });
+    restorePanel({ scrollTarget: "panel", scroll: 0, focus: "after-dark-story-picker" });
+    expect(dialog.showModal).toHaveBeenCalledOnce();
+    expect(trigger.focus).toHaveBeenCalledWith({ preventScroll: false });
+  });
   it("restores the background rail scroll while Saved owns keyboard focus", () => {
     const panel = { getClientRects: () => [1], scrollTo: vi.fn(), focus: vi.fn() };
     const saved = { contains: () => false };

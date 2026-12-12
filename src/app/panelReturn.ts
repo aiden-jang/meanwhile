@@ -30,12 +30,17 @@ export function restorePanel(saved: PanelReturn) {
   const candidates = [saved.focus, saved.fallback, saved.scrollTarget].map((id) =>
     id ? document.getElementById(id) : null,
   );
-  const disclosure = candidates[0]?.closest<HTMLDetailsElement>("details[data-restore-focus]:not([open])");
-  if (disclosure?.getClientRects().length && panel.contains(disclosure)) disclosure.open = true;
+  const disclosure = candidates[0]?.closest<HTMLDetailsElement | HTMLDialogElement>(
+    ":is(details, dialog)[data-restore-focus]:not([open])",
+  );
+  if (disclosure && panel.contains(disclosure)) {
+    if ("showModal" in disclosure) disclosure.showModal();
+    else if (disclosure.getClientRects().length) disclosure.open = true;
+  }
   const target = candidates.find(
     (element) => element?.getClientRects().length && !element.hasAttribute("disabled"),
   );
-  target?.focus({ preventScroll: true });
+  target?.focus({ preventScroll: !disclosure || !("showModal" in disclosure) });
   // A newly recorded Continue row can change the height above the selected story.
   const offset = saved.rowOffset;
   if (target?.id === saved.focus && offset !== undefined && panel.contains(target)) {

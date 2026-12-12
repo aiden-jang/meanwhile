@@ -1,0 +1,48 @@
+.frame[data-presentation="observe"] .zones:has(.sky-cinema) {
+  --sky-top: 0px;
+  --sky-bottom: 0px;
+  overflow: hidden;
+}
+
+.frame[data-presentation="observe"] .zones:has(.sky-cinema):has(.fixed-journey) {
+  --sky-top: calc(var(--head-h) + var(--journey-rail-height));
+  --sky-bottom: calc(var(--journey-pager-height) + var(--journey-footer-height));
+}
+
+.zones:has(.sky-cinema) :is(.zone-canvas, .observatory-stage, .replay-sidebar) {
+  position: absolute;
+  grid-area: auto;
+  inset: var(--sky-top) 0 var(--sky-bottom);
+}
+
+.zones:has(.sky-cinema) .zone-canvas {
+  --scene-left-bleed: 0px;
+  --scene-top-bleed: 0px;
+  --landing-sky-bleed: 0;
+}
+
+.zones:has(.sky-cinema) .zone-canvas .globe-scene {
+  inset: 0;
+  height: 100%;
+}
+
+.zones:has(.sky-cinema) .observatory-sidebar.replay-sidebar {
+  background: transparent;
+  padding: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.replay-sidebar > #observatory-intro:has(.sky-cinema),
+.sky-cinema {
+  display: block;
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.sky-cinema :where(button, input, a, summary, select, textarea) {
+  pointer-events: auto;
+}

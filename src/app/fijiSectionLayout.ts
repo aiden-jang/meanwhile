@@ -21,7 +21,8 @@ function elements(svg: SVGSVGElement) {
     line: svg.querySelector<SVGGElement>("[data-section-line]")!,
     type: svg.querySelector<SVGGElement>("[data-section-type]")!,
     island: svg.querySelector<SVGGElement>("[data-section-island]")!,
-    distance: svg.querySelector<SVGTextElement>("[data-section-distance]")!,
+    reading: svg.parentElement!.querySelector<HTMLElement>(".fiji-reading")!,
+    credit: svg.parentElement!.querySelector<HTMLElement>(".fiji-credit")!,
     grid: Array.from(svg.querySelectorAll<SVGTextElement>("[data-grid-km]")),
     ratio: svg.parentElement!.querySelector<HTMLElement>("[data-section-ratio]"),
     buttons: Array.from(svg.parentElement!.querySelectorAll<HTMLButtonElement>("[data-section-hit]")),
@@ -59,7 +60,10 @@ export function positionFijiSection(
     parts.previous = "";
     return;
   }
+  const portrait = rect.width < 700 && rect.height > rect.width;
+  const lowerBound = (portrait ? parts.reading : parts.credit).getBoundingClientRect().top - rect.top;
   const key = [
+    lowerBound,
     x,
     y,
     dx,
@@ -83,9 +87,7 @@ export function positionFijiSection(
   const b = dy / WIDTH;
   const span = Math.hypot(dx, dy);
   const s = span / WIDTH;
-  const phone = rect.width < 700 && rect.height > rect.width;
-  const room =
-    rect.height - (phone ? Math.max(192, Math.min(208, rect.height * 0.29)) : 48) - Math.max(y, y + dy);
+  const room = lowerBound - Math.min(32, rect.height * 0.035) - Math.max(y, y + dy);
   const scale = Math.max(0, Math.min(s, room / BASE));
   const u = Math.min(1, depth / 200);
   const open = Math.sin((u * Math.PI) / 2);
@@ -134,15 +136,13 @@ export function positionFijiSection(
     place(tick, 0, z);
     tick.style.opacity = String(Math.max(0, Math.min(1, (floor - z) / 25)));
   }
-  place(parts.distance, WIDTH, floor);
-  parts.distance.setAttribute("dy", "15");
   parts.events.forEach((node, i) => {
     const { x: km, z } = heldEvents[i];
     place(node, km, z);
     const button = parts.buttons[i];
     if (button)
       button.style.transform = `translate(${(x + a * km + c * z - 22).toFixed(2)}px,${(y + b * km + d * z - 22).toFixed(2)}px)`;
-    node.style.opacity = String(Math.max(0, Math.min(1, (floor - heldEvents[i].z) / 32)));
+    node.style.opacity = String(Math.max(0, Math.min(1, (floor - z) / 6)));
   });
   if (island) {
     tr(parts.island, island.x - rect.left, island.y - rect.top);

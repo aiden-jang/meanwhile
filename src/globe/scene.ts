@@ -310,7 +310,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   const starfield = createStarfield();
   scene.add(starfield.object);
 
-  const moon = createMoon();
+  const moon = createMoon(canvas, wake);
   scene.add(moon.object);
 
   const figures = createFigures();
@@ -507,7 +507,6 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
     render: (full = false, view) => {
       if (!resolution.frame(full)) return;
       atlas.setView(view, controls.state());
-      if (presentation.renderMoon(renderer, camera)) return;
       const at = inspection.recordedAt() ?? atlas.litAt(moment ?? Date.now());
       const minute = Math.floor(at / 60_000);
       if (minute !== sunMinute) {
@@ -521,6 +520,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       starfield.setOpacity(skyOpacity, emphasis.stars());
       moon.setOpacity(presentation.orbitalMoon() ? 0 : 1 - morph.value, presentation.localMoon());
       figures.setOpacity(skyOpacity);
+      if (presentation.renderMoon(renderer, camera, starfield.object, figures.object)) return;
       planets.setOpacity(skyOpacity);
       if (slabOn) slab.setOpacity(1 - morph.value);
 

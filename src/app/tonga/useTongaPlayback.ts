@@ -11,6 +11,7 @@ import {
   SURVEY_DURATION,
   minuteAt,
   stations,
+  surveyElapsed,
   timeIso,
 } from "./tongaTimeline";
 
@@ -20,14 +21,21 @@ export interface TongaPlayback {
   playing: boolean;
   anchor?: number;
   station?: TongaStation;
+  recordingEnd?: number;
 }
 const MOTION = "(prefers-reduced-motion: reduce)";
-const duration = (view: TongaPlayback) => (view.anchor === undefined ? DURATION : SURVEY_DURATION);
+const RECORDING_MS_PER_MINUTE = 135;
+const duration = (view: TongaPlayback) =>
+  view.recordingEnd !== undefined
+    ? surveyElapsed(view.recordingEnd)
+    : view.anchor === undefined
+      ? DURATION
+      : SURVEY_DURATION;
 const minuteFor = (view: TongaPlayback) => minuteAt(view.elapsed, view.anchor !== undefined);
 
 function survey(minute: number, station?: TongaStation, anchor = Math.max(410, minute)): TongaPlayback {
   return {
-    elapsed: ((minute - START) / (END - START)) * SURVEY_DURATION,
+    elapsed: surveyElapsed(minute),
     playing: false,
     anchor,
     ...(station ? { station } : {}),
@@ -100,8 +108,10 @@ export function useTongaPlayback(initial: StoryMoment | undefined, deferScans = 
     };
   }, [scansRequested]);
 
+  const recording = view.recordingEnd !== undefined;
   useEffect(() => {
-    if (!view.playing || assets === "loading" || !ready) return;
+    if (!view.playing || (!recording && (assets === "loading" || !ready))) return;
+    const rate = recording ? surveyElapsed(START + 1) / RECORDING_MS_PER_MINUTE : 1;
     let previous: number | undefined;
     let lastReadout = 0;
     let request = 0;
@@ -110,7 +120,7 @@ export function useTongaPlayback(initial: StoryMoment | undefined, deferScans = 
       if (!current.playing) return;
       const elapsed = Math.min(
         duration(current),
-        current.elapsed + (previous === undefined ? 0 : now - previous),
+        current.elapsed + (previous === undefined ? 0 : (now - previous) * rate),
       );
       previous = now;
       const next = { ...current, elapsed, playing: elapsed < duration(current) };
@@ -132,7 +142,7 @@ export function useTongaPlayback(initial: StoryMoment | undefined, deferScans = 
       cancelAnimationFrame(request);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [view.playing, assets, ready]);
+  }, [view.playing, assets, ready, recording]);
 
   useEffect(() => {
     const motion = matchMedia(MOTION);
@@ -151,7 +161,7 @@ export function useTongaPlayback(initial: StoryMoment | undefined, deferScans = 
     ready,
     arrive,
     minute: minuteFor(view),
-    ended: view.elapsed >= duration(view),
+    ended: minuteFor(view) >= END,
     seek: (minute: number, station?: TongaStation) => update(survey(minute, station)),
     inspect(minute: number, station: TongaStation, keepFraming = true) {
       const current = clock.current;
@@ -168,6 +178,16 @@ export function useTongaPlayback(initial: StoryMoment | undefined, deferScans = 
         setReady(false);
         update({ elapsed: 0, playing: true });
       }
+    },
+    toggleRecording(start: number, end: number) {
+      const current = clock.current;
+      if (current.playing) {
+        update({ ...current, playing: false });
+        return;
+      }
+      const minute = minuteFor(current);
+      const next = minute < start || minute >= end ? start : minute;
+      update({ ...survey(next, current.station, current.anchor), recordingEnd: end, playing: true });
     },
     toggle() {
       const current = clock.current;

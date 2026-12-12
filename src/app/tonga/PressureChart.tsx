@@ -19,7 +19,8 @@ const charts = stations.map((station) => {
       value === null ? "" : `${i > 0 && points[i - 1] !== null ? "L" : "M"}${x(i)} ${y(value)}`,
     )
     .join("");
-  return { x, y, path, low, high };
+  const area = values.length === points.length ? `${path}L${width - inset} ${height}H${inset}Z` : undefined;
+  return { x, y, path, area, low, high };
 });
 
 export function PressureChart({
@@ -28,14 +29,16 @@ export function PressureChart({
   onSeek,
   linked = false,
   compact = false,
+  recording = false,
 }: {
   station: Station;
   minute: number;
   onSeek?: (minute: number) => void;
   linked?: boolean;
   compact?: boolean;
+  recording?: boolean;
 }): JSX.Element {
-  const { x, y, path, low, high } = charts[stations.indexOf(station)]!;
+  const { x, y, path, area, low, high } = charts[stations.indexOf(station)]!;
   const reading = pressureAt(station, minute);
   const kept = keptPressureMinutes(useStoryNavigation()?.library.saved, station.id);
   const isKept = kept.includes(Math.floor(minute));
@@ -59,7 +62,7 @@ export function PressureChart({
       )}
       <div className="tonga-chart-field">
         <svg
-          viewBox={`0 0 ${width} ${height}`}
+          viewBox={recording ? `${inset} 0 ${width - inset * 2} ${height}` : `0 0 ${width} ${height}`}
           preserveAspectRatio="none"
           role="img"
           aria-label={`${station.name} one-minute pressure readings from ${timeLabel(station.start)} to ${timeLabel(end)} UTC. Scale ${low} to ${high} hectopascals.${compact && reading !== null ? ` Recorded pulse ${reading.toFixed(2)} hPa.` : ""}`}
@@ -77,23 +80,46 @@ export function PressureChart({
                 aria-hidden="true"
               />
             ))}
+          {recording && area && (
+            <>
+              <defs>
+                <linearGradient id="station-fill" x1="0" x2="0" y1="0" y2="1">
+                  <stop stopColor="#6adadd" stopOpacity="0.45" />
+                  <stop offset="1" stopColor="#54cac6" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <path d={area} fill="url(#station-fill)" />
+            </>
+          )}
           {!onSeek && <path d={`M${peak} 0V${height}`} className="tonga-chart-peak" />}
           <path d={path} className="tonga-chart-trace" data-ramp="" />
           {reading !== null && (
             <>
               <path d={`M${cursor} 0V${height}`} className="tonga-chart-cursor" />
-              <circle
-                cx={cursor}
-                cy={y(reading)}
-                r="2.5"
-                className="tonga-chart-dot"
-                data-ramp=""
-                data-evidence-point={linked ? "" : undefined}
-                data-kept-reading={isKept || undefined}
-              />
+              {!recording && (
+                <circle
+                  cx={cursor}
+                  cy={y(reading)}
+                  r="2.5"
+                  className="tonga-chart-dot"
+                  data-ramp=""
+                  data-evidence-point={linked ? "" : undefined}
+                  data-kept-reading={isKept || undefined}
+                />
+              )}
             </>
           )}
         </svg>
+        {recording && reading !== null && (
+          <span
+            className="tonga-trace-dot"
+            aria-hidden="true"
+            style={{
+              left: `${(100 * (cursor - inset)) / (width - inset * 2)}%`,
+              top: `${(100 * y(reading)) / height}%`,
+            }}
+          />
+        )}
         {onSeek && (
           <input
             className="pressure-sample-slider"

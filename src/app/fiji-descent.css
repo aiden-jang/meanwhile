@@ -30,443 +30,353 @@
 }
 
 .frame[data-fiji] .zone-canvas {
+  --scene-top-bleed: 0px;
   position: absolute;
   grid-area: auto;
-  inset: var(--head-h) 0 0;
+  inset: 0;
 }
 .frame[data-fiji] canvas[data-engine] {
   cursor: ns-resize;
 }
-.frame[data-fiji] :is(.canvas-information, .camera-recenter, .creator-credit) {
+.frame[data-fiji] :is(#chrome-head, .canvas-information, .camera-recenter, .creator-credit, [data-scale]) {
   display: none;
-}
-.frame[data-fiji] [data-scale] {
-  display: none;
-}
-.frame:has(.fiji-descent) .zone-head {
-  z-index: 5;
 }
 .fiji-descent {
-  --amber: #ffd1a7;
-  --gutter: clamp(18px, 4vw, 64px);
+  --gutter: max(var(--cinema-gutter), env(safe-area-inset-left));
+  --fiji-base: max(24px, env(safe-area-inset-bottom));
   position: absolute;
   z-index: 4;
   inset: 0;
   overflow: hidden;
   pointer-events: none;
-  color: var(--color-ink);
+  color: #f9f8f2;
   isolation: isolate;
+  user-select: none;
 }
-.fiji-descent :is(button, a, input) {
+.fiji-descent :is(button, a, input, dialog) {
   pointer-events: auto;
-}
-.fiji-navigation {
-  position: absolute;
-  z-index: 3;
-  inset: calc(var(--head-h) + 10px) var(--gutter) auto;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.fiji-back {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 0 12px 0 6px;
-  border-radius: 5px;
-  background: #0a171fe8;
-  font-size: 14px;
-}
-.fiji-back:is(:hover, :focus-visible) {
-  background: var(--color-raised);
-}
-.fiji-title,
-.fiji-reading,
-.fiji-credit {
-  position: absolute;
-  inset-inline-start: var(--gutter);
-  text-shadow: 0 1px 8px #061017;
 }
 .fiji-descent::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #061018da, #071219ad 15%, transparent 43%);
+  background:
+    linear-gradient(90deg, #06151c 0%, #06151cba 22%, transparent 50%),
+    radial-gradient(ellipse at 65% 36%, transparent 27%, #06151cd9 84%);
 }
-.fiji-title {
-  inset-block-start: max(22%, calc(var(--head-h) + 80px));
-  max-width: 23vw;
+.fiji-title.cinema-hero {
+  top: max(98px, 17.67%);
+  max-width: 34vw;
 }
-.fiji-title h2 {
-  margin: 0;
-  font:
-    600 clamp(58px, 7.1vw, 110px)/0.86 "Alumni Sans",
-    var(--font-sans);
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.fiji-title p,
-.fiji-invitation,
-.fiji-record p {
-  margin: 0;
-  font-size: 14px;
+.fiji-descent .fiji-title .cinema-title {
+  font-size: min(7.36vw, 11.8dvh, 120px);
 }
 .fiji-title p {
-  margin-block-start: 14px;
-  color: #b6c8cc;
+  font-size: clamp(14px, 1.47vw, 21px);
+  max-width: 19em;
+  line-height: 1.48;
+  margin: min(2.4dvh, 21px) 0 0;
+  text-wrap: pretty;
+  color: #c9dadf;
+}
+.fiji-reading,
+.fiji-credit {
+  position: absolute;
+  left: var(--gutter);
+  text-shadow: 0 1px 8px #061017;
 }
 .fiji-reading {
-  bottom: max(14%, 90px);
-  width: min(25%, 310px);
-  display: grid;
-  align-content: start;
-  row-gap: 15px;
-  min-height: 175px;
+  bottom: calc(var(--fiji-base) + clamp(115px, 19.33dvh, 174px));
 }
-.fiji-caption {
+.fiji-nearby,
+.fiji-invitation {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
   margin: 0;
-  display: grid;
-  gap: 6px;
-  font-size: 13px;
+  font-size: clamp(13px, 1.25vw, 18px);
+  color: #e0e9e8;
 }
-.fiji-caption span {
-  color: #c3d2d3;
+.fiji-nearby:is(:hover, :focus-visible),
+.fiji-record :is(a, button):is(:hover, :focus-visible) {
+  color: var(--cinema-gold);
 }
-.fiji-caption strong {
-  color: var(--amber);
+.fiji-metrics {
+  display: flex;
+  color: #c2d0d4;
+  font-size: clamp(12px, 1.18vw, 17px);
+  line-height: 1.2;
+}
+.fiji-metrics > div + div {
+  border-left: 1px solid var(--cinema-line);
+  padding-left: min(2.1vw, 30px);
+  margin-left: min(2.1vw, 30px);
+}
+.fiji-metrics strong {
+  display: block;
   font:
-    580 clamp(52px, 6.2vw, 90px)/0.82 "Alumni Sans",
-    var(--font-sans);
-  letter-spacing: -0.025em;
+    400 min(5.3vw, 8.5dvh, 76px)/1.08 "Instrument Serif",
+    Georgia,
+    serif;
   font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  color: #f9f8f2;
+}
+.fiji-metrics > div:first-child strong {
+  color: var(--cinema-gold);
+}
+.fiji-metrics small {
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
+}
+.fiji-dates {
+  display: flex;
+  gap: clamp(8px, 1vw, 15px);
+  margin-top: min(2.44dvh, 22px);
+}
+.fiji-dates button {
+  color: #e0e9e8;
+  background: #06151c45;
+  border: 1px solid var(--cinema-line);
+  font-size: clamp(12px, 1.18vw, 17px);
+  border-radius: 30px;
+  min-height: clamp(44px, 5.78dvh, 52px);
+  padding: 0 clamp(12px, 1.74vw, 25px);
   white-space: nowrap;
 }
-.fiji-caption small {
-  margin-inline-start: 6px;
-  font: 500 15px var(--font-sans);
-  letter-spacing: normal;
+.fiji-dates button:is(:hover, :focus-visible) {
+  border-color: var(--cinema-gold);
 }
-.fiji-invitation {
-  color: #ecf1ed;
-  line-height: 1.35;
+.fiji-dates button[aria-pressed="true"] {
+  background: #faf5ea;
+  border-color: #faf5ea;
+  color: #172430;
 }
-.fiji-record {
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-  display: grid;
-}
-.fiji-record p {
-  font-variant-numeric: tabular-nums;
-  color: #f4dfcd;
-}
-.fiji-record p span {
-  color: #ac9889;
-}
-.fiji-record-actions {
-  display: flex;
-  gap: 14px;
-}
-.fiji-record-actions :is(button, a),
-.fiji-credit button {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  font-size: 12px;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.fiji-record .story-onward {
-  font-size: 13px;
-}
-.fiji-depth-control {
-  position: absolute;
-  right: max(12px, var(--gutter));
-  top: 36%;
-  height: min(34%, 280px);
-  width: 44px;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  gap: 8px;
-  color: #e3e7dd;
-  font: 11px var(--font-mono);
-}
-.fiji-depth-control input {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 44px;
-  height: 100%;
-  min-height: 0;
-  margin: 0;
-  writing-mode: vertical-lr;
-  direction: ltr;
-  touch-action: none;
-  background: transparent;
-  cursor: ns-resize;
-}
-.fiji-depth-control input::-webkit-slider-runnable-track {
-  width: 3px;
-  border-radius: 2px;
-  height: 100%;
-  background: linear-gradient(to bottom, var(--amber) calc(100% * var(--fiji-fraction)), #647178 0);
-}
-.fiji-depth-control input::-moz-range-track {
-  width: 3px;
-  background: #768183;
-}
-.fiji-depth-control input::-webkit-slider-thumb {
-  appearance: none;
-  width: 15px;
-  height: 15px;
-  margin-left: -6px;
-  background: var(--amber);
-  border: 2px solid #192027;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--amber);
-}
-.fiji-depth-control input::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border: 2px solid #192027;
-  border-radius: 50%;
-  background: var(--amber);
+.fiji-dates button:focus-visible {
+  outline-offset: 2px;
 }
 .fiji-credit {
-  bottom: max(8px, env(safe-area-inset-bottom));
-  color: #becdcf;
+  right: max(var(--cinema-gutter), env(safe-area-inset-right));
+  bottom: var(--fiji-base);
+  border-top: 1px solid var(--cinema-line);
+  padding-top: clamp(8px, 2.1dvh, 19px);
+  color: #c2d0d4;
 }
-.fiji-credit button {
-  padding-inline: 1px;
+.fiji-record,
+.fiji-legend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
-#fiji-method {
-  position: absolute;
-  left: 0;
-  bottom: 100%;
-  z-index: 3;
-  width: min(340px, calc(100vw - 2 * var(--gutter)));
-  background: #0c1d25;
-  color: #e3edeb;
-  padding: 14px 16px;
-  border: 1px solid #36505a;
-  border-radius: 6px;
-  font-size: 13px;
-  line-height: 1.5;
-  pointer-events: auto;
+.fiji-legend {
+  margin-bottom: 6px;
+  font: clamp(11px, 1.04vw, 15px)/1.5 var(--font-mono);
 }
-#fiji-method p {
+.fiji-legend span:first-child::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 12px;
+  background: #a2d6d4;
+}
+.fiji-record {
+  font-size: clamp(14px, 1.25vw, 18px);
+  gap: 18px;
+}
+.fiji-record > span {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.fiji-record :is(button, a) {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  white-space: nowrap;
+}
+.fiji-record button,
+.fiji-record #fiji-open-aloha {
   margin: 0;
+  padding: 0;
+  font-size: inherit;
+  color: #f9f8f2;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--cinema-line);
+  border-radius: 0;
 }
-#fiji-method p + p {
-  margin-top: 8px;
-  color: #b6c7c9;
+.fiji-record :is(a, button):is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 .fiji-descent[data-returning] :is(.fiji-reading, .fiji-depth-control, .fiji-credit) {
   opacity: 0;
   transition: opacity 120ms ease-out;
 }
-@media (orientation: landscape) {
-  .fiji-navigation {
-    justify-content: flex-start;
-    gap: 14px;
-  }
-}
 @media (max-width: 699px) and (orientation: portrait) {
   .fiji-descent {
-    --gutter: 16px;
+    --fiji-base: max(16px, env(safe-area-inset-bottom));
   }
   .fiji-descent::before {
-    background: linear-gradient(
-      0deg,
-      #061018 0%,
-      #07121bea 14%,
-      transparent 37%,
-      transparent 69%,
-      #06101888 86%
-    );
+    background: linear-gradient(0deg, #06151c, #06151cbd 24%, transparent 43%, transparent 79%, #06151c 100%);
   }
-  .fiji-navigation {
-    inset-block-start: calc(var(--head-h) + 5px);
+  .fiji-title.cinema-hero {
+    top: max(83px, calc(env(safe-area-inset-top) + 68px));
+    max-width: calc(100% - 2 * var(--gutter));
   }
-  .fiji-title {
-    top: calc(var(--head-h) + 66px);
-    max-width: 90%;
-  }
-  .fiji-title h2 {
-    font-size: clamp(44px, 12vw, 65px);
-  }
-  .fiji-title p {
-    margin-top: 6px;
-    font-size: 12px;
-  }
-  .fiji-reading {
-    inset-inline-end: 16px;
-    bottom: max(62px, calc(env(safe-area-inset-bottom) + 54px));
-    width: auto;
-    min-height: 72px;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-    column-gap: 14px;
-    align-items: start;
-  }
-  .fiji-caption {
-    font-size: 11px;
-  }
-  .fiji-caption strong {
-    font-size: clamp(45px, 12vw, 64px);
-  }
-  .fiji-caption small {
-    font-size: 12px;
-    margin-left: 2px;
-  }
-  .fiji-record-actions {
-    gap: 12px;
-  }
-  .fiji-record-actions :is(button, a) {
-    font-size: 11px;
-  }
-  .fiji-record p,
-  .fiji-invitation {
-    font-size: 12px;
-  }
-  .fiji-invitation {
-    align-self: center;
-  }
-  .fiji-record .story-onward {
-    max-width: 100%;
-    width: max-content;
-    font-size: 12px;
-    padding: 4px 8px;
-    margin: 0;
-  }
-  .fiji-depth-control {
-    top: 36%;
-    right: 0;
-    height: 28%;
-    font-size: 9px;
-  }
-}
-@media (max-width: 699px) and (max-height: 710px) and (orientation: portrait) {
-  .fiji-title {
-    top: calc(var(--head-h) + 19px);
-    left: 99px;
-    max-width: calc(100% - 252px);
-  }
-  .fiji-title h2 {
-    font-size: clamp(18px, 5vw, 25px);
-    line-height: 1;
+  .fiji-descent .fiji-title .cinema-title {
+    font-size: min(13.85vw, 6.4dvh, 60px);
   }
   .fiji-title p {
     display: none;
   }
   .fiji-reading {
-    column-gap: 8px;
+    bottom: calc(var(--fiji-base) + 93px);
   }
-  .fiji-caption strong {
-    font-size: 37px;
+  .fiji-metrics {
+    font-size: 14px;
+  }
+  .fiji-metrics > div + div {
+    padding-left: 18px;
+    margin-left: 18px;
+  }
+  .fiji-metrics strong {
+    font-size: clamp(38px, 5.7dvh, 52px);
+  }
+  .fiji-nearby,
+  .fiji-invitation {
+    font-size: 14px;
+  }
+  .fiji-dates {
+    margin-top: 13px;
+  }
+  .fiji-dates button {
+    font-size: 14px;
+    min-height: 45px;
+    padding: 0 20px;
   }
   .fiji-credit {
-    bottom: max(2px, env(safe-area-inset-bottom));
+    padding-top: 10px;
+  }
+  .fiji-record {
+    font-size: min(3.38vw, 14px);
+    gap: 5px;
+  }
+  .fiji-record button,
+  .fiji-record #fiji-open-aloha {
+    gap: 4px;
+  }
+  .fiji-legend {
+    font-size: min(3.05vw, 12px);
+  }
+  .fiji-record > span {
+    margin: 0;
   }
 }
-@media (max-height: 500px) and (orientation: landscape) {
-  .fiji-descent {
-    --gutter: 12px;
+@media (max-width: 359px) and (orientation: portrait) {
+  .fiji-record button > :is(svg, [aria-hidden]) {
+    display: none;
   }
-  .fiji-navigation {
-    top: calc(var(--head-h) + 1px);
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .fiji-title.cinema-hero {
+    top: max(65px, calc(env(safe-area-inset-top) + 60px));
   }
-  .fiji-title {
-    max-width: 22vw;
-    top: calc(var(--head-h) + 55px);
+  .fiji-title .cinema-kicker {
+    display: none;
   }
-  .fiji-title h2 {
-    font-size: 34px;
+  .fiji-dates {
+    margin-top: 8px;
+  }
+}
+@media (max-height: 740px) and (orientation: landscape) {
+  .fiji-reading {
+    bottom: calc(var(--fiji-base) + 103px);
   }
   .fiji-title p {
-    font-size: 11px;
-    margin-top: 5px;
+    display: none;
+  }
+}
+@media (max-height: 534px) and (orientation: landscape) {
+  .fiji-descent {
+    --fiji-base: max(3px, env(safe-area-inset-bottom));
+  }
+  .fiji-title.cinema-hero {
+    top: max(calc(var(--cinema-top) + 52px), 20%);
+    left: var(--gutter);
+  }
+  .fiji-descent .fiji-title .cinema-title {
+    font-size: min(7vw, 10.5dvh);
+  }
+  .fiji-title .cinema-kicker,
+  .fiji-legend {
+    display: none;
   }
   .fiji-reading {
-    width: 29%;
-    bottom: 52px;
-    min-height: auto;
-    gap: 5px;
+    bottom: calc(var(--fiji-base) + 65px);
   }
-  .fiji-caption {
-    display: flex;
-    align-items: baseline;
-    gap: 5px;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    font-size: 10px;
-  }
-  .fiji-caption strong {
-    font-size: 28px;
-  }
-  .fiji-caption small {
+  .fiji-metrics {
     font-size: 11px;
   }
-  .fiji-invitation,
-  .fiji-record p {
+  .fiji-dates {
+    margin-top: 7px;
+  }
+  .fiji-dates button {
+    padding: 0 10px;
     font-size: 11px;
   }
-  .fiji-record-actions {
-    gap: 8px;
-  }
-  .fiji-record-actions :is(button, a) {
-    font-size: 10px;
-    min-height: 27px;
-  }
-  .fiji-record .story-onward {
-    max-width: 100%;
-    font-size: 11px;
-    margin-top: 0;
-    min-height: 28px;
-    padding: 2px 6px;
-  }
-  .fiji-depth-control {
-    right: 0;
-    top: 40%;
-    height: 42%;
+  .fiji-nearby,
+  .fiji-invitation {
+    font-size: 12px;
   }
   .fiji-credit {
-    bottom: 0;
+    padding-top: 0;
+  }
+}
+@media (max-height: 515px) and (orientation: portrait) {
+  .fiji-legend,
+  .fiji-invitation {
+    display: none;
+  }
+  .fiji-credit {
+    padding-top: 0;
+  }
+  .fiji-reading {
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 12px;
+    align-items: end;
+    right: var(--gutter);
+    bottom: calc(var(--fiji-base) + 53px);
+  }
+  .fiji-metrics {
+    grid-area: 2/1;
+    font-size: 11px;
+  }
+  .fiji-metrics > div + div {
+    padding-left: 10px;
+    margin-left: 10px;
+  }
+  .fiji-metrics strong {
+    font-size: 32px;
+  }
+  .fiji-dates {
+    grid-area: 1/2/3/3;
+    justify-self: end;
+    margin: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .fiji-dates button {
+    padding: 0 11px;
+    font-size: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .fiji-descent * {
     transition-duration: 0s !important;
-  }
-}
-@media (max-height: 360px) and (orientation: landscape) {
-  .fiji-navigation {
-    gap: 6px;
-  }
-  .fiji-title {
-    top: calc(var(--head-h) + 63px);
-    max-width: 32vw;
-  }
-  .fiji-title h2 {
-    font-size: 25px;
-    line-height: 0.95;
-  }
-  .fiji-title p {
-    display: none;
-  }
-  .fiji-reading {
-    top: calc(var(--head-h) + 96px);
-    bottom: auto;
-    width: 32vw;
-    row-gap: 3px;
-  }
-  .fiji-credit {
-    inset-inline: auto var(--gutter);
-  }
-  #fiji-method {
-    left: auto;
-    right: 0;
-    max-height: calc(100dvh - var(--head-h) - 52px);
-    overflow-y: auto;
   }
 }

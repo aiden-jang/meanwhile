@@ -5,6 +5,7 @@ export const { stations, infrared, vapor } = data;
 export const sprite = { width: data.width, height: data.height, columns: data.columns };
 export const START = 240;
 export const ERUPTION = 260;
+export const LAST_INFRARED = infrared.at(-1)!.minute;
 export const WATER_VAPOR = 290;
 export const WAVE_ORIGIN = 268;
 export const ANTIPODE = WAVE_ORIGIN + 18.1 * 60;
@@ -46,6 +47,10 @@ export function minuteAt(elapsed: number, survey: boolean): number {
   const a = steps[next - 1]!;
   const b = steps[next]!;
   return mix(a.minute, b.minute, (elapsed - a.elapsed) / (b.elapsed - a.elapsed));
+}
+
+export function surveyElapsed(minute: number) {
+  return clamp((minute - START) / (END - START)) * SURVEY_DURATION;
 }
 
 export function waveAngle(minute: number): number {

@@ -10,20 +10,27 @@ export const underwaterStart = 482;
 export interface PacificPosition {
   position: number;
   profile: boolean;
+  section?: boolean;
 }
 
 export function readPacificPosition(moment?: StoryMoment): PacificPosition {
   const value = moment?.choice;
   const position = value && /^\d{1,4}$/.test(value) ? Math.min(1000, Number(value)) : 0;
-  return { position, profile: position >= underwaterStart && moment?.chapter === "profile" };
+  const chapter = moment?.chapter;
+  const under = position >= underwaterStart;
+  return {
+    position,
+    profile: under && (chapter === "profile" || chapter === "section-profile"),
+    section: under && (chapter === "section" || chapter === "section-profile"),
+  };
 }
 
-export function pacificMoment({ position, profile }: PacificPosition, map: boolean): StoryMoment {
+export function pacificMoment({ position, profile, section }: PacificPosition, map: boolean): StoryMoment {
   return {
     id: pacificId,
     map,
     at: castAt,
     choice: String(position),
-    chapter: profile ? "profile" : "descent",
+    chapter: section ? (profile ? "section-profile" : "section") : profile ? "profile" : "descent",
   };
 }

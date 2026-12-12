@@ -20,13 +20,14 @@ export const fijiReliefShader = `
     float cover = detail * smoothstep(0., .15, min(border.x,border.y));
     if (cover > 0.) {
       vec2 sampleUV = (clamp(region,0.,1.) * vec2(960.,600.) + .5) / vec2(961.,601.);
-      color = mix(color, texture2D(uFijiRelief,sampleUV).rgb, cover);
+      vec3 terrain = texture2D(uFijiRelief,sampleUV).rgb;
+      color = mix(color, terrain * mix(vec3(1.), vec3(1.16,1.34,1.4),uFijiDepth), cover);
     }
     float along = 6371. * atan(dot(normal,uSectionEastward), dot(normal,uSectionWest));
     float across = 6371. * asin(clamp(dot(normal,uSectionNorth), -1., 1.));
     float edge = max(max(-along, along-900.), max(-across, across-100.));
-    float surroundings = smoothstep(0., 70., edge);
-    return mix(color, vec3(.025,.047,.06), .87 * surroundings * uFijiDepth * detail);
+    float surroundings = smoothstep(0., 18., edge);
+    return mix(color, vec3(.025,.082,.11), surroundings * uFijiDepth * detail);
   }
 `;
 

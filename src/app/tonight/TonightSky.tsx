@@ -4,20 +4,15 @@ import type { CameraState } from "../../globe/controlsTypes";
 import { ShareMoment } from "../observations/StorySession";
 import { skyPosition, skyStoryMoment, type SkyPosition } from "./skyMoment";
 import { ExperienceEnding } from "../journeys/ExperienceEnding";
-import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import {
-  aimAt,
-  localNight,
-  moonsetBetween,
-  openingSky,
-  skyBodies,
-  type TonightView,
-} from "../../geo/tonight";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { aimAt, localNight, moonsetBetween, skyBodies, type TonightView } from "../../geo/tonight";
 import type { TonightPresentation } from "../../globe/scenePresentation";
-import { nightTrail } from "../../geo/nightTrail";
+import { skyOpening } from "./skyOpening";
 import { nightfallPosition, skyLight } from "./nightfall";
 import { useObservatoryEscape } from "../useObservatoryEscape";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
+import { SkyWatch } from "./SkyWatch";
+import { useSkyScrub } from "./useSkyScrub";
 import { SkyTimeline } from "./SkyTimeline";
 import { traceSkyBody } from "./traceSkyBody";
 import { StoryDock } from "../observations/StoryDock";
@@ -71,7 +66,6 @@ export function TonightSky({
   projection: { map: boolean; setMap: (map: boolean) => void };
 }): JSX.Element {
   const back = useRef<HTMLButtonElement>(null);
-  const rangeId = useId();
   const [openedAt] = useState(() => Date.now());
   const [mode, setMode] = useState(initialMode === "moonfall" ? "sky" : initialMode);
   const [meteorDeparture, setMeteorDeparture] = useState<TonightView | null>(returnSky ?? null);
@@ -95,33 +89,11 @@ export function TonightSky({
     return at < candidate.start && initial ? localNight(city, at - 12 * 3_600_000) : candidate;
   }, [city, openedAt, initial]);
   const format = useMemo(() => skyTimeFormats(city.zone), [city.zone]);
-  const opening = useMemo(() => {
-    const base = { ...openingSky(city, night.start, night.end), nightStart: night.start };
-    if (!initial || initial.at < night.start || initial.at > night.end) return base;
-    const bodies = skyBodies(city, initial.at);
-    return {
-      ...base,
-      at: initial.at,
-      bodies,
-      look: initial.look,
-      ...(initial.target
-        ? {
-            targetName: initial.target,
-            ...(initial.trail
-              ? {
-                  nightTrail: {
-                    points: nightTrail(city, initial.target, night.start, night.end),
-                    following: !!initial.following,
-                  },
-                }
-              : {}),
-          }
-        : {}),
-      ...(initial.reference ? { reference: initial.reference } : {}),
-    };
-  }, [city, night.start, night.end, initial]);
+  const opening = useMemo(() => skyOpening(city, night, initial), [city, night, initial]);
   const current = view?.city.name === city.name ? view : opening;
-  const observing = started || current.at !== opening.at || current.look !== opening.look;
+  const { observing, range } = useSkyScrub(
+    started || current.at !== opening.at || current.look !== opening.look,
+  );
   const [departure, setDeparture] = useState(() =>
     view?.lunarDeparture
       ? { ...view.lunarDeparture, aim: view }
@@ -138,12 +110,19 @@ export function TonightSky({
   );
   const { target } = skyTargets(current.bodies);
   function findBody(body: TonightView["bodies"][number]) {
+    document.querySelector<HTMLDialogElement>(".sky-watch dialog[open]")?.close();
     setObserving(true);
     onLocalSky();
     onView(traceSkyBody(current, body, night));
   }
-  function seek(at: number) {
+  function seek(at: number, trace = false) {
     const bodies = skyBodies(city, at);
+    if (trace) {
+      const target = bodies.find((body) => body.name === current.targetName) ?? bodies[0]!;
+      const next = traceSkyBody({ ...current, at, bodies }, target, night);
+      onView(target.altitude > 0 ? next : { ...next, look: current.look });
+      return;
+    }
     const followed =
       !projection.map &&
       !orbit &&
@@ -160,9 +139,7 @@ export function TonightSky({
   const sky = skyLight(city, at, night);
   useLayoutEffect(() => back.current?.focus({ preventScroll: true }), []);
   useLayoutEffect(() => {
-    if (!departure && mode === "sky" && view?.city.name !== city.name) {
-      onView(opening);
-    }
+    if (!departure && mode === "sky" && view?.city.name !== city.name) onView(opening);
   }, [view?.city.name, city.name, mode, opening, onView, departure]);
   const returnToSky = () => {
     if (!departure) return;
@@ -223,15 +200,18 @@ export function TonightSky({
       />
     );
   const title = mode === "sky" ? "Tonight’s Sky" : "Meteor Nights";
+  const cinema =
+    mode === "sky" && observing && !guided && !cityReference && !tabs && !projection.map && !orbit;
   const timeline = (
     <SkyTimeline
-      id={rangeId}
+      range={range}
       at={at}
       night={night}
       format={format}
       kept={kept}
       onSeek={seek}
       compact={!!tabs}
+      city={cinema ? city.name : undefined}
     />
   );
   const moonfallEntry = mode === "sky" && !guided && (
@@ -289,15 +269,46 @@ export function TonightSky({
       }
     />
   );
+  const picker = mode === "sky" && navigation && (
+    <AfterDarkPicker view={current} navigation={navigation} clock={format.clock} />
+  );
+  const modeSwitch = !meteorEarth && !(mode === "meteors" && fromPicker) && (
+    <SkyModeSwitch
+      mode={mode}
+      sky={() => {
+        onView(meteorDeparture?.city.name === city.name ? meteorDeparture : opening);
+        setMode("sky");
+        setObserving(true);
+      }}
+      meteors={() => {
+        setMeteorDeparture(current);
+        setMode("meteors");
+      }}
+    />
+  );
+  if (cinema)
+    return (
+      <SkyWatch
+        current={current}
+        back={back}
+        label={returnLabel}
+        close={onClose}
+        city={cityControls}
+        picker={picker}
+        moonfall={moonfallEntry}
+        timeline={timeline}
+      >
+        {objects}
+        {modeSwitch}
+        {share}
+      </SkyWatch>
+    );
   const heading = (
     <SkyHeading
       title={meteorEarth ? "Under the radiant" : title}
       label={meteorEarth ? `Back to ${city.name} sky` : returnLabel}
       back={back}
-      picker={
-        mode === "sky" &&
-        navigation && <AfterDarkPicker view={current} navigation={navigation} clock={format.clock} />
-      }
+      picker={picker}
       onBack={meteorEarth ? meteorReturn.back : onClose}
       detail={mode === "sky" && (!!tabs || (observing && !guided))}
     />
@@ -379,20 +390,7 @@ export function TonightSky({
           {objects}
         </>
       )}
-      {!meteorEarth && !(mode === "meteors" && fromPicker) && (
-        <SkyModeSwitch
-          mode={mode}
-          sky={() => {
-            onView(meteorDeparture?.city.name === city.name ? meteorDeparture : opening);
-            setMode("sky");
-            setObserving(true);
-          }}
-          meteors={() => {
-            setMeteorDeparture(current);
-            setMode("meteors");
-          }}
-        />
-      )}
+      {modeSwitch}
       {mode === "sky" && observing && share}
       {!meteorEarth && <ExperienceEnding id={mode} />}
     </>

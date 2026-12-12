@@ -1,0 +1,207 @@
+.lunar-flight {
+  position: absolute;
+  inset: 0;
+  color: var(--cinema-paper);
+  background:
+    linear-gradient(0deg, #040c1a 0%, transparent 38%), linear-gradient(90deg, #050e1fc7, transparent 53%);
+  pointer-events: none;
+}
+.lunar-flight:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #08111a;
+  opacity: var(--survey-blend);
+}
+.lunar-flight .cinema-hero {
+  top: 20%;
+  max-width: 39vw;
+}
+.lunar-flight .cinema-title {
+  font-size: min(6.8vw, 10.8dvh, 98px);
+}
+.lunar-flight p {
+  margin: 21px 0 0;
+  max-width: 395px;
+  color: #c9dadf;
+  font: 400 clamp(16px, 1.46vw, 21px)/1.48 var(--font-sans);
+  text-wrap: pretty;
+}
+.lunar-flight .flight-skip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 54px;
+  padding: 0 24px;
+  border-radius: 50px;
+  color: #112128;
+  background: var(--cinema-paper);
+  font-size: 17px;
+  font-weight: 550;
+  position: absolute;
+  left: max(var(--cinema-gutter), env(safe-area-inset-left));
+  bottom: calc(212px + env(safe-area-inset-bottom));
+}
+.lunar-flight button,
+.flight-track input {
+  cursor: pointer;
+  pointer-events: auto;
+}
+.lunar-flight :is(button, input):focus-visible {
+  outline: 2px solid var(--cinema-gold);
+  outline-offset: 3px;
+}
+.flight-playback {
+  position: absolute;
+  left: max(var(--cinema-gutter), env(safe-area-inset-left));
+  right: max(var(--cinema-gutter), env(safe-area-inset-right));
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--cinema-line);
+  padding-top: 15px;
+}
+.flight-caption,
+.flight-chapters,
+.flight-track {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.flight-caption {
+  font-size: 18px;
+}
+.flight-caption span:last-child {
+  font: 14px var(--font-mono);
+  color: #c2d0d4;
+}
+.flight-track {
+  margin-block: 12px 5px;
+  gap: 22px;
+}
+.flight-track .story-playback {
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  gap: 0;
+  font-size: 0;
+  flex: none;
+  border-radius: 50%;
+  color: #081724;
+  background: var(--cinema-paper);
+}
+.flight-track svg {
+  width: 24px;
+  height: 24px;
+}
+.flight-track input {
+  width: 100%;
+  min-width: 0;
+  appearance: none;
+  height: 44px;
+  background: linear-gradient(
+      to right,
+      var(--cinema-gold) var(--flight-progress),
+      #ffffff47 var(--flight-progress)
+    )
+    no-repeat center/100% 2px;
+}
+.flight-track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--cinema-gold);
+  border: 1px solid white;
+  box-shadow: 0 0 0 7px #ffce9426;
+}
+.flight-track input::-moz-range-thumb {
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--cinema-gold);
+  border: 1px solid white;
+  box-shadow: 0 0 0 7px #ffce9426;
+}
+.flight-chapters button {
+  min-height: 44px;
+  color: #c2d0d4;
+  font-size: 16px;
+}
+.flight-chapters button:is(:hover, [aria-current]) {
+  color: var(--cinema-gold);
+}
+.flight-track button:hover,
+.lunar-flight .flight-skip:hover {
+  background: var(--cinema-gold);
+}
+@media (max-width: 700px), (max-height: 700px) {
+  .lunar-flight p {
+    display: none;
+  }
+  .flight-playback {
+    bottom: calc(8px + env(safe-area-inset-bottom));
+    padding-top: 10px;
+  }
+  .lunar-flight .flight-skip {
+    bottom: calc(155px + env(safe-area-inset-bottom));
+    min-height: 45px;
+    padding: 0 19px;
+    font-size: 15px;
+    gap: 10px;
+  }
+  .flight-caption {
+    font-size: 15px;
+  }
+  .flight-caption span:last-child {
+    font-size: 12px;
+  }
+  .flight-track {
+    margin-block: 5px 0;
+    gap: 14px;
+  }
+  .flight-track .story-playback {
+    width: 45px;
+    height: 45px;
+  }
+  .flight-chapters button {
+    font-size: 14px;
+  }
+}
+@media (orientation: portrait) {
+  .lunar-flight .cinema-hero {
+    top: max(calc(68px + env(safe-area-inset-top)), 9%);
+    max-width: 85vw;
+  }
+  .lunar-flight .cinema-title {
+    font-size: min(13vw, 6.05dvh, 65px);
+  }
+  .lunar-flight p {
+    display: none;
+  }
+}
+@media (max-height: 530px) {
+  .lunar-flight .cinema-hero {
+    top: calc(55px + env(safe-area-inset-top));
+  }
+  .lunar-flight .flight-skip {
+    min-height: 44px;
+    font-size: 14px;
+    bottom: calc(105px + env(safe-area-inset-bottom));
+  }
+  .flight-caption {
+    display: none;
+  }
+  .flight-playback {
+    bottom: env(safe-area-inset-bottom);
+    padding-top: 0;
+  }
+  .lunar-flight .cinema-title {
+    font-size: min(6vw, 9dvh);
+  }
+  .lunar-flight .cinema-kicker {
+    margin-bottom: 4px;
+  }
+}

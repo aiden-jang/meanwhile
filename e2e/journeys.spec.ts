@@ -365,6 +365,8 @@ for (const view of ["Meteor Nights", "Moonfall"] as const) {
     const time = page.getByRole("slider", { name: "City local time", exact: true });
     await time.press("End");
     const savedTime = await time.inputValue();
+    const guide = page.getByRole("button", { name: "About the data" });
+    if (view === "Meteor Nights") await guide.click();
     const openView = page
       .getByRole("region", { name: "Tonight’s Sky", exact: true })
       .getByRole(
@@ -381,10 +383,12 @@ for (const view of ["Meteor Nights", "Moonfall"] as const) {
     if (view === "Meteor Nights") await page.getByRole("button", { name: "Sky view", exact: true }).click();
     else await page.getByRole("button", { name: "Back to Tonight’s Sky", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Tonight’s Sky", exact: true })).toBeVisible();
+    await guide.click();
     await expect(page.getByRole("button", { name: "Sky view", exact: true })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
+    await page.getByRole("button", { name: "Close information" }).click();
     await expect(city).toHaveValue("Seoul");
     await expect(time).toHaveValue(savedTime);
     await expect(page.getByRole("button", { name: "Back to stories", exact: true })).toBeVisible();

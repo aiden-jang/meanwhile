@@ -1,274 +1,310 @@
-.pacific-preview[data-underwater] {
-  --pacific-ink: #f1f3e9;
-  --pacific-muted: #adc1c5;
-  --pacific-gutter: clamp(24px, 4.45vw, 72px);
-}
-.pacific-preview[data-underwater] .pacific-title {
-  top: clamp(126px, 18dvh, 178px);
+.pacific-reading {
+  position: absolute;
+  bottom: calc(var(--pacific-dock) + 31px);
   left: var(--pacific-gutter);
-  opacity: 1;
-  transform: none;
-}
-.pacific-preview[data-underwater] .pacific-title h2 {
-  padding: 0;
-  font-size: clamp(66px, 6.2vw, 108px);
-  line-height: 0.89;
-  letter-spacing: -0.042em;
-}
-.pacific-preview[data-underwater] .pacific-title p {
-  margin: 19px 0 0;
-  color: var(--pacific-muted);
-  opacity: 1;
-  font: 400 13px / 1.4 var(--font-sans);
-}
-.pacific-preview[data-underwater] .pacific-reading {
-  bottom: max(clamp(165px, 19dvh, 210px), calc(env(safe-area-inset-bottom) + 144px));
-  width: min(455px, calc(100% - 2 * var(--pacific-gutter)));
-}
-.pacific-reading[data-surfacing] {
-  opacity: 0;
-}
-.pacific-reading[data-surfacing] button {
   pointer-events: none;
 }
-.pacific-caption {
-  display: flex;
-  align-items: baseline;
-  gap: 12px;
+.pacific-region {
+  color: #e1edf0;
   font-size: 15px;
-  line-height: 1.5;
-  font-weight: 550;
-}
-.pacific-caption time {
-  padding-left: 12px;
-  border-left: 1px solid var(--pacific-rule);
-  color: var(--pacific-muted);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.15;
 }
 .pacific-metrics {
   display: flex;
   align-items: baseline;
-  margin: 17px 0 23px;
+  font-variant-numeric: tabular-nums;
 }
 .pacific-metrics > div {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  padding-right: clamp(20px, 2.3vw, 40px);
+  padding-right: clamp(16px, 2.1vw, 30px);
 }
 .pacific-metrics > div + div {
   border-left: 1px solid var(--pacific-rule);
-  padding: 0 0 0 clamp(20px, 2.25vw, 37px);
+  padding: 0 0 0 clamp(16px, 2.1vw, 30px);
 }
 .pacific-metrics dt {
   order: 2;
-  color: var(--pacific-muted);
-  font-size: 13px;
-  line-height: 1.35;
+  color: #c2d0d4;
+  font-size: clamp(13px, 1.18vw, 17px);
+  line-height: 1.2;
 }
 .pacific-metrics dd {
-  display: flex;
-  align-items: baseline;
   margin: 0;
   white-space: nowrap;
   font:
-    400 clamp(46px, 4.65vw, 76px) / 0.98 "Instrument Serif",
+    400 clamp(47px, 5.27vw, 76px)/1.08 "Instrument Serif",
     Georgia,
     serif;
-  letter-spacing: -0.043em;
-  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.04em;
 }
-.pacific-depth {
-  min-width: 3ch;
+.pacific-metrics > div + div dd {
+  color: var(--pacific-cue);
 }
 .pacific-metrics small {
-  margin-left: 0.18em;
-  font: 400 clamp(16px, 1.3vw, 22px) / 1 var(--font-sans);
-  letter-spacing: -0.035em;
+  font-size: 0.5em;
+  letter-spacing: -0.02em;
 }
 .pacific-reading-actions {
   display: flex;
   align-items: center;
-  gap: clamp(15px, 1.6vw, 27px);
-  flex-wrap: wrap;
+  gap: 19px;
 }
 .pacific-reading-actions button {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   min-height: 44px;
-  border-radius: 5px;
+  margin-top: 20px;
+  gap: 12px;
+  font-size: 16px;
   pointer-events: auto;
 }
 .pacific-surface {
-  gap: 13px;
-  padding: 0 15px;
-  border: 1px solid var(--pacific-cue);
+  padding-inline: 16px;
   background: var(--pacific-cue);
   color: #172026;
-  font: 570 14px / 1.1 var(--font-sans);
-}
-.pacific-reading-actions .pacific-surface {
-  min-height: 45px;
+  border-radius: 40px;
+  font-weight: 550;
 }
 .pacific-surface:hover {
   background: #ffddb0;
 }
-.pacific-surface svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
 .pacific-profile-button {
-  gap: 7px;
-  padding: 0 1px;
-  background: transparent;
-  color: #d6e4df;
-  font-size: 13px;
-  white-space: nowrap;
+  border-bottom: 1px solid #ffffff6b;
+  color: #faf5ea;
 }
 .pacific-profile-button:hover {
+  border-color: #fff;
+}
+.pacific-profile {
+  position: absolute;
+  left: var(--pacific-gutter);
+  bottom: calc(var(--pacific-dock) + 26px);
+  width: min(46vw, 516px);
+  height: var(--pacific-sheet);
+  max-height: calc(100dvh - var(--pacific-dock) - var(--pacific-top) - 90px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(200px, 1fr) auto;
+  gap: 12px;
+  padding: 20px clamp(16px, 2vw, 29px) 13px;
+  background: linear-gradient(140deg, #113344f5, #081d2afc);
+  border: 1px solid #d2f7ff49;
+  border-radius: 22px;
+  box-shadow: 0 22px 60px #0004;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.pacific-profile > button,
+.pacific-graph p {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.pacific-profile > button {
+  min-height: 44px;
+  font-size: 21px;
+  font-weight: 520;
+}
+.pacific-profile .pacific-metrics dd {
+  font-size: clamp(39px, 4vw, 57px);
+}
+.pacific-profile .pacific-metrics dt {
+  font-size: clamp(12px, 1.08vw, 15px);
+}
+.pacific-graph {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  padding-top: 14px;
+  border-top: 1px solid var(--pacific-rule);
+}
+.pacific-graph p:first-child {
+  font-size: clamp(15px, 1.25vw, 18px);
+  font-weight: 520;
+}
+.pacific-graph p:last-child,
+.pacific-graph p span {
+  font-size: clamp(13px, 1.05vw, 15px);
+  color: #c0d2da;
+  font-weight: 400;
+}
+.pacific-graph p:last-child span {
+  color: var(--pacific-cue);
+  font-family: var(--font-mono);
+}
+.pacific-plot {
+  position: relative;
+  min-height: 0;
+}
+.pacific-plot svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-size: 12px;
+  fill: #ccdade;
+}
+.pacific-profile .pacific-profile-actions {
+  display: grid;
+  grid-template-columns: auto auto auto;
+  align-items: start;
+  justify-content: space-between;
+  gap: 0 10px;
+  font-size: clamp(12px, 1vw, 14px);
+}
+.pacific-profile-actions :is(.story-share, .visit-save) {
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  gap: 0;
+}
+.pacific-profile .pacific-profile-actions button {
+  min-inline-size: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  min-height: 44px;
+  line-height: 1.25;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+}
+.pacific-profile-actions .story-onward {
+  gap: 5px;
+  font-weight: 550;
+}
+.pacific-profile-actions button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.pacific-profile-button svg {
-  width: 15px;
-  color: #baccc9;
-}
-@media (max-width: 700px), (max-height: 640px) {
-  .pacific-preview[data-underwater] {
-    --pacific-gutter: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
+@media (max-width: 1000px), (max-height: 730px) {
+  .pacific-profile {
+    gap: 6px;
+    padding: 10px 16px;
   }
-  .pacific-preview[data-underwater] .pacific-title {
-    top: calc(var(--pacific-top) + 62px);
-  }
-  .pacific-preview[data-underwater] .pacific-title h2 {
-    font-size: clamp(35px, 10.3vw, 51px);
-    line-height: 1;
-  }
-  .pacific-preview[data-underwater] .pacific-title br {
+  .pacific-profile-actions .story-onward svg {
     display: none;
   }
-  .pacific-preview[data-underwater] .pacific-title p {
-    margin-top: 6px;
-    font-size: 12px;
+  .pacific-reading-actions {
+    gap: 12px;
   }
-  .pacific-preview[data-underwater] .pacific-reading {
-    bottom: max(127px, calc(env(safe-area-inset-bottom) + 118px));
+  .pacific-reading-actions button {
+    gap: 7px;
+    font-size: 14px;
+    margin-top: 10px;
   }
-  .pacific-caption {
-    gap: 9px;
-    font-size: 13px;
-  }
-  .pacific-caption time {
-    padding-left: 9px;
-    font-size: 11px;
-  }
-  .pacific-metrics {
-    margin: 7px 0 11px;
-  }
-  .pacific-metrics > div {
-    gap: 2px;
-    padding-right: 25px;
-  }
-  .pacific-metrics > div + div {
-    padding-left: 25px;
+}
+@media (max-width: 700px) {
+  .pacific-reading {
+    bottom: calc(var(--pacific-dock) + 13px);
   }
   .pacific-metrics dd {
-    font-size: 40px;
-  }
-  .pacific-metrics small {
-    font-size: 16px;
+    font-size: clamp(41px, 12.3vw, 48px);
   }
   .pacific-metrics dt {
-    font-size: 11.5px;
+    font-size: 14px;
   }
-  .pacific-reading-actions {
-    gap: 0 16px;
+  .pacific-reading-actions button {
+    font-size: 15px;
   }
   .pacific-reading-actions .pacific-surface {
-    min-height: 44px;
-    padding: 0 11px;
-    gap: 8px;
-    font-size: 12.5px;
+    font-size: 13px;
+    padding-inline: 10px;
   }
-  .pacific-profile-button {
-    gap: 4px;
-    font-size: 12px;
+  .pacific-preview[data-profile]::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--pacific-dock);
+    background: #081d2afc;
+    pointer-events: none;
+    z-index: 1;
   }
-  .pacific-profile-button svg {
-    width: 13px;
+  .pacific-controls {
+    z-index: 2;
   }
-  .pacific-preview .pacific-controls {
-    bottom: max(9px, env(safe-area-inset-bottom));
-    padding-top: 10px;
+  .pacific-profile {
+    left: 0;
+    bottom: var(--pacific-dock);
+    width: 100%;
+    max-height: calc(100dvh - var(--pacific-dock) - var(--pacific-top) - 58px);
+    padding: 10px var(--pacific-gutter) 4px;
+    border-radius: 27px 27px 0 0;
+    border-bottom: none;
+    background: linear-gradient(155deg, #113344f5, #081d2afc 80%);
   }
-  .pacific-preview .pacific-controls input {
-    height: 29px;
-    margin-top: 0;
+  .pacific-profile .pacific-metrics dd {
+    font-size: 42px;
+  }
+  .pacific-profile .pacific-metrics dt {
+    font-size: 13px;
+  }
+  .pacific-profile > button {
+    font-size: 18px;
+  }
+  .pacific-profile-actions .story-onward svg {
+    display: block;
   }
 }
-@media (max-width: 374px), (max-width: 650px) and (max-height: 490px) and (orientation: landscape) {
-  .pacific-reading-actions {
-    column-gap: 8px;
-  }
-  .pacific-reading-actions .pacific-surface {
-    padding-inline: 8px;
-    gap: 5px;
-    font-size: 12px;
-  }
-  .pacific-reading-actions svg {
+@media (max-width: 390px) {
+  .pacific-reading-actions .pacific-surface svg,
+  .pacific-profile-actions .story-onward svg {
     display: none;
   }
-}
-@media (max-width: 700px) and (max-height: 700px) and (orientation: portrait) {
-  .pacific-preview[data-underwater] .pacific-title {
-    top: calc(var(--pacific-top) + 46px);
+  .pacific-reading-actions button {
+    font-size: 13px;
   }
-  .pacific-preview[data-underwater] .pacific-title h2 {
-    font-size: clamp(28px, 8.5vw, 35px);
-  }
-  .pacific-preview[data-underwater] .pacific-title p {
-    margin-top: 2px;
-    font-size: 11px;
+  .pacific-reading-actions .pacific-surface {
+    font-size: 12px;
   }
 }
-@media (max-width: 700px) and (max-height: 660px) and (orientation: portrait) {
-  .pacific-metrics {
-    margin: 4px 0 7px;
+@media (max-width: 350px) {
+  .pacific-reading-actions .pacific-surface {
+    padding-inline: 7px;
   }
-  .pacific-metrics dd {
+  .pacific-reading-actions {
+    gap: 6px;
+  }
+  .pacific-metrics dt {
+    font-size: 12px;
+  }
+}
+@media (max-height: 730px), (max-width: 700px) and (max-height: 760px) {
+  .pacific-profile {
+    grid-template-rows: auto auto auto minmax(200px, 1fr);
+  }
+  .pacific-profile-actions {
+    grid-row: 3;
+  }
+}
+@media (max-height: 640px) {
+  .pacific-reading {
+    bottom: calc(var(--pacific-dock) + 8px);
+  }
+  .pacific-metrics dd,
+  .pacific-profile .pacific-metrics dd {
     font-size: 34px;
   }
-}
-@media (max-height: 490px) and (orientation: landscape) {
-  .pacific-preview[data-underwater] .pacific-title {
-    top: calc(var(--pacific-top) + 48px);
+  .pacific-metrics dt,
+  .pacific-profile .pacific-metrics dt {
+    font-size: 12px;
   }
-  .pacific-preview[data-underwater] .pacific-title h2 {
-    font-size: clamp(25px, 3.7vw, 38px);
+  .pacific-reading-actions button {
+    margin-top: 5px;
   }
-  .pacific-preview[data-underwater] .pacific-title p {
-    margin-top: 2px;
-    font-size: 10px;
+  .pacific-profile {
+    bottom: var(--pacific-dock);
+    max-height: calc(100dvh - var(--pacific-dock) - var(--pacific-top) - 58px);
+    gap: 4px;
+    padding-block: 5px;
   }
-  .pacific-preview[data-underwater] .pacific-reading {
-    bottom: max(127px, calc(env(safe-area-inset-bottom) + 118px));
-  }
-  .pacific-metrics {
-    margin: 3px 0 5px;
-  }
-  .pacific-metrics dd {
-    font-size: 34px;
+  .pacific-profile > button {
+    font-size: 17px;
   }
 }
-@media (max-height: 359px) and (orientation: landscape) {
-  .pacific-preview[data-underwater] .pacific-title {
-    top: var(--pacific-top);
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
+@media (max-height: 440px) and (max-width: 700px) {
+  .pacific-reading-actions button {
+    font-size: 12px;
   }
 }

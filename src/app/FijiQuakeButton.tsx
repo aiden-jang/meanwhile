@@ -5,11 +5,13 @@ import { descentDrag, scrollDescent, type ScrubDepth } from "../globe/descentInp
 export function FijiQuakeButton({
   event,
   exposed,
+  selected,
   choose,
   scrub,
 }: {
   event: DepthRecord;
   exposed: boolean;
+  selected: boolean;
   choose: (depth: number) => void;
   scrub: ScrubDepth;
 }) {
@@ -29,6 +31,7 @@ export function FijiQuakeButton({
       className="fiji-section-hit"
       data-section-hit={event.id}
       aria-label={`Select ${event.depthKm} km earthquake, ${event.scale} ${event.magnitude}`}
+      aria-pressed={selected}
       aria-hidden={!exposed || undefined}
       tabIndex={exposed ? 0 : -1}
       data-exposed={exposed || undefined}

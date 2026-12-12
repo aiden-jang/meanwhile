@@ -69,6 +69,7 @@ test("sky links restore the city, night, selected body, bearing, and lunar stop 
   if (await directions.isVisible()) await directions.click();
   await sky.getByRole("button", { name: "Look south" }).click();
   await expect(page).toHaveTitle("Tonight’s Sky · meanwhile.");
+  await sky.getByRole("button", { name: "About the data" }).click();
   await sky.getByRole("button", { name: "Share this moment", exact: true }).click();
   const link = await sky.getByRole("textbox", { name: "Story link" }).inputValue();
   const shared = new URLSearchParams(new URL(link).hash.slice(1));
@@ -230,4 +231,18 @@ test("Moonfall keeps a tapped stop in place as the valley turns, including at ph
       await expect(distance).toHaveValue(savedDistance);
     }
   }
+  const jumps = moon.getByRole("group", { name: "Jump to a stop" });
+  const lara = jumps.getByRole("button", { name: "Lara", exact: true });
+  await expect(lara).toBeInViewport({ ratio: 1 });
+  await lara.click();
+  await expect(markers.getByRole("button", { name: "Inspect Lara", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(moon.getByRole("heading", { name: "Lara", exact: true })).toBeVisible();
+  await expect(stop).toHaveValue("1");
+  await expect(distance).not.toHaveValue(savedDistance);
+  await distance.press("ArrowRight");
+  await expect(lara).toHaveAttribute("aria-pressed", "false");
+  await expect(stop).toHaveValue("");
 });

@@ -147,6 +147,42 @@ test("the deepest Pacific sample surfaces directly and restores the keyboard act
   await expect(surface).toBeFocused();
 });
 
+test("the Pacific depth stops move the instrument and the reading without losing the section", async ({
+  page,
+}) => {
+  await page.goto("/#v=observe&story=pacific&choice=754&chapter=descent");
+  const story = page.getByRole("dialog", { name: "Through the Pacific" });
+  const button = (name: string) => story.getByRole("button", { name, exact: true });
+  const slider = story.getByRole("slider", { name: "Descent position" });
+  const instrument = story.getByRole("img", { name: /sampling instrument/ });
+  await expect(button("Dive")).toHaveAttribute("aria-pressed", "true");
+  await button("1 km").click();
+  await expect(slider).toHaveValue("655");
+  await expect(instrument).toBeInViewport({ ratio: 1 });
+  const shallow = (await instrument.boundingBox())!;
+  await button("4 km").click();
+  await expect(slider).toHaveValue("943");
+  await expect.poll(async () => (await instrument.boundingBox())!.y).toBeGreaterThan(shallow.y);
+  await button("Map").click();
+  await expect(instrument).toBeHidden();
+  await expect(slider).toHaveValue("943");
+  await button("Dive").click();
+  await button("Recorded profile").click();
+  const sheet = story.getByRole("region", { name: "Station ALOHA" });
+  await expect(sheet).toContainText("4,050 dbar");
+  const graph = (await sheet.getByRole("img").boundingBox())!;
+  const pressure = (await sheet.getByText("Pressure · dbar").boundingBox())!;
+  expect(graph.y + graph.height).toBeLessThanOrEqual(pressure.y);
+  await button("2 km").click();
+  await expect(slider).toHaveValue("764");
+  await expect(sheet).toContainText("2,050 dbar");
+  await expect(sheet.getByRole("img")).toHaveAccessibleName(/2.13 °C at 2,050 decibars/);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toBeHidden();
+  await expect(button("Recorded profile")).toBeFocused();
+  await expect(slider).toHaveValue("764");
+});
+
 test("the Pacific cast stays registered to Station ALOHA across projections and browser history", async ({
   page,
 }) => {

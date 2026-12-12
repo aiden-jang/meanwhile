@@ -1,29 +1,29 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ExperienceEnding } from "../journeys/ExperienceEnding";
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
+import { TongaConsole } from "./TongaConsole";
+import { TongaRecording } from "./TongaRecording";
 import { TongaTimelineDock } from "./TongaTimelineDock";
 import { captureReplayFrame, restoreReplayFrame } from "../observations/replayReturn";
 import { WorldEvidence } from "../observations/WorldEvidence";
 import { ReplayInset } from "../observations/ReplayInset";
-import { ShareMoment, useStorySession } from "../observations/StorySession";
+import { useStorySession } from "../observations/StorySession";
 import { tongaGeography, tongaTarget } from "./tongaGlobe";
 import { paintTongaScan } from "./drawTonga";
-import { PressureChart } from "./PressureChart";
-import { KeepPressure } from "./KeepPressure";
 import { TongaSources } from "./TongaSources";
 import { TongaPressure } from "./TongaPressure";
 import { TongaExploreReading } from "./TongaExploreReading";
 import { backToExplore } from "../discovery/worldStoryMarker";
 import { TongaKept } from "./TongaKept";
 import { TongaWorld, type TongaPhase } from "./TongaWorld";
-import { pressureShare } from "./pressureShare";
-import { useTongaPlayback } from "./useTongaPlayback";
+import { type TongaStation, useTongaPlayback } from "./useTongaPlayback";
 import { TongaChapterTitle } from "./TongaChapterTitle";
 import {
   ANTIPODE,
   ERUPTION,
+  START,
+  LAST_INFRARED,
   infrared,
   layersAt,
   latestScan,
@@ -44,19 +44,21 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
   const guided = navigation?.route?.id === "through-the-air";
   const fromLanding = ["Back to home", "Back to Honolulu"].includes(navigation?.returnLabel ?? "");
   const fromExplore = panel.closeLabel === backToExplore;
-  const playback = useTongaPlayback(initial, fromExplore);
-  const { assets, view, images, minute, ended, arrive, ready } = playback;
   const [phase, setPhase] = useState<TongaPhase>(() => {
     if (initial?.tongaView) return initial.tongaView.phase;
     if (initial?.at === undefined) return "discover";
     const selected = stations.find(({ id }) => id === initial.choice);
     const at = (initial.at - Date.parse(timeIso(0))) / 60_000;
+    if (!guided && at >= START && at <= LAST_INFRARED) return "discover";
     return initial.chapter === "pressure" && selected && pressureAt(selected, at) !== null
       ? shared
         ? "shared"
         : "inspect"
       : "follow";
   });
+  const playback = useTongaPlayback(initial, fromExplore && phase === "inspect");
+  const { assets, view, images, minute, ended, arrive, ready } = playback;
+  const recording = !guided && (phase === "discover" || phase === "shared");
   const signal = phase === "follow" ? signalStation(minute, view.station) : undefined;
   const station = view.station ?? signal ?? stationAt(minute);
   const scanCanvas = useRef<HTMLCanvasElement>(null);
@@ -119,11 +121,15 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
   const framing = ["inspect", "shared", "kept"].includes(phase) ? station.peak : anchor;
   const target = useMemo(() => {
     if (fromExplore && phase === "inspect") return { lon: -159, lat: 4, zoom: 1.03 };
+    if (recording && phase === "shared") {
+      const shot = orbit(station.peak);
+      return { lon: shot.lon, lat: shot.lat, zoom: 1 };
+    }
     if (phase === "discover") return { lon: -162, lat: -4, zoom: 0.85 };
     if (framing === undefined) return tongaTarget;
     const shot = orbit(framing);
     return { lon: shot.lon, lat: shot.lat, zoom: 0.65 + shot.scale * 0.47 };
-  }, [framing, phase, fromExplore]);
+  }, [framing, phase, fromExplore, recording, station]);
   const geographic = useMemo(() => tongaGeography(minute, station, anchor), [minute, station, anchor]);
   useLayoutEffect(() => {
     onView({
@@ -132,7 +138,7 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
       ...(phase !== "follow" || frameHeld || (initial?.tongaView && !view.playing)
         ? { follow: undefined }
         : {}),
-      ...(guided ? { cameraKey: phase } : {}),
+      ...(guided || recording ? { cameraKey: phase } : {}),
       ...(frameHeld ? { holdGeography: true } : {}),
       image: null,
       target,
@@ -155,6 +161,7 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
     held,
     frameHeld,
     guided,
+    recording,
     initial,
     view,
   ]);
@@ -210,6 +217,30 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
     focus.current = "kept";
     setPhase("kept");
   }
+  function openRecording(selected?: TongaStation) {
+    previous.current = undefined;
+    focus.current = "playback";
+    setHeld(false);
+    if (selected) {
+      playback.seek(pressureAt(selected, minute) === null ? selected.peak : Math.floor(minute), selected);
+      setPhase("shared");
+    } else {
+      playback.seek(minute >= START && minute <= LAST_INFRARED ? Math.floor(minute) : ERUPTION);
+      setPhase("discover");
+    }
+  }
+  if (recording)
+    return (
+      <TongaRecording
+        panel={panel}
+        station={phase === "shared" ? station : undefined}
+        playback={playback}
+        canvas={scanCanvas}
+        onJourney={() => journey(true)}
+        onRecording={openRecording}
+        onInspect={() => inspect(Math.floor(minute))}
+      />
+    );
   const hasPressureReading = pressureAt(station, minute) !== null;
   const overview = phase === "discover";
   const inspecting = phase === "inspect" || phase === "shared";
@@ -334,63 +365,16 @@ export function TongaStage({ onView, ...panel }: ReplayProps): JSX.Element {
         )}
       </div>
       {phase === "follow" && (
-        <div className="archive-scene-console">
-          {(assets === "partial" || assets === "error") && (
-            <p className="observation-note" role="status">
-              {assets === "partial"
-                ? images.infrared
-                  ? "Water-vapor imagery unavailable. Infrared and pressure readings remain available."
-                  : "Infrared imagery unavailable. Water-vapor and pressure readings remain available."
-                : "Satellite scans unavailable. The estimated wave and pressure readings remain available."}
-            </p>
-          )}
-          <div className="archive-scene-controls" role="group" aria-label="Tonga chapters">
-            <button type="button" aria-pressed={!isVapor && !isOrbit} onClick={() => playback.seek(ERUPTION)}>
-              Eruption
-            </button>
-            <button type="button" aria-pressed={isVapor && !isOrbit} onClick={() => playback.seek(320)}>
-              Water vapor
-            </button>
-            <button type="button" aria-pressed={minute >= ANTIPODE} onClick={() => playback.seek(ANTIPODE)}>
-              Antipode
-            </button>
-          </div>
-          <div className="tonga-station">
-            <label className="tonga-station-label">
-              Ground station
-              <select
-                value={station.id}
-                onChange={(event) => {
-                  const next = stations.find(({ id }) => id === event.currentTarget.value)!;
-                  playback.seek(next.peak, next);
-                }}
-              >
-                {stations.map(({ id, name }) => (
-                  <option key={id} value={id}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <PressureChart
-              station={station}
-              minute={minute}
-              onSeek={(next) => playback.inspect(next, station, !!view.station)}
-            />
-            <button
-              type="button"
-              className="tonga-inspect"
-              onClick={() => inspect(hasPressureReading ? Math.floor(minute) : station.peak)}
-            >
-              {hasPressureReading
-                ? `Inspect ${station.name}’s record`
-                : `Inspect the pressure peak · ${timeLabel(station.peak)} UTC`}
-            </button>
-            <KeepPressure station={station} minute={minute} map={panel.map} onKept={kept} />
-          </div>
-          <ShareMoment share={pressureShare} />
-          {ended && !view.playing && <ExperienceEnding showSave={false} />}
-        </div>
+        <TongaConsole
+          playback={playback}
+          station={station}
+          map={panel.map}
+          isOrbit={isOrbit}
+          isVapor={isVapor}
+          inspect={inspect}
+          kept={kept}
+          onRecording={guided ? undefined : openRecording}
+        />
       )}
       {phase === "follow" && (
         <TongaTimelineDock playback={playback} station={station} showReading={showReading} />

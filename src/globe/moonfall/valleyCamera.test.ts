@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { Vector3 } from "three";
+import { traverses } from "../../sources/moonfall/apollo17";
 import { createValleyCamera } from "./valleyCamera";
 
 test.each([0.7, 1.2, 2.5])("the selected stop holds its screen position at aspect %s", (aspect) => {
@@ -28,4 +29,32 @@ test.each([0.7, 1.2, 2.5])("the selected stop holds its screen position at aspec
   const middle = projected(0.5, ridge);
   expect(middle.distanceTo(terrainRidge)).toBeGreaterThan(0.01);
   expect(middle.distanceTo(mapRidge)).toBeGreaterThan(0.01);
+});
+
+test.each([
+  [1440, 900],
+  [390, 844],
+  [320, 568],
+  [812, 375],
+])("each traverse keeps every stop inside the %i × %i view while turning", (width, height) => {
+  const frame = createValleyCamera();
+  for (const [eva, route] of traverses.entries()) {
+    const points = route.stations.map(({ point: [x, z] }) => new Vector3(x, 0.3, z));
+    for (const selected of [undefined, ...points]) {
+      for (const overhead of [0, 0.5, 1]) {
+        const relief = 1 - overhead * 0.98;
+        const camera = frame(width / height, overhead, relief, 1, selected, eva);
+        camera.updateMatrixWorld();
+        for (const point of points) {
+          const projected = point
+            .clone()
+            .multiply(new Vector3(1, relief, 1))
+            .project(camera);
+          expect(((1 - Math.abs(projected.x)) * width) / 2).toBeGreaterThanOrEqual(22);
+          expect(((1 - Math.abs(projected.y)) * height) / 2).toBeGreaterThanOrEqual(22);
+          expect(Math.abs(projected.z)).toBeLessThan(1);
+        }
+      }
+    }
+  }
 });

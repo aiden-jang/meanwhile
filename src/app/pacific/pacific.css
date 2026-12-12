@@ -1,5 +1,3 @@
-@import "./pacific-readings.css";
-
 @font-face {
   font-family: "Instrument Serif";
   src: url("./instrument-serif.woff2") format("woff2");
@@ -24,11 +22,13 @@
 .pacific-preview {
   --pacific-ink: #f3f6ef;
   --pacific-flare: #ffce98;
-  --pacific-gutter: clamp(20px, 4vw, 62px);
-  --pacific-cue: #f0cf9e;
+  --pacific-gutter: max(clamp(21px, 4.72vw, 68px), env(safe-area-inset-left), env(safe-area-inset-right));
+  --pacific-cue: #ffd29f;
   --pacific-rule: #afc4c15c;
-  --pacific-top: max(18px, env(safe-area-inset-top));
-  --pacific-profile-bottom: 145px;
+  --pacific-top: max(34px, env(safe-area-inset-top));
+  --pacific-bottom: max(30px, env(safe-area-inset-bottom));
+  --pacific-dock: calc(var(--pacific-bottom) + 145px);
+  --pacific-sheet: clamp(396px, 61dvh, 550px);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -80,164 +80,75 @@
   cursor: default;
 }
 
-.pacific-back {
-  position: absolute;
-  z-index: 1;
-  top: var(--pacific-top);
-  left: var(--pacific-gutter);
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 0;
-  border-radius: 5px;
-  padding: 0 12px;
-  background: #07141edc;
-  font-size: 14px;
-}
-.pacific-back:hover {
-  background: #143243;
-}
-
-.pacific-title {
-  position: absolute;
-  left: var(--pacific-gutter);
-  top: clamp(84px, 17vh, 170px);
+.pacific-preview .pacific-title {
+  transform-origin: left top;
   pointer-events: none;
 }
-.pacific-title h2 {
-  font:
-    400 clamp(76px, 9.2vw, 150px) / 0.81 "Instrument Serif",
-    Georgia,
-    serif;
-  padding-block: 0.04em 0.12em;
-  letter-spacing: -0.027em;
+.pacific-preview .pacific-title h2 {
+  max-width: 4.9em;
+  text-wrap: initial;
 }
-.pacific-title p {
-  margin-top: 14px;
-  color: #c1d2d9;
-  font: 12px / 1.2 var(--font-mono);
+.pacific-preview:not([data-immersed]) .pacific-title {
+  transform: scale(calc(1 - var(--pacific-address) * 0.32));
 }
-.pacific-reading {
-  position: absolute;
-  bottom: clamp(151px, 22vh, 220px);
-  left: var(--pacific-gutter);
-  pointer-events: none;
+.pacific-preview:not([data-immersed]) .pacific-caption {
+  opacity: calc(1 - var(--pacific-address));
 }
-.pacific-region {
-  color: #e1edf0;
-  font-size: 13px;
+.pacific-caption span {
+  margin-inline: 0.2em;
+  color: var(--pacific-cue);
 }
-.pacific-profile {
-  position: absolute;
-  right: var(--pacific-gutter);
-  bottom: var(--pacific-profile-bottom);
-  width: min(340px, calc(100% - 2 * var(--pacific-gutter)));
-  border: 1px solid #68848e63;
-  border-radius: 7px;
-  padding: 16px;
-  max-height: calc(100dvh - var(--pacific-profile-bottom) - var(--pacific-top) - 52px);
-  overflow-y: auto;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  background: #091b26;
-  font-size: 13px;
-}
-.pacific-profile > .story-onward {
-  justify-self: start;
-}
-@media (max-height: 640px), (max-width: 680px) {
-  .pacific-profile > .story-onward {
-    grid-row: 4;
-  }
-}
-.pacific-profile header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 10px;
-}
-.pacific-profile h3 {
-  font-size: 18px;
-  font-weight: 550;
-}
-.pacific-profile button {
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.pacific-profile > svg {
-  display: block;
-  width: 100%;
-  max-height: min(154px, 23dvh);
-  margin-top: 8px;
-  color: var(--pacific-flare);
-}
-.pacific-profile a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.pacific-cast-date {
-  color: #b2cbd3;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 15px;
-}
-.pacific-cast-date span {
+.pacific-preview[data-profile] .pacific-title {
   display: none;
 }
-.pacific-sample {
-  color: var(--pacific-flare);
-  font-family: var(--font-mono);
-  margin-top: 13px;
-  font-size: 18px;
-}
-.pacific-sample span {
-  color: #e2edef;
-  font-size: 12px;
-}
-.pacific-grid path {
-  stroke: #5f7e904f;
-}
-.pacific-grid text {
-  fill: #c0d0d7;
-  font: 11px var(--font-mono);
-}
-
 .pacific-controls {
   position: absolute;
   left: var(--pacific-gutter);
   right: var(--pacific-gutter);
-  bottom: max(13px, env(safe-area-inset-bottom));
-  padding-block-start: 13px;
+  bottom: var(--pacific-bottom);
   border-top: 1px solid var(--pacific-rule);
 }
 .pacific-controls-heading,
-.pacific-stops {
+.pacific-stops,
+.pacific-controls-heading label,
+.pacific-controls-heading button {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
+}
+.pacific-controls-heading {
+  font: 15px/1.35 var(--font-mono);
+  min-height: 44px;
 }
 .pacific-controls-heading label {
-  font-size: 15px;
-  font-weight: 540;
+  margin-right: auto;
+}
+.pacific-controls-heading svg {
+  flex: none;
 }
 .pacific-controls-heading span {
-  font-size: 11px;
-  color: #bed0d9;
+  color: #c2d0d4;
+}
+.pacific-controls-heading button {
+  min-height: 44px;
+  gap: 5px;
+  color: var(--pacific-ink);
+}
+.pacific-controls-heading button::before {
+  content: "";
+  width: 1px;
+  height: 1.1em;
+  margin-right: clamp(4px, 1.15vw, 14px);
+  background: var(--pacific-rule);
 }
 .pacific-controls input {
   display: block;
   width: 100%;
-  height: 34px;
-  margin: 7px 0 0;
+  height: 56px;
   appearance: none;
   border: 0;
   padding: 0;
+  margin: 0;
   background: transparent;
   accent-color: var(--pacific-cue);
   cursor: ew-resize;
@@ -245,37 +156,58 @@
 .pacific-controls input::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 3px;
-  background: linear-gradient(to right, #c4ac88 var(--pacific-progress), #64767b var(--pacific-progress));
+  background: linear-gradient(
+    to right,
+    var(--pacific-cue) var(--pacific-progress),
+    #fff4 var(--pacific-progress)
+  );
 }
 .pacific-controls input::-webkit-slider-thumb {
   appearance: none;
-  width: 15px;
-  height: 15px;
-  margin-top: -6px;
-  border: 2px solid var(--pacific-cue);
+  width: 17px;
+  height: 17px;
+  margin-top: -7px;
+  border: 2px solid #ffedcc;
   border-radius: 50%;
-  background: #101e24;
+  background: var(--pacific-cue);
+  box-shadow: 0 0 0 7px #ffce993b;
 }
 .pacific-controls input::-moz-range-track,
 .pacific-controls input::-moz-range-progress {
   height: 3px;
   border-radius: 3px;
-  background: #64767b;
+  background: #fff4;
 }
 .pacific-controls input::-moz-range-progress {
-  background: #c4ac88;
+  background: var(--pacific-cue);
 }
 .pacific-controls input::-moz-range-thumb {
   box-sizing: border-box;
-  width: 15px;
-  height: 15px;
-  border: 2px solid var(--pacific-cue);
+  width: 17px;
+  height: 17px;
+  border: 2px solid #ffedcc;
   border-radius: 50%;
-  background: #101e24;
+  background: var(--pacific-cue);
+  box-shadow: 0 0 0 7px #ffce993b;
+}
+.pacific-stops {
+  justify-content: space-between;
+  gap: 1px;
+}
+.pacific-stops button {
+  min-height: 44px;
+  color: #c5d0d3;
+  font-size: 16px;
+  min-width: min(44px, 13vw);
 }
 .pacific-stops button[aria-current="step"] {
   color: var(--pacific-cue);
   font-weight: 620;
+}
+.pacific-controls button:hover {
+  color: var(--pacific-ink);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 @media (forced-colors: active) {
   .pacific-controls input {
@@ -285,78 +217,118 @@
     appearance: auto;
   }
 }
-.pacific-stops button {
-  min-height: 44px;
-  color: #c8dbe2;
-  font-size: 12px;
-  padding: 0 3px;
-}
-.pacific-stops button:hover {
-  color: var(--pacific-ink);
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-@media (max-width: 650px) {
-  .pacific-title {
-    top: max(68px, calc(49dvh - var(--pacific-title-rise) * 35dvh));
-  }
-  .pacific-title h2 {
-    font-size: clamp(62px, 16vw, 91px);
-  }
-  .pacific-title p {
-    margin-top: 8px;
-  }
-  .pacific-reading {
-    bottom: 142px;
-  }
-  .frame[data-pacific] .zone-canvas {
-    mask-image: linear-gradient(to bottom, #000 90%, transparent);
-  }
-  .pacific-preview:has(.pacific-profile) :is(.pacific-title p, .pacific-reading) {
-    visibility: hidden;
-  }
-  .pacific-cast-date span {
-    display: inline;
-  }
-}
-@media (max-width: 650px) and (max-height: 690px) {
-  .pacific-preview:has(.pacific-profile) .pacific-title {
-    visibility: hidden;
-  }
-  .pacific-title h2 {
-    font-size: 58px;
-  }
-}
-@media (max-width: 650px) and (max-height: 620px) {
-  .pacific-profile > svg {
-    max-height: 92px;
-  }
-}
-@media (min-width: 651px) and (max-height: 490px) {
-  .pacific-profile {
-    max-height: calc(100dvh - var(--pacific-profile-bottom) - var(--pacific-top));
-    padding: 12px 16px;
-  }
-  .pacific-profile > svg {
-    max-height: 70px;
-    margin-top: 3px;
-  }
-}
-@media (max-height: 490px) {
-  .pacific-title {
-    top: max(70px, calc(49dvh - var(--pacific-title-rise) * 35dvh));
-  }
-  .pacific-title h2 {
-    font-size: clamp(45px, 11vh, 64px);
-  }
-  .pacific-controls {
-    bottom: 4px;
-  }
-  .pacific-reading {
-    bottom: 133px;
-  }
+@media (max-width: 700px), (max-height: 640px) {
   .pacific-preview {
-    --pacific-profile-bottom: 112px;
+    --pacific-top: max(13px, env(safe-area-inset-top));
+    --pacific-bottom: max(8px, env(safe-area-inset-bottom));
+    --pacific-dock: calc(var(--pacific-bottom) + 133px);
+  }
+  .pacific-controls input {
+    height: 44px;
+  }
+  .pacific-controls-heading,
+  .pacific-controls-heading label {
+    gap: 8px;
+    font-size: 12px;
+  }
+  .pacific-stops button {
+    font-size: 13px;
+  }
+  .pacific-controls-heading:has(button) label svg {
+    width: 16px;
+  }
+}
+@media (max-width: 700px) {
+  .pacific-preview {
+    --pacific-gutter: max(21px, env(safe-area-inset-left), env(safe-area-inset-right));
+    --pacific-sheet: clamp(331px, 50.6dvh, 461px);
+  }
+  .pacific-station text {
+    font-size: 16px;
+  }
+  .pacific-island text,
+  .pacific-thermometer text {
+    font-size: 11px;
+  }
+  .pacific-scale-notes text {
+    font-size: 9px;
+  }
+  .pacific-preview:not([data-underwater]) .pacific-title {
+    top: max(75px, calc(49dvh - var(--pacific-title-rise) * 35dvh));
+    opacity: calc(1 - var(--pacific-address));
+  }
+  .pacific-preview[data-underwater] .pacific-title h2 {
+    font-size: min(13.8vw, 54px);
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .pacific-preview[data-immersed][data-profile] .pacific-title h2 {
+    font-size: min(11vw, 43px);
+  }
+}
+@media (max-width: 700px) and (min-height: 780px) {
+  .pacific-preview[data-immersed][data-profile] .pacific-title {
+    display: block;
+  }
+}
+@media (max-width: 369px) {
+  .pacific-preview {
+    --pacific-gutter: 15px;
+  }
+  .pacific-stops button {
+    font-size: 12px;
+  }
+  .pacific-controls-heading:has(button) label {
+    font-size: 11px;
+  }
+  .pacific-controls-heading:has(button) span {
+    font-size: 10px;
+  }
+  .pacific-controls-heading button svg,
+  .pacific-controls-heading label svg {
+    display: none;
+  }
+}
+@media (max-height: 540px) {
+  .pacific-preview {
+    --pacific-gutter: max(var(--cinema-gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  }
+}
+@media (max-height: 640px) {
+  .pacific-preview {
+    --pacific-bottom: max(4px, env(safe-area-inset-bottom));
+    --pacific-dock: calc(var(--pacific-bottom) + 113px);
+  }
+  .pacific-preview .pacific-title {
+    top: calc(var(--pacific-top) + 55px);
+  }
+  .pacific-preview .pacific-title h2 {
+    max-width: none;
+  }
+  .pacific-preview .pacific-title h2.cinema-title {
+    font-size: min(10vw, 41px);
+  }
+  .pacific-controls-heading,
+  .pacific-controls-heading button {
+    min-height: 36px;
+  }
+  .pacific-controls input {
+    height: 36px;
+  }
+  .pacific-stops button {
+    min-height: 40px;
+  }
+}
+@media (max-height: 460px) {
+  .pacific-preview .pacific-title h2.cinema-title {
+    font-size: min(7vw, 34px);
+  }
+  .pacific-preview .pacific-caption {
+    display: none;
+  }
+}
+@media (max-height: 390px) and (max-width: 700px), (max-height: 355px) {
+  .pacific-preview .pacific-title {
+    display: none;
   }
 }

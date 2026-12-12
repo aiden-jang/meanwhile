@@ -1,5 +1,15 @@
-import { Color, Mesh, ShaderMaterial, SphereGeometry, type Vector3 } from "three";
+import {
+  Color,
+  Mesh,
+  ShaderMaterial,
+  SphereGeometry,
+  TextureLoader,
+  Vector2,
+  type Texture,
+  type Vector3,
+} from "three";
 import { moonPosition, moonRadii, MOON_RADIUS_KM } from "../geo/moon";
+import moonMap from "../sources/moonfall/recordings/moon.webp";
 import { toVec3 } from "../geo/sphere";
 
 /* The moon, at its real distance, size and phase. See ARCHITECTURE.md#srcglobemoonts. */
@@ -16,22 +26,47 @@ const MOON_SIZE = moonRadii(MOON_RADIUS_KM);
 
 const MOON = {
   vertexShader: /* glsl */ `
-    varying vec3 vNormal;
+    varying vec3 vNormal, vLocalLight;
+    uniform vec2 uDisc;
+    uniform vec3 uSun;
     void main() {
-      // The mesh is only ever translated, never rotated or scaled, so the normal needs no correction.
       vNormal = normalize(normal);
-      gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+      vLocalLight = uSun;
+      if (uDisc.x > 0.0) {
+        // Enlarge about the projected centre without moving the terminator or changing the orbit.
+        vec3 centre = modelMatrix[3].xyz;
+        vec3 face = normalize(cameraPosition - centre);
+        vec3 up = vec3(viewMatrix[0].y, viewMatrix[1].y, viewMatrix[2].y);
+        vec3 right = normalize(cross(up, face));
+        vLocalLight = vec3(dot(uSun, right), dot(uSun, cross(face, right)), dot(uSun, face));
+        gl_Position = projectionMatrix * viewMatrix * vec4(centre, 1.0);
+        gl_Position.xy += normal.xy * uDisc * gl_Position.w;
+      } else {
+        gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+      }
     }`,
   fragmentShader: /* glsl */ `
     uniform vec3 uColor;
     uniform vec3 uEclipsed;
     uniform float uUmbral;
-    uniform vec3 uSun;
+    uniform vec2 uDisc;
+    uniform sampler2D uSurface;
+    uniform bool uTextured;
     uniform float uOpacity, uLocal;
-    varying vec3 vNormal;
+    varying vec3 vNormal, vLocalLight;
 
     void main() {
-      float lit = dot(vNormal, normalize(uSun));
+      vec3 n = normalize(vNormal);
+      float lit = dot(n, normalize(vLocalLight));
+      if (uDisc.x > 0.0) {
+        vec2 uv = vec2(0.5) + vec2(atan(n.x, n.z) / 6.2831853, asin(clamp(n.y, -1.0, 1.0)) / 3.1415927);
+        float albedo = uTextured ? clamp(1.37 * texture2D(uSurface, uv).r - 0.24, 0.0, 1.0) : 0.78;
+        float daylight = max(0.0, lit);
+        float illumination = 0.052 + 0.948 * sqrt(daylight * (0.57 + 0.86 / (0.18 + daylight + n.z)));
+        vec3 surface = albedo * illumination * vec3(1.025, 1.012, 0.977) + vec3(0., 0.004, 0.027);
+        gl_FragColor = vec4(mix(surface, uEclipsed * albedo, uUmbral), uOpacity);
+        return;
+      }
 
       /*
         A hard terminator, because the moon has no atmosphere to soften one. The Earth's night wash fades
@@ -66,9 +101,11 @@ export interface MoonLayer {
   dispose: () => void;
 }
 
-export function createMoon(): MoonLayer {
-  // Enough segments that an eleven-pixel disc has a round edge and a straight terminator. 48 by 32 puts a
-  // vertex every seven and a half degrees, well under a pixel at this apparent size.
+export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLayer {
+  const disc = new Vector2();
+  const surface = { value: null as Texture | null };
+  let request: Texture | undefined;
+  let disposed = false;
   const geometry = new SphereGeometry(MOON_SIZE, 48, 32);
   const material = new ShaderMaterial({
     ...MOON,
@@ -80,6 +117,9 @@ export function createMoon(): MoonLayer {
       uSun: { value: null },
       uOpacity: { value: 1 },
       uLocal: { value: 0 },
+      uDisc: { value: disc },
+      uSurface: surface,
+      uTextured: { value: false },
     },
     transparent: true,
     // Solid despite being transparent: see the note above. This is what lets it cover a star.
@@ -102,12 +142,30 @@ export function createMoon(): MoonLayer {
       material.uniforms["uUmbral"]!.value = Math.max(0, Math.min(1, value));
     },
     setOpacity: (value, localScale) => {
+      disc.set(0, 0);
+      const handle =
+        localScale > 0 &&
+        canvas.closest(".zones:has(.sky-watch)")?.querySelector<HTMLElement>("[data-moon-control]");
+      if (handle) {
+        request ??= new TextureLoader().load(moonMap, (texture) => {
+          if (disposed) return;
+          surface.value = texture;
+          material.uniforms["uTextured"]!.value = true;
+          wake();
+        });
+        const { clientWidth: w, clientHeight: h } = canvas;
+        const size = handle.offsetWidth;
+        if (w && h) disc.set(size / w, size / h);
+      }
+      object.frustumCulled = !disc.x;
       object.scale.setScalar(1 + localScale);
       material.uniforms["uLocal"]!.value = Math.min(1, localScale);
       material.uniforms["uOpacity"]!.value = value;
       object.visible = value > 0.001;
     },
     dispose: () => {
+      disposed = true;
+      request?.dispose();
       geometry.dispose();
       material.dispose();
     },

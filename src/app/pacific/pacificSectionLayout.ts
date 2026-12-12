@@ -78,7 +78,6 @@ export function createPacificLayout(dialog: HTMLDialogElement) {
     const sy = Math.max(0, (bottom - Math.max(start.y, end.y)) / sectionBase);
     const { meters, reading } = alohaReading(position);
     const window = Math.min(sectionBase, 760 * ease(0.34, 0.59, p) + meters * 1.08);
-    dialog.style.setProperty("--pacific-pin-y", `${pin.y.toFixed(2)}px`);
     face.setAttribute("transform", `matrix(${dx} ${dy} 0 ${sy} ${start.x} ${start.y})`);
     side.setAttribute(
       "transform",

@@ -174,3 +174,40 @@ test("Tonga’s reduced-motion archive can jump to measured station pulses on a 
   await expect(station).toBeFocused();
   await expect(station).toBeInViewport();
 });
+
+test("Tonga keeps the replay clock separate from each scan and stops at each recording’s last sample", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  const at = Date.parse("2022-01-15T04:45:00Z");
+  await page.goto(`/#v=observe&story=tonga&t=${at}&chapter=journey`);
+  const story = page.getByRole("region", { name: "Tonga’s shockwave", exact: true });
+  const button = (name: string) => story.getByRole("button", { name, exact: true });
+  const globe = await page.locator("#globe-view canvas").elementHandle();
+  const scans = story.getByRole("slider", { name: "Replay time", exact: true });
+  await expect(scans).toHaveAttribute("aria-valuetext", "04:45 UTC");
+  await expect(story.getByText("Scan 04:40 UTC", { exact: true })).toBeVisible();
+  await scans.press("End");
+  await scans.press("ArrowLeft");
+  await expect(story.getByText("Scan 05:10 UTC", { exact: true })).toBeVisible();
+  await button("Play").click();
+  await expect(button("Replay")).toBeVisible();
+  await expect(scans).toHaveValue("320");
+  await expect(story.getByText("Scan 05:20 UTC", { exact: true })).toBeVisible();
+  await button("Honolulu pressure").click();
+  const pressure = story.getByRole("slider", { name: "Station pressure time", exact: true });
+  await expect(pressure).toHaveAttribute("aria-valuetext", "08:59 UTC · 1017.75 hPa");
+  await pressure.press("End");
+  await pressure.press("ArrowLeft");
+  await button("Play").click();
+  await expect(button("Replay")).toBeVisible();
+  await expect(pressure).toHaveAttribute("aria-valuetext", "09:54 UTC · 1015.17 hPa");
+  await button("Peak · 08:59").click();
+  await expect(pressure).toHaveValue("539");
+  await expect(story.locator(".tonga-evidence-reading")).toContainText("1017.75");
+  await button("Infrared scans").click();
+  await expect(scans).toHaveAttribute("aria-valuetext", "04:20 UTC");
+  expect(await globe!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
+});

@@ -1,0 +1,77 @@
+.frame:has(.tonga-recording) :is(.creator-credit, .canvas-information, .camera-recenter, [data-scale]) {
+  visibility: hidden;
+}
+.frame:has(.sky-cinema) {
+  --cinema-tools: calc(2 * (var(--cinema-size) + var(--cinema-gap)));
+}
+.frame:has(.tonga-recording) {
+  --cinema-tools: calc(var(--cinema-size) + var(--cinema-gap));
+}
+.frame:has(.sky-cinema, .tonga-recording) #chrome-head {
+  position: absolute;
+  inset: var(--cinema-top) max(env(safe-area-inset-right), var(--cinema-gutter)) auto auto;
+  z-index: 18;
+  padding: 0;
+  height: var(--cinema-size);
+  gap: var(--cinema-gap);
+  background: none;
+  border: 0;
+}
+:is(.sky-cinema, .tonga-recording) .cinema-bar {
+  right: calc(max(env(safe-area-inset-right), var(--cinema-gutter)) + var(--cinema-tools));
+}
+.frame:has(.sky-cinema, .tonga-recording) #chrome-head :is(.wordmark-name, .feed-toggle, .feed-archive),
+.frame:has(.sky-cinema) #chrome-head .header-navigation,
+.frame:has(.tonga-recording) #chrome-head :is(.wordmark, #observatory-options, .header-explore span),
+.frame:has(.tonga-recording) #chrome-head .header-navigation-action:not(.header-explore) {
+  display: none;
+}
+.frame:has(.tonga-recording) #chrome-head .header-navigation {
+  display: contents;
+}
+.frame:has(.sky-cinema) #chrome-head :is(.wordmark, #observatory-options),
+.frame:has(.tonga-recording) #chrome-head .header-explore {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: var(--cinema-size);
+  height: var(--cinema-size);
+  padding: 0;
+  border: 1px solid #ffffff56;
+  color: #fffbf3;
+  background: #07182859;
+}
+.frame:has(.sky-cinema) #chrome-head .wordmark-symbol,
+.frame:has(.tonga-recording) #chrome-head .header-explore svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.frame:has(.sky-cinema) #chrome-head :is(.wordmark, #observatory-options):hover,
+.frame:has(.tonga-recording) #chrome-head .header-explore:hover {
+  background: #4756648c;
+}
+.frame:has(.sky-cinema) .creator-credit {
+  display: none;
+}
+.sky-cinema .cinema-home > span svg {
+  display: none;
+}
+.sky-cinema .cinema-home > span::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: rotate(45deg);
+}
+@media (max-width: 475px) {
+  .sky-cinema .cinema-home b {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  .tonga-recording .cinema-home b {
+    display: none;
+  }
+}

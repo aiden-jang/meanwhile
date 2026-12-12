@@ -1,0 +1,287 @@
+.moonfall-cinema .cinema-mark .visit-save {
+  display: contents;
+}
+
+.moonfall-cinema .cinema-mark .visit-save button {
+  grid-area: 1 / 1;
+}
+
+.moonfall-cinema .cinema-mark .visit-save span {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: max-content;
+  max-width: min(180px, 52vw);
+  border-radius: 12px;
+  color: white;
+  background: #081b29;
+}
+
+.moonfall-cinema .cinema-mark .visit-save span:not(:empty) {
+  padding: 10px 15px;
+}
+
+.moonfall-share {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--cinema-size);
+  height: var(--cinema-size);
+}
+
+.moonfall-share .story-share {
+  position: absolute;
+  top: 0;
+  width: var(--cinema-size);
+  padding: 0;
+}
+
+.moonfall-cinema .cinema-mark .visit-save button,
+.moonfall-share .story-share button {
+  min-inline-size: var(--cinema-size);
+  cursor: pointer;
+  width: var(--cinema-size);
+  height: var(--cinema-size);
+  padding: 0;
+  border: 1px solid #ffffff56;
+  border-radius: 50%;
+  font-size: 0;
+  background: #07182859;
+}
+
+.moonfall-share svg {
+  position: relative;
+}
+
+.moonfall-cinema .cinema-mark .visit-save button:hover,
+.moonfall-share button:hover {
+  background: #4756648c;
+}
+
+.moonfall-share .story-share :is(input, span:not(:empty)) {
+  width: min(260px, 72vw);
+  margin-left: clamp(-190px, 90px - 31vw, 0px);
+  padding: 10px 15px;
+  border: 1px solid var(--cinema-line);
+  border-radius: 12px;
+  color: white;
+  background: #081b29;
+  font-size: 14px;
+}
+
+.moonfall-tools,
+.moonfall-projection,
+.moonfall-distance,
+.moonfall-scrub,
+.moonfall-stations {
+  display: flex;
+  align-items: center;
+}
+
+.moonfall-tools {
+  gap: clamp(4px, 1vw, 18px);
+  font-size: clamp(13px, 1.05vw, 15px);
+  color: #d6e1e4;
+}
+
+.moonfall-cinema :is(.moonfall-tools, .moonfall-transport) button {
+  min-height: 44px;
+  min-width: 44px;
+  cursor: pointer;
+}
+
+.moonfall-projection {
+  gap: clamp(9px, 2vw, 30px);
+}
+
+.moonfall-cinema :is(.moonfall-tools, .moonfall-stations) button:is(:hover, [aria-pressed="true"]),
+.moonfall-choice:hover,
+.moonfall-stop-name a:hover {
+  color: var(--cinema-gold);
+}
+
+.moonfall-projection button[aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 7px;
+  text-decoration-thickness: 1px;
+}
+
+.moonfall-ending {
+  margin-left: auto;
+}
+
+.moonfall-ending .related-stories {
+  border: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+.moonfall-ending .story-finding {
+  margin: 0;
+}
+
+.moonfall-ending:has(.related-stories:not([open])) .story-finding {
+  display: none;
+}
+
+.moonfall-ending:has(.related-stories[open]),
+.moonfall-ending:has(.story-finding):not(:has(.related-stories)) {
+  position: absolute;
+  right: var(--cinema-gutter);
+  bottom: 165px;
+  z-index: 5;
+  width: min(390px, 100% - 2 * var(--cinema-gutter));
+  max-height: calc(100% - 185px);
+  overflow-y: auto;
+  padding: 8px 18px;
+  border: 1px solid var(--cinema-line);
+  border-radius: 18px;
+  color: var(--cinema-paper);
+  background: #08111afa;
+  pointer-events: auto;
+}
+
+.moonfall-transport {
+  padding-top: min(1.5cqh, 14px);
+  border-top: 1px solid var(--cinema-line);
+}
+
+.moonfall-distance,
+.moonfall-stations {
+  justify-content: space-between;
+}
+
+.moonfall-distance {
+  margin-bottom: 6px;
+  color: var(--cinema-gold);
+  font-size: clamp(14px, 1.25vw, 18px);
+}
+
+.moonfall-distance span {
+  font: 400 clamp(12px, 1.04vw, 15px)/1.4 var(--font-mono);
+  color: #c5d0d3;
+}
+
+.moonfall-scrub {
+  gap: clamp(12px, 1.67vw, 24px);
+}
+
+.moonfall-scrub button.story-playback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  gap: 0;
+  position: relative;
+  border-radius: 50%;
+  color: #12232c;
+  background: var(--cinema-paper);
+  font-size: 0;
+}
+
+.moonfall-scrub button.story-playback svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+}
+
+.moonfall-scrub button.story-playback:hover {
+  background: var(--cinema-gold);
+}
+
+.moonfall-scrub input {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  --rover-track: linear-gradient(
+    90deg,
+    var(--cinema-gold) var(--rover-position),
+    var(--cinema-line) var(--rover-position)
+  );
+}
+.moonfall-scrub input::-webkit-slider-runnable-track {
+  background: var(--rover-track);
+}
+.moonfall-scrub input::-moz-range-track {
+  background: var(--rover-track);
+}
+.moonfall-scrub input::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px #e9984430,
+    0 0 15px #ff9a21;
+  background: var(--cinema-gold);
+}
+.moonfall-scrub input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 6px #e9984430,
+    0 0 15px #ff9a21;
+  background: var(--cinema-gold);
+}
+
+.moonfall-stations {
+  color: #c5d0d3;
+  font-size: clamp(13px, 1.11vw, 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .moonfall-replay {
+    display: none;
+  }
+}
+
+@container survey (height < 710px) {
+  .moonfall-transport {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    column-gap: 12px;
+    padding-top: 6px;
+  }
+  .moonfall-distance {
+    grid-column: 2;
+    margin: 0;
+    font-size: 12px;
+  }
+  .moonfall-scrub {
+    display: contents;
+  }
+  .moonfall-scrub button {
+    grid-area: 1 / 1 / 3 / 2;
+  }
+  .moonfall-stations {
+    grid-column: 1 / -1;
+  }
+  .moonfall-ending:has(.related-stories[open]),
+  .moonfall-ending:has(.story-finding):not(:has(.related-stories)) {
+    bottom: 118px;
+    max-height: calc(100% - 175px);
+  }
+}
+
+@container survey (height < 530px) and (width > 490px) {
+  .moonfall-ending:has(.related-stories[open]),
+  .moonfall-ending:has(.story-finding):not(:has(.related-stories)) {
+    bottom: 0;
+    right: 0;
+    max-height: calc(100cqh - 165px);
+  }
+}
+
+@container survey (width < 360px) {
+  .moonfall-tools,
+  .moonfall-stations {
+    font-size: 12px;
+  }
+}

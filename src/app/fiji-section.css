@@ -11,67 +11,85 @@
   opacity: 1;
 }
 .fiji-section
-  :is(.fiji-section-rule, .fiji-section-edge, .fiji-section-cap, .fiji-section-datum, .fiji-section-sweep) {
+  :is(
+    .fiji-section-rule,
+    .fiji-section-edge,
+    .fiji-section-cap,
+    .fiji-section-datum,
+    .fiji-section-sweep,
+    .fiji-section-bed
+  ) {
   fill: none;
   vector-effect: non-scaling-stroke;
 }
 .fiji-section-rule {
-  stroke: #86a9b4;
-  stroke-opacity: 0.19;
-  stroke-width: 0.75;
+  stroke: #a5d6d3;
+  stroke-opacity: 0.22;
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
 }
 .fiji-section-edge {
   stroke: #7096a0;
-  stroke-opacity: 0.56;
+  stroke-opacity: 0.25;
   stroke-width: 0.8;
 }
 .fiji-section-sweep {
-  stroke: #efaf77;
-  stroke-opacity: 0.82;
+  stroke: #ffca8e;
+  stroke-opacity: 0.78;
+  stroke-dasharray: 4 3;
   stroke-width: 1.1;
 }
 .fiji-section-datum {
-  stroke: #b3d8da;
-  stroke-width: 1.5;
+  stroke: #b3d8da66;
 }
 .fiji-section-cap {
   stroke: #b3d8da;
-  stroke-width: 1;
 }
-.fiji-section-type,
-.fiji-section-island {
-  font-family: var(--font-mono, monospace);
-  font-variant-numeric: tabular-nums;
-}
-.fiji-section-depth,
-.fiji-section-distance {
-  font-size: 10px;
-  fill: #a0afb5;
+.fiji-section-depth {
+  font: clamp(10px, 1.04vw, 15px) var(--font-mono);
+  fill: #c2dbdb;
 }
 .fiji-section-quake {
-  color: #c7aa8b;
-}
-.fiji-section-quake[data-lit] {
-  color: #ffd1a7;
+  color: #a9dcda;
 }
 .fiji-section-quake text {
-  fill: currentColor;
-  font-size: 11px;
+  font: 540 clamp(13px, 1.32vw, 19px) var(--font-sans);
+  fill: #f9f8f2;
   paint-order: stroke;
-  stroke: #0c1921;
+  stroke: #101a218c;
   stroke-width: 3px;
   stroke-linejoin: round;
 }
+.fiji-event-glow,
+.fiji-event-outer {
+  fill: none;
+}
 .fiji-event-ring {
   stroke: currentColor;
-  stroke-width: 1.05;
-  fill: #18222a;
+  stroke-width: 1.25;
+  fill: #18222a66;
 }
 .fiji-event-centre {
   fill: currentColor;
 }
-.fiji-section-quake[data-lit] .fiji-event-ring {
-  stroke-width: 1.8;
+.fiji-section-quake[data-current] {
+  color: var(--cinema-gold);
+}
+.fiji-section-quake[data-current] text {
+  fill: currentColor;
+}
+.fiji-section-quake[data-current] .fiji-event-glow {
+  fill: #ffb37622;
+}
+.fiji-section-quake[data-current] .fiji-event-outer {
+  fill: #ffba7050;
+}
+.fiji-section-quake[data-current] .fiji-event-ring {
+  fill: #ffb3761a;
+  stroke: #ffddae;
+}
+.fiji-section-quake[data-current] .fiji-event-centre {
+  fill: #ffb468;
 }
 .fiji-section-island path {
   fill: none;
@@ -82,63 +100,29 @@
   fill: #d9e9e5;
 }
 .fiji-section-island text {
-  font: 500 12px var(--font-sans);
-  fill: #e6eee9;
+  font: 460 clamp(12px, 1.25vw, 18px) var(--font-sans);
+  fill: #f9f8f2;
   paint-order: stroke;
-  stroke: #102025;
+  stroke: #10202599;
   stroke-width: 3px;
   stroke-linejoin: round;
 }
 .fiji-section-bed {
-  stroke: #8cabad;
-  fill: none;
-  vector-effect: non-scaling-stroke;
-  stroke-width: 0.7;
+  stroke: #9ee4dc;
+  stroke-width: 1.45;
 }
 .fiji-section-top {
-  stroke: #aeced0;
-  stroke-opacity: 0.72;
-  stroke-width: 0.9;
-  fill: #a1c2c0;
-  fill-opacity: 0.095;
+  stroke: #96e6ed42;
+  fill: #0d212726;
 }
 .fiji-section-wall {
-  stroke: #78989d;
-  stroke-width: 0.85;
-  stroke-opacity: 0.65;
+  stroke: #78989d42;
 }
 .fiji-section-stations {
   stroke: #dbd7ba;
   stroke-width: 0.8;
-  opacity: 0.62;
+  opacity: 0.45;
   fill: none;
-}
-.fiji-section-stem {
-  stroke: #c1af92;
-  stroke-width: 0.75;
-  stroke-opacity: 0.38;
-  stroke-dasharray: 2 5;
-  vector-effect: non-scaling-stroke;
-}
-.fiji-event-outer {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 0.85;
-  opacity: 0;
-}
-.fiji-section-quake[data-lit]:not([data-current]) {
-  color: #bca88e;
-}
-.fiji-section-quake[data-current] .fiji-event-outer {
-  opacity: 0.8;
-}
-.fiji-section-quake[data-current] .fiji-event-centre {
-  fill: #ffe0b2;
-}
-.fiji-section-distance {
-  paint-order: stroke;
-  stroke: #102025;
-  stroke-width: 3px;
 }
 .fiji-section-hit {
   position: absolute;
@@ -158,24 +142,110 @@
   visibility: visible;
 }
 .fiji-section-hit:hover {
-  background-color: rgb(255 212 171 / 8%);
+  background-color: #ffd4ab22;
 }
 .fiji-section-hit:focus-visible {
   outline: 2px solid #ffe2bd;
   outline-offset: -4px;
 }
-.fiji-section-mag {
-  display: none;
+@media (max-width: 699px) {
+  .fiji-section-quake circle {
+    transform: scale(0.85);
+  }
+  #fiji-catalogue-marks path {
+    stroke-width: 1.65;
+  }
+  #fiji-catalogue-marks path:nth-child(2) {
+    stroke-width: 2.45;
+  }
+  #fiji-catalogue-marks path:nth-child(3) {
+    stroke-width: 3.2;
+  }
 }
-.fiji-section-quake[data-current] .fiji-section-mag {
-  display: inline;
-  font-size: 10px;
-  fill: #ffe2bd;
+@media (max-width: 360px), (max-height: 360px) {
+  .fiji-section-quake text {
+    font-size: 11px;
+  }
 }
 
-@media (max-width: 360px) {
-  .fiji-section-quake[data-fiji-event="us2000h9e2"] text {
-    transform: translateX(28px);
-    text-anchor: start;
+@media (max-width: 699px) and (max-height: 735px) {
+  .fiji-section-quake:last-child text {
+    transform: translateY(17px);
+  }
+}
+.fiji-depth-control {
+  position: absolute;
+  top: 34%;
+  right: max(0px, calc(3vw - 22px));
+  width: 44px;
+  height: 34%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #c2d0d4;
+  font: 11px var(--font-mono);
+}
+.fiji-depth-control input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  writing-mode: vertical-lr;
+  direction: ltr;
+  touch-action: none;
+  background: transparent;
+  cursor: ns-resize;
+}
+.fiji-depth-control input::-webkit-slider-runnable-track {
+  width: 2px;
+  border-radius: 2px;
+  height: 100%;
+  background: linear-gradient(
+    to bottom,
+    var(--cinema-gold) calc(100% * var(--fiji-fraction)),
+    var(--cinema-line) 0
+  );
+}
+.fiji-depth-control input::-moz-range-track {
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    var(--cinema-gold) calc(100% * var(--fiji-fraction)),
+    var(--cinema-line) 0
+  );
+}
+.fiji-depth-control input::-webkit-slider-thumb {
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  margin-left: -5.5px;
+  background: var(--cinema-gold);
+  border: 1px solid #fff4d7;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #ffce993b;
+}
+.fiji-depth-control input::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  background: var(--cinema-gold);
+  border: 1px solid #fff4d7;
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px #ffce993b;
+}
+.fiji-descent[data-reached] .fiji-depth-control:not(:hover, :focus-within) {
+  opacity: 0.48;
+}
+@media (max-width: 699px) and (orientation: portrait) {
+  .fiji-depth-control {
+    right: 0;
+    height: 24%;
+  }
+}
+@media (max-width: 699px), (max-height: 534px) {
+  .fiji-depth-control span {
+    display: none;
   }
 }

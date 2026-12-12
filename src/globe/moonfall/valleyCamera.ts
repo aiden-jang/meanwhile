@@ -1,24 +1,36 @@
 import { Matrix4, OrthographicCamera, PerspectiveCamera, Vector3 } from "three";
 import { DEG } from "../../geo/sphere";
-import { valley } from "../../sources/moonfall/traverses";
+import { landing, traverses } from "../../sources/moonfall/apollo17";
 
-const centerX = (valley.left + valley.right) / 2;
-const centerZ = (valley.near + valley.far) / 2;
+const frames = traverses.map(({ stations }) => {
+  const points = [landing, ...stations.map((stop) => stop.point)];
+  const xs = points.map(([x]) => x);
+  const zs = points.map(([, z]) => z);
+  return {
+    x: (Math.min(...xs) + Math.max(...xs)) / 2,
+    z: (Math.min(...zs) + Math.max(...zs)) / 2,
+    width: Math.max(3, Math.max(...xs) - Math.min(...xs)),
+    height: Math.max(2.4, Math.max(...zs) - Math.min(...zs)),
+  };
+});
 
 export function easeLunarMotion(t: number) {
   return t * t * (3 - 2 * t);
 }
 
 export function createValleyCamera() {
-  const camera = new PerspectiveCamera(38, 1, 0.025, 120);
+  const camera = new PerspectiveCamera(26, 1, 0.025, 120);
   const map = new OrthographicCamera(-1, 1, 1, -1, camera.near, camera.far);
   const target = new Vector3();
   const shift = new Matrix4();
 
-  return (aspect: number, overhead: number, relief: number, descent: number, stop?: Vector3) => {
+  return (aspect: number, overhead: number, relief: number, descent: number, stop?: Vector3, eva = 0) => {
+    const { x: centerX, z: centerZ, width, height } = frames[eva]!;
+    const side = easeLunarMotion(Math.max(0, Math.min(1, (aspect - 0.72) / 0.45)));
+    const wide = easeLunarMotion(Math.max(0, Math.min(1, (aspect - 1.65) / 0.52)));
     const halfHeight = Math.max(
-      (valley.near - valley.far) * 0.55,
-      ((valley.right - valley.left) * 0.55) / aspect,
+      height * (1.12 + 0.21 * side + 0.35 * wide),
+      (width * (0.7 + 0.26 * side)) / aspect,
     );
     const halfWidth = halfHeight * aspect;
     const dip = Math.sin(Math.PI * descent);
@@ -44,8 +56,8 @@ export function createValleyCamera() {
     }
     camera.projectionMatrix.premultiply(
       shift.makeTranslation(
-        (0.7 * (target.x - centerX)) / halfWidth,
-        (0.65 * (centerZ - target.z)) / halfHeight,
+        0.055 + 0.295 * side + (0.96 * (target.x - centerX)) / halfWidth,
+        (0.72 * (centerZ - target.z)) / halfHeight + 0.035 - 0.1 * side + 0.34 * wide,
         0,
       ),
     );

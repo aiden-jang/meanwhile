@@ -21,6 +21,7 @@ export function FijiStoryPicker({
   return (
     <SceneStoryPicker
       label="Below the Surface"
+      buttonLabel="Below the Surface"
       theme="depth"
       trigger={fijiPickerTrigger}
       panelId="fiji-stories"

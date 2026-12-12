@@ -1,3 +1,5 @@
+@import "./cinema-layout.css";
+
 .observatory-intro[data-tonight] {
   display: grid;
   gap: 15px;
@@ -752,4 +754,9 @@
 .moon-scrub[data-edge="right"] .moon-drag-cue {
   right: calc(100% + 4px);
   left: auto;
+}
+
+.bearing-scale,
+.sky-city-name {
+  display: none;
 }

@@ -1,5 +1,6 @@
+import type { MoonfallView } from "./moonfall/scene";
 import { frameHeldAurora } from "./auroraFlight";
-import type { Group, PerspectiveCamera, WebGLRenderer } from "three";
+import type { Group, PerspectiveCamera } from "three";
 import type { AuroraRun } from "../sources/auroraRoute";
 import { isGlobalRadar, type RadarView } from "../app/radar/radarCamera";
 import type { LayerEmphasis } from "../app/weatherLayers";
@@ -341,8 +342,8 @@ export function createPresentation(
       hasMoonNight(skyView)
         ? controls.localSky.amount() * Math.min(13, 3600 / Math.max(1, canvas.clientHeight))
         : 0,
-    renderMoon(renderer: WebGLRenderer, camera: PerspectiveCamera) {
-      return skyView?.moonfall?.render(renderer, camera) ?? false;
+    renderMoon(...args: Parameters<MoonfallView["render"]>) {
+      return skyView?.moonfall?.render(...args) ?? false;
     },
     skyOpacity(camera: PerspectiveCamera, section?: { value: number }) {
       if (framed) {

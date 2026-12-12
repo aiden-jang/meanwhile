@@ -30,11 +30,15 @@ export function readingAt(pressure: number) {
 }
 
 export function profilePoint(pressure: number, temperature: number) {
-  return [46 + (temperature / 28) * 230, 30 + (pressure / deepestPressure) * 144];
+  return [35 + (pressure / deepestPressure) * 280, 10 + (1 - temperature / 26) * 146];
 }
 
 export const profileLine = profile
-  .map(([pressure, temperature]) => profilePoint(pressure, temperature).join(","))
+  .map(([pressure, temperature]) =>
+    profilePoint(pressure, temperature)
+      .map((n) => n.toFixed(2))
+      .join(","),
+  )
   .join(" ");
 
 export const castTrace = profile.map(([pressure, temperature]) => [temperature, depthAtPressure(pressure)]);
@@ -45,3 +49,12 @@ export function alohaReading(position: number) {
   const depth = formatReading.format(Math.round(meters / 10) * 10);
   return { reading: readingAt(pressure), depth, meters };
 }
+
+export const castStops = [
+  { name: "Surface", position: underwaterStart },
+  { name: "1 km", position: 655 },
+  { name: "2 km", position: 764 },
+  { name: "3 km", position: 857 },
+  { name: "4 km", position: 943 },
+  { name: "Bottom", position: 1000 },
+];

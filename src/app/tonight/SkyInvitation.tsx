@@ -52,7 +52,10 @@ export function SkyInvitation({
             onClick={() => {
               onFind();
               requestAnimationFrame(() =>
-                document.querySelector<HTMLButtonElement>(".tonight-objects button")?.focus(),
+                (
+                  document.querySelector<HTMLInputElement>(".sky-watch .tonight-scrub") ??
+                  document.querySelector<HTMLButtonElement>(".tonight-objects button")
+                )?.focus(),
               );
             }}
           >

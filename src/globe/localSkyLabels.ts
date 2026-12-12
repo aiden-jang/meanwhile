@@ -98,6 +98,10 @@ export function createLocalSkyLabels(canvas: HTMLCanvasElement, up: Vector3) {
         const end = moon.points.findIndex(({ at }) => at > view.at);
         const body = view.bodies[0]!;
         const current = body.altitude > 0 ? project(camera, body) : null;
+        // Keep the trajectory behind the magnified disc, even while the camera moves.
+        const trace = arc.closest("svg");
+        trace?.style.setProperty("--moon-x", `${current?.x ?? -100}%`);
+        trace?.style.setProperty("--moon-y", `${current?.y ?? -100}%`);
         arc.nextElementSibling?.setAttribute(
           "d",
           pathLine([

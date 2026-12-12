@@ -8,15 +8,15 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  PerspectiveCamera,
+  type PerspectiveCamera,
+  type Object3D,
   RingGeometry,
   Scene,
   SphereGeometry,
-  Vector3,
   type Material,
   type WebGLRenderer,
 } from "three";
-import { DEG } from "../../geo/sphere";
+import { approachCamera, orbitEnd, radius as RADIUS, surveyAxes } from "./approach";
 import { traverses, type loadLunarSurvey } from "../../sources/moonfall/apollo17";
 import { roverRoutes } from "./routes";
 import { lunarTerrain, lunarTexture } from "./terrain";
@@ -25,10 +25,9 @@ import { createValleyCamera, easeLunarMotion as ease } from "./valleyCamera";
 import { createStopMarkers } from "./stopMarkers";
 
 const FLIGHT_SECONDS = 6.4;
-const ORBIT_END = 3.45;
-const RADIUS = 1737.4;
-const VOID = new Color(0x050b16);
-const INSTRUMENT = new Color(0x0a101c);
+const ORBIT_END = FLIGHT_SECONDS * orbitEnd;
+const VOID = new Color(0x081224);
+const INSTRUMENT = new Color(0x08111a);
 const PROJECTION_SECONDS = 0.64;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const limit = (t: number) => Math.min(1, Math.max(0, t));
@@ -38,12 +37,7 @@ function moonGlobe(image: HTMLImageElement) {
     new SphereGeometry(RADIUS, 96, 64),
     new MeshStandardMaterial({ map: lunarTexture(image) }),
   );
-  const phi = 20.19 * DEG;
-  const lambda = 30.77 * DEG;
-  const up = new Vector3(Math.cos(phi) * Math.cos(lambda), Math.sin(phi), -Math.cos(phi) * Math.sin(lambda));
-  const east = new Vector3(-Math.sin(lambda), 0, -Math.cos(lambda));
-  const south = new Vector3().crossVectors(east, up);
-  moon.setRotationFromMatrix(new Matrix4().makeBasis(east, up, south).invert());
+  moon.setRotationFromMatrix(surveyAxes);
   moon.position.set(0, -RADIUS, 0);
   return moon;
 }
@@ -56,14 +50,15 @@ export type MoonfallProgress = Pick<
 
 export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>, reduced: boolean) {
   const scene = new Scene();
-  const camera = new PerspectiveCamera(38, 1, 0.025, 460_000);
+  const approach = approachCamera();
+  const previousColor = new Color();
   const surveyCamera = createValleyCamera();
   const placeStops = createStopMarkers();
   const space = new Group();
   const surface = new Group();
   const ambient = new HemisphereLight(0xd9dbed, 0x777785, 1.14);
   const light = new DirectionalLight(0xffeedc, 1.75);
-  const target = new Vector3();
+
   const terrain = lunarTerrain(data.elevations, data.terrain);
   const routes = roverRoutes(terrain.at);
   const site = new Mesh(
@@ -77,6 +72,7 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
 
   let flight = reduced ? FLIGHT_SECONDS : 0;
   let flying = !reduced;
+  let paused = false;
   let skipMotion = reduced;
   let mapped = false;
   let projection = 0;
@@ -87,6 +83,8 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
   let disposed = false;
   let current = {
     phase: "",
+    progress: 0,
+    paused,
     flying,
     eva,
     meters: -1,
@@ -105,10 +103,13 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
         : flight >= ORBIT_END
           ? "Valley descent"
           : "Lunar approach";
+    const progress = Math.round((flight / FLIGHT_SECONDS) * 1000);
     const meters = Math.round(distance * 1000);
     const turning = projection !== Number(mapped);
     if (
       current.phase === phase &&
+      current.progress === progress &&
+      current.paused === paused &&
       current.flying === flying &&
       current.eva === eva &&
       current.meters === meters &&
@@ -118,7 +119,7 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
       current.turning === turning
     )
       return;
-    current = { phase, flying, eva, meters, station, playing, mapped, turning };
+    current = { phase, progress, paused, flying, eva, meters, station, playing, mapped, turning };
     for (const listener of listeners) listener();
   }
   update();
@@ -126,43 +127,33 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
   function finishFlight() {
     flight = FLIGHT_SECONDS;
     flying = false;
+    paused = false;
   }
 
   const headerCrop = new Matrix4();
 
   function frame(aspect: number) {
-    camera.aspect = aspect;
     const orbit = flight < ORBIT_END;
     space.visible = orbit;
     surface.visible = !orbit;
     if (orbit) {
-      const t = ease(limit(flight / 3.23));
-      const close = ease(limit((flight - 2.72) / 0.65));
-      const distance = lerp(384_000, 59_000, ease(limit(flight / 0.98)));
-      const approach = distance * Math.exp(-5.55 * t - 2.37 * close);
-      const aim = ease(limit((flight - 1.9) / 1.25));
-      site.visible = flight > 1.7;
-      site.scale.setScalar(lerp(1, 0.08, close));
-      camera.near = 0.6;
-      camera.far = 460_000;
-      camera.position.set(lerp(-0.4, 0.28, aim) * approach, approach, lerp(0.56, 0.86, close) * approach);
-      camera.up.set(0, 0.19 * Math.sin(Math.PI * t), -1);
-      target.set(0, -RADIUS * (1 - aim), 0);
-      light.position.set(-950, 810, 800);
-      ambient.intensity = 0.37;
-      light.intensity = 1.75;
-      scene.background = VOID;
-      camera.lookAt(target);
-      camera.updateProjectionMatrix();
-      return camera;
+      const t = flight / FLIGHT_SECONDS;
+      const close = ease(limit((t - 0.5) / (orbitEnd - 0.5)));
+      site.visible = t > 0.32;
+      site.scale.setScalar(lerp(1, 0.14, close));
+      light.position.set(-420, 1000, lerp(615, 140, close));
+      ambient.intensity = 0.48;
+      light.intensity = 3.65;
+      scene.background = null;
+      return approach(aspect, t);
     }
     const overhead = ease(projection);
     const relief = lerp(1, 0.02, overhead);
     surface.scale.y = relief;
     routes.set(eva, distance, station);
     light.position.set(-9 * (1 - overhead), lerp(3, 9, overhead), -4 * (1 - overhead));
-    light.intensity = lerp(2.15, 0.55, overhead);
-    ambient.intensity = lerp(0.8, 1.35, overhead);
+    light.intensity = lerp(3.23, 0.83, overhead);
+    ambient.intensity = lerp(1.2, 2.03, overhead);
     scene.background = INSTRUMENT;
     const t = limit((flight - ORBIT_END) / (FLIGHT_SECONDS - ORBIT_END));
     return surveyCamera(
@@ -171,6 +162,7 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
       relief,
       t,
       station === null ? undefined : routes.stops(eva)[station],
+      eva,
     );
   }
 
@@ -187,7 +179,7 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
         finishFlight();
         update();
       }
-      if (flying) {
+      if (flying && !paused) {
         flight = Math.min(FLIGHT_SECONDS, flight + dt);
         if (flight >= FLIGHT_SECONDS) finishFlight();
         update();
@@ -208,9 +200,9 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
         playing = distance < km;
         update();
       }
-      return flying || playing || current.turning;
+      return (flying && !paused) || playing || current.turning;
     },
-    render(renderer: WebGLRenderer, earthCamera: PerspectiveCamera) {
+    render(renderer: WebGLRenderer, earthCamera: PerspectiveCamera, stars: Object3D, figures: Object3D) {
       if (disposed) return false;
       const view = frame(earthCamera.aspect);
       const crop = earthCamera.view;
@@ -220,7 +212,24 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
         view.projectionMatrix.premultiply(headerCrop.makeScale(1, scale, 1).setPosition(0, scale - 1, 0));
         view.projectionMatrixInverse.copy(view.projectionMatrix).invert();
       }
-      renderer.render(scene, view);
+      if (space.visible) {
+        // Reuse the sky at the departure time and clear only its depth before changing scale.
+        const auto = renderer.autoClear;
+        const alpha = renderer.getClearAlpha();
+        renderer.getClearColor(previousColor);
+        try {
+          renderer.setClearColor(VOID, 1);
+          renderer.autoClear = false;
+          renderer.clear();
+          renderer.render(stars, earthCamera);
+          renderer.render(figures, earthCamera);
+          renderer.clearDepth();
+          renderer.render(scene, view);
+        } finally {
+          renderer.autoClear = auto;
+          renderer.setClearColor(previousColor, alpha);
+        }
+      } else renderer.render(scene, view);
       if (!flying) placeStops(renderer.domElement, view, surface.matrixWorld, routes.stops(eva));
       return true;
     },
@@ -260,6 +269,18 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
       playing = !playing;
       update();
     },
+    toggleFlight() {
+      if (!flying) return;
+      paused = !paused;
+      update();
+    },
+    scrubFlight(progress: number) {
+      if (!flying) return;
+      paused = true;
+      flight = limit(progress / 1000) * FLIGHT_SECONDS;
+      if (flight >= FLIGHT_SECONDS) finishFlight();
+      update();
+    },
     skip() {
       finishFlight();
       update();
@@ -269,6 +290,7 @@ export function createMoonfall(data: Awaited<ReturnType<typeof loadLunarSurvey>>
       projection = 0;
       flight = 0;
       flying = true;
+      paused = false;
       playing = false;
       update();
     },

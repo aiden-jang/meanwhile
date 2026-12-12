@@ -106,14 +106,15 @@ export function createFijiSectionCamera(canvas: HTMLCanvasElement, controls: Con
       const phone = bounds.width < 700 && bounds.height > bounds.width;
       const width = bounds.width,
         height = bounds.height;
-      const shortWide = height < 460 && width > height;
-      const span = width * (phone ? 0.53 + 0.27 * opening : 0.29 + (shortWide ? 0.19 : 0.24) * opening);
+      const span = width * (phone ? 0.53 + 0.32 * opening : 0.29 + 0.23 * opening);
       const scale = Math.exp(register * Math.log(Math.min(80, span / (b.x - a.x))));
       const x = (a.x + b.x - 2 * bounds.left) / width - 1;
       const y = 1 - (a.y + b.y - 2 * bounds.top) / height;
-      const goalX = phone ? -0.035 : 0.25;
-      const lift = phone ? 0.105 : shortWide ? 0.135 : 0.205;
-      const goalY = 1 - 2 * ((phone ? 0.42 : 0.47) - lift * opening);
+      const goalX = phone ? -0.02 : 0.36;
+      const entry = phone ? 0.42 : 0.47;
+      const clearance = (width <= 700 || height <= 540 ? 66 : 92) + span * 0.15;
+      const raised = Math.min(entry, Math.max(phone ? 0.3 : 0.23, clearance / height));
+      const goalY = 1 - 2 * (entry + (raised - entry) * opening);
       const tx = (1 - register - scale) * x + register * goalX;
       const ty = (1 - register - scale) * y + register * goalY;
       // Off-axis framing affects the world and every geographic anchor through the same projection.
