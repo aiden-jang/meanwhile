@@ -6,6 +6,7 @@ export interface Flood {
   id: string;
   /** The agency that reported it, or null when GDACS did not say. */
   source: string | null;
+  eventName?: string;
   country: string;
   lon: number;
   lat: number;
@@ -17,10 +18,12 @@ export function parseFloods(payload: unknown): Flood[] {
   const out: Flood[] = [];
   for (const { lon, lat, props } of events(payload)) {
     if (!isCurrent(props)) continue;
+    const eventName = typeof props["eventname"] === "string" ? props["eventname"].trim() : "";
     out.push({
       id: String(props["eventid"] ?? `${lon},${lat}`),
       // Who reported it. See `reportedBy`.
       source: reportedBy(props),
+      ...(eventName && { eventName }),
       country: String(props["country"] ?? ""),
       lon,
       lat,

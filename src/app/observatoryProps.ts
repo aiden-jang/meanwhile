@@ -1,3 +1,4 @@
+import type { HazardReportData } from "./visitor/HazardReports";
 import type { RefObject, ReactNode } from "react";
 import type { CameraState } from "../globe/controls";
 import type { useMapLayers } from "./useMapLayers";
@@ -19,6 +20,7 @@ export interface ObservatoryProps {
     radarTime: (at: number | null) => void;
   };
   discoveries: DiscoveriesData;
+  reports: HazardReportData;
   scene: EarthScene;
   at: number;
   ready: boolean;

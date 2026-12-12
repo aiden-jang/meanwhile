@@ -105,7 +105,13 @@ summary. **Compare dates** switches actual observations while holding the camera
 products keep their stated time resolution. Authored flight progress and plate reconstructions do not
 pretend to be dated observation comparisons. No account or remote storage is involved.
 
-**Explore** in the header returns to the browsing view. **Find** opens story search on desktop and phones. Inside a story category, **Open scene** starts its cinematic overview. **Saved** opens your kept observations
+**Explore** in the header returns to the browsing view. **Find** searches stories, places, layers and
+reports. Enter a place or event name to see matching earthquakes, cyclones, wildfires, floods and volcanoes.
+Open a report to locate it on the globe or map. **Back to Find** returns to the selected result.
+**Save report** keeps the position, source, reported time and reading on this device. You can reopen it
+from **Saved** after the report leaves the feed. **Update saved report** replaces an earlier reading.
+
+Inside a story category, **Open scene** starts its cinematic overview. **Saved** opens your kept observations
 and recent journeys without clearing a search or replacing the globe. Evidence cards distinguish
 measured Float Dive and Tonga readings, calculated sky positions, and saved radar scan times.
 Add an optional local note, reopen the saved moment, or download a source-labelled image card.

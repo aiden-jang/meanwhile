@@ -3,6 +3,8 @@ import { createPortal } from "react-dom";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import type { MarkSubject } from "../MarkCard";
 import { ObservedStormTrack } from "../storm/ObservedStormTrack";
+import { reportForMark } from "../visitor/hazardReport";
+import { SaveReport } from "../visitor/SaveReport";
 import { ReportMapAction } from "./ReportMapAction";
 import { reportDate, reportedArea, reportPosition } from "./reportFormat";
 import "./reported-reading.css";
@@ -10,7 +12,7 @@ import "./reported-reading.css";
 const labels = { cyclone: "Cyclone", fire: "Wildfire", flood: "Flood", volcano: "Volcano" };
 const eventTypes = { cyclone: "TC", fire: "WF", flood: "FL", volcano: "VO" };
 
-function ReportAnchor({ lon, lat, recorded }: { lon: number; lat: number; recorded: boolean }) {
+export function ReportAnchor({ lon, lat, recorded }: { lon: number; lat: number; recorded: boolean }) {
   useLayoutEffect(() => refreshAnnotations(), [lon, lat]);
   const stage = document.getElementById("globe-view");
   return (
@@ -169,7 +171,7 @@ export function HazardReportReading({
 }) {
   const { kind, subject } = found;
   const kindName = labels[kind];
-  const title = ("name" in subject ? subject.name : subject.country) || kindName;
+  const title = (kind === "fire" || kind === "flood" ? subject.country : subject.name) || kindName;
   const provider = archived ? "NASA EONET" : "GDACS";
   const agency =
     subject.source && subject.source.toUpperCase() !== provider
@@ -218,6 +220,7 @@ export function HazardReportReading({
           <span>{agency}</span>
         )}
       </footer>
+      <SaveReport report={reportForMark(found, archived)} />
     </section>
   );
 }

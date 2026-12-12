@@ -5,15 +5,15 @@ import type { Topology } from "topojson-specification";
 import countriesUrl from "world-atlas/countries-110m.json?url";
 import { reportPosition } from "./reportFormat";
 import { reportMapFrame, reportMapLine } from "./reportMapGeometry";
+import { hazardNames } from "../visitor/hazardReport";
 import "./report-map.css";
 
-const names = { cyclone: "Cyclone", fire: "Wildfire", flood: "Flood", volcano: "Volcano" };
 interface Position {
   lon: number;
   lat: number;
 }
 interface MapReport extends Position {
-  kind: keyof typeof names;
+  kind: keyof typeof hazardNames;
   label: string;
   track?: readonly Position[] | undefined;
 }
@@ -100,7 +100,7 @@ function ReportMapDialog({ report, onClose }: { report: MapReport; onClose: () =
         <button ref={back} type="button" onClick={onClose} aria-label="Back to report">
           <span aria-hidden="true">‹ </span>Back to report
         </button>
-        <span>{names[report.kind]} report</span>
+        <span>{hazardNames[report.kind]} report</span>
       </header>
       <div className="report-map-heading">
         <h2 id={title}>{report.label}</h2>

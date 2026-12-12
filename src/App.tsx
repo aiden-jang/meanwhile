@@ -731,6 +731,7 @@ export function App(): JSX.Element {
       ...explorerCamera(readCamera, flyTo, flat, explorerView.restoreFlat),
       radarTime: (at) => mapLayers.selectTime("radar", at),
     },
+    reports: { ...liveHazards, quakes: feed.store, revision: snapshot.revision, archived },
     discoveries: {
       now: minuteClock,
       quake:
@@ -811,8 +812,7 @@ export function App(): JSX.Element {
         inline={!!nearbyOrigin}
         quake={shownQuake}
         store={feed.store}
-        filters={filters}
-        ramp={ramp}
+        {...{ filters, ramp }}
         excluded={!matches(shownQuake, filters, now)}
         revision={snapshot.revision}
         now={now}

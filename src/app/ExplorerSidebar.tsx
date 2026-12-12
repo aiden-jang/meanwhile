@@ -4,6 +4,7 @@ import { flushSync } from "react-dom";
 import { shiftGlobe } from "./presentationMotion";
 import { globeFramingRect } from "../globe/globeFraming";
 import type { ObservatoryProps } from "./Observatory";
+import { ReportInspector } from "./visitor/ReportInspector";
 import { Discoveries } from "./visitor/Discoveries";
 import { StoriesDrawer } from "./StoriesDrawer";
 import { OBSERVATORY_SCENES } from "./SceneEntrances";
@@ -77,7 +78,8 @@ export function ExplorerSidebar({
   const { browser, observations } = context.views;
   const inspected = context.storySelection?.layer;
   const readingWeather = inspected === "wind" || inspected === "lightning" || inspected === "aurora";
-  const { world, showStories, openLayer, backToWorld } = context.explorePaths;
+  const { world, showStories, openLayer, backToWorld, findReturn } = context.explorePaths;
+  const report = !inspected && !context.storySelection?.point && findReturn?.reading;
   const scene = OBSERVATORY_SCENES.find(({ id }) => id === browser.category);
   const panel = useRef<HTMLDivElement>(null);
   useReadingArrival(panel, browser.pane, "fade");
@@ -123,6 +125,7 @@ export function ExplorerSidebar({
         !context.views.observing &&
         !context.pacific.visible &&
         !world &&
+        !report &&
         browser.pane === "layers" && <WorldStoryMarkers map={context.explorer.flat} />}
       <div className="explorer-tabs">
         <div
@@ -186,8 +189,18 @@ export function ExplorerSidebar({
         aria-labelledby="explorer-layers-tab"
         hidden={browser.pane !== "layers"}
       >
-        {children}
-        {notices}
+        {report ? (
+          <ReportInspector
+            target={report}
+            back={findReturn.back}
+            visible={browser.pane === "layers" && !context.views.observing}
+          />
+        ) : (
+          <>
+            {children}
+            {notices}
+          </>
+        )}
       </div>
       <div
         ref={browser.pane === "stories" ? panel : undefined}

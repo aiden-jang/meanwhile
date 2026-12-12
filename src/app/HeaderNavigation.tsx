@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { useHazardReports } from "./visitor/HazardReports";
 import { FindObservatory } from "./visitor/FindObservatory";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { SavedBoundary, SavedPanel } from "./visitor/SavedBoundary";
@@ -17,6 +18,7 @@ const playingSelector = ".story-playback:not([data-playback-start]), .sun-transp
 
 export function HeaderNavigation({ exploring }: { exploring: boolean }) {
   const navigation = useStoryNavigation();
+  const reports = useHazardReports();
   const [opened, setSaved] = useState(false);
   const [finding, setFind] = useState(false);
   const findTrigger = useRef<HTMLButtonElement>(null);
@@ -179,7 +181,7 @@ export function HeaderNavigation({ exploring }: { exploring: boolean }) {
         />
       )}
       {saved && (
-        <SavedPanel count={navigation.library.saved.length} onClose={() => close()}>
+        <SavedPanel count={navigation.library.saved.length + reports.saved.length} onClose={() => close()}>
           <SavedBoundary>
             <Suspense
               fallback={

@@ -6,6 +6,8 @@ import type { Cyclone } from "../../sources/cyclones";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { layerTime } from "../layerTime";
 import { TimelineTrack } from "../observations/TimelineTrack";
+import { reportForMark } from "../visitor/hazardReport";
+import { SaveReport } from "../visitor/SaveReport";
 import { ObservedStormTrack } from "./ObservedStormTrack";
 import type { LiveStorm } from "./useLiveStorm";
 import "./live-storm.css";
@@ -144,7 +146,9 @@ export function LiveStormReading({
           )}
         </div>
       </div>
-      <ReportMapAction kind="cyclone" label={storm.name} lon={point.lon} lat={point.lat} track={track} />
+      <SaveReport report={reportForMark({ kind: "cyclone", subject: storm }, false, point)}>
+        <ReportMapAction kind="cyclone" label={storm.name} lon={point.lon} lat={point.lat} track={track} />
+      </SaveReport>
       <ReportSourceState
         source={feeds.rows.find(({ id }) => id === "cyclones")}
         hasReports

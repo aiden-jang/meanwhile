@@ -8,6 +8,8 @@ import { restoreCollection } from "./collectionReturn";
 import { visitEvidence } from "./visitEvidence";
 import { EvidenceCard } from "./EvidenceCard";
 import { savedVisitKey, type Visit } from "./library";
+import { useHazardReports } from "./HazardReports";
+import { hazardNames, reportTime } from "./hazardReport";
 
 const SavedFlashPrint = lazy(() =>
   import("../megaflash/SavedFlashPrint").then(({ SavedFlashPrint }) => ({ default: SavedFlashPrint })),
@@ -165,8 +167,71 @@ function KeptItem({ visit, onClose, returned }: { visit: Visit; onClose: () => v
   );
 }
 
+function SavedReports({ onClose, returned }: { onClose: () => void; returned: string | undefined }) {
+  const reports = useHazardReports();
+  const feedback = useRef<HTMLDivElement>(null);
+  if (!reports.saved.length && !reports.canUndo) return null;
+  return (
+    <section aria-label="Saved reports" className="saved-reports">
+      {reports.saved.map((report) => {
+        const id = `saved-entry-report-${encodeURIComponent(report.key)}`;
+        const kind = hazardNames[report.kind];
+        const attribution = `${report.source} · ${reportTime(report)}`;
+        const label = `${report.title} · ${kind} · ${attribution}`;
+        return (
+          <div key={report.key} className="saved-report" data-returned={returned === id || undefined}>
+            <button
+              type="button"
+              id={id}
+              aria-label={`Open saved report ${label}`}
+              aria-description={report.value}
+              onClick={() => {
+                reports.openSaved(report, id);
+                onClose();
+              }}
+            >
+              <small>{kind}</small>
+              <strong>
+                {report.title}
+                <span aria-hidden="true">&nbsp;→</span>
+              </strong>
+              <span>{report.value}</span>
+              <small>{attribution}</small>
+            </button>
+            <button
+              type="button"
+              aria-label={`Remove saved report ${label}`}
+              onClick={async () => {
+                await reports.remove(report.key);
+                feedback.current?.focus();
+              }}
+            >
+              Remove
+            </button>
+          </div>
+        );
+      })}
+      <div className="saved-feedback" ref={feedback} tabIndex={-1}>
+        <span role="status">{reports.noticeKey === null && reports.notice}</span>
+        {reports.canUndo && (
+          <button
+            type="button"
+            onClick={async () => {
+              await reports.undo();
+              feedback.current?.focus();
+            }}
+          >
+            Undo
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export function SavedCollection({ onClose }: { onClose: () => void }) {
   const navigation = useStoryNavigation();
+  const reports = useHazardReports();
   const restore = navigation?.restoredCollection;
   const feedback = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -186,9 +251,10 @@ export function SavedCollection({ onClose }: { onClose: () => void }) {
   const { library } = navigation;
   return (
     <>
-      {!library.saved.length && (
+      <SavedReports onClose={onClose} returned={restore?.focus} />
+      {!library.saved.length && !reports.saved.length && (
         <div className="saved-empty">
-          <p>Keep a reading from any story that offers one.</p>
+          <p>Save a hazard report or keep a reading from a story.</p>
           <button
             type="button"
             onClick={() => {

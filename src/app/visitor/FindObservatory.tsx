@@ -8,7 +8,7 @@ import { visitNote } from "./VisitShelf";
 import { LayerIcon } from "../LayerIcon";
 import { findObservatory, type ExploreTarget } from "./observatorySearch";
 import type { EarthScene } from "../useObservatory";
-import type { FindPosition } from "./findPosition";
+import { openFind, type FindPosition } from "./findPosition";
 import { loadKilauea } from "../kilauea/loadKilauea";
 import { savedStationPoint } from "./savedStationPoint";
 import { FindPlacePin } from "./FindPlacePin";
@@ -18,6 +18,7 @@ import { ORIGIN } from "../tonga/tongaTimeline";
 import type { ObservatoryProps } from "../observatoryProps";
 import { prepareLavaRelief } from "../kilauea/lavaRelief";
 import { FindPlaceResults } from "./FindPlaceResults";
+import { FindReportResults, useFindReports } from "./FindReportResults";
 import { FindReefResult, reefReading, reefPlace } from "./FindReefResult";
 import { FindLuxorResult, luxorReading } from "./FindLuxorResult";
 import { luxor } from "../shadow/luxor";
@@ -62,20 +63,11 @@ export function FindObservatory({
   };
   const dialog = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => {
-    const panel = dialog.current!;
-    panel.showModal();
-    const restored = arrival.current;
-    const selected = [...panel.querySelectorAll<HTMLButtonElement>("[data-find-result]")].find(
-      (button) => button.dataset["findResult"] === restored?.result && !button.disabled,
-    );
-    (selected ?? search.current)?.focus({ preventScroll: true });
-    panel.scrollTop = restored?.scroll ?? 0;
-    return () => panel.close();
-  }, []);
+  useLayoutEffect(() => openFind(dialog.current!, search.current!, arrival.current), []);
   const recent = heldList?.recent ?? library.recent;
   const saved = heldList?.saved ?? library.saved;
   const results = findObservatory(query, { ...library, recent, saved });
+  const reports = useFindReports(query, heldList?.reports);
   const { entrances, places, stories, layers, journeys } = results;
   const term = normalizeStoryQuery(query);
   const showLuxor = results.luxorEclipse;
@@ -91,6 +83,7 @@ export function FindObservatory({
       .filter(({ id }) => !unavailable(id))
       .map(({ id, title }) => ({ key: `story:${id}`, names: [title] })),
     ...journeys.map(({ id, title }) => ({ key: `journey:${id}`, names: [title] })),
+    ...reports.map(({ key, report }) => ({ key, names: [report.title] })),
   ];
   const primary =
     ranked.find(({ names }) => names.some((name) => normalizeStoryQuery(name) === term))?.key ??
@@ -111,6 +104,7 @@ export function FindObservatory({
   const selected = hovered ?? focused ?? (typing ? primary : undefined);
   const tonga = selected === "story:tonga";
   const foundPlace = places.find(({ name }) => selected === `place:${name}`);
+  const report = reports.find(({ key }) => selected === key)?.report;
   const savedResult =
     results.saved.find((visit) => selected === `Saved readings:${savedVisitKey(visit)}`) ??
     results.recent.find((visit) => selected === `Recent visits:${savedVisitKey(visit)}`);
@@ -128,22 +122,15 @@ export function FindObservatory({
               ? { ...ORIGIN, label: "Hunga Tonga" }
               : storyResult
                 ? (storyResult.site ?? storyPlace(storyResult.id))
-                : undefined;
-  const count =
-    Number(results.reefRecord) +
-    Number(showLuxor) +
-    entrances.length +
-    places.length +
-    stories.length +
-    layers.length +
-    journeys.length +
-    results.saved.length +
-    results.recent.length;
+                : report && { ...report, label: report.title };
+  const groups = [entrances, places, stories, layers, journeys, results.saved, results.recent, reports];
+  const featured = Number(results.reefRecord) + Number(showLuxor);
+  const count = groups.reduce((sum, group) => sum + group.length, featured);
   const choose = (result: string, next: () => void) => {
     const panel = dialog.current!;
     const scroll = panel.scrollTop;
     panel.close();
-    launch({ query, result, scroll, recent, saved }, next);
+    launch({ query, result, scroll, recent, saved, reports }, next);
   };
   return createPortal(
     <dialog
@@ -200,6 +187,7 @@ export function FindObservatory({
             type="search"
             autoComplete="off"
             aria-label="Search places, stories and layers"
+            aria-description="Search reports by place or event name."
             placeholder="Try Tokyo, Tonga or radar…"
             value={query}
             onInput={(event) => {
@@ -225,7 +213,8 @@ export function FindObservatory({
         <>
           <p className="find-empty">
             {typing ? "No matches. " : ""}
-            Search featured cities, layers, stories, journeys and saved readings.
+            Search reports by place or event name, or find cities, layers, stories, journeys and saved
+            readings.
           </p>
           <div className="find-examples" aria-label="Search examples">
             {["Tokyo", "Storm radar", "Ice in Motion"].map((example) => (
@@ -343,6 +332,7 @@ export function FindObservatory({
         </section>
       )}
       <FindPlaceResults {...{ places, primary, choose, explore }} />
+      <FindReportResults {...{ reports, primary, choose, explore }} />
       {!!stories.length && (
         <section className="find-results" aria-label="Stories">
           <h3>Stories</h3>

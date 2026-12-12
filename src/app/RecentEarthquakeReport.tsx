@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import type { Quake, Reading } from "../data/types";
 import { ago, coordinates, place, SOURCE_NAMES } from "./format";
+import { reportForQuake } from "./visitor/hazardReport";
+import { SaveReport } from "./visitor/SaveReport";
 
 const day = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
 const km = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 1 });
@@ -146,16 +148,18 @@ export function RecentEarthquakeReport({
               </Fact>
             ))}
           </dl>
-          <button
-            type="button"
-            className="q-full-report"
-            onClick={(event) => {
-              event.currentTarget.focus({ preventScroll: true });
-              onOpenDetails();
-            }}
-          >
-            Open full report
-          </button>
+          <SaveReport report={reportForQuake(quake)}>
+            <button
+              type="button"
+              className="q-full-report"
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true });
+                onOpenDetails();
+              }}
+            >
+              Open full report
+            </button>
+          </SaveReport>
         </div>
       )}
     </li>

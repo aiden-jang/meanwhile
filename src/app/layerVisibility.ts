@@ -75,17 +75,20 @@ export function readMapLayerPreferences(raw: string | null): Partial<MapLayers> 
   return layers;
 }
 
+export const hazardLayers = {
+  quake: "earthquakes",
+  cyclone: "cyclones",
+  fire: "fires",
+  flood: "floods",
+  volcano: "volcanoes",
+} as const;
+
 export function withTargetLayer(layers: MapLayers, target?: string): MapLayers {
   // A shared event must stay visible even when this device previously hid its layer.
   const kind = target?.split(":")[0];
-  const layer = {
-    quake: "earthquakes",
-    cyclone: "cyclones",
-    fire: "fires",
-    flood: "floods",
-    volcano: "volcanoes",
-  }[kind ?? ""];
-  return layer ? { ...layers, [layer]: true } : layers;
+  if (!kind || !Object.hasOwn(hazardLayers, kind)) return layers;
+  const layer = hazardLayers[kind as keyof typeof hazardLayers];
+  return { ...layers, [layer]: true };
 }
 
 export function visibleHazards<T>(

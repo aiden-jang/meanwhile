@@ -11,6 +11,8 @@ import { depthClass, findNearby } from "./nearby";
 import { antipodeOf, FRONT_ARCS, frontLengthKm } from "../geo/antipode";
 import { NearbyActivity } from "./NearbyActivity";
 import { QuakeSourceDetails } from "./QuakeSourceDetails";
+import { reportForQuake } from "./visitor/hazardReport";
+import { SaveReport } from "./visitor/SaveReport";
 import { sectionThrough, type SectionLine } from "./section";
 import { daylight, solarClock, solarHour, sunElevation } from "../geo/sun";
 import { ago, boundaryNote, coordinates, depth, farSideNote, magnitude, place } from "./format";
@@ -193,6 +195,7 @@ export function DetailPanel({
       </section>
 
       <QuakeSourceDetails quake={quake} />
+      <SaveReport report={reportForQuake(quake)} />
       <EventScience quake={quake} onInspect={onInspect ?? null} onRupture={onRupture} />
 
       <p className="mt-4 text-[11px] leading-relaxed text-faint">

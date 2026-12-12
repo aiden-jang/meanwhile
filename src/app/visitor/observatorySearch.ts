@@ -1,3 +1,4 @@
+import type { HazardReport } from "./hazardReport";
 import { savedCoastScan } from "./savedCoastScan";
 import { journeys } from "../journeys/catalogue";
 import { savedVisitKey, type Library, type Visit } from "./library";
@@ -9,8 +10,18 @@ import { alohaReading } from "../pacific/aloha";
 import { alohaStation, pacificId, readPacificPosition, underwaterStart } from "../pacific/pacificMoment";
 import { skyCities } from "../tonight/cities";
 
+export type ReportTarget = { kind: "report"; report: HazardReport; saved: boolean; collection?: boolean };
+
 export type ExploreTarget =
-  { kind: "place"; name: string; lon: number; lat: number } | { kind: "layer"; id: MapLayer; name: string };
+  | ReportTarget
+  | { kind: "place"; name: string; lon: number; lat: number }
+  | { kind: "layer"; id: MapLayer; name: string };
+
+export const findHeadings = {
+  layer: "layer-inspector-title",
+  place: "place-title",
+  report: "hazard-report-title",
+} as const;
 
 export const findEntrances = [
   { id: "live", name: "Earth", detail: "Live layers", terms: ["earth", "live layers"] },

@@ -9,7 +9,7 @@ import type { useObservatory } from "./useObservatory";
 import { reportAnalytics } from "../../analytics/browser";
 import type { useGlobeCamera } from "./useGlobeCamera";
 import type { explorerReadings } from "./explorerReadings";
-import type { ExploreTarget } from "./visitor/observatorySearch";
+import { findHeadings, type ExploreTarget, type ReportTarget } from "./visitor/observatorySearch";
 import { restorePanel } from "./panelReturn";
 import type { SkyCity } from "../geo/tonight";
 import { returnToScene, sceneEntry } from "./continuity/sceneEntry";
@@ -30,15 +30,10 @@ type Visit = {
   destination?: string | undefined;
   reportFromWorld?: boolean;
   recordedReport?: RecordedSubject | undefined;
-  findEntry?: number;
-  backToFind?: () => void;
+  find?: { entry: number; destination: string; back: () => void; reading?: ReportTarget };
 };
 type Camera = Pick<ReturnType<typeof useGlobeCamera>, "read" | "flyTo">;
 type Readings = ReturnType<typeof explorerReadings>;
-type ExploreSnapshot = {
-  preferredMap: boolean;
-  camera: CameraState;
-};
 
 export function useExplorerView(shared: Partial<Permalink>) {
   const linkedMap = shared.section ? true : shared.flat;
@@ -50,7 +45,7 @@ export function useExplorerView(shared: Partial<Permalink>) {
   );
   const [visit, setVisit] = useState<Visit>({});
   const findEntries = useRef(0);
-  const lastFree = useRef<ExploreSnapshot>();
+  const lastFree = useRef<{ preferredMap: boolean; camera: CameraState }>();
   const chromeFloats = useFloatingChrome();
   const { nearby, city, world } = visit;
   function setFlat(map: SetStateAction<boolean>, update = saveMap) {
@@ -82,8 +77,8 @@ export function useExplorerView(shared: Partial<Permalink>) {
     openReport(destination: string, reportFromWorld: boolean, recordedReport?: RecordedSubject) {
       setVisit({ panel: true, destination, reportFromWorld, recordedReport });
     },
-    findEntry: visit.findEntry,
-    backToFind: visit.backToFind,
+    findEntry: visit.find?.entry,
+    findReturn: visit.find,
     lastFree,
     chromeFloats,
     railOpen: visit.panel ?? railOpen,
@@ -97,8 +92,13 @@ export function useExplorerView(shared: Partial<Permalink>) {
     open(panel: boolean | undefined, destination?: string) {
       setVisit({ panel, destination });
     },
-    openFind(destination: string, backToFind: () => void) {
-      setVisit({ panel: true, destination, findEntry: ++findEntries.current, backToFind });
+    openFind(target: ExploreTarget, back: () => void) {
+      const entry = ++findEntries.current;
+      const find =
+        target.kind === "report"
+          ? { entry, destination: target.report.key, reading: target, back }
+          : { entry, destination: target.kind === "place" ? target.name : target.id, back };
+      setVisit({ panel: true, destination: find.destination, find });
     },
     openLayers(map?: boolean) {
       if (map !== undefined && map !== preferredMap) restoreMap(map);
@@ -200,13 +200,14 @@ export function explorerEntrances(
     if (!storm) requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
   function find(target: ExploreTarget) {
-    const place = target.kind === "place";
-    const focus = place ? "place-title" : "layer-inspector-title";
+    const focus = findHeadings[target.kind];
+    const source = sceneEntry();
     const pose = { ...camera.read.current() };
     const from = observatory.navigation.capture(pose);
     const before = explorer.capture();
     const reading = readings.capture();
     const backToFind = () => {
+      if (target.kind === "report" && returnToScene(source)) return;
       observatory.checkpoint.current();
       explorer.restore(before);
       observatory.navigation.restore(from);
@@ -217,11 +218,13 @@ export function explorerEntrances(
     observatory.browser.show("layers");
     present(true, () => {
       readings.clear();
-      readings.locate(place ? target : null);
-      readings.inspect(place ? null : target.id);
-      explorer.openFind(place ? target.name : target.id, backToFind);
+      if (target.kind === "report") readings.closeRadarRewind();
+      if (target.kind === "place") readings.locate(target);
+      readings.inspect(target.kind === "layer" ? target.id : null);
+      explorer.openFind(target, backToFind);
     });
-    if (place) camera.flyTo.current(target.lon, target.lat, 2.2);
+    const point = target.kind === "report" ? target.report : target;
+    if ("lon" in point) camera.flyTo.current(point.lon, point.lat, 2.2);
     requestAnimationFrame(() => restorePanel({ scrollTarget: "chrome-rail", scroll: 0, focus }));
   }
   function pickDate() {
@@ -390,9 +393,6 @@ export function explorerEntrances(
     backToWorld,
     showStories,
     openLayer,
-    findReturn:
-      explorer.destination && explorer.backToFind
-        ? { destination: explorer.destination, back: explorer.backToFind }
-        : undefined,
+    findReturn: explorer.findReturn,
   };
 }

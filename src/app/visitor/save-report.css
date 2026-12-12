@@ -1,0 +1,31 @@
+.report-save {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.report-save-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-ink);
+  font: 500 13px/1.35 var(--font-sans);
+}
+.report-save-action[aria-disabled="true"] {
+  cursor: default;
+  color: var(--color-dim);
+}
+.report-save-action[aria-disabled="false"]:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.report-save > span {
+  color: var(--color-dim);
+  font: 400 12px/1.4 var(--font-sans);
+}
+.report-save > span:empty,
+.zones:has(> .quake-report[data-open="true"]) .q-expansion .report-save > :is(.report-save-action, span) {
+  display: none;
+}

@@ -6,6 +6,8 @@ import { geographicCoordinates } from "../../globe/orbitReadout";
 import { refreshAnnotations } from "../../globe/annotationInput";
 import { layerTime } from "../layerTime";
 import { place } from "../format";
+import { reportForQuake } from "../visitor/hazardReport";
+import { SaveReport } from "../visitor/SaveReport";
 
 export interface LayerReport {
   quake: Quake;
@@ -130,6 +132,7 @@ export function QuakeReading({
           </div>
         ))}
       </div>
+      <SaveReport report={reportForQuake(report.quake)} />
       {visible &&
         world &&
         createPortal(

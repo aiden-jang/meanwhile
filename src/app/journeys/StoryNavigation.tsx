@@ -18,7 +18,7 @@ import { searchStories } from "../storyIndex";
 import { activeStory } from "../continuity/activeStory";
 import { worldContinuation } from "../continuity/worldContinuation";
 import { pacificId } from "../pacific/pacificMoment";
-import { captureCollection } from "../visitor/collectionReturn";
+import { captureCollection, type CollectionPosition } from "../visitor/collectionReturn";
 import { storyArrivalPlace } from "../discovery/places";
 import { featuredStoryId, storyButtonId } from "../storyBrowse";
 import type { StoryId } from "../observations/useObservationDeck";
@@ -26,7 +26,7 @@ import { currentRadarRegion, isGlobalRadar } from "../radar/radarCamera";
 import { useVisitMemory } from "../visitor/useVisitMemory";
 import type { Visit } from "../visitor/library";
 import type { SkyPosition } from "../tonight/skyMoment";
-import type { CollectionPosition } from "../visitor/collectionReturn";
+import { HazardReports } from "../visitor/HazardReports";
 import { useFindReturn } from "../visitor/findPosition";
 import { openSkyStory } from "./openSkyStory";
 import type { JourneyArrival } from "./connectedStops";
@@ -258,6 +258,10 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
     });
     return true;
   }
+  const findTarget: StoryNavigationValue["findTarget"] = (target) => {
+    props.explorePaths.find(target);
+    leaveStory();
+  };
   function leaveStory() {
     panelReturn.cancel();
     closePreview();
@@ -329,10 +333,7 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
             props.onFiji();
           }
         },
-        findTarget(target) {
-          props.explorePaths.find(target);
-          leaveStory();
-        },
+        findTarget,
         findReturn: props.explorePaths.findReturn,
         openRadar(at, map, trigger = "open-explorer-radar") {
           rememberOrigin(trigger);
@@ -391,7 +392,9 @@ export function StoryNavigation({ children, ...props }: ObservatoryProps & { chi
         },
       }}
     >
-      {children}
+      <HazardReports data={props.reports} open={findTarget}>
+        {children}
+      </HazardReports>
     </Navigation.Provider>
   );
 }
