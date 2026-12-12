@@ -293,7 +293,16 @@
   background: var(--reading-surface);
 }
 @media (min-width: 900px) {
+  .frame:not([data-landing]) :where(#chrome-rail, .observatory-sidebar) {
+    background-image: linear-gradient(
+      100deg,
+      var(--reading-surface),
+      color-mix(in srgb, var(--reading-surface) 86%, transparent) 90%
+    );
+  }
   .frame[data-presentation="explore"] #chrome-rail {
+    box-shadow: inset 0 0 0 1px var(--color-hairline);
+    border-radius: 16px;
     mask-image: linear-gradient(#000 calc(100% - 10px), transparent);
   }
 }

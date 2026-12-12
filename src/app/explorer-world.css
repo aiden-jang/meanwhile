@@ -94,7 +94,7 @@
 }
 
 @media (min-width: 768px) {
-  .frame[data-presentation="explore"] .zone-head .observatory-header-actions {
+  .frame .zone-head .observatory-header-actions {
     gap: 4px;
     padding: 2px;
     border-radius: 15px;
@@ -111,7 +111,7 @@
     inset: 0 auto 0 0;
     border-radius: 12px;
   }
-  .frame[data-presentation="explore"] .header-navigation {
+  .frame .zone-head .header-navigation {
     gap: 0;
     padding: 0 4px;
     border: none;
@@ -132,7 +132,7 @@
   }
 }
 @media (min-width: 768px) and (max-width: 899px) {
-  .frame[data-presentation="explore"] .header-navigation-action {
+  .frame .zone-head .header-navigation-action {
     padding-inline: 9px;
   }
 }
@@ -166,16 +166,5 @@
     padding-inline: 8px;
     font-size: 12px;
     gap: 5px;
-  }
-}
-@media (min-width: 900px) {
-  .frame[data-presentation="explore"] #chrome-rail:has(.layer-list:not([data-inspecting])) {
-    background: linear-gradient(
-      100deg,
-      var(--reading-surface),
-      color-mix(in srgb, var(--reading-surface) 86%, transparent) 90%
-    );
-    box-shadow: inset 0 0 0 1px var(--color-hairline);
-    border-radius: 16px;
   }
 }
