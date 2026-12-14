@@ -49,11 +49,18 @@ Choose **Reset view & filters** to clear the selection, filters, and held time a
 An interrupted story download can retry once at the linked moment. If it still fails, use **Try again** or return to browsing.
 Existing saved layouts and links to an event, archive, section, or held moment open the explorer directly.
 
-Open **Cinema** on the landing screen or in **All stories** to watch 18 illustrated scenes.
+Open **Cinema** on the landing screen or in **All stories**. Choose **All scenes** to browse the collection.
 Choose a scene, pause or scrub through it, then open **Scene notes** for the source and a link
 to the corresponding observation where available. The artwork and motion are illustrative.
 Press Escape to close notes or return to the previous view. Try [the aurora](https://meanwhile.aidenjang.com/?film=aurora),
 let **Ambient Earth** play, or save the northern lights as a 3:2, square or 4:5 JPEG postcard.
+
+Choose **Elsewhere** in **View options** or open [Two worlds](https://meanwhile.aidenjang.com/?film=two).
+Scrub a day in New York and Tokyo, follow daylight across Earth, or trace a simulated flight.
+**My Earth** keeps favorite cities on this device. **Since you left** uses recent story visits to
+estimate sunrises and sunsets, with a labeled sample night when there is no history to show.
+Press play to hear synthesized wind, rain or ocean. In **Planetary screensaver**, tap to restore hidden
+controls. **Living postcards** saves an animated HTML file that opens offline in a browser.
 
 **Save image** adds the displayed story’s title, time and source to supported canvas views.
 Photograph overlays and Sun Watch do not offer an incomplete canvas-only export.

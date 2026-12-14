@@ -149,6 +149,7 @@ export function ObservatoryOptions({
         <section className="view-option-group" aria-label="Cinema">
           <h2>Cinema</h2>
           <FilmEntry place="options" />
+          <FilmEntry place="elsewhere" film="two" label="Elsewhere" />
           <FilmEntry place="ambient" film="ambient" label="Ambient Earth" />
           <FilmEntry place="postcard" film="share" label="Make a postcard" />
         </section>

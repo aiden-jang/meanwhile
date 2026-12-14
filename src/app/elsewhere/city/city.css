@@ -1,0 +1,481 @@
+.worlds-root {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #070f1b;
+  color: #fff9ef;
+  overflow: hidden;
+  font: 400 22px/1.4 var(--font-sans);
+  letter-spacing: -0.02em;
+  --worlds-accent: #ffd199;
+  --worlds-at: 74.22%;
+}
+.worlds-root button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.worlds-root button:focus-visible,
+.worlds-root input:focus-visible {
+  outline: 3px solid #ffcf90;
+  outline-offset: 4px;
+}
+.worlds-kicker,
+.worlds-stamp {
+  font: 450 15px var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f1f5fbe0;
+}
+.worlds-live .worlds-scenes {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.worlds-live .worlds-half {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+}
+.worlds-live .worlds-half:after {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: linear-gradient(0deg, #030915eb, transparent 33%, transparent 67%, #071324b3 91%, #030917ab);
+}
+.worlds-live .worlds-log {
+  position: absolute;
+  z-index: 1;
+  left: 9%;
+  top: 14.5%;
+  text-shadow: 0 2px 14px #0005;
+}
+.worlds-live .worlds-log strong {
+  display: block;
+  font:
+    400 98px/0.94 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.038em;
+}
+.worlds-live .worlds-log div {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 14px;
+}
+.worlds-live .worlds-log time {
+  font: 450 26px/1 var(--font-mono);
+  color: var(--worlds-accent);
+  letter-spacing: -0.035em;
+}
+.worlds-live .worlds-log span {
+  display: block;
+  font: 400 16px var(--font-mono);
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
+}
+.worlds-live .worlds-half[data-town="tokyo"] time {
+  color: #ffdec5;
+}
+.worlds-split {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1px;
+  height: 78%;
+  background: linear-gradient(transparent, #e4e6f3ad 17%, #fff9 80%, transparent);
+}
+.worlds-root .worlds-swap {
+  background: #09142b9e;
+  border: 1px solid #fffc;
+  border-radius: 50%;
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 45%;
+  transform: translate(-50%, -50%);
+  width: max(63px, var(--film-hit));
+  height: max(63px, var(--film-hit));
+  color: #fff;
+  backdrop-filter: blur(18px);
+  box-shadow: 0 0 20px #09163445;
+}
+.worlds-root .worlds-swap:hover {
+  background: #0a1525d9;
+}
+.worlds-transport {
+  position: absolute;
+  bottom: 55px;
+  left: 6%;
+  right: 6%;
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+.worlds-root .worlds-play {
+  border-radius: 50%;
+  background: var(--worlds-accent);
+  color: #081427;
+  width: 68px;
+  height: 68px;
+  flex: none;
+}
+.worlds-root .worlds-play:hover,
+.worlds-root .worlds-save:hover {
+  background: #ffebd3;
+}
+.worlds-bar {
+  flex: 1;
+  min-width: 0;
+}
+.worlds-cues,
+.worlds-stamp {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.worlds-cues {
+  gap: 48px;
+  justify-content: start;
+  font: 400 19px var(--font-mono);
+}
+.worlds-cues button[aria-pressed="true"],
+.worlds-cues button:hover {
+  color: var(--worlds-accent);
+}
+.worlds-cues button[aria-pressed="true"]:before {
+  content: "";
+  background: currentColor;
+  border-radius: 50%;
+  height: 6px;
+  width: 6px;
+}
+.worlds-stamp {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  opacity: 0.8;
+}
+.worlds-seek {
+  position: relative;
+  height: max(47px, var(--film-hit));
+  display: flex;
+  align-items: center;
+}
+.worlds-seek:before {
+  content: "";
+  height: 2px;
+  width: 100%;
+  background: linear-gradient(90deg, var(--worlds-accent) var(--worlds-at), #ffffff5e var(--worlds-at));
+}
+.worlds-seek:after {
+  content: "";
+  position: absolute;
+  inset: 16px 0;
+  background: repeating-linear-gradient(90deg, #ffffff59 0 1px, transparent 1px 1.0417%);
+  pointer-events: none;
+}
+.worlds-seek input {
+  appearance: none;
+  background: none;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  cursor: ew-resize;
+  z-index: 2;
+}
+.worlds-seek input::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--worlds-accent);
+  height: 16px;
+  width: 16px;
+  border-radius: 50%;
+  box-shadow: 0 0 16px #ffdfbeaa;
+  border: 2px solid #fff9e6;
+}
+.worlds-seek input::-moz-range-thumb {
+  background: var(--worlds-accent);
+  height: 14px;
+  width: 14px;
+  border-radius: 50%;
+  border: 2px solid #fff9e6;
+}
+.worlds-stopped .worlds-half svg * {
+  animation-play-state: paused !important;
+}
+.worlds-post {
+  background: radial-gradient(ellipse at 80% 25%, #233147 0%, #101925 34%, #060c17 76%);
+}
+.worlds-post:before {
+  position: absolute;
+  content: "";
+  inset: 0;
+  background: radial-gradient(ellipse at 74% 59%, #e6b38822, transparent 47%);
+  pointer-events: none;
+}
+.worlds-letter {
+  position: absolute;
+  top: 50%;
+  left: 6%;
+  width: 34%;
+  transform: translateY(-45%);
+}
+.worlds-kicker {
+  color: var(--worlds-accent);
+}
+.worlds-letter h2 {
+  font:
+    400 110px/0.92 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.036em;
+  max-width: 396px;
+  margin: 25px 0;
+}
+.worlds-letter p {
+  max-width: 418px;
+  font-size: 23px;
+  line-height: 1.46;
+  margin: 0;
+  color: #e1e8efdf;
+}
+.worlds-ratios,
+.worlds-send {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+.worlds-ratios {
+  margin: 36px 0 22px;
+}
+.worlds-ratios button {
+  border: 1px solid #ffffff47;
+  padding: 12px 28px;
+  border-radius: 8px;
+  font: 400 19px var(--font-mono);
+}
+.worlds-ratios button[aria-pressed="true"],
+.worlds-ratios button:hover {
+  color: var(--worlds-accent);
+  background: #ffd19910;
+  border-color: var(--worlds-accent);
+}
+.worlds-send .worlds-play {
+  border: 1px solid #ffffff5c;
+  background: #fff1;
+  color: #fff;
+  width: 59px;
+  height: 59px;
+}
+.worlds-post:not(.worlds-phone) .worlds-ratios button,
+.worlds-post:not(.worlds-phone) .worlds-send button {
+  min-height: min(88px, var(--film-hit));
+  min-width: min(88px, var(--film-hit));
+}
+.worlds-send .worlds-play:hover {
+  background: #ffffff30;
+}
+.worlds-send .worlds-save {
+  background: var(--worlds-accent);
+  border-radius: 40px;
+  color: #101722;
+  font-weight: 540;
+  padding: 14px 30px;
+  font-size: 21px;
+  height: 59px;
+  gap: 12px;
+}
+.worlds-letter small {
+  display: block;
+  margin-top: 18px;
+  font: 400 14px var(--font-mono);
+  color: #bbc3cc;
+  letter-spacing: 0.015em;
+}
+.worlds-holder {
+  position: absolute;
+  inset: 14% 6% 9% 41%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.worlds-post .worlds-print {
+  width: 100%;
+  box-sizing: border-box;
+}
+.worlds-post .worlds-print[data-ratio="1"] {
+  width: 86%;
+  padding: 1.65%;
+}
+.worlds-post .worlds-print[data-ratio="2"] {
+  width: 69%;
+  padding: 1.45%;
+}
+.worlds-phone {
+  font-size: 15px;
+}
+.worlds-live.worlds-phone .worlds-scenes {
+  grid-template-rows: 1fr 1fr;
+  grid-template-columns: 1fr;
+  bottom: 112px;
+}
+.worlds-live.worlds-phone .worlds-log {
+  left: 23px;
+  top: 32px;
+}
+.worlds-live.worlds-phone .worlds-half:first-child .worlds-log {
+  top: max(68px, calc(24px + var(--film-hit)));
+}
+.worlds-live.worlds-phone .worlds-log strong {
+  font-size: 52px;
+}
+.worlds-live.worlds-phone .worlds-log div {
+  margin-top: 7px;
+  gap: 8px;
+}
+.worlds-live.worlds-phone .worlds-log time {
+  font-size: 18px;
+}
+.worlds-live.worlds-phone .worlds-log span {
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.worlds-live.worlds-phone .worlds-half:after {
+  background: linear-gradient(180deg, #020811b5 0%, transparent 47%, transparent 74%, #020916b3);
+}
+.worlds-live.worlds-phone .worlds-swap {
+  top: 366px;
+  left: auto;
+  right: 22px;
+  width: 46px;
+  height: 46px;
+  transform: translateY(-50%);
+}
+.worlds-live.worlds-phone .worlds-swap svg {
+  transform: rotate(90deg);
+  width: 19px;
+}
+.worlds-phone .worlds-split {
+  left: 0;
+  top: 366px;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, #ffffff70 50%, transparent);
+}
+.worlds-phone .worlds-transport {
+  bottom: 14px;
+  left: 21px;
+  right: 21px;
+  gap: 15px;
+}
+.worlds-phone .worlds-play {
+  width: 45px;
+  height: 45px;
+}
+.worlds-phone .worlds-play svg,
+.worlds-phone .worlds-save svg {
+  width: 19px;
+  height: 19px;
+}
+.worlds-phone .worlds-cues {
+  font-size: 13px;
+  gap: 0;
+  justify-content: space-between;
+}
+.worlds-phone .worlds-cues button:before {
+  display: none;
+}
+
+.worlds-phone .worlds-seek:after {
+  inset: 16px 0;
+  background-size: 200%;
+}
+.worlds-phone .worlds-seek input::-webkit-slider-thumb {
+  height: 12px;
+  width: 12px;
+}
+.worlds-phone .worlds-holder {
+  inset: 72px 21px auto;
+  height: 370px;
+}
+.worlds-phone .worlds-holder .worlds-print {
+  padding: 2.3%;
+}
+.worlds-phone .worlds-print[data-ratio="1"] {
+  width: 100%;
+}
+.worlds-phone .worlds-print[data-ratio="2"] {
+  width: 83.5%;
+}
+.worlds-phone .worlds-letter {
+  width: auto;
+  inset: 460px 24px auto;
+  transform: none;
+}
+.worlds-phone .worlds-kicker {
+  font-size: 11px;
+}
+.worlds-phone .worlds-letter h2 {
+  font-size: 60px;
+  line-height: 1.04;
+  margin: 11px 0 9px;
+}
+.worlds-phone .worlds-letter p {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.worlds-phone .worlds-ratios {
+  margin: 22px 0 17px;
+  gap: 10px;
+}
+.worlds-phone .worlds-ratios button {
+  height: 44px;
+  font-size: 15px;
+  padding: 0 22px;
+}
+.worlds-phone .worlds-send .worlds-play {
+  width: 48px;
+  height: 48px;
+}
+.worlds-phone .worlds-send .worlds-save {
+  height: 48px;
+  width: 240px;
+  font-size: 17px;
+  gap: 8px;
+  padding: 0 20px;
+}
+.worlds-phone .worlds-letter small {
+  font-size: 12px;
+  margin-top: 16px;
+}
+
+.worlds-cues button {
+  min-height: var(--film-hit);
+  min-width: var(--film-hit);
+}
+.worlds-phone .worlds-cues button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.worlds-phone .worlds-stamp {
+  font-size: 10px;
+  letter-spacing: 0.025em;
+}
+.worlds-phone .worlds-seek {
+  height: 44px;
+}
+
+.worlds-phone .worlds-letter h2 {
+  text-wrap: balance;
+}

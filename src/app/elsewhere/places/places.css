@@ -1,0 +1,310 @@
+.places-scene {
+  position: absolute;
+  inset: 0;
+  background: #050c16;
+  color: #f8f6f1;
+  isolation: isolate;
+  line-height: 1.28;
+}
+.places-label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--places-ink);
+  font: 450 16px/1.38 var(--font-mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.places-label::before {
+  content: "";
+  height: 1px;
+  width: 30px;
+  background: currentColor;
+}
+.places-copy h2 {
+  font:
+    400 120px/0.98 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.036em;
+  margin: 17px 0 23px;
+  white-space: pre-line;
+}
+.places-copy p {
+  margin: 0;
+  color: #e0e4ec;
+  line-height: 1.42;
+  font-size: 23px;
+  max-width: 455px;
+  text-wrap: balance;
+}
+.places-scene button {
+  gap: 12px;
+  font-weight: 500;
+}
+.places-controls button {
+  width: max(60px, var(--film-hit));
+  height: max(60px, var(--film-hit));
+  border-radius: 50%;
+  border: 1px solid #fffa;
+  background: #06132588;
+  color: var(--places-ink);
+}
+.places-controls button:hover {
+  background: #fff2;
+}
+.places-copy .places-save {
+  border-radius: 100px;
+  color: #031027;
+  padding-inline: 27px;
+  min-height: max(58px, var(--film-hit));
+  font-size: 20px;
+  background: var(--places-ink);
+  white-space: nowrap;
+  margin-top: 30px;
+}
+.places-save:hover {
+  background: #fff;
+}
+.places-art,
+.places-scene::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.places-art {
+  z-index: -2;
+  left: auto;
+  width: 75%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 36%);
+}
+.places-plate {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background-repeat: no-repeat;
+}
+.places-scene::before {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #030815ed 1%, #07101d66 20%, transparent 45%, transparent 80%, #050c16a1),
+    linear-gradient(90deg, #040a1588, transparent 60%);
+}
+.places-copy {
+  position: absolute;
+  left: 6.3%;
+  top: 41%;
+  transform: translateY(-50%);
+  width: 580px;
+}
+.places-list {
+  display: flex;
+  gap: 20px;
+  position: absolute;
+  inset: auto 6.3% 62px;
+  align-items: end;
+}
+.places-list .places-choice {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 17px;
+  text-align: left;
+  padding: 14px;
+  border-radius: 19px;
+  border: 1px solid #ffffff35;
+  background: #0a1623d9;
+  position: relative;
+  min-width: 0;
+}
+.places-choice:hover {
+  background: #1a2a398c;
+}
+.places-choice[aria-pressed="true"] {
+  border-color: var(--places-ink);
+  background: #192331ec;
+}
+.places-preview {
+  width: 98px;
+  height: 80px;
+  overflow: hidden;
+  border-radius: 10px;
+  position: relative;
+  flex: none;
+}
+.places-choice small {
+  display: block;
+  font: 400 14px/1.5 var(--font-mono);
+  color: #b7c7d5;
+  margin-top: 5px;
+}
+.places-pin {
+  margin-left: auto;
+  color: var(--places-ink);
+  margin-right: 15px;
+}
+.places-geo {
+  color: #b3c4d7;
+  font: 16px var(--font-mono);
+  letter-spacing: 0.03em;
+  margin-top: 19px;
+  white-space: pre;
+}
+.places-recap h2 {
+  font-size: 96px;
+}
+.places-storyline {
+  position: absolute;
+  inset: auto 6.3% 64px;
+  display: flex;
+  gap: 42px;
+  align-items: center;
+}
+.places-storyline button {
+  flex: 1;
+  justify-content: flex-start;
+  align-items: start;
+  text-align: left;
+  flex-direction: column;
+  border-top: 2px solid #ffffff44;
+  padding: 22px 0 0;
+  gap: 7px;
+  min-height: var(--film-hit);
+}
+.places-storyline button[aria-pressed="true"] {
+  border-color: var(--places-ink);
+}
+.places-storyline small {
+  font: 15px var(--font-mono);
+  color: #c1c9d4;
+  white-space: nowrap;
+}
+.places-storyline button[aria-pressed="true"] small {
+  color: var(--places-ink);
+}
+.places-controls {
+  display: flex;
+  gap: 14px;
+  margin-top: 35px;
+}
+.is-phone .places-label {
+  font-size: 11px;
+  gap: 8px;
+}
+.is-phone .places-label::before {
+  width: 16px;
+}
+.is-phone .places-art {
+  width: 100%;
+  height: 460px;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.is-phone .places-art .places-plate {
+  width: 124%;
+  left: -12%;
+}
+.is-phone .places-scene::before {
+  background: linear-gradient(#020713c9, transparent 15%, transparent 31%, #030914c7 54%, #030914 75%);
+}
+.is-phone .places-copy {
+  top: 330px;
+  width: auto;
+  left: 24px;
+  right: 20px;
+  transform: none;
+}
+.is-phone .places-copy h2 {
+  font-size: 69px;
+  margin: 13px 0;
+}
+.is-phone .places-copy p {
+  font-size: 17px;
+  max-width: 320px;
+}
+.is-phone .places-geo {
+  font-size: 12px;
+  margin-top: 12px;
+}
+.is-phone .places-save {
+  font-size: 15px;
+  min-height: max(46px, var(--film-hit));
+  margin-top: 22px;
+  padding-inline: 19px;
+}
+.is-phone .places-controls button {
+  width: max(46px, var(--film-hit));
+  height: max(46px, var(--film-hit));
+}
+.is-phone .places-list {
+  inset: auto 20px 35px;
+  gap: 9px;
+}
+.is-phone .places-choice {
+  flex-direction: column;
+  gap: 9px;
+  font-size: 14px;
+  border-radius: 13px;
+  padding: 5px 5px 11px;
+  text-align: center;
+}
+.is-phone .places-preview {
+  width: 100%;
+  height: 77px;
+  border-radius: 9px;
+}
+.is-phone .places-pin {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  margin: 0;
+  background: #071627ae;
+  border-radius: 50%;
+  padding: 4px;
+}
+.is-phone .places-choice small {
+  font-size: 10px;
+  margin-top: 4px;
+  white-space: nowrap;
+}
+.is-phone .places-storyline {
+  inset: auto 24px 42px;
+  gap: 12px;
+  align-items: start;
+}
+.is-phone .places-storyline button {
+  padding-top: 12px;
+  font-size: 14px;
+}
+.is-phone .places-storyline small {
+  font-size: 11px;
+}
+.is-phone .places-controls {
+  margin-top: 25px;
+}
+.is-phone .places-recap .places-copy {
+  top: 336px;
+}
+.is-phone .places-recap h2 {
+  font-size: 63px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .places-scene button {
+    transition:
+      color 0.2s,
+      background 0.2s,
+      border-color 0.2s;
+  }
+}
+.places-notice {
+  display: block;
+  margin-top: 7px;
+  font-size: 0.86em;
+  color: #e0e4ec;
+}
+.film-stage[inert] .places-scene .city-art * {
+  animation-play-state: paused !important;
+}

@@ -1,0 +1,145 @@
+.orbit-room {
+  position: absolute;
+  inset: 0;
+  color: #f8f6f1;
+  line-height: 1.28;
+  isolation: isolate;
+}
+.orbit-room::before {
+  content: "";
+  position: absolute;
+  inset: -100%;
+  pointer-events: none;
+  background:
+    url("../../film/plates/stars.svg") repeat,
+    radial-gradient(ellipse at 50% 48.67%, #12345a, #060e1e 15.33%, #020609 25.33%);
+}
+.orbit-disc {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -51%);
+  width: 740px;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.orbit-disc:not([data-painted]) {
+  background: url("../voyage/voyDay.webp") center / contain no-repeat;
+}
+.orbit-utc {
+  position: absolute;
+  top: 70px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #d6edff;
+  font: 18px var(--font-mono);
+  letter-spacing: 0.085em;
+  white-space: nowrap;
+}
+.orbit-footer,
+.orbit-caption,
+.orbit-actions {
+  display: flex;
+  align-items: center;
+}
+.orbit-footer {
+  position: absolute;
+  inset: auto 65px 42px;
+  justify-content: space-between;
+}
+.orbit-caption h2 {
+  font:
+    400 40px/1 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.028em;
+  margin: 0 20px 0 0;
+}
+.orbit-caption span {
+  font: 450 15px/1.38 var(--font-mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+  color: #c2dbed;
+}
+.orbit-actions {
+  gap: 14px;
+}
+.orbit-room button {
+  gap: 12px;
+  font-weight: 500;
+}
+.orbit-room .orbit-toggle {
+  width: max(60px, var(--film-hit));
+  height: max(60px, var(--film-hit));
+  border-radius: 50%;
+  border: 1px solid #fffa;
+  background: #06132588;
+}
+.orbit-room .orbit-toggle:hover {
+  background: #fff2;
+}
+.orbit-room .orbit-hide {
+  border-radius: 100px;
+  color: #031027;
+  padding: 0 27px;
+  min-height: max(58px, var(--film-hit));
+  font-size: 20px;
+  white-space: nowrap;
+  background: #ffd096;
+}
+.orbit-room .orbit-hide:hover {
+  background: white;
+}
+.is-phone .orbit-disc {
+  width: 118%;
+  transform: translate(-50%, -54%);
+}
+.is-phone .orbit-utc {
+  top: max(90px, calc(41px + var(--film-hit)));
+  left: auto;
+  right: 23px;
+  transform: none;
+  font-size: 13px;
+}
+.is-phone .orbit-footer {
+  inset: auto 23px 44px;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 22px;
+}
+.is-phone .orbit-caption h2 {
+  font-size: 34px;
+}
+.is-phone .orbit-caption span {
+  font-size: 11px;
+}
+.is-phone .orbit-actions {
+  width: 100%;
+}
+.is-phone .orbit-room .orbit-toggle {
+  width: max(46px, var(--film-hit));
+  height: max(46px, var(--film-hit));
+}
+.is-phone .orbit-room .orbit-hide {
+  padding: 0 19px;
+  min-height: max(46px, var(--film-hit));
+  font-size: 15px;
+  flex: 1;
+}
+.orbit-room:fullscreen {
+  overflow: hidden;
+}
+.orbit-room:fullscreen .orbit-disc {
+  transform: translate(-50%, -50%);
+  width: min(95vmin, 82vh);
+}
+.orbit-room .orbit-wake {
+  position: absolute;
+  inset: -100%;
+  width: 300%;
+  height: 300%;
+  cursor: none;
+  background: transparent;
+}

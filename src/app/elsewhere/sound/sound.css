@@ -1,0 +1,230 @@
+.soundscape {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: #050c16;
+  color: #f8f6f1;
+  line-height: 1.28;
+}
+.soundscape-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: -2;
+  width: 75%;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 36%);
+}
+.soundscape-art > div {
+  position: absolute;
+  top: 50%;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+  background-repeat: no-repeat;
+}
+.soundscape::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(0deg, #030815ed 1%, #07101d66 20%, transparent 45%, #0000 80%, #050c16a1),
+    linear-gradient(90deg, #040a1588, transparent 60%);
+}
+.soundscape-copy {
+  position: absolute;
+  left: 6.3%;
+  top: 46%;
+  transform: translateY(-50%);
+  width: 580px;
+}
+.soundscape-label {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--sound-color);
+  font: 450 16px/1.38 var(--font-mono);
+  letter-spacing: 0.105em;
+  text-transform: uppercase;
+}
+.soundscape-label::before {
+  content: "";
+  height: 1px;
+  width: 30px;
+  background: currentColor;
+}
+.soundscape h2 {
+  font:
+    400 120px/0.98 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.036em;
+  margin: 17px 0 23px;
+}
+.soundscape p {
+  color: #e0e4ec;
+  margin: 0;
+  line-height: 1.42;
+  font-size: 23px;
+  max-width: 455px;
+  text-wrap: balance;
+}
+.soundscape button {
+  font-weight: 500;
+}
+.soundscape button:focus-visible,
+.soundscape input:focus-visible {
+  outline-color: white;
+}
+.soundscape-choices {
+  display: flex;
+  gap: 10px;
+  margin-top: 36px;
+}
+.soundscape-choices button {
+  padding: 13px 23px;
+  border-radius: 99px;
+  border: 1px solid #acd5f154;
+  background: #07122691;
+  font-size: 19px;
+  min-height: max(46px, var(--film-hit));
+  min-width: var(--film-hit);
+}
+.soundscape-choices button:hover {
+  border-color: var(--sound-color);
+}
+.soundscape-choices button[aria-pressed="true"] {
+  background: var(--sound-color);
+  border-color: var(--sound-color);
+  color: #091529;
+}
+.soundscape-mixer {
+  position: absolute;
+  inset: auto 6.3% 70px;
+  display: flex;
+  gap: 33px;
+  align-items: center;
+}
+.soundscape .soundscape-toggle {
+  flex: none;
+  background: var(--sound-color);
+  color: #041023;
+  border-radius: 50%;
+  border: 0;
+  width: max(76px, var(--film-hit));
+  aspect-ratio: 1;
+  font-size: 28px;
+}
+.soundscape-toggle:hover {
+  background: white;
+}
+.soundscape-wave {
+  display: flex;
+  gap: 4px;
+  flex: 1;
+  height: 90px;
+  align-items: center;
+  justify-content: space-between;
+}
+.soundscape-wave i {
+  border-radius: 3px;
+  flex: 1;
+  background: linear-gradient(180deg, #fff8dd, var(--sound-color));
+  opacity: 0.57;
+}
+.soundscape-wave i:nth-child(7n + 1),
+.soundscape-wave[data-playing="yes"] i {
+  opacity: 1;
+}
+.soundscape-level {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 235px;
+  justify-content: space-between;
+  font: 15px var(--font-mono);
+}
+.soundscape-level input {
+  cursor: pointer;
+  accent-color: var(--sound-color);
+  width: 156px;
+  height: max(44px, var(--film-hit));
+}
+.soundscape-level output {
+  min-width: 4ch;
+  text-align: right;
+}
+.is-phone .soundscape-art {
+  width: 100%;
+  height: 460px;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.is-phone .soundscape-art > div {
+  width: 124%;
+  left: -12%;
+}
+.is-phone .soundscape::before {
+  background: linear-gradient(#020713c9, transparent 15%, transparent 31%, #030914c7 54%, #030914 75%);
+}
+.is-phone .soundscape-copy {
+  inset: 349px 20px auto 24px;
+  width: auto;
+  transform: none;
+}
+.is-phone .soundscape-label {
+  font-size: 11px;
+  gap: 8px;
+}
+.is-phone .soundscape-label::before {
+  width: 16px;
+}
+.is-phone .soundscape h2 {
+  font-size: 65px;
+  margin: 13px 0;
+}
+.is-phone .soundscape p {
+  font-size: 17px;
+  max-width: 320px;
+}
+.is-phone .soundscape-choices {
+  margin-top: 25px;
+}
+.is-phone .soundscape-choices button {
+  padding: 10px 20px;
+  font-size: 15px;
+}
+.is-phone .soundscape-mixer {
+  inset: auto 24px 31px;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}
+.is-phone .soundscape-toggle {
+  width: max(58px, var(--film-hit));
+  font-size: 21px;
+}
+.is-phone .soundscape-wave {
+  gap: 3px;
+}
+.is-phone .soundscape-level {
+  width: 100%;
+  font-size: 13px;
+}
+.is-phone .soundscape-level input {
+  width: 234px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .soundscape-wave[data-playing="yes"] i {
+    animation: soundscape-pulse 0.82s ease-in-out alternate infinite;
+  }
+  .soundscape button {
+    transition:
+      color 0.2s,
+      background 0.2s,
+      border-color 0.2s;
+  }
+}
+@keyframes soundscape-pulse {
+  to {
+    transform: scaleY(0.23);
+  }
+}

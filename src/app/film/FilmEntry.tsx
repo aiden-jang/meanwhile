@@ -1,8 +1,8 @@
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { pushFilm } from "./filmLocation";
-import { filmForStory, type FilmId } from "./filmIds";
+import { filmForStory, type CinemaId } from "./filmIds";
 import "./film-entry.css";
-export function FilmEntry({ place, film, label }: { place: string; film?: FilmId; label?: string }) {
+export function FilmEntry({ place, film, label }: { place: string; film?: CinemaId; label?: string }) {
   const active = useStoryNavigation()?.active;
   const id = film ?? filmForStory(active);
   return (

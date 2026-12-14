@@ -3,18 +3,22 @@ import type { FilmId } from "./filmIds";
 import { films } from "./films";
 import { sceneProgress } from "./filmTime";
 
-export function usePlayback(id: FilmId, blocked: boolean) {
-  const [p, setProgress] = useState(films[id].start);
+export function usePlayback(id: FilmId | null, blocked: boolean) {
+  const [p, setProgress] = useState(id ? films[id].start : 0);
   const [playing, setPlaying] = useState(
     () =>
-      !!films[id].steps.length && id !== "time" && !matchMedia("(prefers-reduced-motion: reduce)").matches,
+      !!id &&
+      !!films[id].steps.length &&
+      id !== "time" &&
+      !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   useEffect(() => {
+    if (!id) return;
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const pause = () => setPlaying(false);
     preference.addEventListener("change", pause);
     return () => preference.removeEventListener("change", pause);
-  }, []);
+  }, [id]);
   useEffect(() => {
     if (!playing || blocked) return;
     let last = performance.now(),

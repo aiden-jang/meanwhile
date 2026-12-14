@@ -1,0 +1,34 @@
+<script>
+  const { frames, offset } = JSON.parse(document.getElementById("sky").textContent);
+  const midpoint = (frames.length - 1) / 2;
+  const scenes = Array.from(document.querySelectorAll(".worlds-half"), (panel) => ({
+    clock: panel.querySelector("time"),
+    inks: Array.from(panel.querySelectorAll("[data-ink]"), (node) => {
+      const [attribute, key] = node.dataset.ink.split(" ");
+      return { node, attribute, key };
+    }),
+  }));
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const button = document.querySelector("button");
+  let phase = Math.asin((offset - midpoint) / midpoint);
+  let active = false;
+  function toggle(enabled) {
+    active = enabled;
+    document.body.classList.toggle("paused", !enabled);
+    button.textContent = enabled ? "Pause" : "Play";
+  }
+  button.addEventListener("click", () => toggle(!active));
+  motion.addEventListener("change", () => toggle(false));
+  toggle(!motion.matches);
+  setInterval(() => {
+    if (!active || document.hidden) return;
+    phase += 0.034;
+    const frame = frames[midpoint + Math.round(Math.sin(phase) * midpoint)];
+    scenes.forEach(({ clock, inks }, index) => {
+      const { light, time } = frame[index];
+      if (clock.textContent === time) return;
+      clock.textContent = time;
+      for (const { node, attribute, key } of inks) node.setAttribute(attribute, light[key]);
+    });
+  }, 200);
+</script>

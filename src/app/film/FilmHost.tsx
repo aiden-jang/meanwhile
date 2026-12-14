@@ -2,21 +2,22 @@ import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { holdReadingLocation } from "../viewLocation";
 import { useFilm, selectFilm } from "./filmLocation";
-import type { FilmId } from "./filmIds";
+import type { CinemaId } from "./filmIds";
 import { StoryBoundary } from "../StoryBoundary";
 
+export type CinemaPanel = "index" | "notes" | "quiet" | null;
 const Theatre = lazy(() => import("./Theatre"));
 export function FilmHost() {
   const id = useFilm();
   return id ? <FilmDialog id={id} /> : null;
 }
 
-function FilmDialog({ id }: { id: FilmId }) {
+function FilmDialog({ id }: { id: CinemaId }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [origin] = useState<string>(() => history.state?.filmOrigin || "");
   const closing = useRef(false);
   const navigation = useStoryNavigation();
-  const [panel, setPanel] = useState<"index" | "notes" | null>(null);
+  const [panel, setPanel] = useState<CinemaPanel>(null);
   useLayoutEffect(() => {
     const release = holdReadingLocation();
     const node = dialog.current!;

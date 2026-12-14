@@ -1,0 +1,311 @@
+.voy-world {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 66% 45%, #10233a 0, #030b16 56%, #020811);
+  color: #fcf8ef;
+  overflow: hidden;
+  --voy: #ffce90;
+  font: 400 22px/1.35 var(--font-sans);
+}
+.voy-world.voy-flight {
+  --voy: #abf7f0;
+  background: radial-gradient(ellipse at 70% 46%, #182b42, #050a16 54%, #020710);
+}
+.voy-scrim {
+  background:
+    linear-gradient(0deg, #020815fc, transparent 22%), linear-gradient(90deg, #020914ae, transparent 49%),
+    linear-gradient(180deg, #02081553, transparent 18%);
+}
+.voy-art {
+  position: absolute;
+  top: -66px;
+  left: 523px;
+  width: 990px;
+  aspect-ratio: 1;
+}
+.voy-art .voy-track,
+.voy-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.voy-copy,
+.voy-player,
+.voy-meter {
+  position: absolute;
+  left: 6.4%;
+  right: 6.4%;
+}
+.voy-copy {
+  top: clamp(151px, calc(278px - var(--film-hit) * 1.4), 198px);
+  width: 440px;
+  pointer-events: none;
+  text-shadow: 0 3px 23px #06152a;
+}
+.voy-meta,
+.voy-unit,
+.voy-stamps {
+  font: 450 16px/1.35 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.voy-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--voy);
+  letter-spacing: 0.11em;
+}
+.voy-meta:before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: var(--voy);
+}
+.voy-copy h2 {
+  margin: 27px 0 28px;
+  font:
+    400 129px/0.91 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.voy-copy p {
+  font: 400 23px/1.5 var(--font-sans);
+  color: #e4edf2d7;
+  max-width: 392px;
+  margin: 0;
+  letter-spacing: -0.012em;
+}
+.voy-meter {
+  top: clamp(550px, calc(807px - var(--film-hit) * 2), 630px);
+  display: flex;
+  align-items: baseline;
+  gap: 20px;
+  pointer-events: none;
+  white-space: nowrap;
+}
+.voy-number {
+  font:
+    400 63px/1 "Instrument Serif",
+    Georgia,
+    serif;
+  color: var(--voy);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.voy-unit {
+  color: #e2eaffcc;
+}
+.voy-player {
+  bottom: clamp(14px, calc(128px - var(--film-hit) * 2), 40px);
+  display: flex;
+  gap: 31px;
+  align-items: center;
+}
+.voy-world .voy-play {
+  display: grid;
+  place-items: center;
+  color: #050c1a;
+  background: var(--voy);
+  border: 0;
+  border-radius: 50%;
+  width: max(68px, var(--film-hit));
+  height: max(68px, var(--film-hit));
+  flex: none;
+  padding: 0;
+  cursor: pointer;
+}
+.voy-play svg {
+  width: 28px;
+  height: 28px;
+  fill: currentColor;
+}
+.voy-world .voy-play:hover {
+  background: white;
+}
+.voy-strip {
+  flex: 1;
+  min-width: 0;
+}
+.voy-stamps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  letter-spacing: 0.04em;
+}
+.voy-strip .voy-stamps button {
+  display: flex;
+  align-items: center;
+  padding: 3px 0;
+  color: #e1ebf6b5;
+  min-height: max(44px, var(--film-hit));
+  min-width: var(--film-hit);
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.voy-strip .voy-stamps button:hover,
+.voy-strip .voy-stamps button[aria-pressed="true"] {
+  color: var(--voy);
+}
+.voy-slider {
+  background-size: 100% 2px;
+  background-repeat: no-repeat;
+  background-position: center;
+  position: relative;
+  height: max(44px, var(--film-hit));
+  display: flex;
+  align-items: center;
+}
+.voy-slider:after {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  transform: translateY(-50%);
+  height: 13px;
+  background: repeating-linear-gradient(to right, #fff6 0 1px, transparent 1px 2.08333%);
+}
+.voy-slider input {
+  position: absolute;
+  appearance: none;
+  inset: 0;
+  z-index: 2;
+  height: 100%;
+  width: 100%;
+  background: transparent;
+  cursor: ew-resize;
+  margin: 0;
+  border: none;
+  padding: 0;
+}
+.voy-slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--voy);
+  box-shadow: 0 0 15px #fff9;
+}
+.voy-slider input::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--voy);
+  border: 2px solid white;
+}
+.voy-world :focus-visible {
+  outline: 2px solid var(--voy);
+  outline-offset: 3px;
+}
+.voy-m .voy-copy,
+.voy-m .voy-player,
+.voy-m .voy-meter {
+  left: 23px;
+  right: 23px;
+}
+.voy-m .voy-art {
+  left: -27px;
+  top: 34px;
+  width: 444px;
+}
+.voy-m .voy-scrim {
+  background: linear-gradient(0deg, #030914 0%, #030914e8 42%, transparent 58%);
+}
+.voy-m .voy-copy {
+  top: clamp(375px, calc(553px - var(--film-hit) * 2), 431px);
+  width: auto;
+}
+.voy-m .voy-meta {
+  font-size: 11px;
+  gap: 9px;
+}
+.voy-m .voy-meta:before {
+  width: 19px;
+}
+.voy-m .voy-copy h2 {
+  font-size: 66px;
+  margin: 13px 0 14px;
+  line-height: 0.91;
+}
+.voy-m .voy-copy p {
+  font-size: 16px;
+  max-width: 344px;
+  line-height: 1.38;
+}
+.voy-m .voy-meter {
+  top: clamp(602px, calc(780px - var(--film-hit) * 2), 658px);
+  gap: 12px;
+}
+.voy-m .voy-number {
+  font-size: 39px;
+}
+.voy-m .voy-unit {
+  font-size: 11px;
+}
+.voy-m .voy-player {
+  gap: 15px;
+  bottom: clamp(12px, calc(115px - var(--film-hit) * 2), 27px);
+}
+.voy-m .voy-play {
+  width: max(46px, var(--film-hit));
+  height: max(46px, var(--film-hit));
+}
+.voy-m .voy-play svg {
+  width: 20px;
+  height: 20px;
+}
+.voy-m .voy-stamps {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+.voy-m .voy-slider:after {
+  height: 9px;
+}
+.voy-m .voy-slider input::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+}
+
+.voy-world::before,
+.voy-world .voy-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.voy-world::before {
+  content: "";
+  background: url("../../film/plates/stars.svg") repeat;
+  opacity: 0.83;
+}
+.voy-error {
+  position: absolute;
+  inset: 35% 10% auto auto;
+  text-align: center;
+}
+.voy-art img[hidden] {
+  display: none;
+}
+.voy-m .voy-stamps button {
+  min-width: 0;
+  flex-basis: 20%;
+}
+.voy-m .voy-stamps button:first-child {
+  justify-content: flex-start;
+}
+.voy-m .voy-stamps button:last-child {
+  justify-content: flex-end;
+}
+.voy-m.voy-flight .voy-stamps button {
+  flex-basis: 25%;
+}
+.voy-m .voy-error {
+  inset: 28% 0 auto;
+}
