@@ -1,8 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFeeds, openStories } from "./feeds";
 
-const camera = (page: Page) =>
-  page.evaluate(() => {
+async function camera(page: Page) {
+  await page.waitForFunction(() => Boolean((window as unknown as { __globe?: unknown }).__globe));
+  return page.evaluate(() => {
     const globe = (
       window as unknown as {
         __globe: {
@@ -13,6 +14,7 @@ const camera = (page: Page) =>
     ).__globe;
     return { ...globe.state(), manual: globe.guidance.read() };
   });
+}
 
 test("an interrupted journey resumes its current moment without replacing the globe @dev", async ({
   page,

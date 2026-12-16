@@ -9,11 +9,10 @@
   cursor: pointer;
 }
 .film-entry svg {
-  color: #ffcf9b;
   flex: none;
 }
 .film-entry:is(:hover, :focus-visible) {
-  color: #ffcf9b;
+  color: #fff;
 }
 .landing-stories #watch-landing {
   grid-area: 1 / 1;

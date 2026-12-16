@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { installFeeds, saveImageButton, openLayer } from "./feeds";
+import { installFeeds, openLayer, viewOptions } from "./feeds";
 
 const pixel = Buffer.from(
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGOQW///PwAFhwLMAV5hdQAAAABJRU5ErkJggg==",
@@ -85,7 +85,10 @@ test("Storm Radar scrubs published scans and keeps a missing image at its own ti
   if (process.env["EIF_CAPTURE_UI"])
     await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/radar-missing-phone.png` });
   await expect(canvas).toHaveAttribute("data-radar-uploads", "1");
-  await expect(await saveImageButton(page)).toBeDisabled();
+  const options = await viewOptions(page);
+  await expect(options.getByRole("button", { name: "Save image", exact: true })).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(options).toBeHidden();
   await scene.getByRole("button", { name: "Previous radar scan" }).click();
   await expect(time).toHaveAttribute("datetime", timestamp(0));
   await expect(scene.getByRole("button", { name: "Previous radar scan" })).toBeDisabled();
