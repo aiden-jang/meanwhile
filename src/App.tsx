@@ -845,8 +845,8 @@ export function App(): JSX.Element {
       />
     ) : null;
   const { tonight, observations, browser } = observatory;
-  const inlineMark =
-    railShown && browser.pane === "layers" && isReportLayer(markSubject, mapLayers.inspector);
+  const layerPane = browser.pane === "layers";
+  const inlineMark = railShown && layerPane && isReportLayer(markSubject, mapLayers.inspector);
   const reading = markSubject && (
     <MarkCard
       {...{ found: markSubject, now, archived, inline: inlineMark, fromWorld: explorerView.reportFromWorld }}
@@ -917,8 +917,8 @@ export function App(): JSX.Element {
           {observatory.observing && !fiji ? <Observatory {...observatoryProps} /> : null}
           {observatory.observing ? null : (
             <ExploreSheet
-              {...{ flat, height: sheetCanvas, selection: markId ?? selected }}
-              onResize={setSheetCanvas}
+              {...{ flat, height: sheetCanvas, selection: markId ?? selected, onResize: setSheetCanvas }}
+              reports={layerPane && mapLayers.inspector === "earthquakes"}
               visible={railShown && (!markSubject || inlineMark) && !quakeOverlay}
             />
           )}
@@ -985,7 +985,7 @@ export function App(): JSX.Element {
                 }}
                 readCamera={readCamera.current}
                 field={layerFieldVisit(explorerView, mapLayers.inspect, observatory.checkpoint)}
-                panelVisible={railShown && browser.pane === "layers"}
+                panelVisible={railShown && layerPane}
                 onQuake={selectQuake}
                 controls={{ ...mapLayers, change: readings.changeLayer }}
                 aurora={onGlobe.aurora}

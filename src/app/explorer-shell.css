@@ -185,7 +185,7 @@
 @media (min-width: 768px) {
   .zones > .explorer-fold {
     inset-block-start: calc(var(--head-h) + var(--explorer-top-gap, 0px) + 12px);
-    inset-inline-start: max(var(--explorer-left, 16px), env(safe-area-inset-left));
+    inset-inline-start: max(min(24px, var(--explorer-left, 16px)), env(safe-area-inset-left));
   }
   .zones > .explorer-fold .explorer-fold-chevron {
     transform: rotate(225deg);

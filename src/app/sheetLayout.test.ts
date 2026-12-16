@@ -27,6 +27,7 @@ describe("phone sheet space", () => {
   it("keeps the globe visible in the split view and reserves the header when fully expanded", () => {
     const { full, expanded, balanced, compact } = sheetSizes(844, 60, 60);
     expect([full, expanded, balanced, compact]).toEqual([82, 150, 459, 632]);
+    expect(sheetSizes(844, 60, 60).reports).toBe(303);
     expect(sheetSizes(568, 60, 60).balanced).toBe(220);
     expect(sheetSizes(844, 94, 103.5).full).toBe(126);
     expect(sheetSizes(375, 60, 60).compact).toBe(248);
@@ -37,6 +38,16 @@ describe("phone sheet space", () => {
       for (const footer of [60, 94]) {
         const { balanced } = sheetSizes(height, footer, 60);
         expect(height - footer - balanced).toBeGreaterThanOrEqual(320);
+      }
+    }
+  });
+
+  it("reveals more globe during a location preview without collapsing the controls", () => {
+    for (const height of [568, 600, 640, 844, 900, 950]) {
+      for (const footer of [60, 94]) {
+        const { balanced, preview, compact } = sheetSizes(height, footer, 60);
+        expect(preview).toBeGreaterThan(balanced);
+        expect(preview).toBeLessThanOrEqual(compact - 56);
       }
     }
   });

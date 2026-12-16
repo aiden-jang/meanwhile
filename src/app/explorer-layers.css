@@ -203,6 +203,11 @@
   top: var(--explorer-tabs-height);
   z-index: 2;
 }
+@container explorer (max-height: 240px) {
+  .layer-inspector-return {
+    position: static;
+  }
+}
 #chrome-rail[data-scrolled] .layer-inspector-return {
   background: var(--reading-surface);
 }

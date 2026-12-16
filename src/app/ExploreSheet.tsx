@@ -11,12 +11,14 @@ export function ExploreSheet({
   visible,
   flat,
   selection,
+  reports,
 }: {
   height: number;
   onResize: (height: number) => void;
   visible: boolean;
   flat: boolean;
   selection?: string | null;
+  reports: boolean;
 }) {
   const [viewport, setViewport] = useState({ height: window.innerHeight, footer: 0, header: 0 });
   const navigation = useStoryNavigation();
@@ -42,7 +44,8 @@ export function ExploreSheet({
     return () => window.removeEventListener("resize", resize);
   }, [narrow]);
   const sizes = sheetSizes(viewport.height, viewport.footer, viewport.header);
-  const { full, expanded, balanced, compact } = sizes;
+  const { full, expanded, compact } = sizes;
+  const balanced = reports ? sizes.reports : sizes.balanced;
   useLayoutEffect(() => {
     if (!narrow) return;
     const zones = document.querySelector<HTMLElement>(".zones");

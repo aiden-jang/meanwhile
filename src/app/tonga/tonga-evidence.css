@@ -11,7 +11,11 @@
   color: var(--pressure-ink);
   color-scheme: light;
   font-size: 13px;
-  animation: tonga-evidence-arrive 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tonga-evidence {
+    animation: tonga-evidence-arrive 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 .tonga-evidence-body {
   min-height: 0;

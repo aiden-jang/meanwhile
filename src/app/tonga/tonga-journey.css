@@ -231,11 +231,6 @@
     font-size: 46px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .tonga-evidence {
-    animation: none;
-  }
-}
 
 .tonga-signal {
   position: absolute;

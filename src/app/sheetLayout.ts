@@ -22,8 +22,9 @@ export function sheetSizes(height: number, footer: number, header: number) {
   const balanced = Math.min(compact, half + extra);
   // The grip straddles the sheet edge. Keep its entire 44px target below the header.
   const full = Math.min(expanded, Math.ceil(header) + 22);
-  const preview = Math.min(compact, Math.max(balanced, Math.min(half + 100, compact - 56)));
-  return { full, expanded, balanced, compact, preview };
+  const previewOffset = height >= 600 ? 68 : 100;
+  const preview = Math.max(balanced, Math.min(balanced + previewOffset, compact - 56));
+  return { full, expanded, balanced, compact, preview, reports: half };
 }
 
 export function nearestStop(value: number, stops: readonly number[]) {

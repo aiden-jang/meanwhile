@@ -40,7 +40,9 @@ for (const [width, height] of [
     });
     expect(fieldBox!.y - outline).toBeGreaterThanOrEqual(timeBox!.y + timeBox!.height);
     await expect(story.locator(".tonga-evidence-reading")).toBeInViewport();
-    const paper = await story.locator(".tonga-evidence").boundingBox();
+    const evidencePanel = story.locator(".tonga-evidence");
+    await expect(evidencePanel).toHaveCSS("animation-name", "none");
+    const paper = await evidencePanel.boundingBox();
     const credit = await page.locator(".creator-credit").boundingBox();
     if (width! < 900) expect(paper!.y + paper!.height).toBeLessThanOrEqual(credit!.y);
     if (process.env["EIF_CAPTURE_UI"])
