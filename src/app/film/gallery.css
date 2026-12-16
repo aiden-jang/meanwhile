@@ -12,6 +12,11 @@
   margin: 15px 0 25px;
   font-size: 112px;
 }
+@media (orientation: landscape) and (max-height: 360px) {
+  [data-film="discover"] .film-intro {
+    top: 32%;
+  }
+}
 .film-covers {
   position: absolute;
   left: 6.3%;

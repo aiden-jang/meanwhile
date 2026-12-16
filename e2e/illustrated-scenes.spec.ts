@@ -11,6 +11,10 @@ for (const [width, height] of [
     await installFeeds(page, { presentation: "fresh" });
     await page.goto("/");
     const entry = page.getByRole("button", { name: "Cinema", exact: true });
+    const label = entry.locator("span");
+    await expect(label).toBeInViewport({ ratio: 1 });
+    await expect(label).toHaveCSS("clip-path", "none");
+    expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await entry.click();
     const dialog = page.getByRole("dialog", { name: "Meanwhile Cinema" });
     const action = (name: string) => dialog.getByRole("button", { name, exact: true });
@@ -35,6 +39,36 @@ for (const [width, height] of [
     await expect(entry).toBeVisible();
   });
 }
+
+test("Cinema keeps landscape text readable above the playback controls", async ({ page }) => {
+  await page.setViewportSize({ width: 812, height: 375 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { presentation: "fresh" });
+  await page.goto("/?film=time");
+  const dialog = page.getByRole("dialog", { name: "Meanwhile Cinema" });
+  await expect(dialog.getByRole("heading", { name: "Time Machine" })).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [selector, minimum] of [
+    [".film-intro p", 14],
+    [".film-counter", 11],
+    [".film-source", 11],
+  ] as const) {
+    const text = dialog.locator(selector);
+    await expect(text).toBeInViewport({ ratio: 1 });
+    const size = await text.evaluate((el) => {
+      const stage = el.closest(".film-stage")!;
+      const scale = stage.getBoundingClientRect().width / stage.clientWidth;
+      return parseFloat(getComputedStyle(el).fontSize) * scale;
+    });
+    expect(size, selector).toBeGreaterThanOrEqual(minimum - 0.05);
+  }
+  const intro = (await dialog.locator(".film-intro").boundingBox())!;
+  const era = (await dialog.locator(".film-era").boundingBox())!;
+  const player = (await dialog.locator(".film-player").boundingBox())!;
+  expect(intro.y + intro.height).toBeLessThan(era.y);
+  expect(era.y + era.height).toBeLessThan(player.y);
+});
+
 test("a postcard can be exported from a direct film link", async ({ page }) => {
   await installFeeds(page, { presentation: "fresh" });
   await page.goto("/?film=share");

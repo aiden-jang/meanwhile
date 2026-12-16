@@ -372,9 +372,9 @@ export function createPresentation(
       optics.frame?.(camera, canvas);
       if (observations) observations.positionReadings(canvas, controls, camera);
       else projectSurvey(canvas, camera, controls, undefined, 0, 0);
+      placeDayline(dayline.value);
       positionObservationAnchors(canvas, controls, !!activeObservation || !!skyView || planetarium);
       islands.draw(activeObservation?.target, zoom, activeObservation?.cameraKey === "oahu");
-      placeDayline(dayline.value);
       dive?.size();
       const amount = controls.localSky.amount() * (1 - projection.value);
       lights.apply(amount);

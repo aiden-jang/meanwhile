@@ -5,7 +5,6 @@ const layoutObstacles = [
   "#chrome-rail",
   ".island-note",
   ".stage-readout",
-  ".dayline-label",
   ".explorer-fold",
   ".projection-switch",
   ".radar-canvas-credit",
@@ -83,9 +82,17 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
         .filter((el) => el.checkVisibility({ visibilityProperty: true }))
         .map((el) => el.getBoundingClientRect())
         .filter((box) => box.width && box.height);
-      markerBoxes ??= worldMarkers
-        .map((marker) => marker.getBoundingClientRect())
-        .filter((box) => box.width && box.height);
+      if (!markerBoxes) {
+        markerBoxes = worldMarkers
+          .map((marker) => marker.getBoundingClientRect())
+          .filter((box) => box.width && box.height);
+        // The boundary text moves independently of the camera and its anchor has zero size.
+        const boundary = canvas
+          .closest(".zones")
+          ?.querySelector("[data-dayline-label][data-visible] .scene-cue-label");
+        if (boundary?.checkVisibility({ visibilityProperty: true }))
+          markerBoxes.push(boundary.getBoundingClientRect());
+      }
       const clear =
         x >= left && x <= right && y >= top && y <= bottom && !blocks.some((b) => crosses(x, y, 1, 1, b));
       const squeezed = cue.host.hasAttribute("data-compact-cue");
