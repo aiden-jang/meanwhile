@@ -122,3 +122,66 @@
 .passage-locator[data-paired="above"]::after {
   top: 100%;
 }
+
+.frame[data-presentation="explore"] :is(.world-story-marker, .world-reading-cue button) {
+  background: #040d19c9;
+  backdrop-filter: blur(9px);
+  color: #f7f7f4;
+  border: 1px solid #c4def01f;
+  border-radius: 4px;
+}
+.frame[data-presentation="explore"]
+  :is(.world-story-marker, .world-reading-cue button):is(:hover, :focus-visible) {
+  background: #162b3e;
+  border-color: #bdd2e577;
+}
+.frame[data-presentation="explore"] .world-reading-cue strong {
+  font: 530 16px/1.12 var(--font-sans);
+  letter-spacing: -0.035em;
+}
+.frame[data-presentation="explore"] :is(.world-story-marker, .world-reading-cue) small {
+  color: #cedbe8;
+}
+
+@media (max-width: 767px) {
+  .frame[data-presentation="explore"] .world-reading-cue strong {
+    font-size: 14px;
+  }
+  .frame[data-presentation="explore"] .world-story-marker {
+    font-size: 12px;
+    padding-inline: 9px;
+    gap: 6px;
+    min-height: 44px;
+    font-weight: 500;
+    background: #050c17bd;
+  }
+  .frame[data-presentation="explore"] .world-story-marker small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+  .world-story-markers:not([data-hawaii]) [data-station-reading="honolulu"][data-label-above] {
+    flex-direction: column-reverse;
+    transform: translate(-50%, calc(-100% + 5px));
+    background: none;
+    border: 0;
+    padding: 0;
+    gap: 9px;
+  }
+  .world-story-markers:not([data-hawaii])
+    [data-station-reading="honolulu"][data-label-above]
+    > span:last-child {
+    background: #050c17e8;
+    padding: 6px 8px;
+    border: 1px solid #c4def01f;
+    border-radius: 4px;
+  }
+  .frame[data-presentation="explore"] .world-reading-cue small {
+    font-size: 10px;
+  }
+  .frame[data-presentation="explore"] .world-reading-cue button {
+    padding-inline: 7px;
+  }
+}

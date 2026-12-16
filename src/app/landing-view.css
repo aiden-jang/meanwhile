@@ -22,51 +22,6 @@
 .frame[data-landing] .zone-canvas canvas[data-engine]:not([data-basemap]) {
   filter: brightness(1.14) saturate(1.08);
 }
-@media (forced-colors: none) {
-  .frame[data-landing] #chrome-head,
-  .frame[data-landing] .observatory-header-actions,
-  .frame[data-landing] .header-navigation {
-    background: none;
-    border: none;
-    box-shadow: none;
-    backdrop-filter: none;
-  }
-}
-@media (min-width: 1141px) and (min-height: 621px) {
-  .frame[data-landing] #chrome-head {
-    padding-inline: var(--shore);
-  }
-  .frame[data-landing] .observatory-header-actions {
-    gap: 13px;
-    color: #c1cede;
-  }
-  .frame[data-landing] .header-navigation {
-    gap: 15px;
-  }
-  .frame[data-landing] .header-navigation-action {
-    font-size: 14px;
-    color: #dee5eb;
-  }
-  .frame[data-landing] .header-navigation-action svg {
-    width: 17px;
-    height: 17px;
-  }
-  .frame[data-landing] .feed-toggle {
-    color: #bcc6d3;
-    border-left: 1px solid #eff8ff30;
-    border-radius: 0;
-    padding-inline-start: 23px;
-  }
-  .frame[data-landing] .wordmark {
-    letter-spacing: -0.07em;
-    font-size: 26px;
-  }
-
-  .frame[data-presentation="observe"] .creator-credit {
-    left: clamp(32px, 4.55vw, 80px);
-    font-size: 12px;
-  }
-}
 .frame[data-landing] .scene-dayline-label .scene-cue-label,
 .frame[data-landing] .world-reading-cue button {
   background: #030c17ad;

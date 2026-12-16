@@ -24,12 +24,21 @@ describe("phone sheet space", () => {
     }
   });
 
-  it("reserves header and grip space for full reading without moving the split or compact stops", () => {
+  it("keeps the globe visible in the split view and reserves the header when fully expanded", () => {
     const { full, expanded, balanced, compact } = sheetSizes(844, 60, 60);
-    expect([full, expanded, balanced, compact]).toEqual([82, 150, 335, 632]);
+    expect([full, expanded, balanced, compact]).toEqual([82, 150, 459, 632]);
     expect(sheetSizes(568, 60, 60).balanced).toBe(220);
     expect(sheetSizes(844, 94, 103.5).full).toBe(126);
     expect(sheetSizes(375, 60, 60).compact).toBe(248);
+  });
+
+  it("leaves at least 320px for stories in the taller split view, including safe areas", () => {
+    for (const height of [600, 640, 768, 844, 900]) {
+      for (const footer of [60, 94]) {
+        const { balanced } = sheetSizes(height, footer, 60);
+        expect(height - footer - balanced).toBeGreaterThanOrEqual(320);
+      }
+    }
   });
 
   it("snaps to full height only after pulling past the midpoint above expanded", () => {

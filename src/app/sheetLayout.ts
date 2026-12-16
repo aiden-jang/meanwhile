@@ -16,7 +16,10 @@ export function sheetStops(height: number, reserved = 0): [number, number, numbe
 
 export function sheetSizes(height: number, footer: number, header: number) {
   const [expanded, half, compact] = sheetStops(height, footer);
-  const balanced = Math.min(compact, half + (height >= 600 ? 32 : 0));
+  // Keep more of the globe above the controls on tall phones, leaving room for the first story.
+  const extra =
+    height >= 600 ? Math.min(162, Math.round(height * 0.185), Math.max(0, height - footer - half - 320)) : 0;
+  const balanced = Math.min(compact, half + extra);
   // The grip straddles the sheet edge. Keep its entire 44px target below the header.
   const full = Math.min(expanded, Math.ceil(header) + 22);
   const preview = Math.min(compact, Math.max(balanced, Math.min(half + 100, compact - 56)));

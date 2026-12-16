@@ -17,7 +17,7 @@ export const ATMOSPHERE = {
     uniform vec3 uColor;
     uniform float uIntensity;
     uniform float uOuter;
-    uniform float uLanding;
+    uniform float uCinematic;
     uniform vec3 uSun;
     varying vec3 vWorld;
     void main() {
@@ -32,7 +32,7 @@ export const ATMOSPHERE = {
        * No backticks anywhere in this shader. One of them ends the template literal holding it.
        */
       vec3 nearest = normalize(cameraPosition + dir * -dot(cameraPosition, dir));
-      if (uLanding > 0.0) {
+      if (uCinematic > 0.0) {
         vec3 axis = normalize(cameraPosition);
         vec3 towardSun = uSun - axis * dot(axis, uSun);
         float alignment = dot(nearest, towardSun) / max(0.05, length(towardSun));

@@ -76,7 +76,7 @@ test("phone sheet offers three sizes without losing the globe or covering its co
   expect((await canvas!.boundingBox())!.y).toBeCloseTo(header.y);
   expect((await page.locator("#globe-view").boundingBox())!.y).toBeCloseTo(header.y + header.height);
   const size = () => sheet.getAttribute("aria-valuenow");
-  const defaultSize = "335";
+  const defaultSize = "459";
   await expect(sheet).toHaveAttribute("aria-valuenow", defaultSize);
   const projection = page.getByRole("button", { name: "Map", exact: true });
   const sources = page.getByRole("button", { name: "Sources & legend", exact: true });

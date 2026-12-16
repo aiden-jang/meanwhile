@@ -280,7 +280,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
     grat.material,
     coast.material,
     night.material,
-    lights.landing,
+    lights.cinematic,
     wake,
   );
   /** 0 surface, 1 hypocentre. Read by the hit test, written by the setter below. */
@@ -517,7 +517,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       const skyOpacity = (1 - morph.value) * presentation.skyOpacity(camera, section);
       marks.setCloseGlyphs(controls.state().zoom > 2.5 ? controls.degForPx(1) : Infinity);
       starfield.prepare(camera, canvas.width, canvas.height, quietMotion || morph.value > 0);
-      starfield.setOpacity(skyOpacity * (lights.landing.value ? 0.68 : 1), emphasis.stars());
+      starfield.setOpacity(skyOpacity * (lights.cinematic.value ? 0.68 : 1), emphasis.stars());
       moon.setOpacity(presentation.orbitalMoon() ? 0 : 1 - morph.value, presentation.localMoon());
       figures.setOpacity(skyOpacity);
       if (presentation.renderMoon(renderer, camera, starfield.object, figures.object)) return;

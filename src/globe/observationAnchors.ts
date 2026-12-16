@@ -125,6 +125,11 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
       }
       if (anchor.hasAttribute("data-world-story-marker") || flashPulse)
         anchor.toggleAttribute("data-label-left", point.x + 156 > Math.min(parent.right, innerWidth));
+      if (anchor.dataset["stationReading"] === "honolulu")
+        anchor.toggleAttribute(
+          "data-label-above",
+          controls.morph() < 0.5 && point.x >= 46 && point.x <= innerWidth - 46 && point.y > 116,
+        );
       if (anchor.hasAttribute("data-aurora-probe")) {
         const sideClearance = parent.width < 650 ? 182 : 105;
         anchor.toggleAttribute(

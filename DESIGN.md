@@ -60,9 +60,10 @@ typography:
     lineHeight: 1.04
     letterSpacing: "-0.062em"
   explore-tab:
-    fontSize: "22px"
-    fontWeight: 550
-    letterSpacing: "-0.02em"
+    fontFamily: '"Instrument Serif", Georgia, serif'
+    fontSize: "45px"
+    fontWeight: 400
+    letterSpacing: "-0.025em"
   story-heading:
     fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
     fontSize: "clamp(34px, 3vw, 44px)"
@@ -85,7 +86,7 @@ rounded:
   projection: "6px"
   control: "7px"
   card: "9px"
-  explorer-sheet: "16px"
+  explorer-sheet: "9px"
   observatory-sheet: "20px"
 spacing:
   compact: "8px"
@@ -249,7 +250,7 @@ timestamps and magnitudes easy to compare.
 - **Featured story title:** Through the Pacific uses the pacific-feature role over the water image.
   Topic features use the Alumni Sans story-heading role above their source and short description.
 - **Title and navigation:** Inspector headings use the inspector-heading role. Explore tabs use
-  the explore-tab role, 19px on phones and `clamp(22px, 1.65vw, 26px)` at the wide breakpoint.
+  Instrument Serif. The selected tab is 45px on desktop and 39px on phones, with smaller type in narrow rails.
   Recommendation titles use the story-row role, 15px on phones and 18px at wide desktop widths.
 - **Body and controls:** Body/search, action, control and caption roles maintain the established
   16–13px reading hierarchy. Landing prose uses 14–18px type on tall desktops.
@@ -270,7 +271,7 @@ phones. The first visible frame uses the overview lens and fits the whole planet
 On large and short landscape screens, the same starfield extends behind the invitation while the
 globe keeps its own right-hand framing at every zoom level.
 
-On the landing screen, a midnight background (#040910) frames the terrain and city lights.
+On the landing screen and in Explore, a midnight background (#040910) frames the terrain and city lights.
 The atmospheric edge brightens toward the sun. The camera eases into position once without
 changing the saved zoom. Reduced motion opens directly on the settled frame.
 
@@ -294,8 +295,8 @@ Keep a fixed viewport with owned scrolling regions; horizontal page overflow is
 a failure. At desktop the globe continues behind the floating rail/detail panels.
 Explore's initial panel width is 29.5% of the viewport, bounded to 320–480px; saved widths still
 take precedence within the existing 264–620px resize bounds. At 900px and above, the visible deck
-is inset 24px from the left, 20px below the header and 54px above the bottom. The canvas reserves
-the panel width plus 36px for its inset and gap; internal panel padding is 22px. Its header is 72px from 768px wide
+is inset 32px from the left, 12px below the header and 54px above the bottom. The canvas reserves
+the panel width plus 36px for its inset and gap; internal panel padding is 24px. Its header is 72px from 768px wide
 and 76px from 1280px wide. The paired Globe/Map control identifies the current projection and
 offers the other alongside it. Utility actions stay grouped separately. Folding a
 region has an independently reachable restore control and never strands a stored
@@ -373,8 +374,8 @@ projection sits on the instrument strip. View options starts with the available 
 current scene, then capture and fullscreen. Rotation is a landing preference. Phone layouts keep
 the subject above a draggable, keyboard-operable sheet. Tapping the grip alternates between more
 world and more controls. The separate panel toggle names the current pane. The handle and
-interactive controls have 44px targets. The phone globe row starts at 43% of viewport height, with
-a 280px floor bounded by 72% on very short screens. Layers and Stories share that starting height.
+interactive controls have 44px targets. The base phone globe row uses 43% of viewport height, with
+a 280px floor bounded by 72% on very short screens. At heights of 600px or more, the split adds up to 18.5% of the viewport height, capped at 162px and leaving 320px for the sheet when space permits. Layers and Stories share that starting height.
 A manually adjusted
 height takes precedence in either pane. The baseline lower stop is 20%, with a 180px floor
 bounded by 60%; its upper stop is 82%. Phone stops subtract the credit reservation, with a

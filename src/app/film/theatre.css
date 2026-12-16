@@ -439,7 +439,8 @@
     line-height: 1.35;
   }
   .film-stage[data-film="time"] .film-intro p {
-    max-width: 530px;
+    max-width: 528px;
+    line-height: round(nearest, 1.35em, 3px);
   }
   .film-root .film-source {
     text-shadow:

@@ -7,7 +7,7 @@ import {
   type Texture,
 } from "three";
 import { createFijiRelief, fijiReliefShader } from "./fijiRelief";
-import type { GlobePresentation } from "./scenePresentation";
+import { liveLayerView, type GlobePresentation } from "./presentationMode";
 import { solarOffsetMinutes, landingSolarTime } from "./landingSolarClock";
 import type { CameraState } from "./controlsTypes";
 import { createTerrainDetail, terrainDetailShader } from "./terrainDetail";
@@ -66,7 +66,7 @@ export function createEarthBasemap(
   grid: LineBasicMaterial,
   coast: LineBasicMaterial,
   night: ShaderMaterial,
-  landing: { value: number },
+  cinematic: { value: number },
   wake: () => void,
 ) {
   const strength = { value: 0 };
@@ -81,7 +81,7 @@ export function createEarthBasemap(
     compile.call(ocean, shader, renderer);
     Object.assign(shader.uniforms, {
       uAtlasOn: strength,
-      uLanding: landing,
+      uCinematic: cinematic,
       uStationTone: stationTone,
       uAtlas: terrain,
       uCityLights: lights,
@@ -97,7 +97,7 @@ export function createEarthBasemap(
         "void main() {",
         `
       uniform float uAtlasOn;
-      uniform float uLanding;
+      uniform float uCinematic;
       uniform float uStationTone;
       uniform sampler2D uAtlas;
       uniform sampler2D uCityLights;
@@ -133,7 +133,7 @@ export function createEarthBasemap(
         vec3 color = mix(dusk, day * 1.12, daylight);
         float facing = clamp(dot(normal, normalize(cameraPosition - vSurfaceWorld)), 0., 1.);
         color *= mix(.82, 1., mix(smoothstep(0., .70, facing), 1., uSurfaceMorph));
-        if (uLanding > .5 && uSurfaceMorph < 1.) {
+        if (uCinematic > .5 && uSurfaceMorph < 1.) {
           float light = dot(normal, normalize(uSurfaceSun));
           float tone = dot(source, vec3(.30, .55, .15));
           vec3 water = mix(vec3(.008, .043, .115), vec3(.025, .32, .43), source.b);
@@ -194,7 +194,9 @@ export function createEarthBasemap(
       view ??= lastView;
       lastView = view;
       const visible = showsSatellite(view);
-      landing.value = visible && view?.landing && !view.cutaway ? 1 : 0;
+      const mode = view?.globePresentation;
+      const exploring = mode === null || liveLayerView(mode ?? null) !== null;
+      cinematic.value = visible && !view?.cutaway && (view?.landing || exploring) ? 1 : 0;
       if (visible && !failed && !terrain.value) {
         terrain.value = load(
           matchMedia("(max-width: 760px)").matches ? "/earth/terrain-small.webp" : "/earth/terrain.webp",

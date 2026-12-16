@@ -129,8 +129,9 @@ export function mountWorldReadingCues(group: HTMLElement, canvas: HTMLCanvasElem
             continue;
           const ex = side > 0 ? dx : side < 0 ? dx + w : 0;
           const ey = side === 0 ? (dy < 0 ? dy + h : dy) : dy + h * 0.57;
-          const localX = x - frame.left,
-            localY = y - frame.top;
+          // Keep the label on the pixel grid as the projected position moves between pixels.
+          const localX = Math.round(x) - frame.left,
+            localY = Math.round(y) - frame.top;
           if (hidden || Math.abs(localX - cue.lastX) >= 0.2 || Math.abs(localY - cue.lastY) >= 0.2) {
             cue.host.style.transform = `translate3d(${localX.toFixed(2)}px,${localY.toFixed(2)}px,0)`;
             cue.lastX = localX;

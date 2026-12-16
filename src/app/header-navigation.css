@@ -272,3 +272,50 @@
     display: none;
   }
 }
+
+/* Shared navigation stays in place when Explore adds the projection switch. */
+@media (forced-colors: none) {
+  .frame:is([data-landing], [data-presentation="explore"]) #chrome-head,
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .observatory-header-actions,
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .header-navigation {
+    background: none;
+    border: none;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+}
+@media (min-width: 1141px) and (min-height: 621px) {
+  .frame:is([data-landing], [data-presentation="explore"]) #chrome-head {
+    padding-inline: clamp(32px, 4.55vw, 80px);
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .observatory-header-actions {
+    gap: 13px;
+    color: #c1cede;
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .header-navigation {
+    gap: 15px;
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .header-navigation-action {
+    font-size: 14px;
+    color: #dee5eb;
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .header-navigation-action svg {
+    width: 17px;
+    height: 17px;
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .feed-toggle {
+    color: #bcc6d3;
+    border-left: 1px solid #eff8ff30;
+    border-radius: 0;
+    padding-inline-start: 23px;
+  }
+  .frame:is([data-landing], [data-presentation="explore"]) .zone-head .wordmark {
+    letter-spacing: -0.07em;
+    font-size: 26px;
+  }
+
+  .frame[data-presentation] .creator-credit {
+    left: clamp(32px, 4.55vw, 80px);
+    font-size: 12px;
+  }
+}

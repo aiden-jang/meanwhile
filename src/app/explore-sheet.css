@@ -7,7 +7,7 @@
     inset-inline: 0;
     height: 44px;
     isolation: isolate;
-    background: color-mix(in srgb, var(--color-deck) 85%, var(--color-void));
+    background: #0b1725;
     border-radius: 18px 18px 0 0;
     box-shadow: inset 0 1px var(--color-hairline);
     user-select: none;
@@ -74,11 +74,11 @@
   }
 
   .explore-sheet-edge + #chrome-rail {
-    --explorer-tabs-height: 68px;
+    --explorer-tabs-height: 74px;
   }
 
   .explore-sheet-edge + #chrome-rail .explorer-tabs {
-    padding-top: 22px;
+    padding-top: 21px;
     margin-bottom: 0;
   }
 

@@ -11,15 +11,15 @@
   display: block;
   width: 100%;
   height: auto;
-  color: var(--color-faint);
-  border-radius: 6px;
-  background: var(--color-deck);
+  color: #8da2b7;
+  border-radius: 2px;
+  background: transparent;
 }
 
 .layer-row:has(> .layer-visibility[aria-pressed="true"]) .layer-preview,
 .layer-inspect:focus-visible ~ .field-layer-icon .layer-preview {
-  color: var(--color-ink);
-  background: var(--color-raised);
+  color: #e4ecf1;
+  background: #b7d3ec0a;
 }
 
 .layer-preview + [data-healthy] {
