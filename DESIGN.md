@@ -295,7 +295,7 @@ Keep a fixed viewport with owned scrolling regions; horizontal page overflow is
 a failure. At desktop the globe continues behind the floating rail/detail panels.
 Explore's initial panel width is 29.5% of the viewport, bounded to 320–480px; saved widths still
 take precedence within the existing 264–620px resize bounds. At 900px and above, the visible deck
-is inset 32px from the left, 12px below the header and 54px above the bottom. The canvas reserves
+is inset 24px from the left, 12px below the header and 54px above the bottom. The canvas reserves
 the panel width plus 36px for its inset and gap; internal panel padding is 24px. Its header is 72px from 768px wide
 and 76px from 1280px wide. The paired Globe/Map control identifies the current projection and
 offers the other alongside it. Utility actions stay grouped separately. Folding a
@@ -357,7 +357,8 @@ window and Latest action together. Expanding the globe tucks playback away witho
 Keyboard shortcuts live inside View options on desktop and mobile. The author credit stays
 at the lower-left viewport edge across home, scenes, Explore and players, outside the moving
 canvas and reading regions. It is rendered once by `CreatorCredit` through `GlobeHeader`. Its
-left inset is 34px on desktop, 24px below 900px and 18px at 380px or less. The bottom inset is
+left inset follows the wordmark on wide desktops. Otherwise it is 34px from 900px wide,
+24px below 900px and 18px at 380px or less. The bottom inset is
 the greater of 8px and the safe-area inset; its anchor has a 44px target below 900px. The phone
 Explore sheet ends above a separate 60px credit band plus the safe-area inset. Its scrollport,
 snap positions and navigation share that reservation so controls cannot scroll behind the credit.
@@ -365,8 +366,8 @@ Pinned phone detail cards respect the same band, with the selected marker center
 Float Dive keeps its reading allocation above the shared credit reservation.
 Background wind paths remain quieter than story paths.
 
-The wordmark stays anchored when entering Explore. Explore, Find and Saved share a rounded group
-on desktop and become compact icon controls on phones. Feed status and View options sit alongside
+The wordmark stays anchored when entering Explore. Explore, Find and Saved sit together in the desktop header
+and become compact icon controls on phones. Feed status and View options sit alongside
 the navigation. Hover and focus strengthen the fill and text without changing
 button dimensions. Feed status keeps a fixed slot as its label changes. Privacy and Terms sit beside the
 author credit, with location privacy also linked from the device-location control. On narrow phones,

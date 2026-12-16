@@ -175,7 +175,7 @@
     --scene-left-mask: linear-gradient(90deg, transparent, #000 92px);
   }
   .frame[data-presentation="explore"] .zones {
-    --explorer-left: 32px;
+    --explorer-left: 24px;
     --explorer-top-gap: 12px;
     --explorer-pad: 24px;
   }

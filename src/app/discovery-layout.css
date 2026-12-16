@@ -127,6 +127,12 @@
   background: color-mix(in srgb, var(--color-void) 66%, transparent);
 }
 
+@container explorer (max-height: 359px) {
+  #explorer-stories .story-category {
+    margin-bottom: 0;
+  }
+}
+
 .story-category button {
   display: grid;
   place-items: center;
