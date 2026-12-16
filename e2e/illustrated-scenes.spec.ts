@@ -5,6 +5,31 @@ for (const [width, height] of [
   [1440, 900],
   [390, 844],
 ]) {
+  test(`After Dark leads with a wide aurora cover at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await installFeeds(page, { presentation: "fresh" });
+    await page.goto("/?film=discover");
+    const covers = page.locator(".film-covers button");
+    await expect(covers).toHaveCount(5);
+    await expect(covers.locator(".film-cover-title")).toHaveText([
+      "Follow the aurora",
+      "Meteors",
+      "Orbit",
+      "Eclipse",
+      "Sun Watch",
+    ]);
+    await page.evaluate(() => document.fonts.ready);
+    const intro = (await page.locator(".film-intro").boundingBox())!;
+    const lead = (await covers.first().boundingBox())!;
+    const second = (await covers.nth(1).boundingBox())!;
+    expect(lead.width).toBeGreaterThan(second.width * 1.9);
+    expect(intro.y + intro.height).toBeLessThan(lead.y);
+    await expect(covers.last()).toBeInViewport({ ratio: 1 });
+    await covers.nth(3).click();
+    await expect(page.getByRole("heading", { name: "Shadow Chase" })).toBeVisible();
+  });
+
   test(`Cinema keeps the observation and supports paused exploration at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.emulateMedia({ reducedMotion: "reduce" });

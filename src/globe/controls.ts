@@ -37,10 +37,7 @@ import { DEG, toVec3 } from "../geo/sphere";
 /** Flick decay. A third of a second of coasting reads as weight; longer reads as ice. */
 const MOMENTUM_TAU = 0.32;
 const MOMENTUM_FLOOR = 0.6; // deg/sec, below which it has stopped
-/**
- * Ceiling on a flick, in deg/sec. Coast distance is velocity times MOMENTUM_TAU, and unclamped a hard
- * flick measured 131 degrees - a third of the planet from one gesture. 200 coasts about 64.
- */
+// At this speed a fling coasts about 64 degrees before stopping.
 const MOMENTUM_MAX = 200;
 
 export function createControls(
@@ -76,6 +73,7 @@ export function createControls(
   const project = createGeographicProjection(camera, canvas);
   const unfold = createUnfoldCamera(camera);
   const interruptFraming = (): void => {
+    zoom = clampZoom(distance.takeOver(zoom));
     if (guidance.interrupt()) {
       target = null;
       vLon = vLat = vZoom = 0;
@@ -247,6 +245,7 @@ export function createControls(
 
   const step = (dt: number): boolean => {
     if (holdOverflight && !target) return horizon.step(dt, reduced.matches);
+    const approaching = distance.advance(dt, reduced.matches || morph > 0);
     const framingMoving = stepFraming(dt);
     const rigMoving = rig.step(dt, cameraRigTarget(target, { lon, lat, zoom }), reduced.matches || morph > 0);
     if (target) {
@@ -275,7 +274,7 @@ export function createControls(
       }
       return true;
     }
-    let moving = rigMoving || framingMoving;
+    let moving = approaching || rigMoving || framingMoving;
 
     if (Math.abs(vLon) > MOMENTUM_FLOOR || Math.abs(vLat) > MOMENTUM_FLOOR) {
       lon += vLon * dt;
@@ -321,14 +320,13 @@ export function createControls(
     guidance,
     setReplayAngle: rig.setReplayAngle,
     setView: (pose) => aim(pose, true),
-    enter: () => {
+    enter: (mode) => {
+      if (mode === "landing") return distance.beginApproach(reduced.matches || morph > 0);
       if (sky.wanted() || dive.wanted()) return;
       sky.clear();
       dive.clear();
       if (reduced.matches) return;
-      /* Wherever the camera is already aimed, not the default framing. A permalink calls `flyTo` during
-         setup and `enter` runs after the first draw, so naming the framing here threw away every shared
-         camera - silently, which is why it survived. */
+      // A shared link may already have scheduled its destination before the first draw.
       vLon = vLat = vZoom = 0;
       const to = target ?? { lon, lat, zoom };
       const from = entranceFrom(to);

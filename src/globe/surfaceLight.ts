@@ -17,6 +17,7 @@ export const ATMOSPHERE = {
     uniform vec3 uColor;
     uniform float uIntensity;
     uniform float uOuter;
+    uniform float uLanding;
     uniform vec3 uSun;
     varying vec3 vWorld;
     void main() {
@@ -31,6 +32,23 @@ export const ATMOSPHERE = {
        * No backticks anywhere in this shader. One of them ends the template literal holding it.
        */
       vec3 nearest = normalize(cameraPosition + dir * -dot(cameraPosition, dir));
+      if (uLanding > 0.0) {
+        vec3 axis = normalize(cameraPosition);
+        vec3 towardSun = uSun - axis * dot(axis, uSun);
+        float alignment = dot(nearest, towardSun) / max(0.05, length(towardSun));
+        float phase = clamp(0.5 + 0.5 * alignment, 0.0, 1.0);
+        float height = max(0.0, b - 1.0);
+        vec3 blue = vec3(0.16, 0.50, 1.0);
+        vec3 haze = blue * (0.64 * exp(-height * 72.0) + 0.19 * exp(-height * 10.0));
+        haze += vec3(0.55, 0.78, 0.83) * exp(-height * 385.0);
+        haze *= 0.01 + 0.83 * pow(phase, 2.3);
+        haze += vec3(0.49, 0.66, 0.78) * pow(phase, 45.0) * exp(-height * 33.0);
+        // Additive blending writes alpha too. A constant opacity would hide the sky behind the shell.
+        float opacity = min(1.0, max(haze.b, max(haze.r, haze.g)));
+        float fade = (1.0 - smoothstep(0.55, 1.0, t)) * min(1.0, uIntensity / 0.30);
+        gl_FragColor = vec4(haze / max(opacity, 0.001), opacity * fade);
+        return;
+      }
       float sun = mix(0.34, 1.0, smoothstep(-0.28, 0.42, dot(nearest, uSun)));
 
       gl_FragColor = vec4(uColor, pow(1.0 - t, 2.6) * uIntensity * sun);

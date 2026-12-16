@@ -15,7 +15,9 @@
   color: #fff;
 }
 .landing-stories #watch-landing {
-  grid-area: 1 / 1;
+  grid-area: 2 / 1;
+  font-size: 15px;
+  font-weight: 490;
   justify-self: start;
   position: relative;
   z-index: 1;

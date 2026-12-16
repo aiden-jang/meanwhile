@@ -1,37 +1,38 @@
 [data-film="discover"] .film-plate {
+  inset: -64% 0 auto;
   width: 100%;
-  inset: -83% 0 auto;
-  opacity: 0.65;
-  mask-image: linear-gradient(90deg, transparent, #000);
+  opacity: 0.72;
+  mask-image: none;
+}
+[data-film="discover"] .film-shade {
+  background:
+    linear-gradient(0deg, #020812 31%, #03091230 72%, #020813e8 97%),
+    linear-gradient(90deg, #030914bc, transparent 72%);
 }
 [data-film="discover"] .film-intro {
-  top: 29%;
+  top: 26.6%;
   width: 90%;
 }
 [data-film="discover"] .film-intro h2 {
-  margin: 15px 0 25px;
-  font-size: 112px;
+  font-size: 136px;
+  line-height: 0.98;
+  margin: 13px 0;
 }
-@media (orientation: landscape) and (max-height: 360px) {
-  [data-film="discover"] .film-intro {
-    top: 32%;
-  }
+[data-film="discover"] .film-intro p {
+  max-width: 540px;
+  font-size: 20px;
 }
 .film-covers {
   position: absolute;
-  left: 6.3%;
-  right: 6.3%;
-  top: 48%;
-  bottom: 9%;
+  inset: 45% 5% 8%;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 18px;
+  gap: 7px;
+  grid-template-columns: 2.2fr repeat(4, 1fr);
 }
 .film-covers button {
   position: relative;
   overflow: hidden;
-  border: 1px solid #ffffff29;
-  border-radius: 16px;
+  border-radius: 2px;
   background: #060d19;
 }
 .film-cover {
@@ -39,7 +40,8 @@
   left: 50%;
   top: 0;
   transform: translateX(-50%);
-  height: 100%;
+  height: 105%;
+  min-width: 100%;
   aspect-ratio: 1;
   background-repeat: no-repeat;
 }
@@ -47,73 +49,104 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(0deg, #040b14f2, transparent 70%);
+  background: linear-gradient(0deg, #020913f5, transparent 39%), linear-gradient(#05091378, transparent 22%);
 }
 .film-cover-title {
   position: absolute;
-  bottom: 28px;
-  left: 22px;
+  left: 19px;
+  bottom: 21px;
   font:
-    400 42px/0.99 "Instrument Serif",
+    400 40px/0.99 "Instrument Serif",
     serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
 }
 .film-cover-top {
   position: absolute;
-  inset: 19px 19px auto;
+  inset: 17px 19px auto;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font: 430 14px var(--font-mono);
-  text-shadow: 0 1px 4px black;
+  font: 430 15px var(--font-mono);
+  text-shadow: 0 1px 4px #010612;
 }
 .film-cover-top span {
   font-size: 26px;
+}
+.film-covers button:first-child .film-cover-title {
+  font-size: 55px;
+  left: 25px;
+}
+.is-phone .film-covers button:first-child {
+  grid-column: span 2;
+}
+.is-phone .film-cover-top span {
+  font-size: 18px;
+}
+.is-phone[data-film="discover"] .film-plate {
+  inset: -38% auto auto -37%;
+  width: 175%;
+  opacity: 0.8;
 }
 .is-phone[data-film="discover"] .film-intro {
   top: 102px;
   bottom: auto;
 }
 .is-phone[data-film="discover"] .film-intro h2 {
-  font-size: 63px;
-  margin: 11px 0;
+  font-size: 78px;
+  line-height: 1;
+  margin: 8px 0 10px;
 }
-.is-phone[data-film="discover"] .film-plate {
-  inset: -170px 0 auto;
-  width: 100%;
+.is-phone[data-film="discover"] .film-intro p {
+  font-size: var(--film-copy-size);
+  max-width: 100%;
 }
 .is-phone .film-covers {
-  left: 22px;
-  right: 22px;
-  top: 269px;
-  bottom: 36px;
+  inset: 276px 22px 28px;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: 1.18fr 1fr 1fr;
-  gap: 10px;
+  grid-template-rows: 1.35fr 1fr 1fr;
+  gap: 5px;
 }
-.is-phone .film-covers button {
-  border-radius: 13px;
-}
-.is-phone .film-covers button:first-child {
-  grid-column: span 2;
-}
-.is-phone .film-cover-title {
-  font-size: 28px;
-  left: 13px;
-  bottom: 14px;
-}
+
 .is-phone .film-cover {
-  height: auto;
-  width: 112%;
   top: 50%;
   transform: translate(-50%, -50%);
+  height: auto;
+  width: 112%;
+}
+.is-phone .film-covers button:first-child .film-cover-title {
+  font-size: 35px;
+  left: 15px;
+}
+.is-phone .film-cover-title {
+  left: 12px;
+  bottom: 13px;
+  font-size: 29px;
 }
 .is-phone .film-cover-top {
-  font-size: 10px;
-  inset: 11px 12px auto;
+  font-size: var(--film-caption-size);
+  inset: 12px 13px auto;
 }
-.is-phone .film-cover-top span {
-  font-size: 18px;
+
+@media (orientation: landscape) and (max-height: 620px) {
+  [data-film="discover"] .film-intro {
+    top: 29%;
+  }
+  [data-film="discover"] .film-intro h2 {
+    margin: 15px 0 25px;
+    font-size: 112px;
+  }
+  [data-film="discover"] .film-intro p {
+    font-size: var(--film-copy-size);
+    max-width: 90%;
+  }
+  .film-covers {
+    top: 48%;
+  }
+}
+@media (orientation: landscape) and (max-height: 360px) {
+  [data-film="discover"] .film-intro {
+    top: 32%;
+  }
 }
 .film-layer {
   position: absolute;

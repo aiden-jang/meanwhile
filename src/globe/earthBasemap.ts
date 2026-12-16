@@ -66,6 +66,7 @@ export function createEarthBasemap(
   grid: LineBasicMaterial,
   coast: LineBasicMaterial,
   night: ShaderMaterial,
+  landing: { value: number },
   wake: () => void,
 ) {
   const strength = { value: 0 };
@@ -80,6 +81,7 @@ export function createEarthBasemap(
     compile.call(ocean, shader, renderer);
     Object.assign(shader.uniforms, {
       uAtlasOn: strength,
+      uLanding: landing,
       uStationTone: stationTone,
       uAtlas: terrain,
       uCityLights: lights,
@@ -95,6 +97,7 @@ export function createEarthBasemap(
         "void main() {",
         `
       uniform float uAtlasOn;
+      uniform float uLanding;
       uniform float uStationTone;
       uniform sampler2D uAtlas;
       uniform sampler2D uCityLights;
@@ -130,6 +133,18 @@ export function createEarthBasemap(
         vec3 color = mix(dusk, day * 1.12, daylight);
         float facing = clamp(dot(normal, normalize(cameraPosition - vSurfaceWorld)), 0., 1.);
         color *= mix(.82, 1., mix(smoothstep(0., .70, facing), 1., uSurfaceMorph));
+        if (uLanding > .5 && uSurfaceMorph < 1.) {
+          float light = dot(normal, normalize(uSurfaceSun));
+          float tone = dot(source, vec3(.30, .55, .15));
+          vec3 water = mix(vec3(.008, .043, .115), vec3(.025, .32, .43), source.b);
+          vec3 rock = vec3(.056, .115, .135) + vec3(.73, .87, 1.) * pow(tone, 1.12) + .28 * (source - tone);
+          vec3 ground = mix(water, rock, smoothstep(-.035, .065, source.r - source.b));
+          vec3 dim = vec3(.009, .02, .049) + ground * vec3(.26, .34, .45);
+          vec3 lit = mix(dim, ground * (.92 + .48 * max(light, 0.)), smoothstep(-.23, .43, light));
+          lit += emission * (1. - smoothstep(-.13, .28, light)) * vec3(1., .738, .43);
+          lit += vec3(.16, .50, 1.) * pow(1. - facing, 3.) * (.055 + .42 * daylight);
+          color = mix(lit, color, uSurfaceMorph);
+        }
         if (uStationTone > .5) {
           float light = dot(color, vec3(.27, .60, .13));
           vec3 rock = mix(vec3(.10, .16, .17), vec3(.57, .63, .59), smoothstep(.09, .73, light));
@@ -179,6 +194,7 @@ export function createEarthBasemap(
       view ??= lastView;
       lastView = view;
       const visible = showsSatellite(view);
+      landing.value = visible && view?.landing && !view.cutaway ? 1 : 0;
       if (visible && !failed && !terrain.value) {
         terrain.value = load(
           matchMedia("(max-width: 760px)").matches ? "/earth/terrain-small.webp" : "/earth/terrain.webp",

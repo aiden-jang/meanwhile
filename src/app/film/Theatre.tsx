@@ -68,11 +68,11 @@ function FilmIndex({ close, active }: { close: () => void; active: CinemaId }) {
 function Discover() {
   return (
     <div className="film-covers">
-      {(["aurora", "meteor", "shadow", "orbit", "sun"] as const).map((key, index) => (
+      {(["aurora", "meteor", "orbit", "shadow", "sun"] as const).map((key, index) => (
         <button type="button" key={key} onClick={() => selectFilm(key)}>
           <span className="film-cover" style={coverStyle(scenes[key].art)} />
           <span className="film-cover-title">
-            {["Aurora", "Meteors", "Eclipse", "Orbit", "Sun Watch"][index]}
+            {["Follow the aurora", "Meteors", "Orbit", "Eclipse", "Sun Watch"][index]}
           </span>
           <span className="film-cover-top">
             {num(filmIds.indexOf(key))}

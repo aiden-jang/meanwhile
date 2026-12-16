@@ -22,16 +22,16 @@ colors:
 typography:
   display:
     fontFamily: '"Instrument Serif", Georgia, serif'
-    fontSize: "min(9.2vw, 14.5dvh, 136px)"
+    fontSize: "min(10vw, 16dvh, 152px)"
     fontWeight: 400
-    lineHeight: 1.02
-    letterSpacing: "-0.047em"
+    lineHeight: 0.99
+    letterSpacing: "-0.033em"
   pacific-feature:
     fontFamily: '"Instrument Serif", Georgia, serif'
-    fontSize: "clamp(27px, 2.65vw, 42px)"
+    fontSize: "clamp(27px, 3vw, 43px)"
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: "-0.018em"
+    letterSpacing: "-0.028em"
   story-display:
     fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
     fontSize: "clamp(38px, 3.5vw, 54px)"
@@ -269,10 +269,17 @@ The full-viewport landing fits the globe beside a large invitation on desktop an
 phones. The first visible frame uses the overview lens and fits the whole planet in the canvas.
 On large and short landscape screens, the same starfield extends behind the invitation while the
 globe keeps its own right-hand framing at every zoom level.
+
+On the landing screen, a midnight background (#040910) frames the terrain and city lights.
+The atmospheric edge brightens toward the sun. The camera eases into position once without
+changing the saved zoom. Reduced motion opens directly on the settled frame.
+
 The introduction uses a reading column capped at 554px. Below the heading, a recent earthquake
 opens its report in Explore. If there is no eligible report, the subject choices move up.
 Earth opens the live Layers list. Below the three diagrams, Through the Pacific opens the
-descent from orbit to the seafloor. All stories opens the searchable catalogue. Category filters
+descent from orbit to the seafloor. Cinema opens Follow the aurora. The After Dark gallery leads
+with a wide aurora cover followed by four numbered films. Phones place the wide cover above a two-column grid. A fine chapter
+track and an ivory play control sit below each film. All stories opens the searchable catalogue. Category filters
 and returning-visit controls live in the catalogue. Feed availability remains accessible in the header.
 
 Portrait layouts below 900px keep the planet above the day–night slider. The headline, report,

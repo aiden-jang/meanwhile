@@ -17,6 +17,7 @@ export function createSurfaceLayers(
   rimColor: Color,
   glintColor: Color,
 ) {
+  const landing = { value: 0 };
   // The halo extends outside geography; the glint belongs only to curved ocean.
   const rim = new Mesh(
     new SphereGeometry(RADIUS_ATMOSPHERE, 64, 48),
@@ -26,6 +27,7 @@ export function createSurfaceLayers(
         uColor: { value: rimColor },
         uIntensity: { value: 0.3 },
         uOuter: { value: 1.22 },
+        uLanding: landing,
         uSun: { value: sun },
       },
       side: BackSide,
@@ -58,6 +60,7 @@ export function createSurfaceLayers(
   return {
     sun,
     rim,
+    landing,
     glint,
     reveal,
     begin(): void {

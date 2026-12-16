@@ -90,3 +90,30 @@ describe("camera motion on slow displays", () => {
     expect(state.zoom).toBeCloseTo(2, 2);
   });
 });
+
+it("eases into the landing globe without changing the saved camera or moving under reduced motion", () => {
+  const media = { matches: false };
+  vi.stubGlobal("window", { matchMedia: () => media });
+  const camera = new PerspectiveCamera();
+  const controls = createControls(
+    camera,
+    { clientHeight: 900, clientWidth: 1440 } as HTMLCanvasElement,
+    { lon: -74, lat: 40.7 },
+    32,
+  );
+  controls.enter("landing");
+  controls.setFit(4, 4);
+  const pose = controls.state();
+  expect(camera.position.length()).toBeCloseTo(4.868);
+  expect(controls.step(0.875)).toBe(true);
+  controls.apply();
+  expect(camera.position.length()).toBeCloseTo(4.1085);
+  controls.step(0.875);
+  controls.apply();
+  expect(camera.position.length()).toBeCloseTo(4);
+  expect(controls.state()).toEqual(pose);
+  media.matches = true;
+  controls.enter("landing");
+  controls.apply();
+  expect(camera.position.length()).toBeCloseTo(4);
+});

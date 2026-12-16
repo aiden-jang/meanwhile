@@ -17,16 +17,31 @@ export function createOrbitDistance(camera: PerspectiveCamera, fovDeg: number) {
   let heightFit = 4;
   const mapFit = () => heightFit * MAP_FIT;
   let layers = false;
+  // The opening changes physical distance only. A permalink still records the requested zoom.
+  let remaining = 0;
+  const approach = () => 1 + 0.217 * remaining ** 3;
   function region(zoom: number) {
     const u = layers ? Math.max(0, Math.min(1, (zoom - 1.65) / 1.65)) : 0;
     return u * u * (3 - 2 * u);
   }
   function distance(zoom: number, morph: number) {
     const framed = Math.max(ORBIT_FLOOR, (fit + (mapFit() - fit) * morph) / Math.min(3, zoom));
-    return Math.max(0.18, framed / Math.max(1, zoom / 3) ** morph);
+    return Math.max(0.18, (framed * (1 + (approach() - 1) * (1 - morph))) / Math.max(1, zoom / 3) ** morph);
   }
   return {
     region,
+    beginApproach(skip: boolean) {
+      remaining = skip ? 0 : 1;
+    },
+    advance(dt: number, reduced: boolean) {
+      remaining = reduced ? 0 : Math.max(0, remaining - dt / 1.75);
+      return remaining > 0;
+    },
+    takeOver(zoom: number) {
+      const displayed = zoom / approach();
+      remaining = 0;
+      return displayed;
+    },
     setLayers(active: boolean) {
       layers = active;
     },

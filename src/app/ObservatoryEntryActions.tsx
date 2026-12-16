@@ -12,7 +12,6 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
   return (
     <div className="landing-stories">
       {!pacific.visible && <WorldReadingCues />}
-      <FilmEntry place="landing" film="aurora" label="Cinema" />
       <div className="landing-story">
         <img className="story-thumbnail" src={waterline} alt="" width="800" height="534" />
         <span className="landing-story-text">
@@ -35,6 +34,7 @@ export function LandingStories({ pacific, ready }: { pacific: PacificEntry; read
           ↗
         </span>
       </div>
+      <FilmEntry place="landing" film="aurora" label="Cinema" />
       <button type="button" id="browse-stories" onClick={() => navigation?.browse(true)}>
         All stories
         <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true">

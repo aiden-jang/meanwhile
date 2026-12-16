@@ -37,8 +37,8 @@ export interface Controls {
   guidance: CameraGuidance;
   setReplayAngle: (bank: number, pitch: number) => void;
   setView: (pose: CameraState) => void;
-  /** Starts a finite horizon pullback. Skipped completely under reduced motion. */
-  enter: () => void;
+  /** Starts the landing approach or the story pullback. Both respect reduced motion. */
+  enter: (mode?: "landing") => void;
   /** 0 globe, 1 map. Drag becomes a pan and the facing tests fade out as this reaches 1. */
   setMorph: (t: number) => void;
   setLocalSurveyProjection: (active: boolean) => void;

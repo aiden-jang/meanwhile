@@ -140,6 +140,7 @@ export function Globe({
       live.current.onFrame?.(el);
       afterRender.forEach((update) => update());
     };
+    if (live.current.landing && !live.current.flat) globe.controls.enter("landing");
     globe.resize();
     draw();
     const restoredCamera = onReady(
@@ -162,7 +163,6 @@ export function Globe({
     });
     if (import.meta.env.DEV) exposeScene(globe, feed, () => live.current, draw, clockAt);
 
-    // Read live rather than captured: somebody can turn reduced motion on while the page is open.
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let hovered: MarkerTarget | null = null;
 

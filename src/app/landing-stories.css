@@ -12,7 +12,7 @@
 }
 .landing-story {
   position: relative;
-  grid-area: 2 / 1 / auto / -1;
+  grid-area: 1 / 1 / auto / -1;
   isolation: isolate;
   display: flex;
   align-items: flex-end;
@@ -20,8 +20,7 @@
   gap: 10px;
   min-width: 0;
   overflow: hidden;
-  border: 1px solid var(--color-hairline);
-  background: var(--color-deck);
+  background: #021325;
   text-align: start;
 }
 .landing-story button:disabled {
@@ -55,7 +54,7 @@
     400 clamp(27px, 2.55vw, 38px)/1 "Instrument Serif",
     Georgia,
     serif;
-  letter-spacing: -0.018em;
+  letter-spacing: -0.028em;
 }
 .landing-story-text button::after {
   content: "";
@@ -71,8 +70,8 @@
   outline: none;
 }
 .landing-story-text small {
-  color: var(--color-ink);
-  font: 450 12px/1.35 var(--font-sans);
+  color: #d5e3ec;
+  font: 450 13px/1.35 var(--font-sans);
 }
 .landing-story-arrow {
   flex: none;
@@ -81,16 +80,15 @@
   align-self: flex-end;
   width: 34px;
   height: 34px;
-  border: 1px solid color-mix(in srgb, var(--color-ink) 52%, transparent);
   border-radius: 50%;
-  font: 400 19px/1 var(--font-sans);
+  font: 400 28px/1 var(--font-sans);
 }
 .landing-story:has(button:enabled:is(:hover, :focus-visible)) .landing-story-arrow {
   background: var(--color-ink);
   color: var(--color-void);
 }
 .landing-stories #browse-stories {
-  grid-area: 1 / 2;
+  grid-area: 2 / 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
