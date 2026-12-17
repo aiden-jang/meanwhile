@@ -101,6 +101,7 @@ test("the descent slider announces the Atlantic approach before the waterline", 
 });
 
 test("pausing and resuming a comparison reaches the selected Atlantic sample", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.clock.install();
   await page.goto("/#v=observe&story=pacific&choice=655&chapter=descent");
@@ -109,15 +110,17 @@ test("pausing and resuming a comparison reaches the selected Atlantic sample", a
   await expect(position).toHaveValue("655");
   await page.clock.pauseAt(new Date(Date.now() + test.info().timeout + 1000));
   await story.getByRole("button", { name: "Compare in the Atlantic" }).click();
-  await page.clock.runFor(240);
+  await page.clock.fastForward(100);
+  await page.clock.fastForward(100);
   await story.getByRole("button", { name: "Pause journey" }).click();
   const held = await position.inputValue();
   expect(Number(held)).toBeLessThan(655);
   expect(Number(held)).toBeGreaterThan(0);
-  await page.clock.runFor(160);
+  await page.clock.fastForward(3000);
   await expect(position).toHaveValue(held);
   await story.getByRole("button", { name: "Resume journey" }).click();
-  await page.clock.resume();
+  // Each animation frame advances the camera by at most 100 ms, even after a long stall.
+  for (let elapsed = 0; elapsed < 7000; elapsed += 100) await page.clock.fastForward(100);
   await expect(position).toHaveAttribute("aria-valuetext", "1,001 m below sea level, 3.90 °C");
   await expect(story.getByRole("button", { name: "Play journey" })).toBeVisible();
 });
