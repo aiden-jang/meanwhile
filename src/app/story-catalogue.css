@@ -33,13 +33,7 @@
 }
 .catalogue-picks {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 12px;
-}
-.catalogue-picks-heading,
-.catalogue-pick[data-pick="float"],
-.catalogue-moon-path {
-  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr);
 }
 .catalogue-picks > .catalogue-picks-heading {
   display: flex;
@@ -48,7 +42,13 @@
   gap: 8px;
   min-height: 44px;
 }
-.catalogue-picks-heading h3,
+.catalogue-picks-heading h3 {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: -0.024em;
+  font-weight: 540;
+  color: #bed0da;
+}
 #explorer-stories .catalogue-more > h3 {
   margin: 0;
   color: var(--color-ink);
@@ -67,11 +67,16 @@
   color: var(--color-dim);
   cursor: pointer;
 }
+.catalogue-picks-heading button {
+  color: #c6d6dd;
+}
 .catalogue-pick {
   position: relative;
   display: grid;
-  gap: 8px;
-  align-content: start;
+  grid-template-columns: clamp(80px, 28cqw, 114px) minmax(0, 1fr) 21px;
+  align-items: center;
+  gap: 13px;
+  padding: 8px 0;
   text-align: start;
   cursor: pointer;
 }
@@ -81,9 +86,9 @@
 }
 .catalogue-pick .story-thumbnail {
   width: 100%;
-  height: clamp(78px, 26cqw, 116px);
+  height: 66px;
   grid-row: auto;
-  border-radius: 8px;
+  border-radius: 6px;
   background: var(--color-deck);
 }
 .catalogue-pick > span {
@@ -93,22 +98,19 @@
 .catalogue-pick > span > button {
   font-size: 18px;
   font-weight: 550;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
   line-height: 1.12;
   text-align: start;
   color: var(--color-ink);
   cursor: inherit;
 }
 .catalogue-pick small {
-  color: var(--color-dim);
+  color: #afc3ce;
   font-size: 13px;
   line-height: 1.38;
   text-wrap: pretty;
 }
 .catalogue-pick > svg {
-  position: absolute;
-  right: 0;
-  top: calc(clamp(78px, 26cqw, 116px) + 10px);
   color: var(--color-dim);
   pointer-events: none;
 }
@@ -134,10 +136,10 @@
   align-content: end;
   align-items: end;
   gap: 8px;
-  min-height: clamp(132px, 33cqh, 242px);
-  padding: clamp(14px, 5cqw, 22px);
-  margin-block: 3px 15px;
-  border-radius: 10px;
+  min-height: clamp(160px, 30cqh, 235px);
+  padding: 18px;
+  margin-block: 2px 14px;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--color-deck);
 }
@@ -154,20 +156,20 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, rgb(2 17 26 / 96%), rgb(2 17 26 / 67%) 35%, transparent 80%),
-    linear-gradient(65deg, rgb(2 17 26 / 56%), transparent 75%);
+    linear-gradient(0deg, #031420f7, rgb(1 21 32 / 50%) 42%, transparent 82%),
+    linear-gradient(70deg, #04243375, transparent 70%);
 }
 .catalogue-origin {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.25;
-  font-weight: 500;
-  color: var(--color-ink);
+  font-weight: 450;
+  color: #d4efec;
 }
 .catalogue-pick[data-pick="float"] button {
   font:
-    540 clamp(44px, 15cqw, 62px)/0.94 "Alumni Sans",
-    var(--font-sans);
-  letter-spacing: -0.035em;
+    400 clamp(42px, 14cqw, 56px)/1 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .catalogue-pick[data-pick="float"] button:focus-visible::after {
   outline-offset: -3px;
@@ -176,13 +178,12 @@
   color: var(--color-ink);
 }
 .catalogue-pick[data-pick="float"] > svg {
-  position: static;
   box-sizing: content-box;
-  width: 19px;
-  height: 19px;
-  padding: 9px;
+  width: 20px;
+  height: 20px;
+  padding: 12px;
   color: var(--color-void);
-  background: var(--color-ink);
+  background: #d5f0ef;
   border-radius: 50%;
 }
 .catalogue-moon-path {
@@ -190,7 +191,7 @@
   gap: 8px;
   align-items: center;
   position: relative;
-  margin-top: 14px;
+  margin-top: 8px;
   border-block: 1px solid var(--color-hairline);
   padding-block: 4px;
 }
@@ -215,6 +216,19 @@
   cursor: default;
   opacity: 0.7;
 }
+@media (max-width: 767px) {
+  .catalogue-pick .story-thumbnail {
+    height: 56px;
+  }
+  .catalogue-pick[data-pick="float"] {
+    min-height: 112px;
+    padding: 11px 14px;
+    margin-block: 0 7px;
+  }
+  .catalogue-pick[data-pick="float"] button {
+    font-size: 36px;
+  }
+}
 @container explorer (max-height: 479px) {
   .catalogue-origin {
     display: none;
@@ -225,15 +239,12 @@
     scroll-margin-top: calc(var(--explorer-tabs-height) + 62px);
   }
   .catalogue-pick[data-pick="float"] {
-    min-height: 82px;
+    min-height: 92px;
     margin-block-start: 0;
-    padding: 8px 12px;
+    padding: 10px 13px;
   }
   .catalogue-pick[data-pick="float"] button {
-    font-size: 34px;
-  }
-  .catalogue-pick[data-pick="float"] small {
-    font-size: 12px;
+    font-size: 33px;
   }
 }
 @media (hover: hover) {

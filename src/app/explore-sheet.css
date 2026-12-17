@@ -82,10 +82,6 @@
     margin-bottom: 0;
   }
 
-  .explore-sheet-edge + #chrome-rail .explorer-tab-options button {
-    padding-block: 6px;
-  }
-
   .explore-sheet-edge[data-raised] + #chrome-rail {
     margin-block-start: calc(var(--preview-sheet) - var(--sheet-min));
   }

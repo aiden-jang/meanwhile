@@ -5,49 +5,49 @@
   color: var(--color-dim);
 }
 .layer-list {
-  --layer-rule: #afcbe715;
   margin-block: 0 8px;
 }
 .layer-list:not([data-inspecting]) {
-  padding-top: 14px;
+  padding-top: 12px;
 }
 @media (max-width: 767px) {
   .layer-list:not([data-inspecting]) {
-    padding-top: 9px;
+    padding-top: 6px;
   }
 }
 .layer-list[data-inspecting] {
   margin: 0;
 }
 .layer-group + .layer-group {
-  margin-top: 19px;
+  margin-top: 16px;
 }
 .layer-group h2:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 0 5px;
-  font: 480 11px/1.5 var(--font-mono);
-  letter-spacing: 0.115em;
-  text-transform: uppercase;
-  color: #b6cada;
+  margin: 0 0 3px;
+  font: 520 14px/1.45 var(--font-sans);
+  letter-spacing: -0.015em;
+  color: #bed0da;
 }
 .layer-group h2::after {
   content: "";
   flex: 1;
   height: 1px;
-  background: #bacde52e;
+  background: #a4b6bc25;
 }
 .layer-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 44px;
+  grid-template-columns: minmax(0, 1fr) 51px;
   align-items: center;
 }
 .layer-row + .layer-row {
-  border-top: 1px solid var(--layer-rule);
+  margin-top: 1px;
 }
 .layer-row .layer-visibility {
+  justify-self: end;
   align-self: stretch;
+  --switch-travel: 15px;
 }
 .layer-visibility {
   display: grid;
@@ -68,6 +68,18 @@
   background: #a6c6ef0a;
   color: #9aabbc;
 }
+.layer-row .layer-switch {
+  width: 37px;
+  height: 22px;
+  padding: 3px;
+  border-color: #a5c2d135;
+  background: #263947;
+  color: #acbdc7;
+}
+.layer-row .layer-visibility:enabled .layer-switch > span {
+  width: 14px;
+  height: 14px;
+}
 .layer-switch > span {
   width: 12px;
   height: 12px;
@@ -81,7 +93,15 @@
   color: var(--color-deck);
 }
 .layer-visibility[aria-pressed="true"] .layer-switch > span {
-  transform: translateX(14px);
+  transform: translateX(var(--switch-travel, 14px));
+}
+.layer-row .layer-visibility[aria-pressed="true"] .layer-switch {
+  background: #d0edef;
+  border-color: #a5c2d135;
+  color: #142c34;
+}
+.layer-row:has(> .layer-visibility[aria-pressed="true"]) .layer-name {
+  color: #dbf8fa;
 }
 .layer-visibility:disabled {
   cursor: default;
@@ -90,13 +110,13 @@
 .layer-summary {
   position: relative;
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) 12px;
+  grid-template-columns: 38px minmax(0, 1fr) 10px;
   align-items: center;
   align-content: center;
-  column-gap: 10px;
-  padding: 8px 6px 8px 2px;
+  column-gap: 9px;
+  padding: 6px 4px 6px 0;
   width: 100%;
-  min-height: 53px;
+  min-height: 55px;
   border-radius: 7px;
 }
 .layer-inspect {
@@ -132,19 +152,21 @@
   grid-area: 1 / 3 / span 3;
   justify-self: center;
   width: 12px;
-  opacity: 0.65;
+  opacity: 0.86;
 }
 .layer-name {
   grid-area: 1 / 2;
   color: var(--color-ink);
-  font: 480 16px/1.3 var(--font-sans);
+  font: 520 16px/1.3 var(--font-sans);
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 .layer-summary .layer-coverage {
   grid-area: 2 / 2;
   margin-top: 2px;
-  color: var(--color-dim);
+  color: #a9bdc8;
+  letter-spacing: -0.009em;
+  text-wrap: pretty;
   font: 400 12px/1.4 var(--font-sans);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
@@ -153,13 +175,13 @@
   grid-area: 3 / 2;
   margin-top: 3px;
   color: var(--color-ink);
-  font: 430 11px/1.4 var(--font-sans);
+  font: 430 12px/1.4 var(--font-sans);
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .field-layer-detail[data-kind="reading"] {
   color: var(--color-faint);
-  font: 450 10.5px/1.4 var(--font-mono);
+  font: 450 12px/1.4 var(--font-mono);
 }
 .field-layer-detail[data-kind="unavailable"] {
   color: var(--color-feed-unavailable);
@@ -377,13 +399,14 @@
   font-size: 14px;
   cursor: pointer;
 }
-@media (min-width: 900px) and (min-height: 550px) {
-  .layer-list:not([data-inspecting]) {
-    padding-top: 16px;
-  }
-}
-@media (max-width: 360px) {
+@media (max-width: 767px) {
   .layer-summary {
-    column-gap: 7px;
+    min-height: 60px;
+  }
+  .layer-row + .layer-row {
+    margin-top: 2px;
+  }
+  .layer-group h2:not([hidden]) {
+    margin-bottom: 0;
   }
 }

@@ -272,7 +272,19 @@ for (const width of [1440, 812, 390]) {
     await expect(page.getByRole("region", { name: "Earthquake activity" })).toBeVisible();
     await page.getByRole("heading", { name: "Earthquakes", exact: true }).press("Escape");
     await expect(layers.getByRole("button", { name: "Earthquakes details", exact: true })).toBeFocused();
+    await page.evaluate(() => document.fonts.ready);
+    const tabs = page.getByRole("tablist", { name: "Explore panel" }).getByRole("tab");
+    await expect(tabs).toHaveCount(2);
+    const tabPositions = () =>
+      tabs.evaluateAll((buttons) =>
+        buttons.map((button) => {
+          const { x, width } = button.getBoundingClientRect();
+          return [x, width];
+        }),
+      );
+    const layerTabs = await tabPositions();
     await page.getByRole("tab", { name: "Stories", exact: true }).click();
+    expect(await tabPositions()).toEqual(layerTabs);
     expect(await panelSurface()).toEqual(layerSurface);
     const stories = page.getByRole("tabpanel", { name: "Stories", exact: true });
     const category = stories.getByRole("group", { name: "Story categories", exact: true });

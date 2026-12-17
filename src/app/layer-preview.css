@@ -1,9 +1,4 @@
-.layer-list .layer-summary {
-  grid-template-columns: 48px minmax(0, 1fr) 12px;
-  column-gap: 10px;
-}
-
-.layer-summary :is(.layer-coverage, .field-layer-detail) {
+.layer-summary .field-layer-detail {
   text-wrap: balance;
 }
 
@@ -18,8 +13,7 @@
 
 .layer-row:has(> .layer-visibility[aria-pressed="true"]) .layer-preview,
 .layer-inspect:focus-visible ~ .field-layer-icon .layer-preview {
-  color: #e4ecf1;
-  background: #b7d3ec0a;
+  color: #d0edef;
 }
 
 .layer-preview + [data-healthy] {
@@ -38,14 +32,6 @@
   height: 2px;
   margin-inline: auto;
   border-radius: 1px;
-}
-
-@container explorer (max-width: 350px) {
-  .layer-list .layer-summary {
-    grid-template-columns: 40px minmax(0, 1fr) 10px;
-    column-gap: 7px;
-    padding-inline: 0 4px;
-  }
 }
 
 @container explorer (max-width: 300px) {
@@ -84,7 +70,7 @@
   }
 
   .layer-visibility[aria-pressed="true"]:active .layer-switch > span {
-    transform: translateX(14px) scaleX(1.22);
+    transform: translateX(var(--switch-travel, 14px)) scaleX(1.22);
   }
 
   .layer-summary .layer-chevron {

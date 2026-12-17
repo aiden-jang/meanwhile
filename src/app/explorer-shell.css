@@ -12,25 +12,37 @@
 }
 .explorer-tab-options {
   display: flex;
-  align-items: baseline;
-  gap: 22px;
+  align-items: center;
+  gap: 24px;
 }
 .explorer-tab-options button {
   position: relative;
   isolation: isolate;
   min-height: 44px;
-  padding: 6px 0 12px;
+  padding: 4px 0 9px;
   font:
-    400 28px/1 "Instrument Serif",
+    400 35px/1 "Instrument Serif",
     Georgia,
     serif;
   letter-spacing: -0.025em;
-  color: #acb9c8;
+  color: #92a6ac;
   cursor: pointer;
 }
 .explorer-tab-options button[aria-selected="true"] {
-  font-size: 45px;
-  color: #f9f6ed;
+  color: #faf9f2;
+}
+.explorer-tab-options button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 1px 1px;
+  height: 2px;
+  border-radius: 2px;
+  background: #cee9eb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .explorer-tab-options button {
+    transition: color 180ms;
+  }
 }
 .explorer-tab-options button:is(:hover, :focus-visible) {
   color: var(--color-ink);
@@ -40,7 +52,7 @@
 }
 .explorer-tab-options button:focus-visible::before {
   position: absolute;
-  inset: 6px -7px 7px;
+  inset: 0 -6px;
   z-index: -1;
   border: 2px solid var(--color-dim);
   border-radius: 6px;
@@ -111,13 +123,11 @@
     padding-bottom: max(64px, calc(44px + env(safe-area-inset-bottom)));
     border-radius: 16px 16px 0 0;
   }
-}
-@media (max-width: 767px) {
-  .explorer-tab-options button {
-    font-size: 25px;
+  .explorer-tab-options {
+    gap: 19px;
   }
-  .explorer-tab-options button[aria-selected="true"] {
-    font-size: 39px;
+  .explorer-tab-options button {
+    font-size: 30px;
   }
 }
 @media (max-width: 380px) {
@@ -132,9 +142,6 @@
   }
   .explorer-tab-options button {
     font-size: 23px;
-  }
-  .explorer-tab-options button[aria-selected="true"] {
-    font-size: 32px;
   }
 }
 .explorer-fold {

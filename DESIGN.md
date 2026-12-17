@@ -61,20 +61,20 @@ typography:
     letterSpacing: "-0.062em"
   explore-tab:
     fontFamily: '"Instrument Serif", Georgia, serif'
-    fontSize: "45px"
+    fontSize: "35px"
     fontWeight: 400
     letterSpacing: "-0.025em"
   story-heading:
-    fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
-    fontSize: "clamp(34px, 3vw, 44px)"
-    fontWeight: 550
-    lineHeight: 1.08
-    letterSpacing: "-0.03em"
+    fontFamily: '"Instrument Serif", Georgia, serif'
+    fontSize: "clamp(34px, 10cqw, 45px)"
+    fontWeight: 400
+    lineHeight: 1.01
+    letterSpacing: "-0.022em"
   story-row:
-    fontSize: "19px"
+    fontSize: "18px"
     fontWeight: 550
-    lineHeight: 1.25
-    letterSpacing: "-0.025em"
+    lineHeight: 1.16
+    letterSpacing: "-0.024em"
   inspector-heading:
     fontSize: "28px"
     fontWeight: 550
@@ -116,19 +116,18 @@ components:
     typography: "{typography.explore-tab}"
   story-category:
     rounded: "8px"
-    padding: "3px"
+    padding: "3px 6px"
   story-category-selected:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.ink}"
+    textColor: "#d0edef"
   story-hero:
     typography: "{typography.story-heading}"
-    rounded: "{rounded.field}"
+    rounded: "12px"
   story-row:
     typography: "{typography.story-row}"
   story-search:
-    backgroundColor: "color-mix(in srgb, var(--color-raised) 36%, transparent)"
+    backgroundColor: "#0b171e70"
     textColor: "{colors.ink}"
-    rounded: "10px"
+    rounded: "8px"
     padding: "0 12px 0 38px"
   projection-current:
     backgroundColor: "{colors.raised}"
@@ -248,10 +247,12 @@ timestamps and magnitudes easy to compare.
 - **Story display:** Alumni Sans uses the story-display role in observation, Tonight’s Sky,
   radar and Float Dive player headings. Other reading and scene headings retain their established type.
 - **Featured story title:** Through the Pacific uses the pacific-feature role over the water image.
-  Topic features use the Alumni Sans story-heading role above their source and short description.
+  Topic features use Instrument Serif above the source. Float Dive leads the catalogue in the same typeface,
+  followed by full-width Moonfall and Kīlauea rows.
 - **Title and navigation:** Inspector headings use the inspector-heading role. Explore tabs use
-  Instrument Serif. The selected tab is 45px on desktop and 39px on phones, with smaller type in narrow rails.
-  Recommendation titles use the story-row role, 15px on phones and 18px at wide desktop widths.
+  Instrument Serif at 35px on desktop and 30px on phones, with smaller type in narrow rails. An underline
+  marks the active tab so switching panes keeps both labels in place. Story rows use 18px titles on desktop
+  and 16px on phones.
 - **Body and controls:** Body/search, action, control and caption roles maintain the established
   16–13px reading hierarchy. Landing prose uses 14–18px type on tall desktops.
   Labels and source metadata use their named roles.
@@ -434,8 +435,8 @@ blank working layers. An empty filter result has a useful widening/reset action.
 Empty phone lists occupy their status height rather than reserving absent rows.
 
 The landing Earth diagram uses Live layers as its cue. The Pacific feature pairs its water image
-with a short caption and an All stories button. Compact Explore tabs use an ink underline.
-The story search field has a light tint. The topic filter below it uses an underline for the
+with a short caption and an All stories button. Explore tabs use an ink underline.
+Story search uses a subtle border beside the filled Journeys button. The topic filter below it uses an underline for the
 selected topic and keeps a visible keyboard focus outline.
 
 ### Observatory presentation and discovery
