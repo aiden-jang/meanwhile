@@ -25,8 +25,8 @@ export function useOceanJourney(
   }
   function play(legs: Leg[], guided = false, done?: () => void) {
     stop();
-    if (guided) setPlayback("playing");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (guided || (!reduced && legs.some((leg) => leg.cross))) setPlayback("playing");
     function next() {
       const leg = legs.shift();
       const view = live.current;

@@ -55,3 +55,69 @@ test("sliding the instrument, inspecting a sample and interrupting playback keep
   await expect(slider).toHaveValue("1000");
   await expect(story.getByRole("button", { name: "Play journey" })).toBeVisible();
 });
+
+test("the seafloor sampler stays inside the canvas and above the phone readings", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto("/#v=observe&story=pacific&choice=1000&chapter=descent");
+  const story = page.getByRole("dialog", { name: "Through the Pacific" });
+  const sampler = story.getByRole("button", { name: /Inspect Station ALOHA/ });
+  await expect(sampler).toBeVisible();
+  for (const [width, height] of [
+    [375, 667],
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(story.getByRole("button", { name: "Play journey" }).locator("svg")).toBeVisible();
+    await expect
+      .poll(
+        () =>
+          sampler.evaluate((button) => {
+            const canvas = document.querySelector("#globe-view canvas")!.getBoundingClientRect();
+            const instrument = button.getBoundingClientRect();
+            const readings = document.querySelector(".pacific-reading")!.getBoundingClientRect();
+            return (
+              canvas.top <= 0 &&
+              canvas.bottom >= innerHeight &&
+              canvas.left <= 0 &&
+              canvas.right >= innerWidth &&
+              instrument.bottom <= readings.top
+            );
+          }),
+        { message: `Full dive canvas and clear readings at ${width}×${height}` },
+      )
+      .toBe(true);
+  }
+  await sampler.click();
+  await expect(story.getByRole("region", { name: "Station ALOHA" })).toContainText("4,720");
+});
+
+test("the descent slider announces the Atlantic approach before the waterline", async ({ page }) => {
+  await page.goto("/#v=observe&story=pacific&choice=250&chapter=atlantic");
+  await expect(page.getByRole("slider", { name: "Descent position" })).toHaveAttribute(
+    "aria-valuetext",
+    "Atlantic approach",
+  );
+});
+
+test("pausing and resuming a comparison reaches the selected Atlantic sample", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.goto("/#v=observe&story=pacific&choice=655&chapter=descent");
+  const story = page.getByRole("dialog", { name: "Through the Pacific" });
+  const position = story.getByRole("slider", { name: "Descent position" });
+  await expect(position).toHaveValue("655");
+  await page.clock.pauseAt(new Date(Date.now() + test.info().timeout + 1000));
+  await story.getByRole("button", { name: "Compare in the Atlantic" }).click();
+  await page.clock.runFor(240);
+  await story.getByRole("button", { name: "Pause journey" }).click();
+  const held = await position.inputValue();
+  expect(Number(held)).toBeLessThan(655);
+  expect(Number(held)).toBeGreaterThan(0);
+  await page.clock.runFor(160);
+  await expect(position).toHaveValue(held);
+  await story.getByRole("button", { name: "Resume journey" }).click();
+  await page.clock.resume();
+  await expect(position).toHaveAttribute("aria-valuetext", "1,001 m below sea level, 3.90 °C");
+  await expect(story.getByRole("button", { name: "Play journey" })).toBeVisible();
+});

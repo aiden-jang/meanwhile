@@ -87,7 +87,9 @@ export function PacificDescent({
     position < 150
       ? "Orbit"
       : position < 392
-        ? "Pacific approach"
+        ? atlantic
+          ? "Atlantic approach"
+          : "Pacific approach"
         : !under
           ? "Waterline"
           : position < 910

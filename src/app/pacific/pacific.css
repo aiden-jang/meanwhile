@@ -19,6 +19,23 @@
   visibility: hidden;
 }
 
+@media (max-width: 899px) {
+  .frame[data-pacific] .zones .zone-canvas {
+    position: absolute;
+    grid-area: auto;
+    height: 100%;
+    --landing-sky-bleed: 0;
+    inset: 0;
+    margin: 0;
+    --scene-top-bleed: 0px;
+    --scene-left-bleed: 0px;
+  }
+  .frame[data-pacific] .zone-canvas .globe-scene {
+    inset: 0;
+    height: 100%;
+  }
+}
+
 .pacific-preview {
   --pacific-ink: #f3f6ef;
   --pacific-flare: #ffce98;
@@ -261,7 +278,6 @@
   .pacific-controls-heading:has(button) span {
     font-size: 10px;
   }
-  .pacific-controls-heading button svg,
   .pacific-controls-heading label svg {
     display: none;
   }

@@ -93,7 +93,7 @@
 @media (max-width: 700px) {
   .pacific-cast {
     --cast-start: 41dvh;
-    --cast-end: min(60dvh, calc(100dvh - var(--pacific-dock) - 181px));
+    --cast-end: min(60dvh, calc(94.5dvh - var(--pacific-dock) - 158px));
   }
   .pacific-instrument {
     width: min(23vw, 11dvh, 91px);
@@ -118,14 +118,14 @@
 @media (max-width: 700px) and (max-height: 740px) {
   .pacific-cast {
     --cast-start: 33dvh;
-    --cast-end: max(36dvh, calc(100dvh - var(--pacific-dock) - 148px));
+    --cast-end: min(49dvh, calc(94.5dvh - var(--pacific-dock) - 151px));
   }
   .pacific-scale {
     top: 29dvh;
     bottom: calc(100dvh - var(--cast-end));
   }
 }
-@media (max-height: 640px) {
+@media (max-height: 640px) and (orientation: landscape) {
   .pacific-cast {
     --cast-end: max(35dvh, calc(100dvh - var(--pacific-dock) - 74px));
   }
@@ -138,7 +138,7 @@
     bottom: calc(var(--pacific-dock) + 52px);
   }
 }
-@media (max-height: 640px) and (max-width: 700px) {
+@media (max-height: 640px) and (max-width: 700px) and (orientation: landscape) {
   .pacific-instrument {
     left: 74%;
     width: 15vw;
