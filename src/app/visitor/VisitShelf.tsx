@@ -40,7 +40,8 @@ export function visitNote(visit: Visit) {
   if (visit.id === "kilauea" && moment?.chapter === "compare")
     return `Kapoho Bay · Shoreline divider at ${moment.choice ?? "50"}%`;
   if (visit.id === pacificId && moment) {
-    const { position } = readPacificPosition(moment);
+    const { position, atlantic } = readPacificPosition(moment);
+    if (atlantic) return "North Atlantic · Argo 6901932 · Cycle 268";
     if (position >= underwaterStart) {
       const { depth, reading } = alohaReading(position);
       return `Station ALOHA · ${depth} m · ${reading[1]!.toFixed(2)} °C`;

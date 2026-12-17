@@ -1,4 +1,4 @@
-import type { PerspectiveCamera } from "three";
+import type { PerspectiveCamera, WebGLRenderer } from "three";
 import type { FloatDiveView } from "../app/float/floatPlayback";
 import type { ObservationView } from "../app/observations/types";
 import type { RadarView } from "../app/radar/radarCamera";
@@ -15,6 +15,7 @@ export interface PassageOptics {
   releaseSurvey?: (complete: () => void) => boolean;
   section?: boolean;
   liveWeight?: number;
+  overlay?: (renderer: WebGLRenderer) => void;
   frame?: (camera: PerspectiveCamera, canvas: HTMLCanvasElement) => void;
 }
 

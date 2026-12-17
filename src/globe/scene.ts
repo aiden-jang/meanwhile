@@ -534,14 +534,8 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       }
       const period = mapRepeatSpacing(morph.value);
       mapBase.visible = morph.value === 1;
-      if (!period) {
-        world.position.x = 0;
-        renderer.render(scene, camera);
-        return;
-      }
-
       // Draw only world copies intersecting the map viewport. See ARCHITECTURE.md#srcglobescenets.
-      const { first, last } = visibleMapCopies(camera, period);
+      const { first, last } = period ? visibleMapCopies(camera, period) : { first: 0, last: 0 };
       renderer.autoClear = true;
       for (let k = first; k <= last; k += 1) {
         world.position.x = k * period;
@@ -550,6 +544,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       }
       renderer.autoClear = true;
       world.position.x = 0;
+      optics.overlay?.(renderer);
     },
     dispose: () => {
       canvas.removeEventListener("prepare-observation-raster", prepareRaster);

@@ -4,6 +4,8 @@ import type { PassageCamera } from "../tonga/passageSurface";
 import { ease, mix } from "./aloha";
 import { north, south } from "./alohaTransect";
 import { alohaStation } from "./pacificMoment";
+import { createOceanRenderer } from "./oceanRenderer";
+import { firstFloatProfile } from "../float/firstProfile";
 import { attachPacificRelief } from "./pacificRelief";
 import { createPacificLayout, type Project } from "./pacificSectionLayout";
 
@@ -15,6 +17,10 @@ export function attachPacificCast(
 ) {
   const layout = createPacificLayout(dialog);
   const terrain = attachPacificRelief(world);
+  const ocean = createOceanRenderer(dialog, world.wake);
+  world.optics.overlay = ocean.render;
+  let atlantic = false;
+  let crossing = false;
   const framing = new Matrix4();
   let position = 0;
   let destination = origin;
@@ -28,8 +34,8 @@ export function attachPacificCast(
     const p = position / 1000;
     const turn = ease(0.135, 0.435, p),
       open = ease(0.435, 0.93, p);
-    terrain.show(ease(0.045, 0.205, p));
-    if (turn) {
+    terrain.show(atlantic ? 0 : ease(0.045, 0.205, p));
+    if (turn && !atlantic) {
       camera.rotateZ(((-81 * Math.PI) / 180) * turn);
       camera.updateMatrixWorld();
       const a = project(north),
@@ -53,21 +59,39 @@ export function attachPacificCast(
         camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       }
     }
-    layout(project, width, height, position);
+    if (!atlantic && !crossing) layout(project, width, height, position);
   }
   world.optics.frame = frame;
   return {
-    seek(next: number) {
+    rotate: ocean.rotate,
+    cross(fraction: number) {
+      crossing = true;
+      const t = fraction;
+      world.controls.setView({
+        lon: mix(alohaStation.lon, firstFloatProfile.lon, t),
+        lat: mix(alohaStation.lat, firstFloatProfile.lat, t) + 12 * Math.sin(Math.PI * t),
+        zoom: 1.34 - 0.32 * Math.sin(Math.PI * t),
+      });
+      previousPose = null;
+      world.wake();
+    },
+    arrive(other: boolean) {
+      destination = { ...(other ? firstFloatProfile : alohaStation), zoom: 1.34 };
+    },
+    seek(next: number, other = false) {
+      atlantic = other;
+      crossing = false;
+      const target = other ? firstFloatProfile : alohaStation;
       position = next;
       const p = position / 1000;
-      world.optics.section = p >= 0.135;
+      world.optics.section = !other && p >= 0.135;
       world.optics.liveWeight = 1 - ease(0.035, 0.17, p);
       const t = ease(0, 0.29, p);
-      const longitude = ((((alohaStation.lon - destination.lon) % 360) + 540) % 360) - 180;
+      const longitude = ((((target.lon - destination.lon) % 360) + 540) % 360) - 180;
       const pullback = fromFiji ? 1 - 0.38 * Math.sin(Math.PI * t) : 1;
       const pose = {
         lon: destination.lon + longitude * t,
-        lat: mix(destination.lat, alohaStation.lat, t),
+        lat: mix(destination.lat, target.lat, t),
         zoom:
           pullback *
           destination.zoom *
@@ -84,15 +108,20 @@ export function attachPacificCast(
       }
       world.wake();
     },
+    reset() {
+      destination = origin;
+    },
     surface() {
       destination = { ...alohaStation, zoom: 1.85 };
     },
     dispose() {
       if (world.optics.frame === frame) {
         delete world.optics.frame;
+        delete world.optics.overlay;
         delete world.optics.section;
         delete world.optics.liveWeight;
       }
+      ocean.dispose();
       terrain.dispose();
       world.wake();
     },

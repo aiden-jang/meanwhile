@@ -80,20 +80,6 @@
   cursor: default;
 }
 
-.pacific-preview .pacific-title {
-  transform-origin: left top;
-  pointer-events: none;
-}
-.pacific-preview .pacific-title h2 {
-  max-width: 4.9em;
-  text-wrap: initial;
-}
-.pacific-preview:not([data-immersed]) .pacific-title {
-  transform: scale(calc(1 - var(--pacific-address) * 0.32));
-}
-.pacific-preview:not([data-immersed]) .pacific-caption {
-  opacity: calc(1 - var(--pacific-address));
-}
 .pacific-caption span {
   margin-inline: 0.2em;
   color: var(--pacific-cue);
@@ -252,15 +238,6 @@
   }
   .pacific-scale-notes text {
     font-size: 9px;
-  }
-  .pacific-preview:not([data-underwater]) .pacific-title {
-    top: max(75px, calc(49dvh - var(--pacific-title-rise) * 35dvh));
-    opacity: calc(1 - var(--pacific-address));
-  }
-  .pacific-preview[data-underwater] .pacific-title h2 {
-    font-size: min(13.8vw, 54px);
-    max-width: 100%;
-    white-space: nowrap;
   }
   .pacific-preview[data-immersed][data-profile] .pacific-title h2 {
     font-size: min(11vw, 43px);

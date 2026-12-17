@@ -11,26 +11,45 @@ export interface PacificPosition {
   position: number;
   profile: boolean;
   section?: boolean;
+  atlantic?: boolean;
 }
 
 export function readPacificPosition(moment?: StoryMoment): PacificPosition {
   const value = moment?.choice;
-  const position = value && /^\d{1,4}$/.test(value) ? Math.min(1000, Number(value)) : 0;
+
   const chapter = moment?.chapter;
+  const atlantic = chapter === "atlantic" || chapter === "atlantic-profile";
+  const format = atlantic ? /^\d{1,4}(?:\.\d{1,2})?$/ : /^\d{1,4}$/;
+  const position = value && format.test(value) ? Math.min(1000, Number(value)) : 0;
   const under = position >= underwaterStart;
   return {
     position,
-    profile: under && (chapter === "profile" || chapter === "section-profile"),
+    ...(atlantic ? { atlantic: true } : {}),
+    profile:
+      under && (chapter === "atlantic-profile" || chapter === "profile" || chapter === "section-profile"),
     section: under && (chapter === "section" || chapter === "section-profile"),
   };
 }
 
-export function pacificMoment({ position, profile, section }: PacificPosition, map: boolean): StoryMoment {
+export function pacificMoment(
+  { position, profile, section, atlantic }: PacificPosition,
+  map: boolean,
+): StoryMoment {
   return {
     id: pacificId,
     map,
-    at: castAt,
+    at: atlantic ? Date.UTC(2026, 9, 20, 7, 44) : castAt,
     choice: String(position),
-    chapter: section ? (profile ? "section-profile" : "section") : profile ? "profile" : "descent",
+    chapter: atlantic
+      ? profile
+        ? "atlantic-profile"
+        : "atlantic"
+      : section
+        ? profile
+          ? "section-profile"
+          : "section"
+        : profile
+          ? "profile"
+          : "descent",
   };
 }

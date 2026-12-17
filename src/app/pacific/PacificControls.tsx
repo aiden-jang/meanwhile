@@ -1,22 +1,25 @@
-import { useState, type CSSProperties } from "react";
+import { type CSSProperties } from "react";
 import { useMedia } from "../useNarrow";
 import { castStops } from "./aloha";
+import { positionAt, comparison } from "./oceanSamples";
 import { underwaterStart } from "./pacificMoment";
-
 const approach = [
   { name: "Orbit", position: 0 },
   { name: "Waterline", position: 435 },
   { name: "Deep ocean", position: 754 },
   { name: "Seafloor", position: 1000 },
 ];
-
+const atlanticStops = [
+  { name: "Surface", position: underwaterStart },
+  ...[500, 1000, 1500].map((depth) => ({ name: depth / 1000 + " km", position: positionAt(depth, true) })),
+  { name: "Bottom", position: 1000 },
+];
 function layer(meters: number) {
   if (meters < 200) return "Near the surface";
   if (meters < 1000) return "Twilight zone";
   if (meters < 4000) return "Deep ocean";
   return "Abyssal zone";
 }
-
 export function PacificControls({
   position,
   meters,
@@ -25,6 +28,10 @@ export function PacificControls({
   returning,
   onSeek,
   onJump,
+  atlantic,
+  playback,
+  onPlay,
+  crossing,
 }: {
   position: number;
   meters: number;
@@ -33,36 +40,51 @@ export function PacificControls({
   returning: string;
   onSeek: (next: number) => void;
   onJump: (next: number) => void;
+  atlantic: boolean;
+  playback: string;
+  onPlay: () => void;
+  crossing: boolean;
 }) {
   const gesture = useMedia("(pointer: coarse)") ? "Drag" : "Scroll";
-  // Keep a drag that started in orbit on the same scale until the pointer is released.
-  const [holdingApproach, setHoldingApproach] = useState(false);
   const under = position >= underwaterStart;
-  const minimum = under && !holdingApproach ? underwaterStart : 0;
-  const progress = (position - minimum) / (1000 - minimum);
+  const stops = under ? (atlantic ? atlanticStops : castStops) : approach;
+  const action =
+    playback === "playing" ? "Pause journey" : playback === "paused" ? "Resume journey" : "Play journey";
   return (
     <footer
       className="pacific-controls"
-      style={{ "--pacific-progress": `${progress * 100}%` } as CSSProperties}
+      style={{ "--pacific-progress": position / 10 + "%" } as CSSProperties}
     >
       <div className="pacific-controls-heading">
-        <label htmlFor="pacific-depth">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" aria-hidden="true">
-            <path d="M2 12h3l2-6 3 13 3-16 3 13 2-6 2 2h2" stroke="currentColor" strokeWidth="1.5" />
+        <button
+          type="button"
+          aria-label={action}
+          title={action}
+          disabled={!!returning}
+          onClick={onPlay}
+          className="ocean-play"
+        >
+          <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+            <path d={playback === "playing" ? "M4 3h4v14H4zm8 0h4v14h-4z" : "M4 2l13 8-13 8z"} />
           </svg>
+        </button>
+        <label htmlFor="pacific-depth">
           {returning ||
-            (under ? layer(meters) : position ? `${gesture} to change depth` : `${gesture} down to descend`)}
+            (crossing
+              ? "Crossing the globe"
+              : under
+                ? atlantic
+                  ? "Pacific · " + comparison(meters).pacific.toFixed(2) + " °C"
+                  : layer(meters)
+                : gesture + " down to descend")}
         </label>
         <span data-depth-scale="" hidden={!section}>
           Depth scale
         </span>
-        {under && !section && <span>HOT · Cast 355–2</span>}
+        {under && !section && !atlantic && <span className="cast-credit">HOT · Cast 355–2</span>}
         {under && !returning && (
           <button type="button" onClick={() => onJump(0)}>
-            Orbit
-            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 20 20" fill="none">
-              <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" strokeWidth="1.5" />
-            </svg>
+            Orbit <span aria-hidden="true">↗</span>
           </button>
         )}
       </div>
@@ -71,21 +93,20 @@ export function PacificControls({
         aria-label="Descent position"
         aria-valuetext={valueText}
         type="range"
-        min={minimum}
+        min="0"
         max="1000"
+        step={atlantic ? 0.01 : 1}
+        onKeyDown={(e) => {
+          if (!atlantic || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
+          e.preventDefault();
+          onSeek(position + (e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : -1));
+        }}
         value={position}
         disabled={!!returning}
-        onPointerDown={(event) => {
-          if (!under) {
-            event.currentTarget.setPointerCapture(event.pointerId);
-            setHoldingApproach(true);
-          }
-        }}
-        onLostPointerCapture={() => setHoldingApproach(false)}
-        onInput={(event) => onSeek(event.currentTarget.valueAsNumber)}
+        onInput={(e) => onSeek(e.currentTarget.valueAsNumber)}
       />
       <div className="pacific-stops">
-        {(under ? castStops : approach).map((stop) => (
+        {stops.map((stop) => (
           <button
             key={stop.name}
             type="button"

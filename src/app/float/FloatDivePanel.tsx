@@ -1,3 +1,6 @@
+import { firstFloatProfile } from "./firstProfile";
+import { pacificMoment } from "../pacific/pacificMoment";
+import { positionAt } from "../pacific/oceanSamples";
 import { SharedStory } from "../observations/SharedStory";
 import type { VisitPosition } from "../visitor/library";
 import { useLayoutEffect, useRef } from "react";
@@ -42,7 +45,8 @@ export function FloatDivePanel({
   returnLabel?: string | undefined;
 }): JSX.Element {
   const back = useRef<HTMLButtonElement>(null);
-  const guided = useStoryNavigation()?.route?.id === "surface-to-seafloor";
+  const navigation = useStoryNavigation();
+  const guided = navigation?.route?.id === "surface-to-seafloor";
   useLayoutEffect(() => back.current?.focus({ preventScroll: true }), []);
   useObservatoryEscape(() => {
     if (view?.read().inspecting) view.inspect(false);
@@ -140,6 +144,27 @@ export function FloatDivePanel({
       </div>
       <details className="float-evidence">
         <summary>Profile &amp; evidence</summary>
+        {view?.source === "recorded" && view.profile.id === firstFloatProfile.id && navigation && (
+          <div className="observatory-actions float-actions">
+            <button
+              type="button"
+              id="float-compare-pacific"
+              onClick={(event) => {
+                view.pause();
+                const moment = pacificMoment(
+                  { position: positionAt(view.depth(), true), atlantic: true, profile: false },
+                  false,
+                );
+                navigation.resume(
+                  { id: moment.id, position: { moment }, seen: Date.now() },
+                  event.currentTarget.id,
+                );
+              }}
+            >
+              Compare with Station ALOHA →
+            </button>
+          </div>
+        )}
         <label className="float-picker">
           <span>Float profile</span>
           <select value={value} onChange={(event) => select(event.currentTarget.value)}>

@@ -4,10 +4,6 @@
   left: var(--pacific-gutter);
   pointer-events: none;
 }
-.pacific-region {
-  color: #e1edf0;
-  font-size: 15px;
-}
 .pacific-metrics {
   display: flex;
   align-items: baseline;

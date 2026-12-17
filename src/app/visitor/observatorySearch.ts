@@ -64,8 +64,9 @@ export function findObservatory(query: string, library?: Library) {
     if (time !== undefined) fields.push(layerTime(time), new Date(time).toISOString().slice(0, 10));
     if (visit.id === "tonga" && moment?.choice) fields.push(moment.choice);
     if (visit.id === pacificId && moment) {
-      const { position } = readPacificPosition(moment);
-      if (position >= underwaterStart) {
+      const { position, atlantic } = readPacificPosition(moment);
+      if (atlantic) fields.push("Float Dive", "Argo 6901932", "North Atlantic");
+      else if (position >= underwaterStart) {
         const { reading } = alohaReading(position);
         fields.push("North Pacific", "Hawaii Ocean Time-series", `${reading[0]} dbar`);
       }

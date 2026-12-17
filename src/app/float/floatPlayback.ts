@@ -24,7 +24,7 @@ export type FloatRestore = Pick<FloatReading, "stage" | "field" | "inspecting"> 
 
 export type FloatDiveView = ReturnType<typeof createFloatPlayback>;
 
-function nearestSample(samples: ArgoProfile["samples"], depth: number) {
+export function nearestSample(samples: ArgoProfile["samples"], depth: number) {
   let low = 0;
   let high = samples.length - 1;
   while (low < high) {

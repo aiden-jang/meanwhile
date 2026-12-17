@@ -1,3 +1,4 @@
+import { firstFloatProfile } from "../float/firstProfile";
 import { savedCoastScan } from "./savedCoastScan";
 import { rainCity } from "../observations/rainCoastRecord";
 import { savedStormFix } from "../storm/stormFixes";
@@ -17,8 +18,13 @@ export function savedPressure(visit: Visit) {
 
 export function savedStationPoint(visit: Visit) {
   if (savedCoastScan(visit)) return { ...rainCity, label: "San Francisco" };
-  if (visit.id === pacificId && readPacificPosition(visit.position.moment).position >= underwaterStart)
-    return { lon: alohaStation.lon, lat: alohaStation.lat, label: alohaStation.name };
+  if (visit.id === pacificId) {
+    const { position, atlantic } = readPacificPosition(visit.position.moment);
+    if (position >= underwaterStart)
+      return atlantic
+        ? { lon: firstFloatProfile.lon, lat: firstFloatProfile.lat, label: "Argo 6901932" }
+        : { lon: alohaStation.lon, lat: alohaStation.lat, label: alohaStation.name };
+  }
   const storm = savedStormFix(visit);
   if (storm) return { lon: storm.fix.lon, lat: storm.fix.lat, label: storm.place };
   const record = savedPressure(visit);

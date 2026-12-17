@@ -102,7 +102,18 @@ export function visitEvidence(visit: Visit): VisitEvidence {
   }
   const moment = visit.position.moment;
   if (visit.id === pacificId && moment) {
-    const { position } = readPacificPosition(moment);
+    const { position, atlantic } = readPacificPosition(moment);
+    if (atlantic)
+      return {
+        ...base,
+        place: "North Atlantic",
+        kind: "Argo temperature profile",
+        time: "2026-10-20",
+        reading: "Float 6901932 · Cycle 268",
+        detail: "Reopen the saved depth to compare it with Station ALOHA.",
+        source: "Argo / Marine Institute",
+        url: "https://doi.org/10.17882/42182",
+      };
     if (position >= underwaterStart) {
       const { depth, reading } = alohaReading(position);
       return {

@@ -3,8 +3,15 @@ import type { CSSProperties, PointerEvent, RefObject } from "react";
 import type { StoryMoment } from "../observations/storyMoment";
 import type { WorldSubject } from "../continuity/worldSubject";
 import { StoryBar } from "../cinema/StoryBar";
-import { PacificProfile, PacificSample, PacificSources, PacificTitle } from "./PacificProfile";
+import {
+  PacificActions,
+  PacificProfile,
+  PacificSample,
+  PacificSources,
+  PacificTitle,
+} from "./PacificProfile";
 import "./pacific-readings.css";
+import "./ocean-chapters.css";
 import { PacificCast } from "./PacificCast";
 import { PacificControls } from "./PacificControls";
 import { PacificSection } from "./PacificSection";
@@ -22,7 +29,9 @@ import {
 } from "./pacificMoment";
 import type { CameraState } from "../../globe/controls";
 import type { PassageCamera } from "../tonga/passageSurface";
-import { alohaReading, clamp, ease, mix } from "./aloha";
+import { clamp, ease } from "./aloha";
+import { oceanSample } from "./oceanSamples";
+import { useOceanJourney } from "./useOceanJourney";
 
 export function PacificDescent({
   fromStation,
@@ -59,42 +68,43 @@ export function PacificDescent({
   const back = useRef<HTMLButtonElement>(null);
   const profile = useRef<HTMLButtonElement>(null);
   const closeProfile = useRef<HTMLButtonElement>(null);
-  const motionFrame = useRef(0);
+
   const cast = useRef<ReturnType<typeof attachPacificCast> | null>(null);
   const live = useRef(initial);
   const exiting = useRef<"back" | "surface">();
   const gesture = useRef<{ id: number; y: number; start: number; height: number } | null>(null);
-  const [{ position, profile: profileOpen, section }, setView] = useState(initial);
+  const [{ position, profile: profileOpen, section, atlantic = false }, setView] = useState(initial);
   const [exit, setExit] = useState<"back" | "surface">();
   const returning = exit !== undefined;
-  const scrub = useDescentScrub(position, 1000, 1, !returning, seek);
+  const journey = useOceanJourney(live, cast, seek);
+  const scrub = useDescentScrub(position, 1000, atlantic ? 100 : 1, !returning, seek);
   useDescentWheel(dialog, scrub.move, () => {
-    if (!exiting.current) cancelAnimationFrame(motionFrame.current);
+    if (!exiting.current) journey.stop();
   });
-  const p = position / 1000;
+
   const under = position >= underwaterStart;
   const region =
-    p < 0.15
+    position < 150
       ? "Orbit"
-      : p < 0.392
+      : position < 392
         ? "Pacific approach"
         : !under
           ? "Waterline"
-          : p < 0.91
+          : position < 910
             ? "Deep ocean"
             : "Seafloor";
-  const { reading, depth, meters } = alohaReading(position);
+  const { reading, depth, meters } = oceanSample(position, atlantic);
   const temperature = reading[1]!.toFixed(2);
   const valueText = under ? `${depth} m below sea level, ${temperature} °C` : region;
   const immersed = under && !section;
-  const deepest = position === 1000;
+  const deepest = position === 1000 && !atlantic;
   const surfacingFromSample = exit === "surface" && !profileOpen;
   const visuals = {
-    "--pacific-title-rise": ease(0.04, 0.39, p),
-    "--pacific-address": ease(0.12, 0.41, p),
+    "--ocean-reveal": section ? 0 : ease(169, 337, position),
   } as CSSProperties;
 
-  const initialApproach = useRef(animateTo);
+  useLayoutEffect(() => world.current?.wake(), [section, profileOpen, position, atlantic, world]);
+  const initialApproach = useRef(journey.jump);
   useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
@@ -102,14 +112,14 @@ export function PacificDescent({
     else back.current?.focus({ preventScroll: true });
     if (node && world.current) {
       cast.current = attachPacificCast(world.current, node, origin, fromFiji);
-      cast.current.seek(initial.position);
+      if (initial.atlantic) cast.current.arrive(true);
+      cast.current.seek(initial.position, !!initial.atlantic);
       if (approachOnOpen && initial.position === 0) {
         if (fromFiji) initialApproach.current(underwaterStart - 12);
         else if (fromStation) initialApproach.current(530);
       }
     }
     return () => {
-      cancelAnimationFrame(motionFrame.current);
       cast.current?.dispose();
       cast.current = null;
       node?.close();
@@ -122,40 +132,42 @@ export function PacificDescent({
     if (!exiting.current) onProgress(view);
   }
 
-  function seek(next: number) {
-    const position = Math.round(clamp(next / 1000) * 1000);
-    const keep = position >= underwaterStart || exiting.current === "surface";
-    update({ position, profile: keep && live.current.profile, section: keep && !!live.current.section });
-    cast.current?.seek(position);
+  function seek(next: number, other = !!live.current.atlantic) {
+    const units = other ? 100 : 1;
+    const n = Math.round(clamp(next / 1000) * 1000 * units) / units;
+    const keep = n >= underwaterStart || exiting.current === "surface";
+    update({
+      position: n,
+      atlantic: other,
+      profile: keep && live.current.profile,
+      section: !other && keep && !!live.current.section,
+    });
+    cast.current?.seek(n, other);
   }
-
-  function animateTo(target: number, done?: () => void) {
-    cancelAnimationFrame(motionFrame.current);
-    const start = live.current.position;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced || start === target) {
-      seek(target);
-      done?.();
-      return;
-    }
-    const duration = 480 + Math.abs(target - start) * (done ? 1.2 : 0.68);
-    const first = performance.now();
-    const tick = (now: number) => {
-      const t = clamp((now - first) / duration);
-      seek(mix(start, target, t * t * (3 - 2 * t)));
-      if (t === 1) done?.();
-      else motionFrame.current = requestAnimationFrame(tick);
-    };
-    motionFrame.current = requestAnimationFrame(tick);
+  function manual(next: number) {
+    journey.stop();
+    seek(next);
   }
-
+  function showProfile() {
+    if (returning) return;
+    journey.stop();
+    update({ ...live.current, profile: true });
+    requestAnimationFrame(() => closeProfile.current?.focus({ preventScroll: true }));
+  }
+  function compare() {
+    if (returning) return;
+    update({ ...live.current, profile: false, section: false });
+    dialog.current?.querySelector<HTMLInputElement>("#pacific-depth")?.focus({ preventScroll: true });
+    journey.cross();
+  }
   function returnToGlobe() {
     if (exiting.current) return;
     exiting.current = "back";
     setExit("back");
     if (map !== originMap) onReturnMap(originMap);
     update({ ...live.current, profile: false });
-    animateTo(0, onBack);
+    cast.current?.reset();
+    journey.jump(0, onBack);
   }
 
   function surface(opener: HTMLElement) {
@@ -177,7 +189,7 @@ export function PacificDescent({
         precision: "date",
       },
     };
-    animateTo(0, () => onSurface(subject, opener));
+    journey.jump(0, () => onSurface(subject, opener));
   }
 
   function dismissProfile() {
@@ -200,6 +212,9 @@ export function PacificDescent({
       className="pacific-preview"
       aria-label={pacificTitle}
       data-profile={profileOpen || undefined}
+      data-atlantic={atlantic || undefined}
+      data-crossing={journey.crossing || undefined}
+      data-section-view={section || undefined}
       data-immersed={immersed || undefined}
       data-surfacing={exit === "surface" || undefined}
       data-region={region}
@@ -227,14 +242,14 @@ export function PacificDescent({
         } else returnToGlobe();
       }}
     >
-      <PacificSection immersed={immersed} />
-      <PacificCast meters={meters} reveal={section ? 0 : ease(470, underwaterStart, position)} />
+      <PacificSection immersed={immersed || atlantic || journey.crossing} />
+
       <div
         className="pacific-gesture"
         aria-hidden="true"
         onPointerDown={(event) => {
           if (returning || event.button !== 0 || !event.isPrimary) return;
-          cancelAnimationFrame(motionFrame.current);
+          journey.stop();
           const height = event.currentTarget.getBoundingClientRect().height;
           gesture.current = {
             id: event.pointerId,
@@ -249,8 +264,20 @@ export function PacificDescent({
         onPointerCancel={release}
         onLostPointerCapture={release}
       />
+      {!section && (
+        <PacificCast
+          meters={meters}
+          position={position}
+          atlantic={atlantic}
+          temperature={reading[1]}
+          disabled={returning || profileOpen}
+          inspect={showProfile}
+          rotate={(angle) => cast.current?.rotate(angle)}
+          seek={manual}
+        />
+      )}
       <StoryBar
-        title={profileOpen ? "Station ALOHA · 19 Dec 2024" : pacificTitle}
+        title={atlantic ? "Float Dive" : profileOpen ? "Station ALOHA · 19 Dec 2024" : pacificTitle}
         info={<PacificSources />}
         back={
           <button
@@ -262,83 +289,73 @@ export function PacificDescent({
           />
         }
       >
-        <StoryProjection
-          map={map && !immersed}
-          globeActive={!map && !immersed}
-          label="Pacific projection"
-          onMap={(next) => {
-            if (returning) return;
-            update({ ...live.current, section: under });
-            onMap(next);
-          }}
-        >
-          {under && (
-            <button
-              type="button"
-              aria-pressed={immersed}
-              disabled={returning}
-              onClick={() => update({ ...live.current, section: false })}
-            >
-              Dive
-            </button>
-          )}
-        </StoryProjection>
+        {!atlantic && (
+          <StoryProjection
+            map={map && !immersed}
+            globeActive={!map && !immersed}
+            label="Pacific projection"
+            onMap={(next) => {
+              if (returning) return;
+              journey.stop();
+              update({ ...live.current, section: under });
+              onMap(next);
+            }}
+          >
+            {under && (
+              <button
+                type="button"
+                aria-pressed={immersed}
+                disabled={returning}
+                onClick={() => update({ ...live.current, section: false })}
+              >
+                Dive
+              </button>
+            )}
+          </StoryProjection>
+        )}
       </StoryBar>
-      <PacificTitle under={under} profile={profileOpen} />
-      {!profileOpen && (p >= 0.15 || surfacingFromSample) && (
+      <PacificTitle
+        position={position}
+        meters={meters}
+        profile={profileOpen}
+        atlantic={atlantic}
+        crossing={journey.crossing}
+      />
+      {!profileOpen && !journey.crossing && (
         <div className="pacific-reading" data-surfacing={surfacingFromSample || undefined}>
           {under ? (
             <PacificSample depth={depth} temperature={temperature} />
           ) : (
-            <p className="pacific-region">{region}</p>
+            <button
+              type="button"
+              disabled={returning}
+              className="ocean-action"
+              onClick={() => journey.jump(position < 290 ? 435 : 514)}
+            >
+              {position < 290 ? "Approach the water" : atlantic ? "Follow the float" : "Lower the sampler"}{" "}
+              <span aria-hidden="true">→</span>
+            </button>
           )}
-          <div className="pacific-reading-actions">
-            {(deepest || surfacingFromSample) && (
-              <button
-                type="button"
-                id="surface-from-deepest-sample"
-                className="pacific-surface"
-                aria-disabled={returning || undefined}
-                onClick={(event) => surface(event.currentTarget)}
-              >
-                <svg
-                  viewBox="0 0 20 20"
-                  width="16"
-                  height="16"
-                  aria-hidden="true"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.65"
-                  strokeLinejoin="round"
-                >
-                  <path d="M10 14V3m-4 4 4-4 4 4M3 17h14" />
-                </svg>
-                Surface at Station ALOHA
-              </button>
-            )}
-            {under && (
-              <button
-                type="button"
-                ref={profile}
-                className="pacific-profile-button"
-                aria-expanded={profileOpen}
-                onClick={() => {
-                  if (returning) return;
-                  update({ ...live.current, profile: true });
-                  requestAnimationFrame(() => closeProfile.current?.focus({ preventScroll: true }));
-                }}
-              >
-                Recorded profile
-                <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                  <path d="m4 13 6-6 6 6" stroke="currentColor" strokeWidth="1.4" />
-                </svg>
-              </button>
-            )}
-          </div>
+          {under && (
+            <PacificActions
+              surfaceVisible={deepest || surfacingFromSample}
+              atlantic={atlantic}
+              meters={meters}
+              returning={returning}
+              onSurface={(event) => surface(event.currentTarget)}
+              onCompare={compare}
+              onOpen={showProfile}
+              button={profile}
+            />
+          )}
         </div>
       )}
       {profileOpen && (
         <PacificProfile
+          atlantic={atlantic}
+          meters={meters}
+          onCompare={compare}
+          onSeek={manual}
           reading={reading}
           depth={depth}
           close={closeProfile}
@@ -363,11 +380,15 @@ export function PacificDescent({
                   ? "Returning to Station ALOHA"
                   : "Returning to your globe"
         }
-        onSeek={(next) => {
-          cancelAnimationFrame(motionFrame.current);
-          seek(next);
+        onSeek={manual}
+        onJump={journey.jump}
+        atlantic={atlantic}
+        crossing={journey.crossing}
+        playback={journey.playback}
+        onPlay={() => {
+          update({ ...live.current, profile: false, section: false });
+          journey.toggle();
         }}
-        onJump={animateTo}
       />
     </dialog>
   );
