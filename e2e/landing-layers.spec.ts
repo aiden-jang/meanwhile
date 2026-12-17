@@ -175,6 +175,19 @@ for (const [width, height] of [
     await expect(readout.getByRole("link", { name: /RainViewer/ })).toBeInViewport({ ratio: 1 });
     const sources = readout.getByRole("button", { name: "Sources & times", exact: true });
     await expect(sources).toBeInViewport();
+    if (height === 900) {
+      const slider = (await readout.locator(".landing-solar-bar").boundingBox())!;
+      const toggle = (await sources.boundingBox())!;
+      expect(credit!.y + credit!.height).toBeLessThanOrEqual(slider.y);
+      expect(toggle.y + toggle.height).toBeLessThanOrEqual(slider.y);
+      if (width === 390) {
+        expect(credit!.x + credit!.width).toBeLessThan(width / 3);
+        expect(toggle.x).toBeGreaterThan((2 * width) / 3);
+      } else {
+        const canvas = (await page.locator(".zone-canvas").boundingBox())!;
+        expect(canvas.y + canvas.height).toBeLessThanOrEqual(slider.y);
+      }
+    }
     if (height === 375) {
       const collisions = await page.locator(".layer-readout").evaluate((readout) => {
         const footer = readout.getBoundingClientRect();

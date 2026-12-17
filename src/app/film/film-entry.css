@@ -41,7 +41,17 @@
 .view-option-group > .film-entry {
   justify-content: flex-start;
 }
-@media (max-width: 899px), (max-height: 620px) and (orientation: landscape) {
+@media (max-width: 899px) and (orientation: portrait) {
+  .frame[data-landing] #watch-landing {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .frame[data-landing] #watch-landing svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+@media (orientation: landscape) and (max-width: 899px), (orientation: landscape) and (max-height: 620px) {
   .frame[data-landing] .landing-stories:has(#watch-landing) {
     grid-template-columns: minmax(0, 1fr) 44px auto;
     column-gap: 4px;
@@ -64,7 +74,7 @@
     grid-area: 1/3;
   }
 }
-@media (max-width: 380px), (max-width: 800px) and (orientation: landscape) {
+@media (max-width: 800px) and (orientation: landscape) {
   .frame[data-landing] #browse-stories svg {
     display: none;
   }

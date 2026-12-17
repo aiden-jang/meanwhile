@@ -37,6 +37,53 @@ test("the landing highlight opens the same agency report in Explore", async ({ p
     .toEqual(["explore", "usgs:landing-highlight"]);
 });
 
+test("a long earthquake location leaves both phone story actions clear of the footer", async ({ page }) => {
+  const now = Date.now();
+  const place = "Rat Islands, Aleutian Islands, Alaska";
+  const usgs = [
+    {
+      id: "landing-long-name",
+      properties: {
+        mag: 5.7,
+        magType: "mww",
+        type: "earthquake",
+        place,
+        time: now - 19 * 3_600_000,
+        updated: now,
+      },
+      geometry: { coordinates: [178, 51, 26] },
+    },
+  ];
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { now, presentation: "fresh", usgs, empty: true });
+  await page.goto("/#v=observe&layers=earthquakes");
+  const location = page.locator(".landing-report-copy strong");
+  await expect(location).toHaveText(place);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+  });
+  for (const [width, height] of [
+    [390, 844],
+    [375, 667],
+    [320, 640],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await expect(location).toBeInViewport({ ratio: 1 });
+    expect(await location.evaluate((node) => node.scrollWidth <= node.clientWidth + 1)).toBe(true);
+    const stories = page.locator(".landing-stories");
+    const card = (await stories.locator(".landing-story").boundingBox())!;
+    const footer = (await page.locator(".creator-credit").boundingBox())!;
+    expect(card.width).toBeCloseTo((await stories.boundingBox())!.width, 0);
+    for (const name of ["Cinema", "All stories"]) {
+      const action = stories.getByRole("button", { name, exact: true });
+      await expect(action).toBeInViewport({ ratio: 1 });
+      const bounds = (await action.boundingBox())!;
+      expect(bounds.y).toBeGreaterThanOrEqual(card.y + card.height);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(footer.y);
+    }
+  }
+});
+
 test("the landing keeps a route to Explore when the feeds report no earthquakes", async ({ page }) => {
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.goto("/");
