@@ -194,11 +194,10 @@ export function App(): JSX.Element {
   const recorded = report && markId === `${report.kind}:${report.subject.id}` ? report : undefined;
   const followEnabled = !archived && !archiveBusy && !explorerView.nearby && !explorerView.city;
   const storm = useLiveStorm(
-    followEnabled
-      ? recorded?.kind === "cyclone"
-        ? recorded.subject
-        : cyclones.find(({ id }) => markId === `cyclone:${id}`)
-      : undefined,
+    followEnabled ? markId : null,
+    recorded?.kind === "cyclone" ? recorded.subject : undefined,
+    cyclones,
+    recordedCyclone,
     !observatory.observing && observatory.browser.pane === "layers",
   );
   const mapLayers = useMapLayers(

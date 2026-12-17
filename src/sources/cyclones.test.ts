@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { category, fetchCyclones, parseCycloneList, parseTrack } from "./cyclones";
+import { category, fetchCyclones, fetchCycloneTrack, parseCycloneList, parseTrack } from "./cyclones";
 
 const storm = (over: Record<string, unknown> = {}) => ({
   geometry: { type: "Point", coordinates: [149.6, 13.7] },
@@ -283,6 +283,7 @@ describe("fetching", () => {
         : new Response(JSON.stringify({ features: [storm()] }));
     const out = await fetchCyclones(get);
     expect(out).toHaveLength(1);
+    await expect(fetchCycloneTrack(out[0]!, get)).resolves.toEqual([]);
     expect(out[0]!.track).toEqual([]);
     expect(out[0]!.lon).toBe(149.6);
   });

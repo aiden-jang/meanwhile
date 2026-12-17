@@ -4,7 +4,7 @@ import { fetchCyclones, type Cyclone } from "../sources/cyclones";
 import { fetchFloods, type Flood } from "../sources/floods";
 import { fetchVolcanoes, type Volcano } from "../sources/volcanoes";
 import { fetchWildfires, type Wildfire } from "../sources/wildfires";
-import { timedFetch } from "../sources/types";
+import { hazardQueue, hazardRequest, publishStorms } from "./hazardRequests";
 import type { HazardLayer } from "./format";
 import type { FeedChecks, LayerAnswer } from "./feedStatus";
 import { pollVisible } from "./pollVisible";
@@ -55,63 +55,40 @@ export function useHazardLayers(): HazardLayers {
   });
 
   useEffect(() => {
-    const waiting: (() => void)[] = [];
-    let slots = 2;
-    // Bound background work, leaving the selected advisory and explicit retries free to start.
-    async function background(signal: AbortSignal, task: () => Promise<void>) {
-      if (slots > 0) slots--;
-      else await new Promise<void>((resolve) => waiting.push(resolve));
-      try {
-        if (!signal.aborted) await task();
-      } finally {
-        const next = waiting.shift();
-        if (next) next();
-        else slots++;
-      }
-    }
+    const background = hazardQueue();
     let previousStorms = cached.cyclones?.reports ?? [];
-    function publishCyclones(storms: Cyclone[], at: number) {
-      const merged = storms.map((storm) => {
-        if (storm.track.length) return storm;
-        const previous = previousStorms.find(
-          ({ id, episode }) => id === storm.id && episode === storm.episode,
-        );
-        return previous ? { ...storm, track: previous.track } : storm;
+    function publishCyclones(storms: Cyclone[], at: number, signal: AbortSignal) {
+      return publishStorms(signal, background, storms, previousStorms, (reports) => {
+        previousStorms = reports;
+        storeHazardReports("cyclones", at, reports);
+        setCyclones(reports);
       });
-      previousStorms = merged;
-      storeHazardReports("cyclones", at, merged);
-      setCyclones(merged);
-    }
-    async function refresh<T>(
-      signal: AbortSignal,
-      layer: HazardLayer,
-      fetchLayer: (get: (url: string) => Promise<Response>, onAnswer: (ok: boolean) => void) => Promise<T>,
-      apply: (next: T, at: number) => void,
-    ) {
-      let answered = false;
-      const next = await fetchLayer(
-        (url) => timedFetch(url, signal),
-        (ok) => {
-          answered = ok;
-        },
-      );
-      if (signal.aborted) return;
-      const at = Date.now();
-      if (answered) apply(next, at);
-      setHealth((old) => ({
-        answered: { ...old.answered, [layer]: answered ? "ok" : "failed" },
-        checked: answered ? { ...old.checked, [layer]: at } : old.checked,
-      }));
     }
     function poll<T>(
       layer: HazardLayer,
-      fetchLayer: Parameters<typeof refresh<T>>[2],
-      apply: (next: T, at: number) => void,
+      fetchLayer: (get: (url: string) => Promise<Response>, onAnswer: (ok: boolean) => void) => Promise<T>,
+      apply: (next: T, at: number, signal: AbortSignal) => void | Promise<void>,
       interval = POLL_MS,
     ) {
-      const request = pollVisible((signal, manual) => {
-        const run = () => refresh(signal, layer, fetchLayer, apply);
-        return layer === "aurora" || manual ? run() : background(signal, run);
+      const request = pollVisible(async (signal, manual) => {
+        let answered = false;
+        const run = () =>
+          hazardRequest(signal, (get) =>
+            fetchLayer(get, (ok) => {
+              answered = ok;
+            }),
+          );
+        const next = await (layer === "aurora" || manual ? run() : background(signal, run));
+        if (signal.aborted) return;
+        const at = Date.now();
+        const ok = answered && next !== undefined;
+        // Publish the list with its status. Keep cancellation active while optional tracks arrive.
+        const tracks = ok ? apply(next, at, signal) : undefined;
+        setHealth((old) => ({
+          answered: { ...old.answered, [layer]: ok ? "ok" : "failed" },
+          checked: ok ? { ...old.checked, [layer]: at } : old.checked,
+        }));
+        await tracks;
       }, interval);
       retries.current[layer] = request.retry;
       return request;

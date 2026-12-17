@@ -110,6 +110,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `src/globe/surfaceLayers.ts` | Atmosphere, ocean glint and finite reveal exposure |
 | `src/globe/framing.ts` | Shared camera latitude and zoom bounds |
 | `src/app/useHazardLayers.ts` | Live hazard loading and answered state |
+| `src/app/hazardRequests.ts` | Background queue, request deadlines and cyclone track updates |
 | `src/app/useStored.ts` | Remember preferences only when the visitor changes them |
 | `src/app/CopyLink.tsx` | Pinned-event link copying and recovery when clipboard access is refused |
 | `src/app/viewLocation.ts` | Publish same-document URL changes and subscribe copy controls to the current address |
@@ -220,7 +221,10 @@ an actual archived station sample; sky cards identify calculations and radar car
 Observation raster changes retain the previous complete globe frame until matching pixels are ready,
 with the retained time stated while loading. Source failure ends the handoff rather than assigning
 old imagery to a new timestamp. Failed background hazard checks retain the last successful reading
-and timestamp while marking the source unavailable. A valid empty response clears its layer. Live
+and timestamp while marking the source unavailable. A valid empty response clears its layer.
+Cyclone positions and feed status arrive together. Optional tracks join each matching storm and
+episode as they arrive, preserving the list timestamp. The background queue limits simultaneous
+GDACS reads to two, with each deadline covering the response body. Live
 polling cancels in-flight work when the page hides, then resumes eligible checks on return or reconnect.
 
 Story thumbnails are cropped captures of the actual rendered views, loaded lazily as WebP assets.

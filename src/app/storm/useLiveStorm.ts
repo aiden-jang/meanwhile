@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchCycloneAdvisories, type CycloneFix } from "../../sources/cycloneAdvisories";
+import { matchingTrack } from "../hazardRequests";
 import type { Cyclone } from "../../sources/cyclones";
 import type { ObservationView } from "../observations/types";
 
@@ -7,7 +8,18 @@ type Load = { id: string; episode: string; attempt: number; fixes: CycloneFix[];
 type Point = Pick<CycloneFix, "lon" | "lat">;
 const amber = 0xf5ce93;
 
-export function useLiveStorm(storm: Cyclone | undefined, visible: boolean) {
+export function useLiveStorm(
+  markId: string | null,
+  recorded: Cyclone | undefined,
+  cyclones: readonly Cyclone[],
+  recordedCyclone: Cyclone | undefined,
+  visible: boolean,
+) {
+  const storm = useMemo(() => {
+    if (!markId) return undefined;
+    if (recorded) return matchingTrack(recorded, cyclones, recordedCyclone);
+    return cyclones.find(({ id }) => markId === `cyclone:${id}`);
+  }, [markId, recorded, cyclones, recordedCyclone]);
   const id = storm?.id;
   const episode = storm?.episode;
   const source = storm?.source ?? null;

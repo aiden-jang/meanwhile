@@ -1,9 +1,5 @@
-import { events, hasUsableGdacsList, parseUtc, reportedBy } from "./gdacs";
+import { events, fetchList, isCurrent, listUrl, parseUtc, reportedBy } from "./gdacs";
 /* GDACS storm reports and observed tracks. See ARCHITECTURE.md#srcsourcescyclonests. */
-
-const LIST =
-  "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH" +
-  "?eventlist=TC&alertlevel=Green;Orange;Red";
 
 const GEOMETRY = "https://www.gdacs.org/gdacsapi/api/polygons/getgeometry";
 
@@ -42,7 +38,7 @@ export function parseCycloneList(
 ): Omit<Cyclone, "track">[] {
   const out: Omit<Cyclone, "track">[] = [];
   for (const { props: p, lon, lat } of events(payload)) {
-    const active = String(p["iscurrent"]) === "true";
+    const active = isCurrent(p);
     const endedAt = parseUtc(p["todate"]);
     if (
       !active &&
@@ -123,55 +119,36 @@ export function category(kmh: number | null): string | null {
   return "tropical storm";
 }
 
-// Track requests are limited to the storms the view can show. GDACS also returns cones and wind rings.
-export async function fetchCyclones(
+function cycloneReports(payload: unknown, includeRecorded: boolean): Cyclone[] {
+  const active = parseCycloneList(payload);
+  const current = active.length
+    ? active
+    : parseCycloneList(payload, true)
+        .filter((storm) => storm.startedAt !== storm.endedAt)
+        .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
+        .slice(0, 2);
+  const latest =
+    includeRecorded && current.length === 0
+      ? parseCycloneList(payload, "recorded")
+          .filter(
+            (storm) => storm.startedAt !== null && storm.endedAt !== null && storm.startedAt < storm.endedAt,
+          )
+          .sort((a, b) => b.endedAt! - a.endedAt!)[0]
+      : undefined;
+  const available = latest ? [{ ...latest, recordedOnly: true as const }] : current;
+  return available.map((storm) => ({ ...storm, track: [] }));
+}
+
+export function fetchCyclones(
   get: (url: string) => Promise<Response> = fetch,
   onAnswer?: (ok: boolean) => void,
   includeRecorded = false,
 ): Promise<Cyclone[]> {
-  try {
-    const res = await get(LIST);
-    if (!res.ok) {
-      onAnswer?.(false);
-      return [];
-    }
-    const payload = await res.json();
-    if (!hasUsableGdacsList(payload)) throw new Error("Unexpected GDACS cyclone list");
-    const active = parseCycloneList(payload);
-    const current = active.length
-      ? active
-      : parseCycloneList(payload, true)
-          .filter((storm) => storm.startedAt !== storm.endedAt)
-          .sort((a, b) => (b.endedAt ?? 0) - (a.endedAt ?? 0))
-          .slice(0, 2);
-    const latest =
-      includeRecorded && current.length === 0
-        ? parseCycloneList(payload, "recorded")
-            .filter(
-              (storm) =>
-                storm.startedAt !== null && storm.endedAt !== null && storm.startedAt < storm.endedAt,
-            )
-            .sort((a, b) => b.endedAt! - a.endedAt!)[0]
-        : undefined;
-    const available = latest ? [{ ...latest, recordedOnly: true as const }] : current;
-    const storms = await Promise.all(
-      available.map(async (storm) => {
-        const episode = storm.episode ?? "";
-        try {
-          const geo = await get(`${GEOMETRY}?eventtype=TC&eventid=${storm.id}&episodeid=${episode}`);
-          if (!geo.ok) return { ...storm, track: [] };
-          return { ...storm, track: parseTrack(await geo.json()) };
-        } catch {
-          // A storm without its track is still a storm, and still drawn where it is.
-          return { ...storm, track: [] };
-        }
-      }),
-    );
-    // Publish the list and its status together so a storm with a pending track cannot look like a quiet day.
-    onAnswer?.(true);
-    return storms;
-  } catch {
-    onAnswer?.(false);
-    return [];
-  }
+  return fetchList(listUrl("TC"), (payload) => cycloneReports(payload, includeRecorded), get, onAnswer);
+}
+
+export async function fetchCycloneTrack(storm: Cyclone, get: (url: string) => Promise<Response>) {
+  const query = new URLSearchParams({ eventtype: "TC", eventid: storm.id, episodeid: storm.episode ?? "" });
+  const geo = await get(`${GEOMETRY}?${query}`);
+  return geo.ok ? parseTrack(await geo.json()) : [];
 }

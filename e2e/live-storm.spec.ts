@@ -300,3 +300,47 @@ test("retrying a storm advisory preserves its point and camera across projection
   expect(hash().get("at")).toBe(pose);
   expect(lookups).toBe(1);
 });
+
+test("a cyclone opens while its track is delayed and keeps the original report time", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await installFeeds(page, { presentation: "explore" });
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/gdacsapi/api/polygons/getgeometry?**", async (route) => {
+    await held;
+    await route.fallback();
+  });
+  await page.route("**/gdacsapi/api/events/getepisodedata?**", (route) => route.fulfill({ json: {} }));
+  const cache = () =>
+    page.evaluate(() => {
+      const snapshot = JSON.parse(localStorage.getItem("meanwhile.gdacs.cyclones") ?? "null");
+      return { at: snapshot?.at, points: snapshot?.reports[0]?.track.length };
+    });
+  const track = page.getByRole("group", { name: "Reported track" });
+  const pose = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
+  let at: number;
+  let before: string | null;
+  try {
+    await page.goto("/#v=explore&at=132,14,12&p=globe&layers=cyclones");
+    await expect(page.getByRole("button", { name: /^Feed status,/ })).toHaveAccessibleName(
+      /All feeds available|7\/7 available/,
+    );
+    await openLayer(page, "Tropical cyclones");
+    const reports = page.getByRole("region", { name: "Tropical cyclones reports" });
+    await expect(reports).not.toContainText("No active cyclones");
+    await reports.locator('[data-hazard-row="cyclone:9001"]').click();
+    await expect(track).toContainText("1 of 1");
+    const saved = await cache();
+    expect(saved.points).toBe(0);
+    expect(saved.at).toBeGreaterThan(0);
+    at = saved.at;
+    before = pose();
+  } finally {
+    release();
+  }
+  await expect(track).toContainText("3 of 3");
+  expect(await cache()).toEqual({ at, points: 3 });
+  expect(pose()).toBe(before);
+});
