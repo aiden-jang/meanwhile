@@ -167,3 +167,39 @@ test("successive wheel events keep the same map point anchored while the camera 
   expect(controls.state().zoom).toBeCloseTo(2.78, 2);
   detach();
 });
+
+test.each([0, 1000])("drag momentum starts only on a fresh release after %i ms", (hold) => {
+  let now = 0;
+  vi.stubGlobal("performance", { now: () => now });
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { matchMedia: () => ({ matches: false }) }));
+  const surface = Object.assign(new EventTarget(), {
+    clientWidth: 390,
+    clientHeight: 844,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 390, height: 844 }),
+  });
+  const controls = createControls(
+    new PerspectiveCamera(32, 390 / 844),
+    surface as unknown as HTMLCanvasElement,
+    { lon: 30, lat: 20 },
+    32,
+  );
+  controls.setFit(4, 4);
+  const detach = controls.attach(() => {});
+  const pointer = (type: string, x: number) =>
+    surface.dispatchEvent(
+      Object.assign(new Event(type), { button: 0, pointerId: 1, clientX: x, clientY: 422 }),
+    );
+  pointer("pointerdown", 195);
+  now += 20;
+  pointer("pointermove", 225);
+  const dragged = controls.state();
+  expect(dragged.lon).toBeLessThan(30);
+  controls.step(0.016);
+  expect(controls.state()).toEqual(dragged);
+  now += hold;
+  pointer("pointerup", 225);
+  controls.step(0.016);
+  if (hold) expect(controls.state()).toEqual(dragged);
+  else expect(controls.state().lon).toBeLessThan(dragged.lon);
+  detach();
+});

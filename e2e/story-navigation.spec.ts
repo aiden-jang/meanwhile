@@ -29,18 +29,30 @@ test("a cinematic story yields during arrival, keeps its time, and recenters the
   await page.setViewportSize({ width: 1440, height: 900 });
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
   await page.goto("/");
   await openStories(page);
   await page.getByRole("button", { name: "Eye of the Storm", exact: true }).click();
   const panel = page.getByRole("region", { name: "Eye of the Storm" });
-  await panel.getByRole("button", { name: "Follow the storm", exact: true }).click();
+  const follow = panel.getByRole("button", { name: "Follow the storm", exact: true });
+  await expect(follow).toBeVisible();
+  // Keep the shot in progress while a slow renderer dispatches the wheel and Pause clicks.
+  await page.clock.pauseAt(new Date(Date.now() + test.info().timeout + 1000));
+  await follow.click();
+  await page.clock.fastForward(100);
   const time = panel.getByRole("slider", { name: "Track time" });
   await expect(time).toBeVisible();
   const original = await page.locator("#globe-view canvas").elementHandle();
   await wheel(page);
   const start = await time.inputValue();
-  await expect.poll(() => time.inputValue()).not.toBe(start);
+  await expect
+    .poll(async () => {
+      await page.clock.fastForward(500);
+      return time.inputValue();
+    })
+    .not.toBe(start);
   await panel.getByRole("button", { name: "Pause", exact: true }).click();
+  await page.clock.resume();
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.locator("#globe-view").focus();
   await page.keyboard.press("+");

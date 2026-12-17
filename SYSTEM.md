@@ -485,7 +485,8 @@ Scene-category browsing hides base layers; explicit stories own their separate s
 RainViewer’s past-only catalogue supplies up to two hours of ten-minute composites. Each frame combines
 four zoom-one 512-pixel tiles into a bounded overview, using the supported Universal Blue palette.
 Mercator latitude is mapped onto the globe’s geographic mesh; NOAA retains its geographic raster bounds.
-A separately sourced coverage mask marks unobserved areas with subtle stripes. All four radar and
+A separately sourced coverage mask marks unobserved areas with subtle stripes. Its tiles load
+alongside the newest scan once the catalogue is validated. All four radar and
 coverage tiles must succeed before a frame is displayed; missing tiles never masquerade as dry weather.
 The UI identifies composite time, variable radar age, approximate coverage and polar limits, and links
 the required RainViewer attribution. GOES-East lightning remains in the US detail mode.
@@ -494,7 +495,8 @@ A bounded in-memory blob cache reuses tiles across view changes. A sliding reque
 RainViewer’s per-IP ceiling, including retries. The background layer prepares the two newest scans
 and a restored selection. Opening the player loads the rest of the archive on the same surface.
 Requests stop when the page is hidden or left, and a connection interruption ends the current batch.
-The catalogue refreshes every two minutes, decoded frames are limited to the active time window plus
+An interrupted catalogue, coverage mask or newest scan gets one retry after ten seconds. HTTP errors
+and historical scans wait for manual retry or the regular two-minute refresh. Decoded frames are limited to the active time window plus
 a held selection, and no forecast or discontinued satellite endpoint is requested. Closing the view
 aborts requests, releases decoded images and the active texture, and returns to the originating view.
 

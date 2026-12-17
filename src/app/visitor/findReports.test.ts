@@ -65,7 +65,15 @@ describe("hazard reports in Find", () => {
         receivedAt: time,
       };
       quakes.ingest({ ...reading, source: "usgs", place: "North Atlantic" });
-      quakes.ingest({ ...reading, source: "emsc", place: "Açores" });
+      if (!index) {
+        const lookup = (q: string) => findReports(q, { ...data, quakes }, []);
+        expect(lookup("earthquake atlantic")).toHaveLength(1);
+        expect(lookup("acores usgs")).toEqual([]);
+        quakes.ingest({ ...reading, source: "emsc", place: "Faial" });
+        expect(lookup("earthquake faial atlantic usgs")).toHaveLength(1);
+        quakes.ingest({ ...reading, source: "emsc", place: "Açores" });
+        expect(lookup("faial")).toEqual([]);
+      } else quakes.ingest({ ...reading, source: "emsc", place: "Açores" });
     }
     const matches = findReports("acores usgs", { ...data, quakes }, []);
     expect(matches).toHaveLength(12);

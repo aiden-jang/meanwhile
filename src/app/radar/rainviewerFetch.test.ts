@@ -60,3 +60,41 @@ test("a connection lost while reading a tile is distinct from an HTTP error", as
   fetch.mockResolvedValueOnce(new Response("scan too old", { status: 404 }));
   await expect(load("tile", signal)).rejects.not.toBeInstanceOf(RainviewerConnectionError);
 });
+
+test.each(["headers", "body"])(
+  "a stalled %s read expires even if the transport ignores abort",
+  async (phase) => {
+    vi.useFakeTimers();
+    const { fetch, load, signal, RainviewerConnectionError } = await setup();
+    let finish!: (response: Response) => void;
+    const delayed = new Promise<Response>((resolve) => {
+      finish = resolve;
+    });
+    const response = new Response(new Blob(["old"], { type: "image/png" }));
+    if (phase === "body") {
+      const stalled = new Response();
+      vi.spyOn(stalled, "blob").mockImplementation(() => delayed.then((value) => value.blob()));
+      fetch.mockResolvedValueOnce(stalled);
+    } else fetch.mockReturnValueOnce(delayed);
+    const expired = expect(load("tile", signal)).rejects.toBeInstanceOf(RainviewerConnectionError);
+    await vi.advanceTimersByTimeAsync(14_000);
+    await expired;
+    const fresh = await load("tile", signal);
+    finish(response);
+    await vi.advanceTimersByTimeAsync(0);
+    expect(await load("tile", signal)).toBe(fresh);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(vi.getTimerCount()).toBe(0);
+  },
+);
+
+test("leaving cancels a stalled read without reporting a provider interruption", async () => {
+  vi.useFakeTimers();
+  const { fetch, load } = await setup();
+  fetch.mockReturnValueOnce(new Promise(() => {}));
+  const controller = new AbortController();
+  const result = load("tile", controller.signal);
+  controller.abort();
+  await expect(result).rejects.toBe(controller.signal.reason);
+  expect(vi.getTimerCount()).toBe(0);
+});

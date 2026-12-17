@@ -1,5 +1,5 @@
 import { matches } from "../data/filter";
-import type { Filters, Quake } from "../data/types";
+import type { Filters, Quake, Reading } from "../data/types";
 import type { Store } from "../data/store";
 import { place } from "./format";
 import { REGIONS, type Region } from "./regions";
@@ -58,6 +58,29 @@ function atWordStart(hay: string, needle: string): boolean {
   return i === 0 || hay[i - 1] === " ";
 }
 
+// Agency revisions replace the reading, while the enclosing quake keeps its identity.
+const labels = new WeakMap<Reading, { name: string; folded: string }>();
+
+function placeLabel(reading: Reading) {
+  let label = labels.get(reading);
+  if (!label) {
+    const name = place(reading.place);
+    label = { name, folded: fold(name) };
+    labels.set(reading, label);
+  }
+  return label;
+}
+
+type Group = { name: string; count: number; strongest: Quake; lead: boolean };
+
+function rank(a: Group, b: Group) {
+  return (
+    Number(b.lead) - Number(a.lead) ||
+    b.strongest.primary.magnitude - a.strongest.primary.magnitude ||
+    a.name.localeCompare(b.name)
+  );
+}
+
 /**
  * What the query matches, regions first, then places by relevance and then by size. One pass over the store:
  * the region counts and the place groups come out of the same walk.
@@ -71,7 +94,7 @@ export function search(query: string, store: Store, filters: Filters, now: numbe
     .map(({ region, folded }) => ({ region, lead: atWordStart(folded, needle) }));
 
   const regionCounts = new Map<string, number>();
-  const places = new Map<string, { count: number; strongest: Quake; lead: boolean }>();
+  const places = new Map<string, Group>();
 
   store.forEach((quake) => {
     if (!matches(quake, filters, now)) return;
@@ -83,12 +106,11 @@ export function search(query: string, store: Store, filters: Filters, now: numbe
       if (inside) regionCounts.set(region.name, (regionCounts.get(region.name) ?? 0) + 1);
     }
 
-    const name = place(quake.primary.place);
-    const folded = fold(name);
+    const { name, folded } = placeLabel(quake.primary);
     if (!folded.includes(needle)) return;
     const held = places.get(name);
     if (held === undefined) {
-      places.set(name, { count: 1, strongest: quake, lead: atWordStart(folded, needle) });
+      places.set(name, { name, count: 1, strongest: quake, lead: atWordStart(folded, needle) });
       return;
     }
     held.count += 1;
@@ -99,19 +121,19 @@ export function search(query: string, store: Store, filters: Filters, now: numbe
     .sort((a, b) => Number(b.lead) - Number(a.lead) || a.region.name.localeCompare(b.region.name))
     .map(({ region }) => ({ kind: "region", region, count: regionCounts.get(region.name) ?? 0 }));
 
-  const ranked = [...places.entries()].sort(
-    ([an, a], [bn, b]) =>
-      Number(b.lead) - Number(a.lead) ||
-      b.strongest.primary.magnitude - a.strongest.primary.magnitude ||
-      an.localeCompare(bn),
-  );
-
-  const placeHits: PlaceHit[] = ranked.slice(0, PLACE_LIMIT).map(([name, p]) => ({
+  const ranked: Group[] = [];
+  for (const group of places.values()) {
+    if (ranked.length === PLACE_LIMIT && rank(group, ranked[PLACE_LIMIT - 1]!) >= 0) continue;
+    const index = ranked.findIndex((other) => rank(group, other) < 0);
+    ranked.splice(index < 0 ? ranked.length : index, 0, group);
+    if (ranked.length > PLACE_LIMIT) ranked.pop();
+  }
+  const placeHits: PlaceHit[] = ranked.map(({ name, count, strongest }) => ({
     kind: "place",
     name,
-    count: p.count,
-    strongest: p.strongest,
+    count,
+    strongest,
   }));
 
-  return { hits: [...regions, ...placeHits], more: Math.max(0, ranked.length - PLACE_LIMIT) };
+  return { hits: [...regions, ...placeHits], more: places.size - ranked.length };
 }

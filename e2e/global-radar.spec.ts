@@ -157,3 +157,45 @@ test("close-up radar discards late detail from a previously selected scan", asyn
     releaseOld();
   }
 });
+
+test("first radar scan overlaps coverage and recovers only the interrupted tile", async ({ page }) => {
+  await installFeeds(page, { presentation: "fresh", radar: "default", empty: true });
+  const time = Math.floor(Date.now() / 600_000) * 600;
+  await page.route("https://api.rainviewer.com/public/weather-maps.json", (route) =>
+    route.fulfill({
+      json: {
+        host: "https://tilecache.rainviewer.com",
+        radar: { past: [{ time, path: "/v2/radar/latest" }] },
+      },
+    }),
+  );
+  let release!: () => void;
+  const mask = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let coverage = 0;
+  const scans: string[] = [];
+  await page.route("https://tilecache.rainviewer.com/**", async (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.includes("/coverage/")) {
+      coverage++;
+      await mask;
+    } else {
+      scans.push(path);
+      if (scans.length === 1) return route.abort();
+    }
+    return route.fulfill({ contentType: "image/png", body: pixel });
+  });
+  const credit = page.locator(".radar-canvas-credit time");
+  try {
+    await page.goto("/");
+    await expect.poll(() => [coverage, scans.length]).toEqual([4, 4]);
+    await expect(credit).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(credit).toHaveAttribute("datetime", new Date(time * 1000).toISOString());
+  expect(coverage).toBe(4);
+  expect(scans).toHaveLength(5);
+  expect(scans[4]).toBe(scans[0]);
+});

@@ -3,10 +3,11 @@ import { radarCatalogUrl, radarImageUrl, radarScans, type RadarScan } from "../.
 
 import { RAINVIEWER_CATALOGUE, rainviewerScans } from "../../sources/rainviewer";
 import { forgetRainviewer, RainviewerConnectionError, rainviewerFetch } from "./rainviewerFetch";
-import { globalRadarCoverage, globalRadarImage } from "./globalRadarImage";
+import { globalRadarCoverage, globalRadarImage, radarTiles } from "./globalRadarImage";
 import { readHeldRadarScan } from "./heldRadarScan";
 
 const POLL_MS = 120_000;
+const RECOVERY_MS = 10_000;
 
 interface RadarData {
   scans: RadarScan[];
@@ -46,13 +47,14 @@ export function useRadarScans(
     let leaving = false;
     let deferredHistory = false;
 
-    async function load() {
+    async function load(recovering = false) {
       if (document.hidden || leaving || request) return;
       window.clearTimeout(timer);
       deferredHistory = false;
       const current = new AbortController();
       const { signal } = current;
       request = current;
+      let latestInterrupted = false;
       try {
         let fresh: RadarScan[];
         if (global) {
@@ -92,7 +94,15 @@ export function useRadarScans(
           const index = selected >= 0 ? selected : recent >= 0 ? recent : loadHistory ? 0 : -1;
           return index < 0 ? undefined : queue.splice(index, 1)[0];
         }
-        if (global && queue.length && !coverage) coverage = await globalRadarCoverage(signal);
+        const first =
+          global && !coverage && queue[0]?.id === newest.id && newest.path
+            ? radarTiles(newest.path, signal)
+            : undefined;
+        if (global && queue.length && !coverage) {
+          const mask = await globalRadarCoverage(signal);
+          if (signal.aborted) return;
+          coverage = mask;
+        }
         if (signal.aborted) return;
         const keep = new Set(scans.map(({ id }) => id));
         for (const [id, image] of images) {
@@ -117,8 +127,10 @@ export function useRadarScans(
             let image: ImageBitmap | null = null;
             let interrupted = false;
             try {
-              if (coverage && scan.path) image = await globalRadarImage(scan.path, coverage.mask, signal);
-              else {
+              if (coverage && scan.path) {
+                const batch = id === newest.id && first ? first : radarTiles(scan.path, signal);
+                image = await globalRadarImage(batch, coverage.mask, signal);
+              } else {
                 const png = await fetchBounded(radarImageUrl(id), signal);
                 if (png.ok && png.headers.get("Content-Type")?.startsWith("image/"))
                   image = await createImageBitmap(await png.blob());
@@ -134,6 +146,7 @@ export function useRadarScans(
             // WebKit can cancel requests before dispatching pagehide on the old document.
             // A refused connection must not start a new batch for every remaining scan.
             if (interrupted) {
+              latestInterrupted = id === newest.id;
               for (const pending of queue) images.set(pending.id, null);
               queue.length = 0;
             }
@@ -147,13 +160,18 @@ export function useRadarScans(
         }
         await Promise.all(global ? [next()] : [next(), next(), next()]);
         if (!signal.aborted) deferredHistory = global && queue.length > 0;
-      } catch {
-        if (global && !signal.aborted) forgetRainviewer(RAINVIEWER_CATALOGUE);
-        if (!signal.aborted) setData((old) => ({ ...old, status: "error", checkedAt: Date.now() }));
+      } catch (error) {
+        if (signal.aborted) return;
+        latestInterrupted = error instanceof RainviewerConnectionError;
+        if (global) forgetRainviewer(RAINVIEWER_CATALOGUE);
+        current.abort();
+        setData((old) => ({ ...old, status: "error", checkedAt: Date.now() }));
       } finally {
         if (request === current) {
           request = null;
-          if (!document.hidden && !leaving) timer = window.setTimeout(() => void load(), POLL_MS);
+          const retry = latestInterrupted && !recovering;
+          if (!document.hidden && !leaving)
+            timer = window.setTimeout(() => void load(retry), retry ? RECOVERY_MS : POLL_MS);
         }
       }
     }

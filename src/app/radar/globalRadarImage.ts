@@ -1,11 +1,25 @@
 import { GLOBAL_RADAR_BOUNDS, rainviewerTiles, radarMercatorY } from "../../sources/rainviewer";
 import { forgetRainviewer, RainviewerConnectionError, rainviewerFetch } from "./rainviewerFetch";
 
-async function tiles(path: string | undefined, signal: AbortSignal): Promise<ImageBitmap[]> {
+// Prefetch blobs only. If the coverage mask fails, no decoded bitmaps are left to release.
+export function radarTiles(path: string | undefined, signal: AbortSignal) {
+  return Promise.allSettled(
+    rainviewerTiles(path).map(async (url) => ({ url, blob: await rainviewerFetch(url, signal) })),
+  );
+}
+
+async function decodeTiles(
+  batch: ReturnType<typeof radarTiles>,
+  signal: AbortSignal,
+): Promise<ImageBitmap[]> {
+  const responses = await batch;
+  signal.throwIfAborted();
   const loaded = await Promise.allSettled(
-    rainviewerTiles(path).map(async (url) => {
+    responses.map(async (response) => {
+      if (response.status === "rejected") throw response.reason;
+      const { url, blob } = response.value;
       try {
-        return await createImageBitmap(await rainviewerFetch(url, signal));
+        return await createImageBitmap(blob);
       } catch (error) {
         if (!signal.aborted) forgetRainviewer(url);
         throw error;
@@ -43,7 +57,7 @@ function paint(context: CanvasRenderingContext2D, images: ImageBitmap[]) {
 
 export async function globalRadarCoverage(signal: AbortSignal) {
   const context = canvasContext();
-  paint(context, await tiles(undefined, signal));
+  paint(context, await decodeTiles(radarTiles(undefined, signal), signal));
   const mask = context.getImageData(0, 0, SIDE, SIDE);
   const blocked = new Uint8Array((SIDE * SIDE) / 8);
   for (let y = 0; y < SIDE; y++) {
@@ -68,12 +82,12 @@ export async function globalRadarCoverage(signal: AbortSignal) {
 }
 
 export async function globalRadarImage(
-  path: string,
+  batch: ReturnType<typeof radarTiles>,
   mask: ImageData,
   signal: AbortSignal,
 ): Promise<ImageBitmap> {
   const context = canvasContext();
   context.putImageData(mask, 0, 0);
-  paint(context, await tiles(path, signal));
+  paint(context, await decodeTiles(batch, signal));
   return createImageBitmap(context.canvas);
 }

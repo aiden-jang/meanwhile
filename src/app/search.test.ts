@@ -49,6 +49,15 @@ describe("folding, because no two agencies write a place the same way", () => {
 });
 
 describe("what a query finds", () => {
+  it("drops an old place as soon as the agency revises its reading", () => {
+    const store = withEvents([reading({ place: "Açores" })]);
+    const lookup = (q: string) => search(q, store, filters, now).hits.filter((hit) => hit.kind === "place");
+    expect(lookup("acores")).toHaveLength(1);
+    store.ingest(reading({ place: "Faial", receivedAt: now }));
+    expect(lookup("acores")).toEqual([]);
+    expect(lookup("faial")).toMatchObject([{ name: "Faial", count: 1 }]);
+  });
+
   it("finds an authored region by name", () => {
     const r = search("japan", withEvents([]), filters, now);
     expect(r.hits.map((h) => (h.kind === "region" ? h.region.name : h.name))).toContain("Japan & Kurils");

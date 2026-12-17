@@ -1,25 +1,14 @@
 import { HAZARD_TIMEOUT_MS } from "../sources/types";
 import { fetchCycloneTrack, type Cyclone } from "../sources/cyclones";
+import { readWithDeadline } from "./readWithDeadline";
 
 type Get = (url: string) => Promise<Response>;
 
-// Bound the entire read, including a stalled body or a transport that ignores cancellation.
 export async function hazardRequest<T>(signal: AbortSignal, read: (get: Get) => Promise<T>) {
-  if (signal.aborted) return;
-  const request = new AbortController();
-  const abort = () => request.abort();
-  signal.addEventListener("abort", abort, { once: true });
-  const timer = setTimeout(abort, HAZARD_TIMEOUT_MS);
   try {
-    const stopped = new Promise<undefined>((resolve) => {
-      request.signal.addEventListener("abort", () => resolve(undefined), { once: true });
-    });
-    return await Promise.race([stopped, read((url) => fetch(url, { signal: request.signal }))]);
+    return await readWithDeadline(signal, HAZARD_TIMEOUT_MS, read);
   } catch {
     return undefined;
-  } finally {
-    clearTimeout(timer);
-    signal.removeEventListener("abort", abort);
   }
 }
 

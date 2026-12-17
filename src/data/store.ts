@@ -280,10 +280,10 @@ export function createStore(capacity: number = DEFAULT_CAPACITY): Store {
         if (!key) continue;
         const q = byKey.get(key);
         if (!q) continue;
-        if (keep && !keep(q)) continue;
         const t = q.primary.time;
         // Full and older than the worst kept: the common case once the list is warm.
         if (out.length === n && t <= out[out.length - 1]!.primary.time) continue;
+        if (keep && !keep(q)) continue;
         let at = out.findIndex((o) => t > o.primary.time);
         if (at === -1) at = out.length;
         out.splice(at, 0, q);

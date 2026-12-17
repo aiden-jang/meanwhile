@@ -1,3 +1,4 @@
+import type { Reading } from "../../data/types";
 import { hazardLayers, mapLayerNames } from "../layerVisibility";
 import { normalizeStoryQuery } from "../storyIndex";
 import type { HazardReportData } from "./HazardReports";
@@ -11,6 +12,16 @@ export interface ReportMatch {
 }
 
 const limit = 12;
+const readingText = new WeakMap<Reading, string>();
+
+function searchable(reading: Reading) {
+  let text = readingText.get(reading);
+  if (text === undefined) {
+    text = normalizeStoryQuery(reading.place + " " + reading.source);
+    readingText.set(reading, text);
+  }
+  return text;
+}
 
 export function findReports(
   query: string,
@@ -46,13 +57,10 @@ export function findReports(
   };
   if (!data.archived) {
     // The store can hold 50,000 quakes. Format only the newest matching readings.
+    const layer = normalizeStoryQuery(mapLayerNames.earthquakes);
+    const remaining = terms.filter((term) => !layer.includes(term));
     const quakes = data.quakes.newest(limit, (quake) =>
-      matches(
-        [
-          mapLayerNames.earthquakes,
-          ...quake.readings.map((reading) => reading.place + " " + reading.source),
-        ].join(" "),
-      ),
+      remaining.every((term) => quake.readings.some((reading) => searchable(reading).includes(term))),
     );
     for (const quake of quakes) add(reportForQuake(quake), true);
     for (const subject of data.cyclones) include(reportForMark({ kind: "cyclone", subject }), true);

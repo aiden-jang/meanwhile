@@ -46,13 +46,13 @@ export function createControls(
   framing: Framing,
   fovDeg: number,
 ): Controls {
-  let lon = framing.lon;
-  let lat = framing.lat;
+  let { lon, lat } = framing;
   let zoom = 1;
   /** 0 globe, 1 map. Held here as well as in the scene, because the camera has to agree with it. */
   let morph = 0;
   const distance = createOrbitDistance(camera, fovDeg);
 
+  let pointerHeld = false;
   let vLon = 0;
   let vLat = 0;
   let vZoom = 0;
@@ -204,6 +204,7 @@ export function createControls(
       blocked: horizon.active,
       depthScrub: () => depthScrub,
       grab: () => {
+        pointerHeld = true;
         if (target?.event) target = null;
         vLon = vLat = 0;
       },
@@ -232,6 +233,7 @@ export function createControls(
         apply();
       },
       release: (stale, remaining) => {
+        pointerHeld = remaining > 0;
         if (stale || reduced.matches || remaining > 0) vLon = vLat = 0;
         if (vLon || vLat) onChange();
       },
@@ -274,19 +276,17 @@ export function createControls(
       }
       return true;
     }
-    let moving = approaching || rigMoving || framingMoving;
-
+    const moving = approaching || rigMoving || framingMoving;
+    if (pointerHeld) return moving;
     if (Math.abs(vLon) > MOMENTUM_FLOOR || Math.abs(vLat) > MOMENTUM_FLOOR) {
       lon += vLon * dt;
       lat = clampLat(lat + vLat * dt);
       const decay = Math.exp(-dt / MOMENTUM_TAU);
       vLon *= decay;
       vLat *= decay;
-      moving = true;
-    } else {
-      vLon = 0;
-      vLat = 0;
+      return true;
     }
+    vLon = vLat = 0;
     return moving;
   };
 

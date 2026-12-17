@@ -102,11 +102,11 @@ test("steering on a phone pauses rotation then resumes after idle @dev", async (
   const box = (await page.locator("canvas").boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
+  const grabbed = (await camera(page))!.lon;
   await page.mouse.move(box.x + box.width / 2 + 30, box.y + box.height / 2, { steps: 5 });
   await expect(page.getByRole("button", { name: /globe rotation/ })).toHaveCount(0);
-  await expect(async () => {
-    await still(page);
-  }).toPass({ timeout: 20_000 });
+  await expect.poll(async () => (await camera(page))!.lon, { timeout: 20_000 }).toBeLessThan(grabbed);
+  await still(page);
   await page.mouse.up();
   await moving(page);
 });
