@@ -47,7 +47,7 @@ fall within 30 seconds and 150 km of each other. When both magnitudes are presen
 also agree within one magnitude unit. Allowing a missing magnitude avoids duplicate markers
 for preliminary reports at the cost of a possible false match. A matched pair uses the USGS
 position regardless of which report arrived first. Open the report to compare the two accounts.
-[See the data credits](../README.md#data-and-attribution).
+[See the data credits](sources.md).
 
 ## Keep the work bounded
 

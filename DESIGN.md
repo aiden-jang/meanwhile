@@ -161,7 +161,7 @@ is finite and interruptible, and the interface settles once an interaction compl
 **Key Characteristics:**
 
 - One shared globe and map across the invitation, exploration and cinematic stories.
-- Geist for the interface, Instrument Serif for the invitation and Pacific feature and Alumni Sans for selected story headings.
+- Geist for the interface, Instrument Serif for the invitation and Pacific feature and [Alumni Sans](src/assets/fonts/OFL.txt) for selected story headings.
 - Deep teal surfaces, pale ink and neutral controls with distinct scientific color encodings.
 - Story imagery paired with legible titles, with complete discovery and return paths.
 - A stable lower-left author credit and continuous, reversible world framing.
@@ -829,7 +829,7 @@ counts or placeholder events on the production globe.
 The visualization must render without an account, paid service or API key. Most public
 providers are reached directly from the browser. USGS polling and EMSC push/catalogue
 readings share a reconciliation policy, while GDACS, EONET and NOAA supply their
-respective layers. See [provider coverage](README.md#data-and-attribution).
+respective layers. See [provider coverage](docs/sources.md).
 
 A small Worker serves static assets and bounded anonymous aggregate analytics;
 its feed relay uses fixed GFS and Coral Reef Watch routes cached for an hour.
@@ -1062,3 +1062,8 @@ as a separate event. The NASA night-light comparison opens at the early aftermat
 keeps both dates registered to the same coastline. Previous view restores the held scan,
 coverage area, projection and camera, the chosen best-track fix, or the recovery period
 and divider.
+
+## App icons
+
+Generate the 32 px browser icon and 180 px Apple touch icon from [the globe mark](public/icon.svg).
+Keep the Apple icon opaque and square so iOS can apply its own mask.

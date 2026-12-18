@@ -11,6 +11,8 @@ pnpm run verify
 ```
 
 Standalone `pnpm run test:e2e` builds before starting its release server.
+Use `pnpm run test:heap` for the unit and performance suites with memory checks enabled.
+The [daily feed workflow](../.github/workflows/feeds.yml) checks real providers separately from CI.
 
 ## Browser boundaries
 
