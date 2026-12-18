@@ -11,9 +11,9 @@ import type { Visit, VisitPosition } from "./visitor/library";
 import "./story-catalogue.css";
 
 const picks = [
-  { id: "float", title: "Float Dive", promise: "Drag through measured depths." },
-  { id: "moonfall", title: "Moonfall", promise: "Follow the Apollo 17 rover." },
-  { id: "kilauea", title: "Kīlauea", promise: "See how lava redrew the coast." },
+  { id: "float", title: "Float Dive", promise: "Trace temperature and salinity as the float rises." },
+  { id: "moonfall", title: "Moonfall", promise: "Taurus–Littrow · Drive the Apollo 17 route." },
+  { id: "kilauea", title: "Kīlauea", promise: "Kapoho Bay · Compare the coast before and after the lava." },
 ] as const;
 const catalogueLeads: Record<string, [number, string]> = {
   pacific: [1, "Dive from orbit to a recorded ocean profile."],

@@ -38,7 +38,7 @@ export function TongaConsole({
             : "Satellite scans unavailable. The estimated wave and pressure readings remain available."}
         </p>
       )}
-      <div className="archive-scene-controls" role="group" aria-label="Tonga chapters">
+      <div className="archive-scene-controls tonga-chapters" role="group" aria-label="Tonga chapters">
         <button type="button" aria-pressed={!isVapor && !isOrbit} onClick={() => playback.seek(ERUPTION)}>
           Eruption
         </button>

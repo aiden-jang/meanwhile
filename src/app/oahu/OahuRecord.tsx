@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { useStorySession } from "../observations/StorySession";
@@ -173,9 +174,7 @@ export function OahuRecord({ id, onView, ...panel }: ReplayProps & { id: "tide" 
             aria-valuetext={clock}
             type="range"
             className="scrub-slider"
-            min={0}
-            max={rows.length - 1}
-            value={index}
+            {...playbackRange(index, rows.length - 1)}
             onChange={(e) => seek(e.currentTarget.valueAsNumber)}
           />
           <button

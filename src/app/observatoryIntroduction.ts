@@ -44,7 +44,7 @@ export function observatoryIntroduction({
             ? "Follow NOAA’s forecast over Earth’s dark side. The raised glow illustrates the modeled oval."
             : "Earth settles into the horizon as constellations trace overhead. The sky follows the UTC readout."
         : landing
-          ? "Explore Earth from the ocean floor to the night sky."
+          ? "Follow a quake, dive into the Pacific or see tonight’s sky."
           : "A live view of earthquakes, changing skies, and a restless planet.";
   return { title, description };
 }

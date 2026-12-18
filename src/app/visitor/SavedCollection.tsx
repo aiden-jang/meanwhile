@@ -1,3 +1,4 @@
+import { pressureAt, stations, timeIso, timeLabel } from "../tonga/tongaTimeline";
 import { SavedCoastPrint } from "./SavedCoastPrint";
 import { savedCoastScan } from "./savedCoastScan";
 import { keptFlashStep } from "../megaflash/flashMoment";
@@ -16,6 +17,33 @@ const SavedFlashPrint = lazy(() =>
 );
 
 const noteDrafts = new Map<string, string>();
+
+function SavedExample() {
+  const station = stations.find(({ id }) => id === "SFO");
+  if (!station) return null;
+  const pressure = pressureAt(station, station.peak);
+  if (pressure === null) return null;
+  const iso = timeIso(station.peak);
+  const date = new Date(iso).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+  return (
+    <div className="saved-example">
+      <span>Example · Tonga’s shockwave</span>
+      <strong>{station.name}</strong>
+      <div>{pressure.toFixed(2)} hPa</div>
+      <small>
+        <time dateTime={iso}>
+          {date} · {timeLabel(station.peak)} UTC
+        </time>{" "}
+        · ASOS
+      </small>
+    </div>
+  );
+}
 
 function KeptItem({ visit, onClose, returned }: { visit: Visit; onClose: () => void; returned: boolean }) {
   const navigation = useStoryNavigation()!;
@@ -253,7 +281,8 @@ export function SavedCollection({ onClose }: { onClose: () => void }) {
       <SavedReports onClose={onClose} returned={restore?.focus} />
       {!library.saved.length && !reports.saved.length && (
         <div className="saved-empty">
-          <p>Save a hazard report or keep a reading from a story.</p>
+          <SavedExample />
+          <p>Save a report or keep a reading to return to the same place and time.</p>
           <button
             type="button"
             onClick={() => {

@@ -158,9 +158,10 @@
 #observatory-find .story-search input {
   min-height: 48px;
   padding-inline: 42px 14px;
-  border-radius: 10px;
-  background: var(--color-void);
+  border-radius: 7px;
+  background: #14232e;
   font-size: 16px;
+  border: 1px solid #cee9e842;
 }
 
 #observatory-find .find-examples {
@@ -194,6 +195,10 @@
 .find-results h3 {
   margin-bottom: 4px;
   border-bottom: 1px solid var(--color-hairline);
+  font: 510 14px/1.4 var(--font-sans);
+  text-transform: none;
+  letter-spacing: 0;
+  color: #afc8d6;
 }
 
 .find-result {
@@ -202,10 +207,11 @@
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-  min-height: 48px;
-  padding: 0.5rem;
+  min-height: 60px;
+  padding: 10px 12px;
   text-align: start;
   border-radius: 8px;
+  line-height: 1.35;
 }
 
 .find-story-result {
@@ -216,7 +222,7 @@
   width: 3rem;
   height: 2rem;
   object-fit: cover;
-  border-radius: 0.25rem;
+  border-radius: 5px;
 }
 
 .find-result[data-find-result="reading:luxor-eclipse"] {
@@ -233,7 +239,9 @@
 
 .find-result small {
   display: block;
-  color: var(--color-dim);
+  color: #c1d2dd;
+  font-size: 13px;
+  line-height: 1.4;
 }
 
 .find-result:enabled:hover,
@@ -263,8 +271,9 @@
 }
 
 .find-result[data-find-primary] {
-  background: var(--color-deck);
-  box-shadow: inset 0 0 0 1px var(--color-hairline);
+  background: #18303b;
+  box-shadow: inset 2px 0 #bcdfe7;
+  border-radius: 6px;
 }
 
 @media (pointer: coarse) {

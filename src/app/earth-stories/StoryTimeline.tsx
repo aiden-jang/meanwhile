@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { WaterSourceRecord } from "../journeys/WaterSourceRecord";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
@@ -115,9 +116,7 @@ export function StoryTimeline({
                 ref={slider}
                 className="scrub-slider"
                 type="range"
-                min={0}
-                max={data.frames.length - 1}
-                value={index}
+                {...playbackRange(index, data.frames.length - 1)}
                 aria-valuetext={time}
                 aria-describedby={data.waterSamples ? "lakebed-reading" : undefined}
                 disabled={busy}

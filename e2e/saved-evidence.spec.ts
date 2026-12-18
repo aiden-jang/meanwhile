@@ -186,3 +186,23 @@ test("Saved can close while its first download is pending and opens cleanly afte
   await expect(collection.getByRole("button", { name: "Browse stories" })).toBeVisible();
   await expect(collection.getByRole("heading", { name: "What you noticed." })).toBeFocused();
 });
+
+test("an empty collection shows an attributed example without creating a visit", async ({ page }) => {
+  await installFeeds(page, { presentation: "fresh", empty: true });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const trigger = page.locator("#open-saved-observations");
+  await trigger.click();
+  const panel = page.getByRole("dialog", { name: "Saved observations", exact: true });
+  const example = panel.locator(".saved-example");
+  await expect(example).toContainText("Example · Tonga’s shockwave");
+  await expect(example).toContainText("San Francisco");
+  await expect(example).toContainText("1022.76 hPa");
+  await expect(example.locator("time")).toHaveAttribute("datetime", "2022-01-15T12:03:00Z");
+  await expect(example).toContainText("ASOS");
+  await expect(panel.getByRole("article")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await expect(panel.locator(".saved-example")).toBeVisible();
+});

@@ -170,10 +170,10 @@
   width: 17px;
   height: 17px;
   margin-top: -7px;
-  border: 2px solid #ffedcc;
+  border: 2px solid #152538;
   border-radius: 50%;
-  background: var(--pacific-cue);
-  box-shadow: 0 0 0 7px #ffce993b;
+  background: #ffe3b3;
+  box-shadow: 0 0 0 1px #ffe3b3;
 }
 .pacific-controls input::-moz-range-track,
 .pacific-controls input::-moz-range-progress {
@@ -188,10 +188,10 @@
   box-sizing: border-box;
   width: 17px;
   height: 17px;
-  border: 2px solid #ffedcc;
+  border: 2px solid #152538;
   border-radius: 50%;
-  background: var(--pacific-cue);
-  box-shadow: 0 0 0 7px #ffce993b;
+  background: #ffe3b3;
+  box-shadow: 0 0 0 1px #ffe3b3;
 }
 .pacific-stops {
   justify-content: space-between;
@@ -206,6 +206,9 @@
 .pacific-stops button[aria-current="step"] {
   color: var(--pacific-cue);
   font-weight: 620;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+  text-decoration-thickness: 2px;
 }
 .pacific-controls button:hover {
   color: var(--pacific-ink);
@@ -290,7 +293,7 @@
 @media (max-height: 640px) {
   .pacific-preview {
     --pacific-bottom: max(4px, env(safe-area-inset-bottom));
-    --pacific-dock: calc(var(--pacific-bottom) + 113px);
+    --pacific-dock: calc(var(--pacific-bottom) + 121px);
   }
   .pacific-preview .pacific-title {
     top: calc(var(--pacific-top) + 55px);

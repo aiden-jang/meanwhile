@@ -12,7 +12,7 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await installFeeds(page, { presentation: "fresh" });
     await page.goto("/");
-    await page.getByRole("button", { name: "Cinema", exact: true }).click();
+    await page.getByRole("button", { name: "Illustrated films", exact: true }).click();
     const cinema = page.getByRole("dialog", { name: "Meanwhile Cinema" });
     const button = (name: string) => cinema.getByRole("button", { name, exact: true });
     async function choose(name: RegExp) {
@@ -71,7 +71,7 @@ for (const [width, height] of [
     expect((await download).suggestedFilename()).toMatch(/\.html$/);
     await button("Close Cinema").click();
     await expect(cinema).toBeHidden();
-    await expect(page.getByRole("button", { name: "Cinema", exact: true })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Illustrated films", exact: true })).toBeFocused();
     await page.goForward();
     await expect(button("Save postcard")).toBeVisible();
   });

@@ -254,10 +254,10 @@
 }
 .film-intro h2 {
   font:
-    400 153px/0.9 "Instrument Serif",
+    400 153px/0.96 "Instrument Serif",
     Georgia,
     serif;
-  letter-spacing: -0.031em;
+  letter-spacing: -0.032em;
   margin: 25px 0 29px;
   white-space: pre;
 }
@@ -286,7 +286,6 @@
 }
 .is-phone .film-intro h2 {
   font-size: 78px;
-  line-height: 0.91;
   margin: 15px 0 17px;
 }
 .is-phone .film-intro p {

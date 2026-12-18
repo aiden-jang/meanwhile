@@ -35,7 +35,7 @@ for (const [width, height] of [
     await page.emulateMedia({ reducedMotion: "reduce" });
     await installFeeds(page, { presentation: "fresh" });
     await page.goto("/");
-    const entry = page.getByRole("button", { name: "Cinema", exact: true });
+    const entry = page.getByRole("button", { name: "Illustrated films", exact: true });
     const label = entry.locator("span");
     await expect(label).toBeInViewport({ ratio: 1 });
     await expect(label).toHaveCSS("clip-path", "none");

@@ -399,7 +399,7 @@ for (const title of ["Lights Return", "Shadow Chase"]) {
     await expect(trigger).toBeFocused();
     await search.fill("");
     await expect(page.getByRole("button", { name: "Float Dive", exact: true })).toHaveAccessibleDescription(
-      "Drag through measured depths.",
+      "Trace temperature and salinity as the float rises.",
     );
     await expect(page.getByRole("button", { name: "Storm Radar", exact: true })).toHaveCount(0);
     expect((await new AxeBuilder({ page }).include("#chrome-rail").analyze()).violations).toEqual([]);

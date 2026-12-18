@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import type { Ref } from "react";
 import { lightsPeriods } from "../../sources/observations/blackMarble";
 import { PlaybackButton } from "../PlaybackButton";
@@ -50,9 +51,7 @@ export function LightsTimeline({
             <input
               className="scrub-slider observation-scrub"
               type="range"
-              min={0}
-              max={last}
-              value={index}
+              {...playbackRange(index, last)}
               aria-label="Night-light period"
               aria-valuetext={period.title + " · " + period.dates}
               onChange={(event) => seek(event.currentTarget.valueAsNumber)}

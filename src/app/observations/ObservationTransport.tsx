@@ -1,3 +1,4 @@
+import { playbackRange } from "./playbackRange";
 import { PlaybackButton } from "../PlaybackButton";
 import { SmokeScanStrip, SmokeScanTime } from "./SmokeScan";
 import { StoryDock } from "./StoryDock";
@@ -37,9 +38,7 @@ export function ObservationTransport({
       aria-label={sliderLabel}
       aria-valuetext={selectedTime}
       type="range"
-      min={0}
-      max={frames.length - 1}
-      value={index}
+      {...playbackRange(index, frames.length - 1)}
       onChange={(event) => seek(frames[event.currentTarget.valueAsNumber]!.at)}
     />
   );

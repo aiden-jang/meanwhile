@@ -44,6 +44,7 @@ Back returns to the story’s launch point: Stories, Find, the geographic previe
 | Storm Radar | Scrub scans in Layers or the regional view | Reflectivity timestamp for the scan actually displayed | The global inspector and regional view retain the selected scan |
 | Sun Watch | Scrub the solar series and select a reading | Solar wind or X-ray measurement at its source time | Return to the held oval when launched from Aurora |
 | Swell Lines | Select a buoy and scrub time | Modeled swell and measured buoy values | |
+| Through the Pacific | Scrub the descent and inspect the cast | Depth and temperature at Station ALOHA or the comparison float | Return to the Pacific restores the original sample |
 | Tide Watch | Select a harbor and scrub time | Observed and predicted water levels | |
 | Tonga’s shockwave | Tap a station and drag the pressure trace | Selected station, UTC minute, and measured pressure; the wave remains illustrative | Back to playback keeps the selected reading |
 | Tonight’s Sky | Select an object, trace its path, or scrub the night | Local bearing, altitude, and positions for that city and time | Return from Earth or Moonfall to the held sky |

@@ -48,9 +48,12 @@ test("sliding the instrument, inspecting a sample and interrupting playback keep
   await page.mouse.up();
   await expect.poll(async () => Number(await slider.inputValue())).toBeGreaterThan(514);
   await expect(story.locator(".pacific-profile")).toHaveCount(0);
-  await story.getByRole("button", { name: "Play journey" }).click();
+  const start = story.getByRole("button", { name: "Play journey" });
+  await expect(start.locator("span")).toHaveText("Play");
+  await start.click();
   await story.getByRole("button", { name: "Pause journey" }).click();
   await expect(story.getByRole("button", { name: "Resume journey" })).toBeVisible();
+  await expect(story.getByRole("button", { name: "Resume journey" }).locator("span")).toHaveText("Resume");
   await slider.press("End");
   await expect(slider).toHaveValue("1000");
   await expect(story.getByRole("button", { name: "Play journey" })).toBeVisible();

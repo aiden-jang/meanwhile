@@ -48,8 +48,8 @@ export function PacificControls({
   const gesture = useMedia("(pointer: coarse)") ? "Drag" : "Scroll";
   const under = position >= underwaterStart;
   const stops = under ? (atlantic ? atlanticStops : castStops) : approach;
-  const action =
-    playback === "playing" ? "Pause journey" : playback === "paused" ? "Resume journey" : "Play journey";
+  const verb = playback === "playing" ? "Pause" : playback === "paused" ? "Resume" : "Play";
+  const action = verb + " journey";
   return (
     <footer
       className="pacific-controls"
@@ -63,10 +63,12 @@ export function PacificControls({
           disabled={!!returning}
           onClick={onPlay}
           className="ocean-play"
+          data-story-playing={playback === "playing" || undefined}
         >
           <svg width="19" height="19" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d={playback === "playing" ? "M4 3h4v14H4zm8 0h4v14h-4z" : "M4 2l13 8-13 8z"} />
           </svg>
+          <span aria-hidden="true">{verb}</span>
         </button>
         <label htmlFor="pacific-depth">
           {returning ||

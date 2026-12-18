@@ -6,6 +6,7 @@ import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { revealReading } from "../observations/revealReading";
 import { StoryDock } from "../observations/StoryDock";
 import { useMedia } from "../useNarrow";
+import { playbackRange } from "../observations/playbackRange";
 import { TimelineTrack } from "../observations/TimelineTrack";
 import { drawLavaComparison, drawLavaSurface } from "./drawLava";
 import { ShorelineHandle } from "./ShorelineHandle";
@@ -173,9 +174,7 @@ export function KilaueaJourney({ onView, ...panel }: ReplayProps): JSX.Element {
       ref={timeline}
       className="scrub-slider"
       type="range"
-      min={0}
-      max={comparing ? 100 : LAST}
-      value={split ?? index}
+      {...(comparing ? { min: 0, max: 100, value: split ?? index } : playbackRange(index, LAST))}
       aria-valuetext={time}
       onInput={(event) => {
         const next = event.currentTarget.valueAsNumber;

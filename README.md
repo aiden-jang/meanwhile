@@ -4,6 +4,7 @@ An interactive globe for live earthquakes, storms, volcanoes, wildfires, floods,
 Explore a region, compare two agencies' earthquake readings, revisit a past day, or share a view.
 
 [Open the app](https://meanwhile.aidenjang.com) ·
+[San Francisco pressure peak](https://meanwhile.aidenjang.com/share/tonga/SFO/723/) ·
 [Case study](docs/case-study.md) ·
 [Architecture](SYSTEM.md) · [Contributing](CONTRIBUTING.md) · [Deployment](DEPLOY.md)
 
@@ -49,7 +50,7 @@ Choose **Reset view & filters** to clear the selection, filters, and held time a
 An interrupted story download can retry once at the linked moment. If it still fails, use **Try again** or return to browsing.
 Existing saved layouts and links to an event, archive, section, or held moment open the explorer directly.
 
-Open **Cinema** on the landing screen or in **All stories**. Choose **All scenes** to browse the collection.
+Choose **Illustrated films** on the landing screen or **Watch in Cinema** in **All stories**. Choose **All scenes** to browse the collection.
 Choose a scene, pause or scrub through it, then open **Scene notes** for the source and a link
 to the corresponding observation where available. The artwork and motion are illustrative.
 Press Escape to close notes or return to the previous view. Try [the aurora](https://meanwhile.aidenjang.com/?film=aurora),

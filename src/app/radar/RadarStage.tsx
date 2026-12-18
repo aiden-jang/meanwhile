@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { FieldRadarPlayer } from "../field/FieldRadarPlayer";
 import type { CameraState } from "../../globe/controls";
 import { RadarReading, StormRadarCoverage } from "./RadarReading";
@@ -249,9 +250,7 @@ export function RadarStage({
         id={id}
         className="scrub-slider radar-scrub"
         type="range"
-        min={0}
-        max={Math.max(0, scans.length - 1)}
-        value={index}
+        {...playbackRange(index, Math.max(0, scans.length - 1))}
         disabled={scans.length < 2}
         aria-label="Radar scan time"
         aria-valuetext={timeLabel}

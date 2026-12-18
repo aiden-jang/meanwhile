@@ -11,8 +11,8 @@
 .film-root .film-toggle {
   height: max(65px, var(--film-hit));
   width: max(65px, var(--film-hit));
-  background: #f9f7ed;
-  color: #03101d;
+  background: #d8efed;
+  color: #101a22;
   border: none;
 }
 .film-toggle svg {
@@ -35,8 +35,8 @@
 }
 .film-stops span {
   margin-left: auto;
-  font: 450 max(15px, calc(var(--film-hit) * 0.25)) var(--font-mono);
-  color: var(--film-accent);
+  font: 550 max(15px, calc(var(--film-hit) * 0.25)) var(--font-mono);
+  color: #f1f5ef;
   letter-spacing: 0.02em;
 }
 .film-stops button {
@@ -49,14 +49,8 @@
 }
 .film-stops button[aria-pressed="true"] {
   color: var(--film-accent);
-}
-.film-stops button[aria-pressed="true"]::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--film-accent);
-  margin-right: 10px;
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
 }
 .film-stops button:hover {
   color: white;
@@ -64,7 +58,7 @@
 .film-track {
   height: max(44px, var(--film-hit));
   position: relative;
-  background-size: 100% max(1px, calc(var(--film-hit) * 0.023));
+  background-size: 100% 4px;
   background-repeat: no-repeat;
   background-position: center;
 }
@@ -75,6 +69,7 @@
   transform: translateY(-50%);
   height: max(7px, calc(var(--film-hit) * 0.16));
   background: repeating-linear-gradient(90deg, #ffffff77 0 1px, transparent 1px 4.167%);
+  opacity: 0.3;
 }
 .film-track input {
   appearance: none;
@@ -90,19 +85,22 @@
 }
 .film-track input::-webkit-slider-thumb {
   appearance: none;
-  background: #fff;
-  width: 13px;
-  height: 13px;
-  border: 2px solid #fff;
+  background: #e9f8f2;
+  width: 17px;
+  height: 17px;
+  border: 0;
   border-radius: 50%;
-  box-shadow: 0 0 16px #fff8;
+  box-shadow: 0 0 0 2px #142532;
+  box-sizing: border-box;
 }
 .film-track input::-moz-range-thumb {
-  background: #fff;
+  background: #e9f8f2;
   border-radius: 50%;
-  width: 13px;
-  height: 13px;
-  border: 2px solid #fffa;
+  width: 17px;
+  height: 17px;
+  border: 0;
+  box-shadow: 0 0 0 2px #142532;
+  box-sizing: border-box;
 }
 .is-phone .film-player {
   bottom: 30px;
@@ -121,9 +119,6 @@
   font-size: 13px;
   line-height: 1;
   gap: 13px;
-}
-.is-phone .film-stops button[aria-pressed="true"]::before {
-  display: none;
 }
 .is-phone .film-stops span {
   font-size: 12px;

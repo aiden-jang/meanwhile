@@ -1,8 +1,10 @@
 .timeline-track {
+  --thumb-inset: 1.5px;
   position: relative;
   min-width: 0;
 }
-.timeline-track[data-landmark] {
+.timeline-track[data-landmark],
+.timeline-track:has(.timeline-endpoints) {
   padding-bottom: 22px;
 }
 .timeline-track input[type="range"] {
@@ -11,7 +13,7 @@
 .timeline-kept,
 .timeline-track .timeline-landmark {
   position: absolute;
-  inset-inline-start: calc(1.5px + (100% - 3px) * var(--timeline-position));
+  inset-inline-start: calc(var(--thumb-inset) + (100% - 2 * var(--thumb-inset)) * var(--timeline-position));
   transform: translateX(-50%);
 }
 .timeline-kept {
@@ -44,16 +46,16 @@
   content: "";
 }
 .timeline-track .timeline-landmark[data-edge="start"] {
-  transform: translateX(-1.5px);
+  transform: translateX(calc(-1 * var(--thumb-inset)));
 }
 .timeline-track .timeline-landmark[data-edge="end"] {
-  transform: translateX(calc(-100% + 1.5px));
+  transform: translateX(calc(-100% + var(--thumb-inset)));
 }
 .timeline-landmark[data-edge="start"]::after {
-  margin-inline-start: 0;
+  margin-inline-start: calc(var(--thumb-inset) - 1px);
 }
 .timeline-landmark[data-edge="end"]::after {
-  margin-inline-end: 0;
+  margin-inline-end: calc(var(--thumb-inset) - 1px);
 }
 .timeline-landmark-label {
   position: absolute;
@@ -110,4 +112,27 @@
 }
 .timeline-track:has(> input:is(:active, :focus-visible)) > .timeline-value {
   visibility: visible;
+}
+
+.story-dock .timeline-track:has(> [data-playback-range]) {
+  --thumb-inset: 8px;
+}
+.timeline-endpoints {
+  position: absolute;
+  inset: 40px 0 auto;
+  display: flex;
+  justify-content: space-between;
+  font: 400 11px/1.4 var(--font-mono);
+  color: #b3c7d1;
+  pointer-events: none;
+}
+.story-dock .timeline-track .timeline-landmark::after {
+  background: #bed2db;
+  height: 7px;
+  border-radius: 1px;
+}
+@media (max-width: 899px) {
+  .timeline-endpoints {
+    font-size: 10px;
+  }
 }

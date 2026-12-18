@@ -11,22 +11,19 @@
   padding: 28px;
   background: var(--color-void);
   color: var(--color-ink);
-  border: 1px solid var(--color-hairline);
+  border: 1px solid #9db7c335;
   border-radius: 12px;
   scrollbar-color: var(--color-faint) var(--color-void);
   scroll-padding-block: 24px;
+  --color-void: #09141d;
 }
 .saved-collection[data-single] {
   width: min(420px, calc(100vw - 48px));
   padding: 20px 24px;
   border-radius: 12px;
 }
-.saved-collection[data-empty] h2 {
-  font-size: clamp(34px, 5vw, 48px);
-}
 .saved-collection[data-empty] .saved-empty {
   margin-top: 8px;
-  gap: 4px;
 }
 .saved-collection[data-single] .saved-collection-heading {
   top: -20px;
@@ -46,10 +43,12 @@
   gap: 20px;
 }
 .saved-collection h2 {
-  font-family: "Alumni Sans", var(--font-sans);
-  font-size: clamp(44px, 5vw, 72px);
-  line-height: 0.98;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
+
+  font:
+    400 clamp(34px, 5vw, 54px)/1.05 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .saved-readings-heading {
   display: flex;
@@ -69,23 +68,25 @@
 }
 .saved-empty {
   display: grid;
-  gap: 12px;
+  gap: 14px;
   justify-items: start;
   margin-top: 24px;
   color: var(--color-dim);
   font-size: var(--text-control);
+  max-width: 510px;
 }
 .saved-empty button {
   min-height: 44px;
-  padding-inline: 10px;
+  padding-inline: 15px;
   border: 1px solid var(--color-hairline);
-  border-radius: 6px;
-  background: var(--color-deck);
-  color: var(--color-ink);
+  border-radius: 7px;
+  background: #d0edef;
+  color: #0a2027;
   cursor: pointer;
+  font-weight: 520;
 }
 .saved-empty button:hover {
-  background: var(--color-raised);
+  background: #f2fcfc;
 }
 .saved-evidence-list {
   display: grid;
@@ -399,4 +400,27 @@
 .storm-return-sheet::backdrop {
   background: transparent;
   pointer-events: none;
+}
+
+.saved-example {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding-block: 16px;
+  border-block: 1px solid #c9e2ec29;
+  font-size: 13px;
+}
+.saved-example strong {
+  font:
+    400 31px/1.1 "Instrument Serif",
+    serif;
+  color: #eff9fa;
+  letter-spacing: -0.02em;
+}
+.saved-example div {
+  font: 500 17px/1.4 var(--font-mono);
+  color: #d3f3f4;
+}
+.saved-example small {
+  font: 12px/1.4 var(--font-mono);
 }

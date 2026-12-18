@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { playbackRange } from "../observations/playbackRange";
 import type { useSkyScrub } from "./useSkyScrub";
 import { NightPlayback } from "./NightPlayback";
 import { TimelineTrack } from "../observations/TimelineTrack";
@@ -45,14 +46,14 @@ export function SkyTimeline({
           {...range}
           type="range"
           className="scrub-slider tonight-scrub"
-          min={0}
-          max={max}
-          value={position}
-          style={
-            city
-              ? ({ "--sky-progress": `${(position * 100) / Math.max(1, max)}%` } as CSSProperties)
-              : undefined
-          }
+          {...(city
+            ? {
+                min: 0,
+                max,
+                value: position,
+                style: { "--sky-progress": `${(position * 100) / Math.max(1, max)}%` } as CSSProperties,
+              }
+            : playbackRange(Math.round(position), max))}
           aria-label="City local time"
           aria-valuetext={format.local.format(at)}
           onChange={(event) => onSeek(night.start + event.currentTarget.valueAsNumber * minute)}

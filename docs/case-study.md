@@ -19,6 +19,14 @@ to the view you were exploring.
   atmospheric wave. Compare its estimated crossing with measured changes in station pressure.
   The replay keeps the distinction visible throughout.
 
+## Try a single minute
+
+[Open San Francisco at 12:03 UTC](https://meanwhile.aidenjang.com/share/tonga/SFO/723/).
+On 15 January 2022 the airport station measured 1022.76 hPa at that minute. Move the
+pressure slider one step to the right, then back. The trace and the reading move together.
+The link encodes the station and the minute since midnight UTC. A recipient can open the
+same measurement without access to the sender’s saved collection.
+
 ## One world across the app
 
 The landing view, Explore, and stories share one mounted Three.js renderer. The camera changes
@@ -34,7 +42,11 @@ projection, and camera. The same flow works with reduced motion and a smaller sc
 Live reports, forecasts, predictions, and archived observations each have their own time and
 source. A missing feed is reported separately from a feed that returned an empty result.
 When two agencies describe the same earthquake, the explorer preserves both readings and
-magnitude scales. Historical imagery and station measurements stay tied to their source dates.
+magnitude scales. The [matching rule](../src/data/reconcile.ts) checks that USGS and EMSC reports
+fall within 30 seconds and 150 km of each other. When both magnitudes are present, they must
+also agree within one magnitude unit. Allowing a missing magnitude avoids duplicate markers
+for preliminary reports at the cost of a possible false match. A matched pair uses the USGS
+position regardless of which report arrived first. Open the report to compare the two accounts.
 [See the data credits](../README.md#data-and-attribution).
 
 ## Keep the work bounded

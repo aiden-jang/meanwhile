@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import type { RefObject } from "react";
 import { PlaybackButton } from "../PlaybackButton";
 import { StoryDock } from "../observations/StoryDock";
@@ -75,9 +76,7 @@ export function StormTransport({
           id="storm-time"
           className="scrub-slider storm-scrub"
           type="range"
-          min={0}
-          max={max}
-          value={value}
+          {...playbackRange(value, max)}
           aria-valuetext={progress}
           onInput={(event) => onSeek(event.currentTarget.valueAsNumber)}
         />

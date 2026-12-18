@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { timelinePosition } from "./playbackRange";
 
 interface Landmark {
   at: number;
@@ -11,6 +12,7 @@ export function TimelineTrack({
   max,
   current,
   landmark,
+  endpoints,
   valueLabel,
   kept = [],
   children,
@@ -18,6 +20,7 @@ export function TimelineTrack({
   min?: number;
   max: number;
   current: number;
+  endpoints?: readonly [string, string];
   landmark?: Landmark | undefined;
   valueLabel?: string | undefined;
   kept?: readonly number[] | undefined;
@@ -25,11 +28,17 @@ export function TimelineTrack({
 }) {
   const position = (at: number) =>
     ({
-      "--timeline-position": Math.max(0, Math.min(1, (at - min) / Math.max(1, max - min))),
+      "--timeline-position": timelinePosition(at, min, max),
     }) as CSSProperties;
   return (
     <div className="timeline-track" data-landmark={!!landmark || undefined}>
       {children}
+      {endpoints && (
+        <span className="timeline-endpoints" aria-hidden="true">
+          <span>{endpoints[0]}</span>
+          <span>{endpoints[1]}</span>
+        </span>
+      )}
       {valueLabel && (
         <span className="timeline-value" style={position(current)} aria-hidden="true">
           {valueLabel}

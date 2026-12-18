@@ -114,6 +114,10 @@ test("Tonga’s reduced-motion archive can jump to measured station pulses on a 
   const replay = page.getByRole("region", { name: "Tonga’s shockwave" });
   await replay.getByRole("button", { name: "Follow the wave", exact: true }).click();
   const slider = replay.getByRole("slider", { name: "Replay time" });
+  const endpoints = replay.locator(".timeline-endpoints > span");
+  await expect(endpoints).toHaveText(["04:00", "22:40"]);
+  await expect(endpoints.first()).toBeInViewport({ ratio: 1 });
+  await expect(endpoints.last()).toBeInViewport({ ratio: 1 });
   const chapters = replay.getByRole("group", { name: "Tonga chapters", exact: true });
   for (const button of await chapters.getByRole("button").all()) {
     expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
@@ -157,7 +161,12 @@ test("Tonga’s reduced-motion archive can jump to measured station pulses on a 
   await expect(slider).toHaveAttribute("aria-valuetext", "12:03 UTC");
   await expect(replay.getByRole("combobox", { name: "Ground station" })).toHaveValue("SFO");
   expect(await canvas.evaluate((el, prior) => el === prior, original)).toBe(true);
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", "22:40 UTC");
+  await expect(slider).toHaveCSS("--played", "100%");
+  await expect(replay.getByRole("button", { name: "Replay", exact: true })).toBeVisible();
   await slider.press("Home");
+  await expect(slider).toHaveCSS("--played", "0%");
   await expect(slider).toHaveAttribute("aria-valuetext", "04:00 UTC");
   await expect(signal).toHaveCount(0);
   await expect(replay.getByText("This station’s readings cover")).toBeVisible();

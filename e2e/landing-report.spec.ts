@@ -74,7 +74,7 @@ test("a long earthquake location leaves both phone story actions clear of the fo
     const card = (await stories.locator(".landing-story").boundingBox())!;
     const footer = (await page.locator(".creator-credit").boundingBox())!;
     expect(card.width).toBeCloseTo((await stories.boundingBox())!.width, 0);
-    for (const name of ["Cinema", "All stories"]) {
+    for (const name of ["Illustrated films", "All stories"]) {
       const action = stories.getByRole("button", { name, exact: true });
       await expect(action).toBeInViewport({ ratio: 1 });
       const bounds = (await action.boundingBox())!;

@@ -14,7 +14,7 @@ const warmCollection = () => {
 };
 const SavedCollection = lazy(() => loadCollection().then((module) => ({ default: module.SavedCollection })));
 
-const playingSelector = ".story-playback:not([data-playback-start]), .sun-transport [data-story-playing]";
+const playingSelector = ".story-playback:not([data-playback-start]), button[data-story-playing]";
 
 export function HeaderNavigation({ exploring }: { exploring: boolean }) {
   const navigation = useStoryNavigation();

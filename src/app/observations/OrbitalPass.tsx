@@ -1,3 +1,4 @@
+import { playbackRange } from "./playbackRange";
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { aimAt } from "../../geo/tonight";
 import { orbit } from "../../sources/observations/orbit";
@@ -338,9 +339,7 @@ function PassPlayer({
               id="iss-pass-time"
               className="scrub-slider"
               type="range"
-              min={0}
-              max={frames.length - 1}
-              value={index}
+              {...playbackRange(index, frames.length - 1)}
               aria-valuetext={time}
               onInput={(event) => seek(event.currentTarget.valueAsNumber)}
             />

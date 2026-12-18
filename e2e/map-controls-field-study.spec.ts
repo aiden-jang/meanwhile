@@ -53,3 +53,24 @@ test("a phone can restore the split or reveal the globe by selecting a report", 
   await expect(world).toBeVisible();
   await expect(full).toBeVisible();
 });
+
+test("each inspector preserves its catalogue switch and returns to the same layer", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#v=explore");
+  const controls = page.locator(".layer-row [id^='inspect-']");
+  await expect(controls).toHaveCount(9);
+  for (const control of await controls.all()) {
+    const row = page
+      .locator(".layer-row")
+      .filter({ has: page.locator("#" + (await control.getAttribute("id"))) });
+    const toggle = row.locator(".layer-visibility");
+    const state = await toggle.getAttribute("aria-pressed");
+    await control.click();
+    const detail = page.locator(".map-layers[data-layer] .layer-visibility:visible");
+    await expect(detail).toHaveAttribute("aria-pressed", state!);
+    await expect(detail.locator(".layer-switch")).toHaveCSS("width", "37px");
+    await expect(detail.locator(".layer-switch")).toHaveCSS("height", "22px");
+    await page.locator(".layer-inspector-return .reading-back").click();
+    await expect(control).toBeFocused();
+  }
+});

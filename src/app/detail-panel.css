@@ -24,7 +24,8 @@
   cursor: pointer;
 }
 
-.frame .detail-panel-heading > .reading-back:is(:hover, :focus-visible) {
+.frame .detail-panel-heading > .reading-back:is(:hover, :focus-visible),
+.frame .detail-panel-heading.layer-inspector-return > .reading-back:is(:hover, :focus-visible) {
   color: var(--color-ink);
 }
 
@@ -151,5 +152,37 @@
 
   .observatory-intro:has(> .detail-panel-heading) {
     padding-inline: var(--explorer-pad, 20px);
+  }
+}
+
+.map-layers .layer-inspector-return h2 {
+  font:
+    400 37px/1.08 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.frame .detail-panel-heading.layer-inspector-return > .reading-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-inline: 5px 3px;
+  min-height: 44px;
+  color: #bfd6dc;
+  font: 480 13px/1.3 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+@media (max-width: 767px), (max-height: 480px) {
+  .map-layers .layer-inspector-return h2 {
+    font-size: 31px;
+  }
+  .map-layers .layer-inspector-return h2 svg {
+    width: 18px;
+    height: 18px;
+  }
+  .frame .detail-panel-heading.layer-inspector-return > .reading-back {
+    font-size: 12px;
   }
 }

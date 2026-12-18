@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { useStoryCompletion } from "../journeys/useStoryCompletion";
 import { PlaybackButton } from "../PlaybackButton";
 import { ExperienceEnding } from "../journeys/ExperienceEnding";
@@ -260,9 +261,7 @@ export function ShadowChase({
                     id={timeline}
                     type="range"
                     className="scrub-slider"
-                    min={0}
-                    max={Math.ceil((end - start) / 1000)}
-                    value={Math.round((at - start) / 1000)}
+                    {...playbackRange(Math.round((at - start) / 1000), Math.ceil((end - start) / 1000))}
                     step={1}
                     aria-valuetext={time}
                     onChange={(e) => clock.seek(Math.min(end, start + e.currentTarget.valueAsNumber * 1000))}

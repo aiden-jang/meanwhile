@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { PlaybackButton } from "../PlaybackButton";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { StoryDock } from "../observations/StoryDock";
@@ -30,7 +31,8 @@ export function TongaTimelineDock({
       <TimelineTrack
         min={START}
         max={END}
-        current={minute}
+        current={Math.floor(minute)}
+        endpoints={[timeLabel(START), timeLabel(END)]}
         valueLabel={`${timeLabel(minute)} UTC`}
         kept={kept}
         landmark={{
@@ -43,9 +45,7 @@ export function TongaTimelineDock({
           id="tonga-replay-time"
           className="scrub-slider tonga-scrub"
           type="range"
-          min={START}
-          max={END}
-          value={Math.floor(minute)}
+          {...playbackRange(Math.floor(minute), END, START)}
           aria-label="Replay time"
           aria-valuetext={`${timeLabel(minute)} UTC`}
           onInput={(event) => playback.scrub(event.currentTarget.valueAsNumber)}

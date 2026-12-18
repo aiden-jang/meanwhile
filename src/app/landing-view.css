@@ -37,8 +37,8 @@
 }
 .frame[data-landing] .world-reading-cue button strong {
   font-family: var(--font-sans);
-  font-size: 16px;
-  letter-spacing: -0.035em;
+  font-size: 14px;
+  letter-spacing: -0.01em;
   font-weight: 550;
 }
 .frame[data-landing] .world-reading-cue button small {
@@ -74,9 +74,9 @@
 .frame[data-landing] .observatory-story .observatory-description {
   margin: clamp(7px, 1.65dvh, 15px) 0 0;
   font: 400 clamp(14px, 1.25vw, 18px)/1.36 var(--font-sans);
-  max-width: 100%;
-  text-wrap: balance;
-  color: #c7d3dc;
+  max-width: 39ch;
+  text-wrap: pretty;
+  color: #c9d6e1;
   letter-spacing: -0.018em;
 }
 .landing-activity:empty {
@@ -95,7 +95,7 @@
   min-height: 48px;
   min-width: 0;
   width: 100%;
-  gap: 12px;
+  gap: 8px;
   border-radius: 6px;
   cursor: pointer;
   color: var(--color-ink);
@@ -105,25 +105,32 @@
 }
 .landing-report-magnitude {
   color: #ffb097;
-  font: 520 20px/1 var(--font-sans);
-  letter-spacing: -0.025em;
+  font: 520 21px/1 var(--font-sans);
+  letter-spacing: -0.035em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.quake-label {
+  color: #bed5dd;
+  font-size: 13px;
+  font-weight: 480;
+}
 .landing-wave {
+  display: none;
   color: #ffab91;
   flex: none;
 }
 .landing-report-copy {
   display: grid;
   min-width: 0;
-  padding-inline-start: 12px;
+  padding-inline-start: 14px;
   border-inline-start: 1px solid #a7bfcc40;
   gap: 3px;
+  margin-inline-start: 5px;
 }
 .landing-report-copy strong,
 .landing-report-copy small {
-  font: 530 clamp(13px, 1.06vw, 15px)/1.14 var(--font-sans);
+  font: 530 15px/1.14 var(--font-sans);
   overflow-wrap: anywhere;
   text-wrap: pretty;
 }
@@ -161,7 +168,7 @@
 .frame[data-landing] .observatory-scenes .scene-symbol {
   width: clamp(23px, 2.4vw, 29px);
   height: auto;
-  color: #deeffa;
+  color: #c6dde7;
   stroke-width: 1.25;
 }
 .frame[data-landing] .observatory-scenes .scene-label {
@@ -180,7 +187,7 @@
   margin: 0;
 }
 .frame[data-landing] #browse-stories {
-  color: var(--paper);
+  color: #e8f9f8;
   background: transparent;
   padding-inline: 10px 0;
   font-weight: 490;
@@ -193,14 +200,14 @@
 .frame[data-landing] .landing-story {
   padding: clamp(12px, 2.45dvh, 22px) clamp(14px, 1.6vw, 23px);
   min-height: clamp(98px, calc(28dvh - 70px), 184px);
-  border-radius: 8px;
+  border-radius: 4px;
 }
 .frame[data-landing] .landing-story .story-thumbnail {
-  object-position: center 22%;
+  object-position: 50% 32%;
 }
 .frame[data-landing] .landing-story::before {
   background:
-    linear-gradient(90deg, #01101f9c, transparent 83%), linear-gradient(0deg, #001125da, transparent 79%);
+    linear-gradient(0deg, #001122e8, transparent 80%), linear-gradient(85deg, #0213286b, transparent);
 }
 .frame[data-landing] .landing-story-text button {
   font-size: clamp(27px, 3vw, 43px);
@@ -210,8 +217,8 @@
   display: grid;
   width: 38px;
   height: 38px;
-  border: 1px solid #ffffff54;
-  background: #02112277;
+  border: 0;
+  background: none;
   color: #fff;
 }
 .frame[data-landing] .observatory-stage {
@@ -435,19 +442,18 @@
     min-height: 44px;
     width: 100%;
   }
-  .landing-wave {
-    width: 32px;
-  }
+
   .landing-report-magnitude {
-    font-size: 17px;
+    font-size: 18px;
   }
   .landing-report-copy {
     flex: 1;
     gap: 2px;
-    padding-inline-start: 8px;
+    padding-inline-start: 10px;
+    margin-inline-start: 0;
   }
   .landing-report-copy strong {
-    font-size: clamp(13px, 3.6vw, 14px);
+    font-size: 13px;
     letter-spacing: -0.015em;
     text-wrap: balance;
   }
@@ -474,11 +480,8 @@
   .frame[data-landing] .landing-story {
     padding: 9px 12px;
     min-height: 72px;
-    border-radius: 7px;
   }
-  .frame[data-landing] .landing-story .story-thumbnail {
-    object-position: center 23%;
-  }
+
   .frame[data-landing] .landing-story-text button {
     font-size: clamp(22px, 6.8vw, 32px);
   }
@@ -673,5 +676,49 @@
 @keyframes observatory-labels {
   from {
     opacity: 0;
+  }
+}
+
+.frame[data-landing] .world-reading-cue button {
+  background: #02091795;
+}
+.frame[data-landing] .world-reading-cue button:not(:focus-visible, :hover) small {
+  display: none;
+}
+.frame[data-landing] #watch-landing span {
+  color: #c2d6df;
+}
+@media (min-width: 1150px) and (min-height: 730px) {
+  .frame[data-landing] .observatory-story h2 {
+    font-size: min(10.6vw, 16.4dvh, 155px);
+    letter-spacing: -0.042em;
+  }
+  .frame[data-landing] .observatory-stage .stage-readout:has(.landing-solar-bar) {
+    box-shadow: none;
+    border-radius: 0;
+    background: linear-gradient(transparent, #050e189e 24%, #040a13b5);
+    border-bottom: 1px solid #bbd7db2e;
+  }
+  .frame[data-landing] .landing-story {
+    min-height: clamp(142px, 18vh, 205px);
+  }
+  .frame[data-landing] .observatory-scenes {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 599px) {
+  .quake-label {
+    display: none;
+  }
+  .landing-wave {
+    display: block;
+    width: 24px;
+  }
+  .frame[data-landing] .observatory-story .observatory-description {
+    font-size: 13px;
+    max-width: none;
+  }
+  .frame[data-landing] .world-reading-cue button strong {
+    font-size: 12px;
   }
 }

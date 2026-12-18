@@ -181,3 +181,40 @@
   left: auto;
   right: -19px;
 }
+
+.map-layers[data-layer="aurora"] .layer-inspector-heading {
+  margin-bottom: 10px;
+}
+.map-layers[data-layer="aurora"] .layer-note {
+  font-size: 14px;
+  line-height: 1.55;
+  color: #bfced7;
+  text-wrap: pretty;
+}
+.map-layers[data-layer="aurora"] .layer-note time {
+  color: #e1f4ef;
+  font-variant-numeric: tabular-nums;
+}
+.map-layers .aurora-transect {
+  margin-block: 18px;
+  border-block: 1px solid var(--color-hairline);
+  padding-block: 14px;
+}
+.map-layers .aurora-transect-label {
+  font-size: 13px;
+}
+.map-layers .aurora-transect-axis {
+  font: 12px/1.4 var(--font-mono);
+}
+.map-layers .aurora-transect-plot {
+  height: 74px;
+}
+@media (max-width: 767px) {
+  .map-layers .aurora-transect {
+    margin-block: 10px;
+    padding-block: 10px;
+  }
+  .map-layers .aurora-transect-plot {
+    height: 56px;
+  }
+}

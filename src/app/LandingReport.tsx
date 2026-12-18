@@ -32,6 +32,9 @@ export function LandingReport({ data }: { data: DiscoveriesData }) {
           strokeLinecap="round"
         />
       </svg>
+      <span className="quake-label" aria-hidden="true">
+        Earthquake
+      </span>
       <span className="landing-report-magnitude">{magnitude(reading)}</span>
       <span className="landing-report-copy">
         <strong>{locality}</strong>

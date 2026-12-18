@@ -279,9 +279,9 @@ changing the saved zoom. Reduced motion opens directly on the settled frame.
 The introduction uses a reading column capped at 554px. Below the heading, a recent earthquake
 opens its report in Explore. If there is no eligible report, the subject choices move up.
 Earth opens the live Layers list. Below the three diagrams, Through the Pacific opens the
-descent from orbit to the seafloor. Cinema opens Follow the aurora. The After Dark gallery leads
-with a wide aurora cover followed by four numbered films. Phones place the wide cover above a two-column grid. A fine chapter
-track and an ivory play control sit below each film. All stories opens the searchable catalogue. Category filters
+descent from orbit to the seafloor. Illustrated films opens Follow the aurora in Cinema. The After Dark gallery leads
+with a wide aurora cover followed by four numbered films. Phones place the wide cover above a two-column grid. An underline marks the active chapter.
+A pale blue play control sits beside the track. All stories opens the searchable catalogue. Category filters
 and returning-visit controls live in the catalogue. Feed availability remains accessible in the header.
 
 Portrait layouts below 900px keep the planet above the day–night slider. The headline, report,
@@ -325,6 +325,8 @@ type of report. The radar scan time, filtered earthquake count, and source statu
 line in the affected row. Find a place follows the groups in live Explore. Its Locate button moves
 the camera only when selected. All nine layers have equal weight. An archived or shared earthquake
 target opens the earthquake inspector on arrival.
+The inspector repeats the catalogue’s 37 × 22 px switch inside its touch target. The layer title
+uses Instrument Serif at 37 px on desktop and 31 px on phones. Radar keeps its compact header.
 One inspector shows readings, source meaning, coverage and contextual controls. Enabled players
 stay mounted when another inspector opens. The Surface wind inspector plots modeled speed at the
 view center and pairs the selected UTC time with a downwind arrow. The chart and playback
@@ -520,6 +522,11 @@ into the story while its observations load. Timeline milestones use the dataset'
 time resolution; synthetic flights say progress. Endings hold the final observation and evidence,
 with onward exploration available. Reopening resumes a saved moment; replaying the entrance is explicit.
 Closing an experience returns focus to its entry point and restores the drawer's scroll position.
+
+The shared playback dock pairs a labeled action with a native range control. Progress, saved
+marks and the first reading use the same scale. The Tonga timeline keeps both UTC limits
+visible while the current time changes. A comparison divider keeps its own scale and label.
+Through the Pacific uses a warm play control and switches to the icon alone on narrow screens.
 
 Story headings keep the return action above the title and the projection choice nearby; short
 landscape observation panels put Back beside the title to keep playback visible. Moonfall’s

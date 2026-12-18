@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { useId } from "react";
 import { StoryDock } from "../observations/StoryDock";
 import { PlaybackButton } from "../PlaybackButton";
@@ -30,9 +31,10 @@ export function RupturePlayback({
           id={timeId}
           className="scrub-slider"
           type="range"
-          min={0}
-          max={Math.ceil(MODEL_SECONDS)}
-          value={modelTime >= MODEL_SECONDS ? Math.ceil(MODEL_SECONDS) : Math.round(modelTime)}
+          {...playbackRange(
+            modelTime >= MODEL_SECONDS ? Math.ceil(MODEL_SECONDS) : Math.round(modelTime),
+            Math.ceil(MODEL_SECONDS),
+          )}
           aria-valuetext={`+${Math.round(modelTime)} seconds`}
           onChange={(event) => inspect(event.currentTarget.valueAsNumber)}
         />

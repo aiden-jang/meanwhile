@@ -47,7 +47,6 @@
 .layer-row .layer-visibility {
   justify-self: end;
   align-self: stretch;
-  --switch-travel: 15px;
 }
 .layer-visibility {
   display: grid;
@@ -68,7 +67,8 @@
   background: #a6c6ef0a;
   color: #9aabbc;
 }
-.layer-row .layer-switch {
+:is(.layer-row, .layer-inspector-heading, .layer-inspector-return) .layer-switch {
+  --switch-travel: 15px;
   width: 37px;
   height: 22px;
   padding: 3px;
@@ -76,7 +76,10 @@
   background: #263947;
   color: #acbdc7;
 }
-.layer-row .layer-visibility:enabled .layer-switch > span {
+:is(.layer-row, .layer-inspector-heading, .layer-inspector-return)
+  .layer-visibility:enabled
+  .layer-switch
+  > span {
   width: 14px;
   height: 14px;
 }
@@ -95,7 +98,9 @@
 .layer-visibility[aria-pressed="true"] .layer-switch > span {
   transform: translateX(var(--switch-travel, 14px));
 }
-.layer-row .layer-visibility[aria-pressed="true"] .layer-switch {
+:is(.layer-row, .layer-inspector-heading, .layer-inspector-return)
+  .layer-visibility[aria-pressed="true"]
+  .layer-switch {
   background: #d0edef;
   border-color: #a5c2d135;
   color: #142c34;
@@ -238,10 +243,11 @@
 }
 .layer-inspector-return h2 svg {
   display: inline-block;
-  width: 0.72em;
-  height: 0.72em;
+  width: 22px;
+  height: 22px;
   margin-inline-end: 0.3em;
-  color: var(--color-dim);
+  color: #c0dde1;
+  vertical-align: 1px;
 }
 .layer-inspector-heading > button:first-child {
   min-height: 44px;
@@ -254,12 +260,13 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
 }
 .layer-inspector-heading > div > p {
-  color: var(--color-dim);
-  font-size: var(--text-caption);
-  line-height: 1.5;
+  color: #adbfca;
+  font-size: 13px;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 .layer-inspector-heading > div h2 {
   margin: 0;

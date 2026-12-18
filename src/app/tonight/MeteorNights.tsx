@@ -1,3 +1,4 @@
+import { playbackRange } from "../observations/playbackRange";
 import { PlaybackButton } from "../PlaybackButton";
 import { StoryDock } from "../observations/StoryDock";
 import { useEffect, useId, useLayoutEffect, useMemo, useState } from "react";
@@ -144,9 +145,7 @@ export function MeteorNights({
             className="scrub-slider tonight-scrub"
             id={range}
             type="range"
-            min={0}
-            max={Math.floor(span / MINUTE)}
-            value={Math.round((at - night.start) / MINUTE)}
+            {...playbackRange(Math.round((at - night.start) / MINUTE), Math.floor(span / MINUTE))}
             aria-valuetext={describe(at)}
             onChange={(event) => {
               setPlaying(false);
