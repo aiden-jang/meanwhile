@@ -1,4 +1,5 @@
 import type { ObservationPath, ObservationSource } from "../../app/observations/types";
+import type { SwellStep } from "../../app/observations/swellReading";
 import { swellBuoys as buoys } from "../../app/observations/swellBuoys";
 import { DEG } from "../../geo/sphere";
 import { HOUR, nearest, request } from "./common";
@@ -98,7 +99,7 @@ function assemble(buoyIndex: number, points: WavePoint[], observed?: BuoyRow, pe
     name: buoy.label.split(",")[0]!,
     lat: buoy.lat,
     lon: buoy.lon,
-    steps: [] as import("../../app/observations/swellReading").SwellStep[],
+    steps: [] as SwellStep[],
   };
   const frames = model.time.flatMap((unix, index) => {
     if (unix * 1000 < earliest || (unix * 1000 - earliest) % (3 * HOUR) !== 0) return [];

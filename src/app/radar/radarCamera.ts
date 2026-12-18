@@ -50,7 +50,7 @@ export type RadarLayerView = Pick<RadarView, "image" | "at" | "region" | "detail
   reveal?: RadarReveal | undefined;
 };
 
-export const national: RadarCamera = { lon: -95.5, lat: 37, zoom: 1.45 };
+const national: RadarCamera = { lon: -95.5, lat: 37, zoom: 1.45 };
 
 export const radarRegions = [
   { id: "pacific", name: "Pacific", lon: -120, lat: 41, span: 18 },

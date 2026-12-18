@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { findNearby } from "./nearby";
+import { fastestMs, referenceMs } from "../data/benchmark";
 import { createStore } from "../data/store";
 import { seeded } from "../data/fixtures";
 import type { Filters, Reading } from "../data/types";
@@ -13,30 +14,6 @@ import type { Filters, Reading } from "../data/types";
 declare const process: { env: Record<string, string | undefined> };
 
 const NOW = 1_700_000_000_000;
-
-function referenceMs(): number {
-  const out = new Float32Array(50_000 * 3);
-  return fastestMs(() => {
-    for (let i = 0; i < 50_000; i += 1) {
-      const phi = i * 0.0001;
-      const lam = i * 0.0002;
-      const c = Math.cos(phi);
-      out[i * 3] = c * Math.sin(lam);
-      out[i * 3 + 1] = Math.sin(phi);
-      out[i * 3 + 2] = c * Math.cos(lam);
-    }
-  }, 20);
-}
-
-function fastestMs(run: () => void, samples: number): number {
-  let best = Infinity;
-  for (let i = 0; i < samples; i += 1) {
-    const t0 = performance.now();
-    run();
-    best = Math.min(best, performance.now() - t0);
-  }
-  return best;
-}
 
 describe("the pinned panel's per-second cost", () => {
   it("stays cheap enough to leave live, at a full buffer inside one swarm", { timeout: 30_000 }, () => {

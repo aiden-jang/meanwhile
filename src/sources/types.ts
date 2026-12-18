@@ -38,10 +38,7 @@ export type SourceStatus =
   | { kind: "idle" }
   /** Data is flowing. `since` is when it started flowing, not when the source was created. */
   | { kind: "live"; since: number }
-  /**
-   * Reachable but unhappy. Carries what to say and when it will try again, because DESIGN.md
-   * section 6 requires the rail to name the source and the retry rather than saying "error".
-   */
+  /** The rail shows which source failed and when it will retry. */
   | { kind: "failing"; reason: string; retryAt: number };
 
 export interface SourceHandlers {
@@ -98,4 +95,4 @@ export function backoffMs(consecutiveFailures: number, baseMs: number, capMs: nu
   return Math.min(capMs, baseMs * 2 ** Math.max(0, consecutiveFailures - 1));
 }
 
-export type { Reading, SourceId };
+export type { SourceId };

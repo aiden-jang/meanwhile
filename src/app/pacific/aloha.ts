@@ -21,7 +21,7 @@ export function depthAtPressure(pressure: number) {
   );
 }
 
-export function readingAt(pressure: number) {
+function readingAt(pressure: number) {
   const next = profile.findIndex(([sample]) => sample >= pressure);
   if (next < 1) return profile[Math.max(0, next)];
   const previous = profile[next - 1];

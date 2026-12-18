@@ -60,7 +60,7 @@ export function rings(): Ring[][] {
 
 /**
  * Longitudes made continuous around a ring, so a landmass crossing the date line stays one shape. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcgeolandts.
  */
 export function unwrap(ring: Ring): { ring: Ring; mean: number } {
   const out: Ring = [ring[0]!];
@@ -87,7 +87,7 @@ function reframe(mean: number, outlineMean: number): number {
 
 /**
  * Closes a ring that wraps the world instead of closing, by walking it round the pole. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcgeolandts.
  */
 function closeAtPole(ring: Ring): Ring {
   const first = ring[0]!;

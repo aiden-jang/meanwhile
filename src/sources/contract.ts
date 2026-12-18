@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Reading } from "../data/types";
 import type { FetchResult, GeoEventSource, Runtime, SocketLike, SourceStatus } from "./types";
 
-/* The suite every source must pass, written while there is only one source. See ARCHITECTURE.md#srcsourcescontractts. */
+/* Shared lifecycle checks for the live adapters. See ARCHITECTURE.md#srcsourcescontractts. */
 
 /** A clock and network the test drives by hand. Shared so both adapters are exercised identically. */
 export interface FakeRuntime extends Runtime {
@@ -104,7 +104,7 @@ export interface ContractSubject {
   runtime: (mode: "healthy" | "broken") => FakeRuntime;
   /**
    * Makes the transport hand over one payload and waits until the source has processed it. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcsourcescontractts.
    */
   deliver: (runtime: FakeRuntime, mode: "healthy" | "broken") => Promise<void>;
   /** How many readings a healthy `deliver` is expected to produce the first time. */

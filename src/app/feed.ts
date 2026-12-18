@@ -30,7 +30,7 @@ export interface FeedSnapshot {
   seeding: boolean;
   /**
    * The timestamp from which this page believes it has complete coverage, or null before the seed. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcappfeedts.
    */
   coveredSince: number | null;
   /** The same fact per agency, because the earliest of the two hides the disagreement. See ARCHITECTURE.md#srcappfeedts. */

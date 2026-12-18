@@ -20,7 +20,7 @@ export function useNarrow(): boolean {
 
 /**
  * True where the whole interface floats over the canvas rather than taking rows and columns from it. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcappusenarrowts.
  */
 export function useFloatingChrome(): boolean {
   return useMedia("(min-width: 768px)");

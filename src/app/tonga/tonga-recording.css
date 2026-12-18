@@ -19,7 +19,7 @@
   --scene-top-bleed: 0px;
   --scene-left-bleed: 0px;
 }
-.frame:has(.tonga-recording) :is(.zone-foot, .canvas-stamp, .explorer-fold) {
+.frame:has(.tonga-recording) .explorer-fold {
   visibility: hidden;
 }
 .frame .tonga-recording {

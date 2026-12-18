@@ -38,7 +38,7 @@ export function spanDeg(aLon: number, aLat: number, bLon: number, bLat: number):
 
 /**
  * Meridians and parallels at a fixed interval, as line segment pairs ready for a BufferGeometry. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcgeospherets.
  */
 export function graticule(stepDeg: number, radius: number): { position: Float32Array; lonLat: Float32Array } {
   const out: number[] = [];

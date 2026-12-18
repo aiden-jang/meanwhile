@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createEventLayer } from "./events";
+import { fastestMs, referenceMs } from "../data/benchmark";
 import { createStore } from "../data/store";
 import type { Filters, Reading } from "../data/types";
 
@@ -14,24 +15,6 @@ const BUDGET_REF: Record<number, number> = { 1_000: 0.15, 10_000: 1.05, 50_000: 
 
 /* The held-hour variant gets its own number. See ARCHITECTURE.md#srcglobeeventsperftestts. */
 const BUDGET_REF_HELD = 7.0;
-
-/**
- * A fixed workload shaped like the thing being measured: trigonometry into a typed array. See
- * ARCHITECTURE.md.
- */
-function referenceMs(): number {
-  const out = new Float32Array(50_000 * 3);
-  return fastestMs(() => {
-    for (let i = 0; i < 50_000; i += 1) {
-      const phi = i * 0.0001;
-      const lam = i * 0.0002;
-      const c = Math.cos(phi);
-      out[i * 3] = c * Math.sin(lam);
-      out[i * 3 + 1] = Math.sin(phi);
-      out[i * 3 + 2] = c * Math.cos(lam);
-    }
-  }, 20);
-}
 
 /** Zoomed past the clustering threshold, so every event is written individually. Clustering only ever
  * writes fewer markers, so a run that fits here fits everywhere. */
@@ -66,20 +49,6 @@ const filters = (over: Partial<Filters> = {}): Filters => ({
   sources: new Set(["usgs", "emsc"]),
   ...over,
 });
-
-/**
- * Fastest of repeated runs, not the median. As a median, the same 50,000-event sync measured 14.99ms in
- * one test and 8.89ms in the next test of the same file, for identical work. See ARCHITECTURE.md#srcglobeeventsperftestts.
- */
-function fastestMs(run: () => void, samples: number): number {
-  let best = Infinity;
-  for (let i = 0; i < samples; i += 1) {
-    const t0 = performance.now();
-    run();
-    best = Math.min(best, performance.now() - t0);
-  }
-  return best;
-}
 
 describe("update cost", () => {
   for (const count of [1_000, 10_000, 50_000]) {

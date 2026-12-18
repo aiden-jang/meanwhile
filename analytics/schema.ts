@@ -4,7 +4,7 @@ import { journeys } from "../src/app/journeys/catalogue";
 export const APP = "everythingisfine";
 export const HOST = "meanwhile.aidenjang.com";
 export const PAGES = ["globe", "other"] as const;
-export const ACTIONS = [
+const ACTIONS = [
   "event_opened",
   "source_filter_changed",
   "replay_started",

@@ -1,4 +1,4 @@
-export type SkyPathPoint = { x: number; y: number; at: number };
+type SkyPathPoint = { x: number; y: number; at: number };
 export type SkyPath = readonly (SkyPathPoint | null)[];
 
 export const projectedMoonPaths = new WeakMap<Element, SkyPath>();

@@ -22,7 +22,7 @@ const aliases: Record<string, string> = {
   "featured-moonfall": "moonfall",
 };
 
-export function storyKey(id: string): string {
+function storyKey(id: string): string {
   const key = id.replace(/^open-(story-)?/, "");
   return aliases[key] ?? key;
 }

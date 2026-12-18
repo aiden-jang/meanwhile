@@ -2,8 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { openEarthquakeTools, openFullReport, reportButtons } from "./earthquakeInspector";
 import { earthquakeOptions, openLayer, installFeeds, waitForData } from "./feeds";
 
-/* DESIGN.md Do's and Don'ts, as tests rather than as a list. An audit performed once is worth very little: two
-   of these rules were broken by accident during the build and neither by a decision. See ARCHITECTURE.md#e2edesignspects. */
+/* Manual review complements the rendered checks. See ARCHITECTURE.md#e2edesignspects. */
 
 const BREAKPOINTS = [
   { name: "phone", width: 375, height: 812 },
@@ -384,8 +383,6 @@ test("the colourblind ramp survives a reload", async ({ page }) => {
     "true",
   );
 });
-
-/* Left to eyes, deliberately. These are the section 13 rules a computer cannot judge: See ARCHITECTURE.md#e2edesignspects. */
 
 test("opening Timeline and controls makes the transport and filters reachable", async ({ page }) => {
   await installFeeds(page);

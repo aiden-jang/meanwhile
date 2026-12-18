@@ -16,8 +16,6 @@
 @theme {
   /* Chrome stays below the chroma ceiling; brighter text keeps small readouts legible. */
   --color-void: #091219;
-  --color-sphere: #0a101c;
-  --color-land: #1e293f;
   /* Read by the cross-section's swatches, and kept equal to `NEUTRAL` in `scene.ts` on purpose: those
      are the colours the globe draws on the colourblind ramp, so the swatch matches the line exactly
      there and as closely as the chroma ceiling allows on the default one. */
@@ -38,10 +36,6 @@
   --color-faint: #8da3ab;
   --color-feed-available: #92c4a8;
   --color-feed-unavailable: #dcb3ab;
-
-  /* The one named exception, per DESIGN.md Colors / Neutral: it sits on the silhouette where no marker is drawn
-     and never encodes a value. Named because an unstated exception becomes a precedent. */
-  --color-rim: rgb(120 150 190 / 0.16);
 
   /* Declared, not measured: the desktop rail starts below the floating header, and a height read
      back from the DOM would be a resize observer feeding a layout that one number states outright. */
@@ -210,14 +204,6 @@
       /* Its own scroll container, since it no longer has a grid row to be bounded by. */
       overflow-y: auto;
       contain: paint;
-    }
-
-    /* Opaque sticky title cells keep counts readable without translucent dividers flickering over scrolling content. */
-    .zone-rail > .titleblock {
-      position: sticky;
-      top: 0;
-      /* Above later siblings, which paint over a same-index sticky element by document order. */
-      z-index: 2;
     }
   }
 
@@ -678,48 +664,6 @@
     border-top: 0;
   }
 
-  .titleblock {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 1px;
-    /* Hairline, the same rule weight as everything else in the rail. At `faint` the frame was heavier
-       than every other line here and read as the loudest thing in a column it is only supposed to
-       organise. The 1px gap shows this background through, so one value draws the frame and the
-       dividers both. */
-    background: var(--color-hairline);
-    border: 1px solid var(--color-hairline);
-    position: relative;
-  }
-  .titleblock > * {
-    background: var(--color-deck);
-  }
-
-  /* Corner ticks. Not decoration: they mark the block as a frame rather than a box, which is what
-     says the cells belong to one another. Kept one step above the frame rather than dropped with it,
-     because a tick at the frame's own weight marks nothing - but `dim` against a hairline was a
-     ten-to-one jump, so this is `faint`. */
-  .titleblock::before,
-  .titleblock::after {
-    content: "";
-    position: absolute;
-    width: 5px;
-    height: 5px;
-    border: 1px solid var(--color-faint);
-    pointer-events: none;
-  }
-  .titleblock::before {
-    top: -1px;
-    left: -1px;
-    border-right: 0;
-    border-bottom: 0;
-  }
-  .titleblock::after {
-    bottom: -1px;
-    right: -1px;
-    border-left: 0;
-    border-top: 0;
-  }
-
   .tb-cell {
     padding: 0.5rem 0.6rem;
     display: flex;
@@ -809,15 +753,6 @@
   min-height: 28px;
   font-size: 12px;
 }
-.zone-rail .titleblock {
-  border: 0;
-  background: transparent;
-  gap: 0;
-}
-.zone-rail .titleblock::before,
-.zone-rail .titleblock::after {
-  display: none;
-}
 .zone-rail .tb-cell {
   padding: 12px 0;
   border-bottom: 1px solid var(--color-hairline);
@@ -860,10 +795,6 @@
 }
 .context-fold[open] > summary {
   margin-bottom: 14px;
-}
-.utility-controls {
-  border-left: 1px solid var(--color-hairline);
-  padding-left: 12px;
 }
 .still-notice {
   position: absolute;
@@ -931,11 +862,6 @@
   }
 }
 @media (max-width: 767px) {
-  .utility-controls {
-    padding: 8px;
-    border-radius: 10px;
-    align-items: stretch;
-  }
   .zone-panel {
     border-radius: 20px 20px 0 0;
   }
@@ -943,15 +869,6 @@
 @media (pointer: coarse) {
   .zone-panel > div:first-child button {
     min-height: 44px;
-  }
-}
-
-@media (min-width: 768px) {
-  .zone-rail > .titleblock {
-    top: -20px;
-    margin-top: -20px;
-    padding-top: 20px;
-    background: var(--color-void);
   }
 }
 

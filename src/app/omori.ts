@@ -67,7 +67,7 @@ export function expectedFraction(spanMs: number, atMs: number): number {
 /**
  * The observed counts as a step line. Two points per arrival, across then up, because the count is
  * unchanged between events: a sloping line would claim arrivals at times nothing happened. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcappomorits.
  */
 export function staircase(after: readonly Point[]): Point[] {
   if (after.length === 0) return [];

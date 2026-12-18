@@ -167,41 +167,19 @@ index to the matching implementation note.
 - [src/sources/volcanoes.ts](#srcsourcesvolcanoests)
 - [src/sources/wildfires.ts](#srcsourceswildfirests)
 
-
 ### e2e/design.spec.ts
 
-**DESIGN.md section 13, as tests rather than as a list. An audit performed once is worth ver**
+[Design rules](DESIGN.md#dos-and-donts) cover interface color, layout and scientific presentation.
+Measure absolute chroma in the rendered interface. Relative saturation exaggerates small channel
+differences on dark surfaces. Exclude the canvas and explicitly marked data colors.
 
-DESIGN.md section 13, as tests rather than as a list. An audit performed once is worth very little:
-two of these rules were broken by accident during the build and neither by a decision.
+Review the globe at thumbnail size, check that the wavefront reads as an arrival, and verify
+that each caption makes a claim supported by the displayed data.
 
-The rules that can be asserted are; the ones that need eyes are named at the bottom.
-
-**Chroma of every colour the chrome paints, measured from the rendered page. The canvas is e**
-
-Chroma of every colour the chrome paints, measured from the rendered page. The canvas is excluded,
-because that is where hue belongs.
-
-Absolute chroma, not HSV saturation. `Deck` is `#0D1420`, whose channels differ by 19 of 255, and
-relative saturation calls that 0.59 because the colour is nearly black.
-
-**Left to eyes, deliberately. These are the section 13 rules a computer cannot judge:**
-
-Left to eyes, deliberately. These are the section 13 rules a computer cannot judge:
-
-  - whether the globe reads as an instrument rather than a placeholder at tweet size;
-  - whether the wavefront reads as arriving rather than decorating;
-  - whether the copy contains a claim the data does not support.
-
-**Earthquake reports and their controls**
-
-The first page of recent earthquakes sits below the headline. The layout tests measure visible and
-reachable rows at desktop and phone sizes. They also open Timeline and controls, then verify that
-the rail can scroll to the magnitude filter and the timeline transport.
+The layout tests check that recent reports remain reachable on phones and desktops.
+Opening Timeline and controls must leave the magnitude filter and playback controls within scroll range.
 
 ### e2e/feeds.ts
-
-**Both feeds, served from the test**
 
 Both feeds, served from the test.
 
@@ -210,9 +188,7 @@ assert anything about the data, so they time out waiting for content and a quiet
 like a broken app.
 
 Deterministic and positioned relative to now, or fixed timestamps age out of the window and the suite
-rots quietly. The live contract is still checked, by `pnpm test:live`.
-
-**Held just under the magnitude that spawns a wavefront, and derived rather than written dow**
+rots quietly. The live contract is still checked, by `pnpm run test:live`.
 
 Held just under the magnitude that spawns a wavefront, and derived rather than written down.
 
@@ -222,8 +198,6 @@ straight through the budget, with nothing wrong with the app or the tests.
 
 General feed fixtures stay below that threshold. The layer-visibility browser check explicitly seeds
 fronts with fixture event keys, so it can verify that hiding earthquakes also removes their waves.
-
-**A day of seismicity, newest last, drawn from Gutenberg-Richter. A uniform draw would put a**
 
 A day of seismicity, newest last, drawn from Gutenberg-Richter. A uniform draw would put a magnitude
 7 on screen every few minutes and quietly make every magnitude filter test meaningless.
@@ -235,14 +209,10 @@ estimated b of 0.87 to 0.95, inside the 0.8 to 1.2 real catalogues sit in.
 Don't tune the draw to make the readout land on a rounder number. The gap is the ceiling above cutting
 the upper tail, and fooling the estimator is the same dishonesty in the other direction.
 
-**Routes both feeds and stubs the socket. Call before page.goto**
-
 Routes both feeds and stubs the socket. Call before `page.goto`.
 
 The socket has to be stubbed rather than routed: `page.route` never sees a WebSocket, which is how a live
 earthquake from Salta turned up in a test that had carefully routed both HTTP endpoints to nothing.
-
-**The archive asks fdsnws/event/1/query?format=geojson&..., which contains no literal .geojs**
 
 The archive asks `fdsnws/event/1/query?format=geojson&...`, which contains no literal `.geojson`, so
 it missed every pattern here and reached the real internet for months.
@@ -250,14 +220,10 @@ it missed every pattern here and reached the real internet for months.
 These fixtures are dated inside the requested day: an archived day whose events are dated today cannot
 tell a correct clock from a broken one.
 
-**Waits for the rail's counter to leave zero, which is the app's own "data has landed" signa**
-
 Waits for the rail's counter to leave zero, which is the app's own "data has landed" signal.
 
 The rail is asserted first, on a short timeout, because `not.toHaveText` against an element that does not
 exist spends the full thirty seconds and then reports "element(s) not found".
-
-**The hazard feeds. Unstubbed they cost 14 requests to gdacs.org and 2 to swpc.noaa.gov per **
 
 The hazard feeds. Unstubbed they cost 14 requests to gdacs.org and 2 to swpc.noaa.gov per test, about
 a thousand a run, for data no test asserts on.
@@ -267,30 +233,19 @@ and waves, and the same ones every run.
 
 ### e2e/interaction.spec.ts
 
-**The one claim written down since step 3 and never observed**
-
 The one claim written down since step 3 and never observed.
 
 The context is built explicitly rather than through `test.use({ reducedMotion })`, which silently did not
 reach the page in this Playwright version: `matchMedia` reported false inside a block named "with reduced
 motion", and the behavioural assertions passed anyway. So the emulation is asserted first.
 
-**Two bugs in one state. DESIGN.md 6 specifies a hairline notice naming the source and the r**
-
-Two bugs in one state. DESIGN.md 6 specifies a hairline notice naming the source and the retry, and
-`SourceStatus` carried both while nothing read them.
-
-Worse, coverage was inferred from the first delivery carrying events: with the seed requests dead and two
-stray socket pushes arriving, the rail read "0 events, last 24 hours".
-
-**Arrow keys, not just a pointer. Shift is the coarse step**
+A failed seed and a working socket can coexist. Show the source and retry time.
+A few socket reports cannot establish coverage of a whole day.
 
 Arrow keys, not just a pointer. Shift is the coarse step.
 
 Backed off the ceiling first, because the drag above does not land on a fixed value: anything that
 shortens the rail pushes the result up, and at `max` the arrows measure the clamp rather than the step.
-
-**A section survives being sent to somebody. It carries its own view, which no other field d**
 
 A section survives being sent to somebody. It carries its own view, which no other field does: a section
 has nowhere to be drawn except the map.
@@ -298,15 +253,11 @@ has nowhere to be drawn except the map.
 Started from a fresh context with the map turned off in storage, since the interesting case is a recipient
 whose own preference disagrees with the link.
 
-**The app opens on the present, which at a wide window is the least interesting moment it ho**
-
 The app opens on the present, which at a wide window is the least interesting moment it holds. The rail
 already named the strongest event and flew to it, and left the cursor live.
 
 Built from exact features rather than the plausible day: a fixture whose strongest event happened four
 minutes ago would pass every assertion below while testing nothing.
-
-**The two ways the panel moves the camera, and the fact that they pull opposite ways. Openin**
 
 The two ways the panel moves the camera, and the fact that they pull opposite ways. Opening it flies to the
 epicentre; "Far side" draws five circles spanning the planet, so it has to pull back. A regression giving
@@ -315,15 +266,11 @@ them the same zoom leaves both apparently working.
 Pinning used to need a "Fly here" press. It flies on its own now, which is the same assertion with the
 button taken out: a pin that does not move the camera puts the answer on screen and the subject off it.
 
-**Guards two separate bugs that together made earthquakes untappable**
-
 Guards two separate bugs that together made earthquakes untappable.
 
 The globe reports a hit as `onSelect(quake)` then `onSelectMark(null)`, and `selectMark` used to clear
 the selection whichever way it was called, so the second call undid the first. And a magnitude 2 marker
 is 3px across against 4px of slop, so a finger was aiming at a 7px circle while marks had 18.
-
-**Where a pinned event lands on a phone, which is a question with a bar at one end and a she**
 
 Where a pinned event lands on a phone, which is a question with a bar at one end and a sheet at the
 other. Two separate errors used to put it 6px under the top bar on a short phone, nearly cancelling
@@ -379,15 +326,11 @@ The archive controls sit inside the earthquake inspector while the archive is ac
 
 ### src/app/CrossSection.tsx
 
-**The crust seen from the side: distance across, depth down, drawn at 1:1. Never stretch the**
-
 The crust seen from the side: distance across, depth down, drawn at 1:1.
 
 Never stretch the depth axis quietly. The dip of the slab is the whole content, and stretching invents a
 steeper one. When 1:1 will not fit - a 3,700km line against 150km of depth is four pixels tall - stretch
 it and print the factor, so a reader can undo it.
-
-**The floor is taller where the panel is narrow, because these units are a fraction of its w**
 
 The floor is taller where the panel is narrow, because these units are a fraction of its width. At 96
 units the rendered height is 110px on a desktop panel and 37px on a 390px phone, where the 9.5px depth
@@ -424,8 +367,6 @@ event summary leads into nearby activity. Measurements follow, with the cross-se
 beside the reported depth. The action opens a local slice even when this event has no depth
 estimate. Source details precede the wave and arrival tools.
 
-**How many people said they felt it, and how hard. The only human number in this app**
-
 How many people said they felt it, and how hard. The only human number in this app.
 
 Say "reported", never "felt". "Did You Feel It" is self-selected, so it counts where people live and
@@ -433,8 +374,6 @@ whether they went online afterwards. `felt.ts` keeps the wording and intensity b
 
 Round the intensity to a whole step. A community-determined 3.9 is an average of what people ticked on a
 form, not a measurement to a tenth.
-
-**Recomputed on new data, not on the clock**
 
 Recomputed on new data, not on the clock.
 
@@ -444,15 +383,11 @@ measured in a swarm at a full buffer, 56ms every second for an answer that had n
 `now` is read inside and is deliberately not a dependency. Entering or leaving an archived day moves
 the revision anyway, since the store is cleared and refilled.
 
-**Only when somebody reported. This app cannot tell "nobody felt it" from "nobody wrote in",**
-
 Only when somebody reported. This app cannot tell "nobody felt it" from "nobody wrote in", and
 only the second is a thing it knows. USGS only: EMSC runs its own system and does not put it in
 the feed this reads.
 
 Labelled "Felt reports", not "Reported", which sat two rows above "Reported by - USGS".
-
-**What the sky was doing there when it happened. An M6 at three in the morning is a differen**
 
 What the sky was doing there when it happened. An M6 at three in the morning is a different event
 from the same rupture at three in the afternoon.
@@ -460,8 +395,6 @@ from the same rupture at three in the afternoon.
 Solar time, not clock time, and that is the keyless answer rather than a lazy one: civil time
 needs timezone boundaries, and this needs the sun. Labelled "solar" so nobody reads it as what a
 watch there would have said. At the event's own origin, not at `now`.
-
-**When it reached the nearest place with a name on it. A marker says an earthquake happened **
 
 When it reached the nearest place with a name on it. A marker says an earthquake happened at a
 point; it does not say the point is 7km from a town that felt it two seconds later.
@@ -487,8 +420,6 @@ only for matching, known scales. A live revision stays attached to the agency th
 
 ### src/app/Dial.tsx
 
-**The window folded onto a 24-hour dial. Behind a disclosure because its payload is a null r**
-
 The window folded onto a 24-hour dial. Behind a disclosure because its payload is a null result:
 interesting once, and not something anybody monitors.
 
@@ -496,15 +427,11 @@ See `diurnal.ts` for why the bins are local solar time and why no verdict is pri
 
 ### src/app/EventList.tsx
 
-**The list of recent events. One list, for everybody**
-
 The list of recent events. One list, for everybody.
 
 This was two things: a visible globe and a screen-reader-only list carrying strictly more information
 than any sighted person could reach. It is visible now and still the same list a screen reader gets:
 same order, same content, one tab stop then arrow keys, selection shared with the globe.
-
-**The live region, gated by magnitude and by the clock**
 
 The live region, gated by magnitude and by the clock.
 
@@ -526,14 +453,10 @@ it returns to the selected row.
 `DepthKey.tsx` owns the depth swatches and optional section diagram. The swatches
 retain the globe's depth mask; the neutral schematic carries no observation data.
 
-**One row of the key: a glyph, the line that names it, and the reasoning one press away**
-
 One row of the key: a glyph, the line that names it, and the reasoning one press away.
 
 `details` rather than a button and state: natively focusable, so the row stays reachable without a
 keyboard path being invented for it, and it matches the two disclosures the rail already uses.
-
-**The legend and the magnitude filter, which were two blocks and are one control**
 
 The legend and the magnitude filter, which were two blocks and are one control.
 
@@ -541,15 +464,11 @@ They were always about one quantity: the legend says what the colours mean and t
 of them to draw. Running the slider along the ramp makes the track the scale and the thumb the
 threshold, so neither half needs a label explaining the other.
 
-**Which half to draw**
-
 Which half to draw.
 
 `controls` is the ramp, the feeds and the layers; `key` is the explanation of every mark. They render
 in different places - the rail and a panel of its own - so this splits rather than hides: two copies
 with one hidden would put a second `#mag` in the accessibility tree.
-
-**The rings were the one mark nothing named. A ring appears when an event arrives, expands f**
 
 The rings were the one mark nothing named. A ring appears when an event arrives, expands for fifteen
 seconds and is gone, so a first-time viewer gets one look at it.
@@ -559,8 +478,6 @@ at twenty times real speed with nothing saying so would be the one dishonest thi
 
 `items-start`, since this is the only row that wraps and a glyph centred against two lines floats.
 
-**Required, not optional: a dark patch appearing on the planet with nothing naming it is the**
-
 Required, not optional: a dark patch appearing on the planet with nothing naming it is the exact
 case this panel's rule exists for. Conditional like the storms, so it costs nothing on the days -
 almost all of them - when there is no shadow.
@@ -568,8 +485,6 @@ almost all of them - when there is no shadow.
 It bounds its own claim. The position comes from an abridged lunar series through sixty Earth radii
 of lever arm, so it is good to a few hundred kilometres and a shadow that looked precise would be
 the one mark here somebody might plan around.
-
-**Both rows say the fact a viewer would otherwise get wrong**
 
 Both rows say the fact a viewer would otherwise get wrong. Nobody expects a real catalogue behind a
 globe of earthquakes, and the moon looks like a speck because that is the size the moon is - the
@@ -595,16 +510,12 @@ to the trigger.
 
 ### src/app/MarkCard.tsx
 
-**What a storm, volcano, fire or flood says when you click it. Not the earthquake panel. Tha**
-
 What a storm, volcano, fire or flood says when you click it.
 
 Every line is a fact from the feed. If the feed does not carry something, drop the row - never show a dash.
 
 Not the earthquake panel. That one is built around two agencies disagreeing, and a wildfire has no depth,
 no neighbours, no arrival time and no sequence.
-
-**The rows for a subject, as facts. Split out from the markup so it can be asserted without **
 
 The rows for a subject, as facts. Split out from the markup so it can be asserted without a DOM.
 
@@ -613,8 +524,6 @@ an archived day withheld the four layers: now a card opened on 2026-05-15 would 
 in May a fire burning this minute.
 
 ### src/app/Resizer.tsx
-
-**A draggable edge, horizontal or vertical**
 
 A draggable edge, horizontal or vertical.
 
@@ -626,8 +535,6 @@ and cannot touch.
 
 ### src/app/Sequence.tsx
 
-**The pinned event inside its own sequence**
-
 The pinned event inside its own sequence.
 
 One axis, time, with the pinned event fixed at its true position and every neighbour as a tick. Overlap is
@@ -635,8 +542,6 @@ not a defect: three hundred ticks piling into ninety minutes is the shape of a s
 what the globe cannot show because clustering collapses it to one marker.
 
 ### src/app/Sizes.tsx
-
-**How many earthquakes at each size, log up the side. Ten times as many, each magnitude down**
 
 How many earthquakes at each size, log up the side. Ten times as many, each magnitude down, since 1944.
 
@@ -675,8 +580,6 @@ The displayed durations come from the current feed snapshot.
 
 ### src/app/age.ts
 
-**How old a hazard is, and whether the window keeps it. Don't judge these on iscurrent: GDAC**
-
 How old a hazard is, and whether the window keeps it.
 
 Don't judge these on `iscurrent`: GDACS flags a three-week-old fire as burning, so a currency filter
@@ -685,15 +588,11 @@ floods on their start, volcanoes on their episode end.
 
 ### src/app/announce.ts
 
-**What counts as news, for the one interface that speaks**
-
 What counts as news, for the one interface that speaks.
 
 Decide by the clock, never by "have I shown this before". On a cold load the list goes from empty to sixty
 at once and every one is unseen, so a screen reader was told "3 new earthquakes" about a backlog hours old.
 Lowering the magnitude filter did the same thing.
-
-**How recently an event must have happened to be worth announcing**
 
 How recently an event must have happened to be worth announcing. Agencies publish within a few minutes for
 anything large and up to fifteen for the rest, so this has to be wider than the publishing delay.
@@ -703,8 +602,6 @@ direction; the other floods somebody's screen reader on every page load.
 
 ### src/app/arrival.ts
 
-**When the shaking reached the nearest named place**
-
 When the shaking reached the nearest named place.
 
 The distance is the agency's, never ours. USGS writes every place as "38 km NW of Stanton, Texas". An
@@ -713,15 +610,11 @@ two seconds of an answer that reads as measured.
 
 Straight line at crustal speed, so it is capped: past that the wave dives into faster mantle and arrives early.
 
-**Path length from the hypocentre to the place, which is not the distance on the map**
-
 Path length from the hypocentre to the place, which is not the distance on the map. The published figure
 is epicentral; the wave leaves from depth, so the path is the hypotenuse - at a 45km-deep event 40km away
 that is 60km, and ignoring it understates the arrival by a third exactly where it matters most.
 
 A missing depth counts as zero, following the event layer's convention. It biases the arrival early.
-
-**Distance between two events, and how long the first one's P wave took to reach the second**
 
 Distance between two events, and how long the first one's P wave took to reach the second.
 
@@ -733,8 +626,6 @@ rather than the surface arc or the chord.
 
 ### src/app/day.ts
 
-**What counts as a day this app can load. Every path asks this one function**
-
 What counts as a day this app can load. Every path asks this one function.
 
 The rule used to live in three places, one of them a browser widget: the date field relied on `max`, so
@@ -742,8 +633,6 @@ Chrome was enforcing the ceiling for anything typed.
 
 "Has ended", not "is before now". `at < Date.now()` accepts today, and a banner reading "all day UTC"
 over a day still in progress is the one claim the archive must not make.
-
-**What the viewer typed, as far along an ISO day as it has got**
 
 What the viewer typed, as far along an ISO day as it has got.
 
@@ -755,8 +644,6 @@ from the digits every keystroke, so deleting into a hyphen removes the digit bef
 
 ### src/app/diurnal.ts
 
-**Counts events by hour of day, on a 24-hour dial. Earthquakes have no time of day, so this **
-
 Counts events by hour of day, on a 24-hour dial. Earthquakes have no time of day, so this shows nothing.
 
 Bin on solar time at each epicentre, never UTC. UTC smears a real signal across every longitude and
@@ -764,8 +651,6 @@ flattens it, so the dial would come out flat whether or not anything was there.
 
 Draw the noise band: 400 events in 24 bins is 17 each give or take 4, and bars wobbling by a quarter look
 like a signal. Never print a verdict - with 24 bins, one strays past two sigma by luck alone.
-
-**The dial's finding, as a number, or null when there is none**
 
 The dial's finding, as a number, or null when there is none.
 
@@ -777,8 +662,6 @@ the time.
 
 ### src/app/eclipseDays.test.ts
 
-**The point of this file: every row is checked against the same geometry the globe draws wit**
-
 The point of this file: every row is checked against the same geometry the globe draws with.
 
 These dates and minutes were written from memory, and a wrong one fails silently in the app - the day
@@ -787,8 +670,6 @@ produce a shadow at its stated minute, either the minute is wrong or the model c
 eclipse, and both are reasons not to offer the row.
 
 ### src/app/eclipseDays.ts
-
-**Eclipses worth opening. The shadow only draws inside a few hours that happen two or three **
 
 Eclipses worth opening. The shadow only draws inside a few hours that happen two or three times a year, so
 left to chance nobody ever sees one.
@@ -800,8 +681,6 @@ runs every row through the same geometry the globe uses.
 
 ### src/app/feed.test.ts
 
-**Feed lifecycle invariants, tested without rendering**
-
 Feed lifecycle invariants, tested without rendering.
 
 A cold load always has a front expanding in the first frame, and that cannot be observed here:
@@ -810,15 +689,11 @@ pinned is the rule the handler applies, which is the part that would silently ro
 
 ### src/app/feed.ts
 
-**The two feeds, the store, and whoever needs to know something changed**
-
 The two feeds, the store, and whoever needs to know something changed.
 
 Deliberately not a React store. The globe needs fifty thousand positions out of these events, and
 routing that through React state would re-render a tree once per earthquake. So this owns the data and
 announces that it moved; the canvas reads it directly and the interface subscribes for counts.
-
-**The archived span being shown, or null when live**
 
 The archived span being shown, or null when live.
 
@@ -826,15 +701,11 @@ On the snapshot rather than in App state, so nothing can read the store without 
 that it is not live. The one way to ship the bad version of this feature is to let some of the chrome
 go on saying live while the globe shows last March.
 
-**True for the first announcement that actually carries events: the daily seed. Not "the fir**
-
 True for the first announcement that actually carries events: the daily seed.
 
 Not "the first announcement". Those also fire on status changes, and a source going live beats its own
 first batch, so the very first one is reliably empty. Keyed off that, the seed's 227 events got 227
 wavefronts and the entrance replay never started.
-
-**The timestamp from which this page believes it has complete coverage, or null before the s**
 
 The timestamp from which this page believes it has complete coverage, or null before the seed.
 
@@ -843,16 +714,12 @@ says "still filling" forever, because both sources seed a whole day at once. Inf
 first delivery carrying events claimed a covered day off two stray socket pushes: "0 events, last 24
 hours". Only a source that fetched a backlog knows how far back it goes.
 
-**The same fact per agency, because the earliest of the two hides the disagreement**
-
 The same fact per agency, because the earliest of the two hides the disagreement.
 
 `coveredSince` is a min: right for the strip, wrong beside two feeds. EMSC returns its most recent page
 whatever window is asked for, so at a month USGS vouches for thirty days and EMSC for eighteen hours.
 
 Null means a source has not reported a backlog. That is not a source that reported a short one.
-
-**Which arrivals deserve a wavefront**
 
 Which arrivals deserve a wavefront.
 
@@ -861,14 +728,10 @@ requestAnimationFrame, which a hidden tab suspends, so no test can observe this 
 
 The seed creates 227 quakes at once and none of them just happened. One front, the most recent.
 
-**The most fronts one announcement may fire**
-
 The most fronts one announcement may fire.
 
 Live traffic delivers one or two, so this changes nothing in normal running. It is for the resume case:
 a backgrounded tab suspends rAF, so arrivals pile up behind one pending callback and land together.
-
-**Replaces everything with an archived span, and stops listening to the present**
 
 Replaces everything with an archived span, and stops listening to the present.
 
@@ -878,16 +741,12 @@ observed. Announced as a seed, which it is - hundreds of events at once, none of
 
 ### src/app/felt.test.ts
 
-**A community-determined intensity is a mean of what people ticked on a form, so a tenth of **
-
 A community-determined intensity is a mean of what people ticked on a form, so a tenth of a step
 is not a thing it knows. Rounded to the whole step and named, because "3.9" means nothing to a
 reader and "light" is exactly what the scale calls it. The words are USGS's, including the two
 steps that share one: intensity II and III are both "weak" there.
 
 ### src/app/format.ts
-
-**GDACS files every flood as severity 0, so nothing ranks them**
 
 GDACS files every flood as severity 0, so nothing ranks them.
 
@@ -896,8 +755,6 @@ every *current* flood measured through the cap - and it lags: a Nepal flood on 2
 type at all two days later. See `src/sources/gdacs.ts`.
 
 ### src/app/gutenberg.ts
-
-**How many earthquakes there are at each size. Ten times as many, each magnitude down, since**
 
 How many earthquakes there are at each size. Ten times as many, each magnitude down, since 1944.
 
@@ -909,8 +766,6 @@ that same estimate, so what is plotted and what is quoted cannot disagree.
 
 ### src/app/hazards.ts
 
-**The five layers as a list, because a glyph cannot be reached by keyboard**
-
 The five layers as a list, because a glyph cannot be reached by keyboard.
 
 Marks became clickable, which gave them a pointer and nothing else. The earthquakes have had the rail's
@@ -921,15 +776,11 @@ alphabetical list of a hundred fires answers nothing.
 
 ### src/app/histogram.ts
 
-**The window as 24 bars, so the globe can answer "when" as well as "where"**
-
 The window as 24 bars, so the globe can answer "when" as well as "where".
 
 Twenty-four bars of whatever the window divides into, never twenty-four hours. Fixing a bar at an hour
 caps the window: a month of hourly bars is 720 of them in 200 pixels. The count never changes, so the
 geometry and the scaling carry over.
-
-**Events inside the span both feeds cover, and how many of them both feeds reported**
 
 Events inside the span both feeds cover, and how many of them both feeds reported.
 
@@ -941,8 +792,6 @@ Null when the two feeds have no overlap, which is a different statement from zer
 
 ### src/app/marks.ts
 
-**Which shapes exist, from what is happening**
-
 Which shapes exist, from what is happening.
 
 The one place that knows both the phenomena and the glyphs, so the scene can take polylines and know
@@ -950,14 +799,10 @@ nothing about storms, and `shapes.ts` can draw outlines and know nothing about f
 
 Four outlines, no hue: spiral is storm, triangle volcano, flame fire, wavy lines flood.
 
-**The reporting agency, appended to a label that already has words in it**
-
 The reporting agency, appended to a label that already has words in it.
 
 Earthquakes carried their provenance from the start and the hazards carried none, while GDACS was sending
 it on every event. Appended, not given a row: "who says" is a qualifier on a fact, not a fact.
-
-**Anchored, so it holds one size on screen: a symbol rather than a measured extent**
 
 Anchored, so it holds one size on screen: a symbol rather than a measured extent. Four strokes, four
 marks, one anchor between them, which is what keeps the ticks pointing at the same spot as the globe turns.
@@ -967,16 +812,12 @@ is on screen without anybody having to find the mark first.
 
 ### src/app/nearby.perf.test.ts
 
-**The panel's cost, measured rather than assumed**
-
 The panel's cost, measured rather than assumed. `findNearby` walks the whole buffer, and it was written
 up as a known cost on the argument that memoising would freeze the neighbour list - which is the right
 trade only if the cost is small, and nobody had checked.
 
 Budgeted as a ratio, for the same reason as the event layer: a millisecond threshold cannot tell a
 regression from a busy machine.
-
-**Two budgets, because this is the one ratio here that does not cancel across machines. Meas**
 
 Two budgets, because this is the one ratio here that does not cancel across machines.
 
@@ -1006,8 +847,6 @@ function itself, since a regression would land straight back on every arrival.
 
 ### src/app/nearby.ts
 
-**What else happened around here**
-
 What else happened around here.
 
 A magnitude 3 alone is a magnitude 3; a magnitude 3 with forty neighbours inside a day is an aftershock
@@ -1015,23 +854,17 @@ sequence, and the app already holds every one of them.
 
 Computed on selection rather than continuously: it is a full pass over the buffer.
 
-**Which way the local seismicity runs, as a bearing in [0, 180), or null when it does not ru**
-
 Which way the local seismicity runs, as a bearing in [0, 180), or null when it does not run.
 
 Earthquakes at a subduction zone lie along the trench, so the long axis of the scatter is the trench and
 the useful slice is the one across it. A fixed east-west section is right at Japan and useless along the
 Aleutians.
 
-**The long axis of a scatter, from the sums of its second moments**
-
 The long axis of a scatter, from the sums of its second moments. Degrees are scaled by `cos(lat)` on the
 way in, so east and north are comparable and the axis is not pulled toward east at high latitude.
 
 A bearing modulo 180, because a line has an orientation and no direction: a trench running north-east
 runs south-west just as truly.
-
-**The neighbours immediately either side of the pinned event in time. Nearest-in-time rather**
 
 The neighbours immediately either side of the pinned event in time. Nearest-in-time rather than
 nearest-in-space, because a sequence unfolds: "the next one" means the next one to happen.
@@ -1041,17 +874,13 @@ events, and stepping visits both.
 
 ### src/app/notableDays.live.test.ts
 
-**The list's claims, against the catalogue that has to back them. Run it with pnpm test:live**
-
-The list's claims, against the catalogue that has to back them. Run it with `pnpm test:live`.
+The list's claims, against the catalogue that has to back them. Run it with `pnpm run test:live`.
 
 A curated list is an assertion about somebody else's data, and the failure mode is a label that is quietly
 wrong: the right day with the wrong magnitude, or a famous local date that is a different UTC day. Both
 look fine in a screenshot.
 
 ### src/app/notableDays.ts
-
-**Days worth seeing, because the archive's only way in was a blank date field**
 
 Days worth seeing, because the archive's only way in was a blank date field.
 
@@ -1063,16 +892,12 @@ Every row was fetched before it was written down, and `notableDays.live.test.ts`
 The oldest two look empty and are not: 1960-05-22 holds the largest earthquake ever recorded and six
 events at M2.5+. That is the network of the day. `NOTABLE_NOTE` has to say so.
 
-**Largest first, because the two M9.1s are the reason to open this at all**
-
 Largest first, because the two M9.1s are the reason to open this at all.
 
 A dozen, not seventy. A curated list stops being a way in once it needs its own search, and the test
 below holds it under sixteen so growth has to be argued for.
 
 ### src/app/omori.ts
-
-**Omori's law, drawn against what happened. Aftershocks slow down as one over elapsed time, **
 
 Omori's law, drawn against what happened. Aftershocks slow down as one over elapsed time, so the running
 count is a logarithm: steep, then almost flat. A swarm climbs in a straight line instead.
@@ -1081,8 +906,6 @@ Draw it as a reference curve, never a fit. Fitting `p` to a dozen aftershocks gi
 noise, and printing it would look like analysis.
 
 Count, not rate. A rate needs bins, and at these numbers the bin width decides the answer.
-
-**The observed counts as a step line. Two points per arrival, across then up, because the co**
 
 The observed counts as a step line. Two points per arrival, across then up, because the count is unchanged
 between events: a sloping line would claim arrivals at times nothing happened.
@@ -1094,8 +917,6 @@ cannot be asked about it without a DOM.
 
 ### src/app/permalink.test.ts
 
-**The cross-section, in the link. The one piece of state somebody makes rather than chooses,**
-
 The cross-section, in the link. The one piece of state somebody makes rather than chooses, and the only one
 that carries a view: a section has nowhere to be drawn except the map.
 
@@ -1103,8 +924,6 @@ One guard of its own beyond the untrusted-input rules: a line with both ends in 
 nothing and reads as a broken link rather than an edited one.
 
 ### src/app/permalink.ts
-
-**"Look at this" as a link**
 
 "Look at this" as a link.
 
@@ -1121,8 +940,6 @@ and independent held radar/wind/lightning timestamps in epoch seconds. An absent
 device defaults; an unknown set is ignored. Shared settings initialize state without writing preferences.
 Only a user's layer change persists them. `useMapLayers` keeps these selections above the loaders;
 view changes release data resources without losing the moment, and returning never restores autoplay.
-
-**Longitude back into [-180, 180). The camera's is not**
 
 Longitude back into [-180, 180). The camera's is not.
 
@@ -1153,16 +970,12 @@ notification and subscription cleanup; permalink parsing remains pure.
 
 ### src/app/regions.ts
 
-**Named seismic regions, so the rail has somewhere to fly to**
-
 Named seismic regions, so the rail has somewhere to fly to.
 
 Authored, not derived. Clustering the events would make the names change from load to load, and
 "cluster 3" is not a place anyone can decide to look at.
 
 The counts are not authored: they are whatever is held and passing the filter, so a quiet region reads zero.
-
-**Counts per region, largest first, over exactly what is on screen**
 
 Counts per region, largest first, over exactly what is on screen.
 
@@ -1171,8 +984,6 @@ eleven times the work to answer the same question.
 
 ### src/app/replay.test.ts
 
-**It played from the oldest event held, which was the same thing as a day while a day was th**
-
 It played from the oldest event held, which was the same thing as a day while a day was the only
 window. Measured against the real month feed: 215 events at M5 or above, fired over 2.8 seconds,
 is 77 fronts a second where `REPLAY_FRONT_MIN_MAG` was chosen for roughly three and this file calls
@@ -1180,15 +991,11 @@ six a firework. `MAX_RINGS` is 64, so most of them were dropped unseen.
 
 ### src/app/replay.ts
 
-**Plays the last day in when the page opens, so the first thing anybody sees is the globe do**
-
 Plays the last day in when the page opens, so the first thing anybody sees is the globe doing something.
 
 Invents nothing. It only changes when the app draws data it already has.
 
 2.8 seconds, down from seven, because it now shares the opening with the boundary reveal.
-
-**The most history the entrance will play, however much is held**
 
 The most history the entrance will play, however much is held.
 
@@ -1197,8 +1004,6 @@ played in 2.8 seconds fires 215 fronts at 77 a second, and `MAX_RINGS` is 64, so
 
 At a wider window the older events are simply already drawn when it starts, which is true to the claim:
 the entrance shows what the globe does, not what it holds.
-
-**Fronts are spawned only above this magnitude during the replay. A day holds several hundre**
 
 Fronts are spawned only above this magnitude during the replay. A day holds several hundred events and a
 front for each would be noise.
@@ -1209,16 +1014,12 @@ five to eight. A quiet day still gets the single front every cold load fires.
 
 ### src/app/roll.ts
 
-**Numbers that roll rather than jump. Only on a discrete change. A rolling readout eases tow**
-
 Numbers that roll rather than jump.
 
 Only on a discrete change. A rolling readout eases toward a target, so pointing it at something already
 moving frame by frame - the replay, the cursor - makes it a late copy rather than a smooth one.
 
 What is left to roll is a live arrival, and a window change that snaps 872 to 11,363.
-
-**How fast the gap closes, as the time constant of an exponential approach in milliseconds**
 
 How fast the gap closes, as the time constant of an exponential approach in milliseconds.
 
@@ -1227,8 +1028,6 @@ fixed duration either crawls through an arrival or blurs a window change.
 
 Solved, not chosen. Time to land is `tau * ln(gap / 0.5)`, so the largest change the app makes costs
 about ten time constants: 55ms puts that at 547ms and a single arrival at 38ms. 120ms measured 1,194ms.
-
-**A number that eases to its target, or the target itself when it must not**
 
 A number that eases to its target, or the target itself when it must not.
 
@@ -1246,8 +1045,6 @@ At 1× the whole window takes twelve seconds. The playback clock integrates elap
 selected rate. A change between ticks accounts for time at the old rate first. Resuming after
 a pause or a hidden tab resets the clock so time away does not advance the cursor.
 
-**The window, as somewhere you can stand rather than only a total**
-
 The window, as somewhere you can stand rather than only a total.
 
 A sequence is a thing that unfolds, and the app held a whole day of it and could only draw the end state.
@@ -1256,14 +1053,10 @@ The entrance replay shows that once, for 2.8 seconds, and then throws the abilit
 So the cursor is the replay made permanent and steerable, reusing the same `revealUntil`. Nothing here
 invents an event, reorders one or changes a time.
 
-**Advances a playing cursor, and hands back to live when it catches up. Stopping one pixel s**
-
 Advances a playing cursor, and hands back to live when it catches up. Stopping one pixel short of the
 present and calling it the present is how a live app stops being one.
 
 The span is passed in rather than remembered, because `to` is the wall clock and moves underneath this.
-
-**Moves the cursor one bar at a time. Do not snap to a boundary. Bars are anchored to now, s**
 
 Moves the cursor one bar at a time.
 
@@ -1277,16 +1070,12 @@ forward park on the `to` of three presses ago, and the app reads as live while s
 
 ### src/app/search.test.ts
 
-**Search over the only two things this app can honestly search: the authored regions, and th**
-
 Search over the only two things this app can honestly search: the authored regions, and the place
 strings the agencies wrote on the events currently held. There is no gazetteer and there cannot be
 one under the key constraint, so the cases that matter most here are the ones about what it cannot
 find.
 
 ### src/app/search.ts
-
-**Searches two things: the eleven named regions, and the place strings the agencies wrote on**
 
 Searches two things: the eleven named regions, and the place strings the agencies wrote on events we hold.
 
@@ -1297,8 +1086,6 @@ Regions rank first. They work at zero count: a quiet Kamchatka is still somewher
 
 ### src/app/section.test.ts
 
-**Where the line crosses a plate boundary. The tick turns the section from a shape into an e**
-
 Where the line crosses a plate boundary. The tick turns the section from a shape into an explanation, so a
 wrong one is worse than none.
 
@@ -1308,8 +1095,6 @@ to length. Asserted below rather than assumed, since the first version carried a
 
 ### src/app/section.ts
 
-**A cross-section through the crust, along a line drawn on the map**
-
 A cross-section through the crust, along a line drawn on the map.
 
 Every other view answers "where". Depth is the dimension the data carries and the picture cannot show:
@@ -1317,8 +1102,6 @@ on a globe it is a filled or hollow ring. Drawn against distance, a line across 
 plate on screen diving west at forty-five degrees, because the earthquakes are the slab.
 
 This is the one thing the flat map is better at than the globe, which is the argument for the map.
-
-**A section through a point, across the local trend rather than along it**
 
 A section through a point, across the local trend rather than along it.
 
@@ -1328,15 +1111,11 @@ across it puts the slab on screen and slicing along it is a smear.
 A null trend falls back to west-to-east: with no long axis every orientation is arbitrary, and that is
 the direction a cross-section is read in.
 
-**Always read west to east, and south to north when it is neither. Left to the bearing arith**
-
 Always read west to east, and south to north when it is neither. Left to the bearing arithmetic, a
 north-south trench reads top to bottom while an east-west one reads left to right.
 
 The epsilon is doing real work: `sin` of 180 degrees is 1.2e-16, not 0, so a test for a negative east
 component never fires on the exactly-north-south case.
-
-**The two edges of the corridor, as lines that can be drawn beside the centre**
 
 The two edges of the corridor, as lines that can be drawn beside the centre.
 
@@ -1345,8 +1124,6 @@ corridor looked exactly like one just inside.
 
 A point at cross-track angle t off the great circle is `v cos t + n sin t`, the inverse of the `asin`
 below, so the edges are exact on the sphere rather than a screen-space approximation that skews with latitude.
-
-**Where the line crosses a plate boundary, as distances along it. The tick turns the picture**
 
 Where the line crosses a plate boundary, as distances along it. The tick turns the picture into an
 explanation: the earthquakes start at the boundary and descend away from it.
@@ -1359,8 +1136,6 @@ cross it everywhere, and a crossing off the section falls outside nought to leng
 
 ### src/app/sound.ts
 
-**One earthquake, one tone. Not a recording - real ground motion is below hearing, so this i**
-
 One earthquake, one tone. Not a recording - real ground motion is below hearing, so this is a transposition.
 
 Pitch falls as magnitude rises, which is what a real rupture does, and duration grows.
@@ -1369,8 +1144,6 @@ Loudness cannot be honest. M2 to M7.5 is 178 million times the energy, so gain i
 legend has to say so.
 
 ### src/app/still.ts
-
-**The view as a PNG, with the moment it is of written on it. Always stamp the moment, and ta**
 
 The view as a PNG, with the moment it is of written on it.
 
@@ -1388,16 +1161,12 @@ with the export; story-specific captions continue to take precedence.
 Compose it; never grab the canvas raw. The globe's context has a zero clear alpha, so a bare capture is a
 globe on transparency, and the chrome that explains it is DOM sitting over the canvas.
 
-**The evidence line under the title. Every number is already in the snapshot**
-
 The evidence line under the title. Every number is already in the snapshot.
 
 No volcanoes. GDACS flags none of them current, so a count beside "Live" would imply they are erupting.
 
 Fires take a `+` when the feed is capped at 100, because one country can fill it and a flat "100 fires"
 would state a floor as a total.
-
-**The moment, as the caption states it**
 
 The moment, as the caption states it.
 
@@ -1407,8 +1176,6 @@ into a lie the instant the image is saved.
 
 The archive branch exists because this said "Live" about a day in July. An archived still names the day.
 
-**Cropped to the frame, not letterboxed into it. Never cropped below the shorter side of the**
-
 Cropped to the frame, not letterboxed into it. What is scaled is the whole app canvas, with the globe
 in the middle and dark to spare, so fitting it fitted its margins too: the same sphere goes from 46% of
 the width to about 85%.
@@ -1416,8 +1183,6 @@ the width to about 85%.
 Never cropped below the shorter side of the canvas, because that is the most the globe can span. A
 portrait canvas cannot satisfy that at this frame's shape, so it falls back to fitting rather than
 cutting the poles off a phone's still.
-
-**The scale travels with the picture, because the picture is the part that leaves. Shared, t**
 
 The scale travels with the picture, because the picture is the part that leaves. Shared, the image was a
 field of coloured dots with a caption that counted them and never explained them.
@@ -1428,19 +1193,10 @@ not match the marks above it.
 
 ### src/app/stored.ts
 
-**Saved preferences, behind one prefix instead of ten string literals. Read falls back to th**
-
-Saved preferences, behind one prefix instead of ten string literals.
-
-The prefix was `firstmotion.`, spelled out at all ten sites, so renaming the app would have reset every
-returning viewer's rail width, ramp, projection and announce threshold.
-
-Read falls back to the old prefix once and writes the new one, which migrates a preference the first time
-its owner opens the page.
+Prefer the current `eif.` key. When it is absent, copy an existing `firstmotion.` value
+on first read. If storage is unavailable, use the default for this visit.
 
 ### src/app/superlative.ts
-
-**The window's largest against what its region has managed this century. Only inside a named**
 
 The window's largest against what its region has managed this century.
 
@@ -1451,8 +1207,6 @@ Say "since at least 2000", because that is where the table starts - Valdivia is 
 
 Only inside a named region. Outside the eleven boxes it is mid-ocean, with no local record to compare to.
 
-**Never cite a record that had not happened yet**
-
 Never cite a record that had not happened yet. The table is a maximum over the whole span and knows
 nothing about the day on screen: loading 2001-06-23 read "Largest in Indonesia since 2000: M9.1,
 December 2004", offered as context for a day three years before it happened.
@@ -1461,8 +1215,6 @@ Comparing against the whole span is still right whenever the record predates the
 over 2000 to 2025 fell before that day, nothing between 2000 and it was larger either.
 
 ### src/app/touch.ts
-
-**A short buzz when a mark is picked. On a phone the fingertip covers the mark, so nothing e**
 
 A short buzz when a mark is picked. On a phone the fingertip covers the mark, so nothing else confirms the
 tap landed.
@@ -1489,17 +1241,12 @@ captions explicitly state that their rankings and counts were sampled when the t
 Narration and controls allow reading, scrolling and keyboard activation. Orbit input or Escape ends
 it; stopping freezes the camera at its observed position. Explicit inspection returns to Explore.
 
-
 ### src/app/useNarrow.ts
-
-**Whether a media query matches, kept current**
 
 Whether a media query matches, kept current.
 
 A hook rather than a `hidden`/`block` pair for anything expensive or long: both halves of a Tailwind pair
 are in the document, so a block of prose written that way is in the DOM twice.
-
-**True where the whole interface floats over the canvas rather than taking rows and columns **
 
 True where the whole interface floats over the canvas rather than taking rows and columns from it.
 
@@ -1510,8 +1257,6 @@ full 900px either way, so there is nothing to gain. Narrower it is an opaque row
 screen and 80px of a phone, which is worth a fold.
 
 ### src/app/versus.ts
-
-**Today's energy against the largest earthquake ever recorded**
 
 Today's energy against the largest earthquake ever recorded.
 
@@ -1525,8 +1270,6 @@ Ratios only. `energyOf` is not joules, so a figure in any unit would invent prec
 
 ### src/app/viewer.ts
 
-**The nearest event to where the reader is, roughly**
-
 The nearest event to where the reader is, roughly.
 
 Nothing is asked and nothing leaves the browser. The only input is the timezone, which any page can read
@@ -1537,16 +1280,12 @@ from you" would be a confident claim about a person built from a reference point
 
 ### src/app/windows.ts
 
-**The windows on offer, in one place because three files decide things from them**
-
 The windows on offer, in one place because three files decide things from them.
 
 They were declared in `Timeline.tsx`, which is where the buttons are, and that left the permalink
 decoder with no way to know what a valid window was. It clamped to 24 hours, which was correct when a
 day was the only option and silently threw away the 7d and 30d views the moment they shipped: a link
 to a month opened on a day and looked like it had worked.
-
-**The offered window nearest a number of hours**
 
 The offered window nearest a number of hours.
 
@@ -1558,8 +1297,6 @@ day nearer when it is not.
 
 ### src/data/baseline.ts
 
-**Whether today is a lot, against five years of days: 1,826 of them, quietest 3, median 18, **
-
 Whether today is a lot, against five years of days: 1,826 of them, quietest 3, median 18, busiest 422.
 
 Compare at magnitude 4.5, never at whatever the filter says. How many small events get detected depends on
@@ -1569,8 +1306,6 @@ catalogue is complete and a difference between two days is the planet.
 The sentence has to state that threshold, because it reports on a population the map may not be drawing.
 
 ### src/data/depth.ts
-
-**The depth bands, and how many events are in each**
 
 The depth bands, and how many events are in each.
 
@@ -1583,16 +1318,12 @@ prints the counts instead of promising the pattern.
 
 ### src/data/filter.test.ts
 
-**This asserted true and was written when the argument was the earliest arrival: nothing hel**
-
 This asserted `true` and was written when the argument was the earliest arrival: nothing
 held meant nothing to contradict the window. The argument is now coverage, and no coverage
 is the one state where the app is certain it cannot answer, so an empty page reporting a
 complete day was the failure mode this whole idea exists to prevent.
 
 ### src/data/filter.ts
-
-**The window's honest left edge, as a timestamp**
 
 The window's honest left edge, as a timestamp. With no backend a requested window can reach back further
 than anything the app holds, so this returns the later of the two and the rail prints whichever it is.
@@ -1603,8 +1334,6 @@ arrives at page open, so the rail said "still filling" forever.
 
 ### src/data/fixtures.ts
 
-**A deterministic pretend planet, for the questions recorded responses cannot answer: what t**
-
 A deterministic pretend planet, for the questions recorded responses cannot answer: what the store does over
 four simulated hours, what happens when two agencies report the same rupture with the disagreement real
 feeds show, and what happens at capacity.
@@ -1613,16 +1342,12 @@ Seeded, so a failure reproduces exactly rather than turning up once a week in CI
 
 ### src/data/reconcile.test.ts
 
-**The one decision this whole app is about: whether two agencies are describing one earthqua**
-
 The one decision this whole app is about: whether two agencies are describing one earthquake.
 
 It had no direct test - only the store's behaviour around it - which for the project's central claim
 is the wrong place to find out it changed.
 
 ### src/data/reconcile.ts
-
-**Deciding whether two agencies are talking about the same earthquake**
 
 Deciding whether two agencies are talking about the same earthquake.
 
@@ -1633,8 +1358,6 @@ inflates every number on the rail and draws two markers on one rupture.
 The honest version of association uses travel-time residuals against station data we do not have. What is
 available is time, position and size, so the rule is a window on each.
 
-**Both windows are measured, not guessed. Over 24 hours of real M2.5+ activity, 50 of 53 USG**
-
 Both windows are measured, not guessed. Over 24 hours of real M2.5+ activity, 50 of 53 USGS events had an
 EMSC counterpart:
 
@@ -1643,8 +1366,6 @@ EMSC counterpart:
   epicentre     0.0km   19.6km  135.6km
 
 30s/150km matches the same 50 events as the original 60s/200km guess. 20s/100km would drop a genuine pair.
-
-**The third axis. In time and distance, genuine pairs and aftershocks overlap. Magnitude is **
 
 The third axis. In time and distance, genuine pairs and aftershocks overlap. Magnitude is where they do
 not, because two agencies describing one rupture agree about its size:
@@ -1658,8 +1379,6 @@ not survive the second sample: at M6 and up both agencies report Mw or Mww.
 
 A partial guard, not a fix. A doublet within one magnitude unit still merges.
 
-**True when two readings plausibly describe one earthquake**
-
 True when two readings plausibly describe one earthquake.
 
 Known false positive, narrowed. A large event's immediate aftershocks fall inside the time and distance
@@ -1669,16 +1388,12 @@ merged, so a wrong merge is visible rather than hidden behind one number.
 
 ### src/data/store.test.ts
 
-**The failure that only shows up in a demo left running for hours**
-
 The failure that only shows up in a demo left running for hours. Four hours of events are pushed through
 a store far too small to hold them, so eviction runs tens of thousands of times, and every internal index
 is then checked for growth.
 
 Structural assertions rather than a heap reading: a leak here is "an index kept a key after its quake was
 evicted", which is directly observable. The heap check is corroboration, not the gate.
-
-**The warm-up has to fill the ring, or this measures the ring filling rather than the ring h**
 
 The warm-up has to fill the ring, or this measures the ring filling rather than the ring holding.
 
@@ -1702,8 +1417,6 @@ session remains bounded.
 
 ### src/data/types.ts
 
-**What an earthquake is, once two agencies have both described it**
-
 What an earthquake is, once two agencies have both described it.
 
 They disagree: same rupture, different identifiers, different magnitude scales, epicentres tens of
@@ -1711,8 +1424,6 @@ kilometres apart. Flattening that picks a winner at parse time and throws the di
 disagreement is the most interesting thing on screen.
 
 So a Reading is what one agency said and a Quake is the ground moving. Nothing collapses the two.
-
-**What an agency said before it changed its mind, attached by the store**
 
 What an agency said before it changed its mind, attached by the store.
 
@@ -1722,8 +1433,6 @@ reading outright meant the number changed and the marker resized with nothing sa
 Three fields rather than a trail. The store is bounded at fifty thousand events, and a busy event updated
 all afternoon would grow an unbounded array inside it. The middle of a trail answers nothing anybody asks.
 
-**How many people told the agency they felt it, and how hard. The only human number in this **
-
 How many people told the agency they felt it, and how hard. The only human number in this app.
 
 USGS only, and self-selected: it measures where people live and whether they went online afterwards, so
@@ -1732,16 +1441,12 @@ a magnitude 7 in open ocean gets nothing. EMSC runs its own system and does not 
 Absent rather than zero when nobody reported: "nobody felt it" and "the agency has no report" are
 different claims, and only the second is true.
 
-**Whether a person has checked this reading yet. revision records that a number already move**
-
 Whether a person has checked this reading yet. `revision` records that a number already moved; this says
 one may still move, because nobody has looked at it.
 
 USGS only. EMSC sends `auth` and `source_catalog` and no review state, and inferring one from a catalogue
 name would be guessing about provenance. Kept as the agency's own two words rather than a boolean, so a
 third value is absent rather than silently folded into one of these.
-
-**The strongest shaking the agency's model thinks happened anywhere, on the same scale as fe**
 
 The strongest shaking the agency's model thinks happened anywhere, on the same scale as `felt`.
 
@@ -1750,8 +1455,6 @@ it was, whether or not anybody was there. They routinely disagree, which is why 
 
 A maximum, and the copy must say so, or it reads as "what it felt like". USGS only, and only on the
 events they build a map for - about one in thirteen at M4.5.
-
-**The network that actually computed this solution, when the agency names it**
 
 The network that actually computed this solution, when the agency names it.
 
@@ -1762,8 +1465,6 @@ Kept as the agency's code. Expanding `hv` needs a table of seismic networks that
 app already prints `mww` verbatim for the same reason.
 
 ### src/geo/antipode.ts
-
-**The far side, which a globe can show and a map cannot**
 
 The far side, which a globe can show and a map cannot.
 
@@ -1776,14 +1477,10 @@ A figure, not an animation: where the front would be at fixed intervals of arc.
 
 ### src/geo/boundaryDistance.test.ts
 
-**The bug that made the first measurement of this feature wrong**
-
 The bug that made the first measurement of this feature wrong. Vertices here are 10 degrees apart,
 so a point directly on the line midway between two of them is 0 km from the boundary and 556 km
 from the nearest vertex. Measuring to vertices reported the within-50km share as 11% where the
 truth was 32%.
-
-**119.7 km, not the 111.2 that one degree of latitude would suggest, and the difference is t**
 
 119.7 km, not the 111.2 that one degree of latitude would suggest, and the difference is the point.
 A line of constant latitude is not a great circle: the arc joining 5N,0E to 5N,20E bulges north to
@@ -1791,8 +1488,6 @@ A line of constant latitude is not a great circle: the arc joining 5N,0E to 5N,2
 equator in the tests above is exempt only because it happens to be a great circle itself.
 
 ### src/geo/boundaryDistance.ts
-
-**How far each earthquake is from the nearest plate boundary. Measured against a real day of**
 
 How far each earthquake is from the nearest plate boundary.
 
@@ -1802,8 +1497,6 @@ finds M2 events in Oklahoma while nobody is listening mid-Pacific.
 
 Not drawn on the marker. Colour and size are magnitude and the fill is depth, so this is a number in the
 panel and a sentence in the rail.
-
-**Great-circle distance to the nearest segment, in km**
 
 Great-circle distance to the nearest segment, in km.
 
@@ -1816,8 +1509,6 @@ sags 24 km below the surface at its midpoint.
 
 ### src/geo/eclipse.test.ts
 
-**Checked against published eclipse paths, so the tolerance comes from the result rather tha**
-
 Checked against published eclipse paths, so the tolerance comes from the result rather than from hope:
 
   2024-04-08 total    466 km out, umbra  86 km
@@ -1826,8 +1517,6 @@ Checked against published eclipse paths, so the tolerance comes from the result 
 
 Timing is far better than position: the position error is the lunar series' own, near one for one,
 because the axis pivots about a sun four hundred times further away.
-
-**A partial has to read as a partial. A model returning only 0 or 1 would pass every other t**
 
 A partial has to read as a partial. A model returning only 0 or 1 would pass every other test here and
 still be unable to draw one.
@@ -1841,16 +1530,12 @@ still be unable to draw one.
 Below about 0.15 is beyond it: the moon's position is good to 0.08 globe radii across the axis, which
 is 29% of the moon's own radius. `penumbral` still says true.
 
-**The case the browser found and this file missed**
-
 The case the browser found and this file missed. Checking only how near the axis passes to the Earth's
 centre cannot tell a solar eclipse from a lunar one, because at full moon the three bodies are almost in
 a line as well - just in the other order. The first version reported a total solar eclipse during every
 lunar eclipse.
 
 ### src/geo/eclipse.ts
-
-**Where the moon's shadow falls on the Earth. Nothing new is measured: the sun's direction a**
 
 Where the moon's shadow falls on the Earth. Nothing new is measured: the sun's direction and the moon's
 position are both already on screen, and an eclipse is those two multiplied.
@@ -1863,8 +1548,6 @@ The umbra is a difference of two large numbers: the cone narrows by 0.0047 Earth
 to cross sixty of them, so it arrives at nearly nothing or short of the surface. The sign of `umbra`
 carries which.
 
-**The moon has to be between the sun and the Earth, and a distance check alone does not say **
-
 The moon has to be between the sun and the Earth, and a distance check alone does not say so.
 
 At full moon the axis still runs near the Earth's centre - same line, other order - so `gap` comes out
@@ -1875,8 +1558,6 @@ which is exactly when a lunar eclipse is on.
 
 ### src/geo/figures.test.ts
 
-**Alnilam, the middle star of the belt, is at 84.05, -1.20**
-
 Alnilam, the middle star of the belt, is at 84.05, -1.20.
 
 This is really a units test. If the source were ever swapped for one quoting right ascension in
@@ -1886,8 +1567,6 @@ touched is the cheapest way to catch that.
 
 ### src/geo/land.test.ts
 
-**The guard for a bug reported four times and misdiagnosed three**
-
 The guard for a bug reported four times and misdiagnosed three.
 
 A vertex stranded on the straight edge of an unsplit neighbour is lifted onto the sphere while that edge
@@ -1895,8 +1574,6 @@ stays a chord, so the mesh opens a lens and the ocean shows through. Invisible a
 and blamed in turn on the graticule, the plate lines and the night overlay.
 
 Two assertions, because either alone passes while the defect is there.
-
-**The date line, checked in the ring rather than in the picture**
 
 The date line, checked in the ring rather than in the picture.
 
@@ -1908,16 +1585,12 @@ out of the date line spanned 19.
 
 ### src/geo/land.ts
 
-**Natural Earth 110m, as a filled land mesh and a coastline stroke**
-
 Natural Earth 110m, as a filled land mesh and a coastline stroke.
 
 Vector rather than a satellite texture: a photographic earth puts green, ochre and white across the
 sphere and every one competes with the data ramp. Land is chrome here.
 
 The fill is a flat colour and needs no resolution at all. Only the boundary does, and a boundary is a line.
-
-**Longitudes made continuous around a ring, so a landmass crossing the date line stays one s**
 
 Longitudes made continuous around a ring, so a landmass crossing the date line stays one shape.
 
@@ -1928,15 +1601,11 @@ needles a hundred and fifty degrees long across Siberia, too thin for the seam f
 Recentring is not optional. Unwrapping accumulates from wherever the ring starts, and Eurasia's starts in
 the Chukotka tip, which leaves the whole continent a turn west and in the next map copy.
 
-**Whole turns to add so a hole sits in the frame of the outline that contains it**
-
 Whole turns to add so a hole sits in the frame of the outline that contains it.
 
 `unwrap` lands each ring in a frame decided by where that ring starts, so the frames are per ring and
 the correction has to be too. Giving every hole the outline's shift launched the Caspian a turn east to
 411 degrees, and earcut bridged across the world and swept 69 triangles through everything between.
-
-**Closes a ring that wraps the world instead of closing, by walking it round the pole**
 
 Closes a ring that wraps the world instead of closing, by walking it round the pole.
 
@@ -1945,8 +1614,6 @@ Antarctica is one west-to-east sweep, not a loop, so its closing edge runs 358 d
 across.
 
 After `unwrap`, never before. Unwrap reads the cap's 360-degree step as a seam and collapses it.
-
-**Split wide triangles here, before anything subdivides them**
 
 Split wide triangles here, before anything subdivides them.
 
@@ -1957,8 +1624,6 @@ Siberia with no fill and no coastline in it.
 Safe only because `reframe` and `closeAtPole` removed both sources of malformed output. Bisect the widest
 edge rather than clipping against a meridian: in one continuous frame the midpoint is just the average.
 
-**No edge longer than MAXEDGEDEG, and every split shared by both triangles owning the edge**
-
 No edge longer than `MAX_EDGE_DEG`, and every split shared by both triangles owning the edge.
 
 The adaptive passes above strand a midpoint on the straight edge of an unsplit neighbour. That vertex is
@@ -1968,8 +1633,6 @@ Reported four times, proved by painting the ocean green and watching the scratch
 The gap is the sagitta, `R(1 - cos(d/2))`, so it goes as the square: 11.4 degrees is four pixels, four
 degrees is 0.49px. Of 956,706 edges only 6,014 were over four.
 
-**Repeat whole triangles across the seam, so the mesh is periodic like the map that draws it**
-
 Repeat whole triangles across the seam, so the mesh is periodic like the map that draws it.
 
 `visibleCopies` assumes copy k covers a period centred on k. True of the ocean shell, false here:
@@ -1978,8 +1641,6 @@ over it. The coastline sits in front and survived, which is why Russia's tip was
 
 Whole triangles, never clipped. A triangle cut at the seam can tear; a duplicate cannot.
 
-**Every triangle wound so its face points away from the centre**
-
 Every triangle wound so its face points away from the centre. The fill is drawn with `depthTest: false`
 and relies on back-face culling to hide the far hemisphere, and earcut preserves the winding of the ring
 it is given - Natural Earth's are not all the same. 1,559 of 303,360 faced inward, which showed as
@@ -1987,14 +1648,10 @@ landmasses from the other side of the planet faintly through the ocean.
 
 ### src/geo/moon.test.ts
 
-**Checked against eclipses, which is the only way to test a lunar position without shipping **
-
 Checked against eclipses, which is the only way to test a lunar position without shipping a second
 ephemeris to test the first against. An eclipse is a dated published fact about the sun and the moon
 being in the same place, or exactly opposite ones, at a stated minute: it tests the position, the frame
 and the epoch at once, with `sun.ts` as the independent half.
-
-**Successive new moons, found by minimising the elongation rather than by being told when th**
 
 Successive new moons, found by minimising the elongation rather than by being told when they are.
 
@@ -2003,8 +1660,6 @@ a day either side, so a year averaged to 29.42 and the first version failed on a
 years converges it.
 
 ### src/geo/moon.ts
-
-**Where the moon is, in the same frame as everything else on this globe**
 
 Where the moon is, in the same frame as everything else on this globe.
 
@@ -2022,8 +1677,6 @@ Still not an ephemeris: UTC stands in for Terrestrial Time, worth another 70km.
 
 ### src/geo/planets.test.ts
 
-**Two years of samples against the published extremes, which is where the phase term earns i**
-
 Two years of samples against the published extremes, which is where the phase term earns its place:
 without it Venus reached -5.9, brighter than it has ever been.
 
@@ -2035,8 +1688,6 @@ without it Venus reached -5.9, brighter than it has ever been.
 Mars is left out below: its true floor of -2.9 needs a perihelic opposition, which is not in this window.
 
 ### src/geo/planets.ts
-
-**The five planets anybody can see, in the same frame as the stars behind them**
 
 The five planets anybody can see, in the same frame as the stars behind them.
 
@@ -2052,8 +1703,6 @@ labelled Neptune would be a claim about eyesight.
 
 ### src/geo/plateMotion.ts
 
-**How fast the plates move, and which way, at 231 points along their edges. Along a ridge th**
-
 How fast the plates move, and which way, at 231 points along their edges. Along a ridge the arrows run
 across it, at a trench they point into it, on a transform they lie along it.
 
@@ -2068,8 +1717,6 @@ level, so a static import would put 7.1kB in the eager bundle for a toggle that 
 
 ### src/geo/plates.test.ts
 
-**The seam audit, matching the one the land mesh already had. The plate lines and the gratic**
-
 The seam audit, matching the one the land mesh already had. The plate lines and the graticule cross the same
 antimeridian and had no geometry test between them.
 
@@ -2079,23 +1726,17 @@ those properties rather than rediscover them.
 
 ### src/geo/plates.ts
 
-**The tectonic plate boundaries. The earthquakes were always tracing these and nothing said **
-
 The tectonic plate boundaries. The earthquakes were always tracing these and nothing said so, so the Ring
 of Fire read as a coincidence of where dots land.
 
 PB2002, Bird (2003), public domain. Douglas-Peucker at 0.15 degrees, under a pixel at the framing shot,
 quantised to two decimals: 6,292 vertices become 1,872 and 221kB becomes 9.4kB gzipped.
 
-**A boundary that leaves at +180 and re-enters at -180 is one line in the source data, and j**
-
 A boundary that leaves at +180 and re-enters at -180 is one line in the source data, and joining
 those two points draws a chord straight through the planet.
 
 No step in the committed simplification reaches this - the widest is 18.3 degrees - but the data is
 a build artefact that could be re-run coarser. `plates.test.ts` feeds it a crossing directly.
-
-**Reorders segments nearest-first from a set of points, for the entrance reveal**
 
 Reorders segments nearest-first from a set of points, for the entrance reveal.
 
@@ -2107,14 +1748,10 @@ and a custom material for a line layer that needs neither.
 
 ### src/geo/slab.test.ts
 
-**The committed table, checked against the claims the key makes about it**
-
 The committed table, checked against the claims the key makes about it.
 
 This is generated data, so the interesting failure is the file being regenerated against a different query
 and the sentence beside it quietly becoming false.
-
-**The claim the layer is built on: below 300km, only a descending plate makes earthquakes**
 
 The claim the layer is built on: below 300km, only a descending plate makes earthquakes. If a
 regeneration ever spread these evenly it would mean the depth filter had stopped working, and the
@@ -2123,8 +1760,6 @@ picture would be a dusting over the whole planet rather than a set of arcs.
 Tonga-Fiji alone should hold a large share. Measured at 1,048 of 1,583 when generated.
 
 ### src/geo/slab.ts
-
-**Where the world's slabs are, from five years of the catalogue**
 
 Where the world's slabs are, from five years of the catalogue.
 
@@ -2139,8 +1774,6 @@ Committed, not fetched. It does not change: 37kB of numbers, 12kB over the wire,
 
 ### src/geo/sphere.test.ts
 
-**The graticule, which had no test of any kind**
-
 The graticule, which had no test of any kind.
 
 It is scaffolding rather than data, which is why it went unexamined, and it is also a line layer
@@ -2149,15 +1782,11 @@ project has been wrong at least once. The land mesh was wrong at both. This audi
 
 ### src/geo/sphere.ts
 
-**Turning degrees into points on a ball**
-
 Turning degrees into points on a ball.
 
 Longitude increases east and the prime meridian faces +Z, so a camera parked on +Z looking at the
 origin sees 0 degrees dead centre with east to the right. Everything downstream depends on that
 convention, which is why it lives in one place rather than being re-derived per module.
-
-**Great-circle distance in kilometres**
 
 Great-circle distance in kilometres.
 
@@ -2166,8 +1795,6 @@ at small separations. Small separations are the entire use here: deciding whethe
 are describing the same rupture turns on tens of kilometres, and that is exactly where the cheap
 formula degrades.
 
-**Meridians and parallels at a fixed interval, as line segment pairs ready for a BufferGeome**
-
 Meridians and parallels at a fixed interval, as line segment pairs ready for a BufferGeometry.
 
 Present enough to give the sphere something to read against while it turns, quiet enough to
@@ -2175,16 +1802,12 @@ vanish once events are on it. Poles are skipped: a parallel at 90 degrees is a p
 
 ### src/geo/stars.test.ts
 
-**The real check, and the only one here that could catch a wrong epoch or a sign slip**
-
 The real check, and the only one here that could catch a wrong epoch or a sign slip. `sun.ts` places
 the subsolar point from the equation of time and knows nothing about sidereal time, so its longitude
 and this file's GMST must add back up to the sun's right ascension - which at a solstice or an equinox
 is a definition rather than a measurement.
 
 ### src/geo/stars.ts
-
-**The real sky, turned to the moment on screen. The procedural field this replaces looked co**
 
 The real sky, turned to the moment on screen. The procedural field this replaces looked convincing and
 Orion was not there to be found.
@@ -2195,8 +1818,6 @@ eye reaches: 5,080 stars, 88kB, 34kB over the wire.
 Its own chunk. A plain import puts it in `land`, which is modulepreloaded, taking that from 41kB to 76kB
 on the critical path for a background.
 
-**Greenwich mean sidereal time in degrees: how far the sky has turned over the prime meridia**
-
 Greenwich mean sidereal time in degrees: how far the sky has turned over the prime meridian. A star at
 right ascension `ra` stands over longitude `ra - gmstDeg(at)`, so one rotation places the whole table.
 
@@ -2205,8 +1826,6 @@ table's own rounding. UTC stands in for UT1, worth 0.004 degrees.
 
 ### src/geo/sun.ts
 
-**Where the sun is overhead, right now**
-
 Where the sun is overhead, right now.
 
 The globe was a navy disc: correct, unlit, and reading as a diagram of Earth rather than as Earth. A
@@ -2214,16 +1833,12 @@ terminator fixes that with a fact rather than with styling.
 
 NOAA's low-precision solar position algorithm, good to about 0.01 degrees over 1950-2050.
 
-**Two things the terminator already knew and nothing read**
-
 Two things the terminator already knew and nothing read. `subsolarPoint` is computed every minute to light
 the globe, and it answers "what was it like there, then" for free: an earthquake at three in the morning
 is a different event from the same rupture at three in the afternoon.
 
 Solar time rather than clock time, and that is the keyless answer rather than a lazy one. Civil time needs
 timezone boundaries; this needs the sun, which is already here.
-
-**Daylight, twilight or dark, on the conventional boundaries**
 
 Daylight, twilight or dark, on the conventional boundaries. Civil twilight is the sun within six degrees
 of the horizon, the same figure the night shader spreads its terminator over, so the words and the band
@@ -2234,15 +1849,11 @@ months and a band read off the hour would say the opposite.
 
 ### src/geo/waves.ts
 
-**Seismic wave speeds, and the one number that decides how they are played back**
-
 Seismic wave speeds, and the one number that decides how they are played back.
 
 Split out of `src/globe/rings.ts` because these are facts about rock rather than about rendering, and that
 module imports three. Importing them from the ring layer dragged the whole of three.js into the eager
 bundle for the sake of two floats.
-
-**Playback multiplier for the wavefronts, printed on screen rather than hidden**
 
 Playback multiplier for the wavefronts, printed on screen rather than hidden.
 
@@ -2312,8 +1923,6 @@ multi-pointer and out-and-back drags before reading a marker.
 
 ### src/globe/auroraTexture.ts
 
-**The aurora grid as something a shader can sample**
-
 The aurora grid as something a shader can sample.
 
 RGBA rather than one red channel. `ramp.ts` already proves this path works on this renderer, and a
@@ -2324,16 +1933,12 @@ nearest sampling draws a picture of the grid rather than of the sky.
 
 ### src/globe/cluster.ts
 
-**Collapses dense margins into one marker until you zoom in. Measured: on a real seed, 149 o**
-
 Collapses dense margins into one marker until you zoom in. Measured: on a real seed, 149 of 228 events had
 a neighbour within 40km, which is why the Ring of Fire renders as overlapping crescents.
 
 Bin on a lon/lat grid, not by distance. A grid is O(n) in one pass and stable frame to frame, where
 distance-based clusters shimmer as membership flips - and stability matters more than optimal grouping
 when the thing is being watched rather than analysed.
-
-**Grid cell size in degrees, derived from zoom. Markers hold a constant size on screen, so h**
 
 Grid cell size in degrees, derived from zoom. Markers hold a constant size on screen, so how many can sit
 side by side depends only on how many degrees a screen-width covers.
@@ -2432,21 +2037,15 @@ orbital framing blends out the extra globe lens to avoid applying magnification 
 
 ### src/globe/controls.ts
 
-**Orbiting the globe, hand-written. OrbitControls slides a pan target, and on a sphere there**
-
 Orbiting the globe, hand-written. OrbitControls slides a pan target, and on a sphere there is no
 target to slide - only a rotation that puts the same coastline back under the pointer.
 
 The camera is kept in longitude, latitude and zoom, so cursor anchoring is a subtraction.
 
-**How far out you may go, which is a different question on each view: a globe can be lost, a**
-
 How far out you may go, which is a different question on each view: a globe can be lost, a plane
 cannot, because it tiles. So derive the map's floor - the zoom where the frame is exactly 360 degrees
 wide - and take whichever is further out. Interpolate on morph, never switch, or leaving a zoomed-out
 map snaps the camera.
-
-**How far around the globe a pixel offset from centre actually is**
 
 How far around the globe a pixel offset from centre actually is.
 
@@ -2468,8 +2067,6 @@ Unfolding during the opening flight removes the horizon entrance while keeping i
 destination as an ordinary spring target. The displayed pose does not jump, the requested location
 still arrives, and user steering can interrupt the remaining flight.
 
-**Longitude is squeezed by latitude and the drag has to undo it: a horizontal drag moves the**
-
 Longitude is squeezed by latitude and the drag has to undo it: a horizontal drag moves the grabbed
 point along its parallel, which at latitude L is only cos(L) as long as the equator. Without this a
 140px drag at 70 degrees left the coastline 69 pixels behind. Floored, or a small drag near the axis
@@ -2477,15 +2074,11 @@ becomes a spin.
 
 ### src/globe/controlsTypes.ts
 
-**Screen position of a geographic point, or null when it is round the back**
-
 Screen position of a geographic point, or null when it is round the back.
 
 `radius` is in globe radii, because markers are drawn at their depth: the hit test, hover ring and
 tooltip all have to ask about a point *inside* the planet. A surface-only projection puts the pointer
 a long way from a 600km event near the limb.
-
-**Degrees of map covered by one screen pixel. Only meaningful once flat**
 
 Degrees of map covered by one screen pixel. Only meaningful once flat.
 
@@ -2493,8 +2086,6 @@ Degrees of map covered by one screen pixel. Only meaningful once flat.
 converting pixels for the end of a 1 to 1.9 flight while still at 1 gives nearly twice too much.
 
 ### src/globe/events.perf.test.ts
-
-**You cannot gate CI on frame time. A shared runner has no GPU and falls back to software re**
 
 You cannot gate CI on frame time. A shared runner has no GPU and falls back to software rendering, so the
 number is noise wearing a unit and any threshold loose enough to pass never fails.
@@ -2511,8 +2102,6 @@ which is the same arrival order retained by the eviction ring.
 Gate on per-frame CPU work instead - filter predicates, projection maths, buffer writes - which is
 deterministic and needs no GPU. GPU frame time is measured by hand and recorded with the machine named.
 
-**Budgets in reference units, not milliseconds**
-
 Budgets in reference units, not milliseconds.
 
 Absolute millisecond budgets failed three times on unchanged code, at 13.96ms against 7.65ms quiet.
@@ -2520,16 +2109,12 @@ Fastest-of-N removes sampling noise and does nothing about sustained load. So th
 against `referenceMs`, measured in the same process moments earlier: both numbers move together when the
 machine is busy and the ratio does not. The milliseconds are still printed.
 
-**Calibrated, not guessed. Quiet is 0.07, 0.71 and 4.10 reference units; six saturated cores**
-
 Calibrated, not guessed. Quiet is 0.07, 0.71 and 4.10 reference units; six saturated cores move the ratio
 13% where the milliseconds moved 20%. These sit about 45% above quiet.
 
 Not immune: the worst seen was +82% in milliseconds with browsers resident, which is memory pressure.
 
-The same three numbers DESIGN.md section 11 publishes. Keep the two in step.
-
-**The held-hour variant gets its own number**
+The event and nearby tests share the timing reference in `src/data/benchmark.ts`.
 
 The held-hour variant gets its own number. It reused `BUDGET_REF[50_000]` while doing strictly more work
 than the plain sync, so it had the least headroom of any case here and was the first to cry wolf.
@@ -2538,16 +2123,12 @@ Both moved from 6.0 to 7.0, which is a threshold problem rather than a regressio
 6.02 and 6.49 with four dev servers resident, and both passed 8 of 8 in isolation. At 7.0 there is 30%
 headroom over quiet, which still catches an algorithmic change.
 
-**A fixed workload shaped like the thing being measured: trigonometry into a typed array**
-
 A fixed workload shaped like the thing being measured: trigonometry into a typed array. A pure arithmetic
 loop would be CPU-bound where `sync` is partly memory-bound, and the ratio would drift with cache pressure.
 
 Roughly, and not across machines. This writes one typed array; `sync` walks several and a Map. A second
 machine read 22.85 on the `findNearby` budget against 15.0 here, on code neither of us had touched. Treat
 a failure on a different machine as worth reproducing before it is worth believing.
-
-**Fastest of repeated runs, not the median. As a median, the same 50,000-event sync measured**
 
 Fastest of repeated runs, not the median. As a median, the same 50,000-event sync measured 14.99ms in one
 test and 8.89ms in the next test of the same file, for identical work.
@@ -2557,23 +2138,17 @@ code plus something else, and every scheduler slice and GC pause can only add.
 
 ### src/globe/events.ts
 
-**Depth is drawn as shape: a solid disc near the surface, a ring below 300km**
-
 Depth is drawn as shape: a solid disc near the surface, a ring below 300km.
 
 Hue and radius both mean magnitude already, and a second hue is not allowed, so shape is the only
 channel left. Deep events are rare on a single day - about one in eighty - so the legend prints the
 counts rather than promising a picture that usually is not there.
 
-**Fifty thousand earthquakes in one draw call**
-
 Fifty thousand earthquakes in one draw call.
 
 `Points` with a custom shader, not instanced quads: a point sprite is already a camera-facing disc,
 so instancing would rebuild what the hardware does for free. A filter change rewrites two
 Float32Arrays and creates no objects, which is what keeps hour four as cheap as minute one.
-
-**Marker radius in CSS pixels: BASE + SCALE  (magnitude - MAGMIN) ^ EXPONENT**
 
 Marker radius in CSS pixels: `BASE + SCALE * (magnitude - MAG_MIN) ^ EXPONENT`.
 
@@ -2582,29 +2157,21 @@ large reading to cover its region. The scale keeps coastlines and weather overla
 zoom. Shader, legend and hit testing share the same coefficients; visual tuning must not change the
 underlying magnitude, normalize each viewport independently, or leave a larger invisible hit target.
 
-**How far below the surface an event sits, in globe radii**
-
 How far below the surface an event sits, in globe radii.
 
 Depth arrives twice on purpose. `aDepth` saturates at 300km, which is right for the hole in a marker
 and useless as a position, because deep events run to 700. Shared with the hit test for the same
 reason as `markerRadiusPx`.
 
-**One answer for every bad depth: draw it shallow**
-
 One answer for every bad depth: draw it shallow.
 
 NaN, a negative, and a decimal point in the wrong place all mean the same thing, and the first
 version put two of them 6371km apart. Most catalogued earthquakes really are shallow.
 
-**Markers hold their size on screen as the camera zooms**
-
 Markers hold their size on screen as the camera zooms.
 
 Growing them with the globe would magnify the crowding along with everything else, so zooming into a
 dense margin would never separate anything.
-
-**Sunk to the hypocentre, so the scatter resolves into the slab: orbit Chile and the events **
 
 Sunk to the hypocentre, so the scatter resolves into the slab: orbit Chile and the events form a
 plane dipping under the arc.
@@ -2616,36 +2183,26 @@ under the map and drawn behind the ocean.
 (No backticks anywhere in this file's shaders. One ends the template literal, and the error lands
 twenty lines from the comment that caused it.)
 
-**Scales markers to the globe's size on screen, not to the zoom**
-
 Scales markers to the globe's size on screen, not to the zoom.
 
 Constant pixels across viewports is what breaks: at 600px wide the globe is 110px across and an M2
 marker was 9 of them, so 775 events buried the coastlines. Changes on resize, never while zooming.
-
-**Writes the visible subset into the buffers. Returns how many are drawn**
 
 Writes the visible subset into the buffers. Returns how many are drawn.
 
 `revealUntil` is the entrance replay, and it is an argument rather than a `Filters` field because
 it is not a filter: a filter is a choice worth putting in a permalink, this is staging.
 
-**The slice of time the pointer is holding, as a span rather than a bucket index**
-
 The slice of time the pointer is holding, as a span rather than a bucket index.
 
 A bucket is `windowMs / 24`, so at 30 days it is thirty hours, not one. The strip knows its own
 bucket width and converts there; this layer must not guess.
-
-**Not depth-tested, or markers get sliced flat near the limb**
 
 Not depth-tested, or markers get sliced flat near the limb.
 
 A point sprite is a screen-aligned square carrying one depth, its centre's. The sphere behind it
 curves away, so pixels a few across sit in front of ocean nearer the camera, fail the test, and
 leave a straight edge through the dot. The `vFacing` discard already hides the far side.
-
-**Normal blending, never additive**
 
 Normal blending, never additive.
 
@@ -2654,8 +2211,6 @@ which is the chrome colour: the densest data drew itself as interface. No opacit
 it only moves the density where it breaks. Density is the clustering step's job.
 
 ### src/globe/figures.ts
-
-**The constellation lines, over the stars they join. A sky nobody can find anything in is st**
 
 The constellation lines, over the stars they join. A sky nobody can find anything in is still a backdrop.
 
@@ -2667,8 +2222,6 @@ Faint. The lines exist to be followed, not looked at.
 Placed by the same rule as the stars, from `sky.ts`. A line at a different distance or rotation than the
 star it points at is a line pointing at nothing.
 
-**The star colour, at the weight a guide line deserves. Not a colour of its own: these belon**
-
 The star colour, at the weight a guide line deserves. Not a colour of its own: these belong to the stars,
 and reading as a different material would make them a third thing on screen.
 
@@ -2676,8 +2229,6 @@ At 0.2 a 360 by 110 patch of sky brightened by 0.14 of a luminance level, which 
 reader who pressed a button labelled "figures" has asked to see figures.
 
 ### src/globe/marks.ts
-
-**Every mark that is not an earthquake, in one layer. It knows nothing about storms or volca**
 
 Every mark that is not an earthquake, in one layer. It knows nothing about storms or volcanoes: it draws
 achromatic polylines in lon/lat, above the boundaries and below the markers. `shapes.ts` decides what a
@@ -2687,15 +2238,11 @@ A glyph holds its size on screen; a track does not. Built in degrees, a flame wa
 line at the framing zoom. A cyclone track is measured geography and scales with the coastline.
 `anchor` is what tells the two apart.
 
-**Above the night, like the earthquakes are. At 3.5 these sat under the coastline and under **
-
 Above the night, like the earthquakes are. At 3.5 these sat under the coastline and under the night
 overlay while earthquakes draw at 5, so a storm faded at night and a quake beside it did not.
 
 5.5 puts them with the earthquakes: over the geography, because a mark is data and a coastline is
 reference, and over the night, because legibility should not depend on the hour it is there.
-
-**The hover highlight is the glyph's own shape, in ink, over itself. A ring round a spiral a**
 
 The hover highlight is the glyph's own shape, in ink, over itself. A ring round a spiral argued with the
 app's own rule that marks are told apart by shape.
@@ -2703,8 +2250,6 @@ app's own rule that marks are told apart by shape.
 Its own buffers, sized for one glyph: a flood is three strokes sharing an id.
 
 ### src/globe/moon.ts
-
-**The moon, at its real distance, size and phase**
 
 The moon, at its real distance, size and phase.
 
@@ -2719,8 +2264,6 @@ No texture: at eleven pixels a map of the maria contributes nothing.
 Transparent, but it writes depth. It draws after the stars to cover them and fades with the morph, which
 rules out the opaque pass, and writing depth is what keeps it solid over a star.
 
-**The eclipsed moon, and the one warm hue this app admits on purpose. Not a second exception**
-
 The eclipsed moon, and the one warm hue this app admits on purpose.
 
 Not a second exception to the hue ban - the same one from the far end of the ray. The light reaching a
@@ -2730,8 +2273,6 @@ the rim.
 Dim as well as red, but only to a fifth: a real total lunar eclipse is ten thousand times fainter than a
 full moon, and drawing that faithfully is a moon that has simply gone.
 
-**The Earth's shadow, which does not care which way the moon is facing**
-
 The Earth's shadow, which does not care which way the moon is facing. A phase is a lighting term and
 an eclipse is not: what has been taken away is the source rather than the angle, so this is mixed
 over the result instead of folded into the day term.
@@ -2739,8 +2280,6 @@ over the result instead of folded into the day term.
 No falloff across the face. The real umbra edge crosses a disc eleven pixels wide.
 
 ### src/globe/morph.ts
-
-**Globe to map, as one geometry**
 
 Globe to map, as one geometry.
 
@@ -2753,8 +2292,6 @@ Both directions use the same eased travel value, so reversing continues from the
 The CPU projection matches the shader for geographic overlays. Surface picking and map section
 drawing use the settled projections. Reduced motion applies the destination directly.
 
-**How much of a layer's radial lift survives on the flat map**
-
 How much of a layer's radial lift survives on the flat map.
 
 Flattened, a radial lift becomes a shift straight at the camera, and perspective magnifies whatever is
@@ -2765,8 +2302,6 @@ worse at 0.048, while `project` places their hover ring at zero.
 So shrink the lift to the least that still orders the layers. 0.0002 between neighbours is a few hundred
 depth-buffer steps here, and leaves the worst drift under half a pixel.
 
-**The plane comes from the attribute, never from the position. Never recover longitude with **
-
 The plane comes from the attribute, never from the position.
 
 Never recover longitude with atan2. Densifying emits longitudes past 180 and earcut triangulates
@@ -2775,15 +2310,11 @@ does not exist, atan2(0, 0) is zero, and every meridian gets dragged onto the pr
 
 (No backticks in here. One of them ends the template literal.)
 
-**Which copies of the map intersect the view, as inclusive integer offsets. Two most of the **
-
 Which copies of the map intersect the view, as inclusive integer offsets. Two most of the time, one when
 zoomed in, three when the whole world plus both edges is on screen.
 
 Extracted because it is the part that fails quietly: an off-by-one leaves a strip of void at one edge that
 looks like the end of the world rather than a missing draw call.
-
-**Derives aLonLat for a sphere shell from its texture coordinates, not its positions**
 
 Derives `aLonLat` for a sphere shell from its longitude and latitude grid.
 
@@ -2800,8 +2331,6 @@ daylight and aurora shading continuous to the map boundary.
 
 ### src/globe/planets.ts
 
-**The planets, drawn as the brightest things in the star field**
-
 The planets, drawn as the brightest things in the star field.
 
 Five points, rebuilt on the clock. That is the whole difference from the star field: the stars are written
@@ -2815,8 +2344,6 @@ so the sky's rotation would be wrong twice: `uSpin` stays at zero.
 
 ### src/globe/ramp.ts
 
-**The only place hue is allowed to exist**
-
 The only place hue is allowed to exist.
 
 The warm ramp and the colourblind ramp between them occupy most of the wheel, so keeping every stop in one
@@ -2826,8 +2353,6 @@ Uploaded as a 256-pixel texture. Switching ramps is one uniform swap rather than
 rewrites, and the shader has no way to express a colour that is not on the ramp.
 
 ### src/globe/rings.ts
-
-**The signature: a wavefront leaving the epicentre**
 
 The signature: a wavefront leaving the epicentre.
 
@@ -2841,8 +2366,6 @@ fronts immediately; matching fronts keep their age, and later arrivals obey the 
 
 ### src/globe/scale.ts
 
-**A scale bar on the map, and the reason it has to name a latitude**
-
 A scale bar on the map, and the reason it has to name a latitude.
 
 A sphere carries its own size and nobody reads a distance off it. A flat map invites exactly that reading
@@ -2854,15 +2377,11 @@ on it is wrong nearly everywhere, by up to a factor of eleven.
 
 A vertical bar would need no caveat, but it is not the bar people look for.
 
-**The lengths a bar is allowed to be. A bar reading "1,483 km" is a measurement and a scale **
-
 The lengths a bar is allowed to be. A bar reading "1,483 km" is a measurement and a scale bar is a ruler:
 the reader halves it by eye, so it has to be a number that halves.
 
 The range is wider than this camera needs at either end. The small steps cost nothing and stop a future
 zoom ceiling silently bottoming this out.
-
-**Nothing rather than nonsense, when the table cannot reach the view**
 
 Nothing rather than nonsense, when the table cannot reach the view. `> 0` is not the guard it looks
 like: `Math.cos` of ninety degrees is 6.1e-17, so a pole-on view passed it and asked for a bar 1.5e14
@@ -2968,14 +2487,10 @@ The city visit owns its layer settings and returns to the sky snapshot through `
 The visibility switches filter base events in every scene category. Story-specific observations remain
 independent, so turning off a background layer does not erase the subject of an explicitly opened story.
 
-**The globe's palette, brightest last: sea, land, graticule, coast, plates**
-
 The globe's palette, brightest last: sea, land, graticule, coast, plates.
 
 Every value stays darker than the dimmest earthquake, or the backdrop competes with the data on it. The
 exact steps between them were tuned by eye and are easy to make worse; ARCHITECTURE.md says how.
-
-**Greyer geography, for the colourblind ramp. That ramp is blue, and blue geography behind i**
 
 Greyer geography, for the colourblind ramp. That ramp is blue, and blue geography behind it stops being
 a separate thing you can see. Re-pick these by eye; scaling the blue ones down does not work.
@@ -2983,22 +2498,16 @@ a separate thing you can see. Re-pick these by eye; scaling the blue ones down d
 `--color-coast` and `--color-plate` in `index.css` hold the same two values, for the cross-section's
 swatches. Change one and the swatch describes a line nobody draws.
 
-**Drawn before the land, which is the only way it ends up behind it: the land writes no dept**
-
 Drawn before the land, which is the only way it ends up behind it: the land writes no depth, so
 nothing occludes the graticule and it drew a starburst across Siberia.
 
 That is also why it fades by colour rather than alpha - transparent would draw after the land, not
 before. `setGeography` keeps the pre-blend in step with the palette.
 
-**On the map, rebuild the direction per fragment. Flattening stretches these triangles, and **
-
 On the map, rebuild the direction per fragment. Flattening stretches these triangles, and an
 interpolated normal is only exact at their corners: a crease ran along every shared diagonal.
 
 Mixed, never switched. On the globe the interpolated normal is exact, so a hard swap would jump.
-
-**The moon's shadow, on the few days there is one. uPenumbraAng is zero otherwise, so almost**
 
 The moon's shadow, on the few days there is one. uPenumbraAng is zero otherwise, so almost every
 frame pays one compare for it.
@@ -3009,8 +2518,6 @@ smoothstep across that makes totality a smudge. An annular eclipse has no umbra 
 Move night and day together. Dimming the day alone leaves a grey shadow, which is not what being inside
 one looks like.
 
-**Falls off toward the limb, or the lit side is a flat circle rather than a sphere. Take the**
-
 Falls off toward the limb, or the lit side is a flat circle rather than a sphere.
 
 Take the day wash away rather than adding shadow. The wash is the only thing on the lit side with any
@@ -3018,8 +2525,6 @@ strength: removing it is worth about twenty levels, and painting black over an o
 is worth about three.
 
 No backticks in here. One of them ends the shader.
-
-**The aurora, in the one shader that already knows where night is. No backticks in here - on**
 
 The aurora, in the one shader that already knows where night is.
 
@@ -3034,15 +2539,11 @@ The fract wraps longitude: the model counts 0 to 359 east and this carries -180 
 The gain of 3 is measured. An ordinary active evening peaks around 28 of 100, so dividing by the
 model's nominal maximum would draw every real night as almost nothing.
 
-**A quarter of a level of noise, because this overlay's alpha changes by less than 1/255 ove**
-
 A quarter of a level of noise, because this overlay's alpha changes by less than 1/255 over tens of
 pixels and an 8-bit framebuffer turns that into flat bands across Russia.
 
 Dither, not more geometry: 256 segments changed nothing, because interpolation was never the problem.
 It only shows at a 2x pixel ratio, so every screenshot taken at 1x said the fill was fine.
-
-**Deep enough to read as night, shallow enough that the geography survives it. At 0.38 land **
 
 Deep enough to read as night, shallow enough that the geography survives it. At 0.38 land in shadow
 against ocean in daylight measured 1.084:1, so the lighting out-contrasted what it was lighting.
@@ -3050,15 +2551,11 @@ against ocean in daylight measured 1.084:1, so the lighting out-contrasted what 
 Tune this one alone. Raising night and day together renders indistinguishable - every step of night is
 paid back by a step of day - and the form comes from the gap between them.
 
-**The instant the sun, sky and moon are aimed at, or null to follow the wall clock**
-
 The instant the sun, sky and moon are aimed at, or null to follow the wall clock.
 
 Null is not the same as passing `Date.now()` every frame: it keeps the once-a-minute throttle. Any
 real value is aimed at immediately, because a scrub whose sun lagged the marks it drags would be worse
 than no sun at all.
-
-**Nothing under world is culled against its own bounds, because those bounds are the wrong s**
 
 Nothing under `world` is culled against its own bounds, because those bounds are the wrong shape.
 
@@ -3071,8 +2568,6 @@ The symptom was the east half of a phone going void with its earthquakes still f
 
 One traverse over the finished graph, so the reason is written once. A layer added below needs the same.
 
-**What is under the pointer, answered geographically first and in pixels second**
-
 What is under the pointer, answered geographically first and in pixels second.
 
 Projecting every drawn event is a matrix multiply per event per pointer move, and it needs the layer
@@ -3080,14 +2575,10 @@ to keep a list of what it drew, which measured 40% of the fifty-thousand-event b
 and latitude makes the first pass a great-circle distance with no projection at all; only a handful
 of candidates are projected to settle it, because near the limb angles and pixels disagree.
 
-**Which moment the sky is of**
-
 Which moment the sky is of.
 
 The scene aimed everything from `Date.now()`, so an archived day was drawn under tonight's terminator,
 sky and moon phase. One rule decides the instant: the held cursor if there is one, otherwise `clockAt`.
-
-**The fill is culled on the globe and not on the map**
 
 The fill is culled on the globe and not on the map.
 
@@ -3100,8 +2591,6 @@ Deciding the winding in lon/lat instead measured worse: 301 gaps against 126.
 The fill becomes double sided at the flat endpoint. During the curl, the ocean sheet exposes the
 reverse face and the geography on the front remains culled.
 
-**The map repeats by drawing the world again beside itself. Only the copies that intersect t**
-
 The map repeats by drawing the world again beside itself. Wrapping each vertex to the nearest copy
 in the shader is cheaper and tears, because the three corners of one triangle can land on different
 copies. A whole extra pass cannot tear.
@@ -3111,8 +2600,6 @@ sheets slide toward their ordinary spacing. The pole backdrop appears at the fla
 
 ### src/globe/shapes.ts
 
-**The glyphs, as polylines in lon/lat. Light gets colour and marks get shapes, so everything**
-
 The glyphs, as polylines in lon/lat. Light gets colour and marks get shapes, so everything that is not an
 earthquake is told apart by outline.
 
@@ -3120,8 +2607,6 @@ Degrees, not pixels: these are things on the ground, and a cyclone really is abo
 
 Stretch longitude by `1/cos(lat)` in all of them or a shape stops being that shape away from the equator.
 Clamp near the poles, where the factor runs away.
-
-**Where the reader is: four ticks around a gap, pointing in**
 
 Where the reader is: four ticks around a gap, pointing in.
 
@@ -3132,15 +2617,11 @@ The gap is the point. A cross covers the ground it is identifying, and this mark
 
 ### src/globe/sink.test.ts
 
-**aDepth was deleted and vDepth is now computed from aSink in the vertex shader, which halve**
-
 `aDepth` was deleted and `vDepth` is now computed from `aSink` in the vertex shader, which halves the
 per-event writes in `sync`. That is only allowed if the two agree, so this pins the algebra.
 
 It cannot see the shader. A change to the constants moves both together; a change to the expression in
 `events.ts` would not fail here, and the screenshot check covers that half.
-
-**A finite depth below the planet's own radius is not a reading**
 
 A finite depth below the planet's own radius is not a reading. `sinkFraction` already called it
 shallow and refused to sink the mark, while the old normalisation clamped it to 1 and drew the mark
@@ -3149,16 +2630,12 @@ gives one answer, and it is the conservative one.
 
 ### src/globe/sky.ts
 
-**Far enough that everything real is in front of it, near enough that the camera's far plane**
-
 Far enough that everything real is in front of it, near enough that the camera's far plane never clips.
 
 The moon sets this: at apogee it reaches 64 radii from the origin and up to 68 from the eye, so a star
 nearer than that draws in front of it. Sixty did, until there was a moon to be in front of.
 
 The exact value sets no scale a viewer can see, because the sky is placed relative to the eye.
-
-**Placing a direction in the sky: the sidereal turn, then the skybox offset**
 
 Placing a direction in the sky: the sidereal turn, then the skybox offset.
 
@@ -3171,22 +2648,16 @@ that is asleep whenever nothing moves.
 
 ### src/globe/slab.ts
 
-**The slab, filled once and left alone. Built from a committed table, so no filter applies: **
-
 The slab, filled once and left alone. Built from a committed table, so no filter applies: it is not a
 reading anybody made today, it is the shape of a plate.
 
 The positions carry the depth already. `events.ts` sinks its markers in the shader because their depths
 change every tick; these never change, so the trigonometry happens once on the CPU.
 
-**The same lift applied to the colourblind palette's own boundary tone**
-
 The same lift applied to the colourblind palette's own boundary tone. This layer is drawn as geography, so
 it has to change with the geography: as a constant it left the slab at chroma 77 on a palette whose
 geography sits between 12 and 20, the only saturated thing on a screen chosen for people who cannot rely
 on hue.
-
-**Lifted back to the surface as the map unwraps, exactly as the markers are**
 
 Lifted back to the surface as the map unwraps, exactly as the markers are.
 
@@ -3213,8 +2684,6 @@ exposure and releases the existing frame loop, and the flat map hides these sphe
 
 ### src/globe/starfield.ts
 
-**The sky, as 5,080 real stars rather than a hash of the view direction. Orion is over the P**
-
 The sky, as 5,080 real stars rather than a hash of the view direction. Orion is over the Pacific in
 January and findable, which a generated field can never be.
 
@@ -3229,8 +2698,6 @@ is far enough out that every star behind the planet fails against it.
 Brightness only, no hue. A blue Rigel beside an orange Betelgeuse would be a second thing on screen where
 colour meant something, meaning something different.
 
-**Magnitude spent on size and on opacity together, each on its own curve**
-
 Magnitude spent on size and on opacity together, each on its own curve. The flux ratio across this table
 is about 1,400 to 1: on opacity alone that leaves Sirius in a black sky, on size alone it is a scatter plot.
 
@@ -3239,8 +2706,6 @@ so a typical star normalises to about 0.07, and a gamma above one crushes the ca
 measured, 16 lit pixels in a patch of sky where the old field had 164. Below one, 0.07 lifts to 0.31.
 
 ### src/sources/archive.ts
-
-**A day that has already happened, from both agencies**
 
 A day that has already happened, from both agencies.
 
@@ -3259,8 +2724,6 @@ Each day includes its starting UTC midnight and excludes the following one. USGS
 use the same inclusive last millisecond. EMSC queries through the next midnight to retain
 submillisecond origins, then the archive filters parsed readings to the selected day.
 
-**How many events a day holds, without fetching them. FDSN has a count method beside query t**
-
 How many events a day holds, without fetching them. FDSN has a `count` method beside `query` that answers
 `{"count":684}` in forty bytes, so asking about twelve days costs less than one day's events.
 
@@ -3269,8 +2732,6 @@ are the distinction this app keeps everywhere else.
 
 ### src/sources/aurora.ts
 
-**The aurora oval, from NOAA's OVATION model**
-
 The aurora oval, from NOAA's OVATION model.
 
 The first layer that is not an earthquake, and chosen first because it is not more dots: it is a field, so
@@ -3278,8 +2739,6 @@ it renders as light on the night side rather than as another marker.
 
 It arrives already explained: the globe computes the subsolar point every minute, and an aurora is visible
 exactly where that shading is. Keyless, `access-control-allow-origin: *`.
-
-**The published grid into a raster, or null when the shape is wrong**
 
 The published grid into a raster, or null when the shape is wrong.
 
@@ -3291,9 +2750,7 @@ Null, never a partial grid. A half-filled aurora claims the sky is dark where th
 
 ### src/sources/contract.ts
 
-**The suite every source must pass, written while there is only one source**
-
-The suite every source must pass, written while there is only one source.
+The polling and socket adapters share the same lifecycle checks.
 
 Write it now. A contract written after the second adapter describes the intersection of what they both
 already do rather than what a source owes the app; written first, adding EMSC meant running it unchanged.
@@ -3301,16 +2758,12 @@ already do rather than what a source owes the app; written first, adding EMSC me
 Nothing below mentions HTTP, JSON, sockets or magnitudes. It asserts four things: what a reading is, that
 stopping stops, that a broken transport degrades instead of throwing, and that nothing is announced twice.
 
-**Makes the transport hand over one payload and waits until the source has processed it**
-
 Makes the transport hand over one payload and waits until the source has processed it.
 
 `mode` is passed because a push source must be told not to hand over data when the transport is meant
 to be broken. Always dispatching a message fed a healthy payload into a socket just declared dead.
 
 ### src/sources/cyclones.ts
-
-**Tropical cyclones, as tracks rather than dots. A storm drawn as a point is a dot that happ**
 
 Tropical cyclones, as tracks rather than dots. A storm drawn as a point is a dot that happens to be a
 hurricane; drawn as a track it explains itself, curving poleward as every cyclone does.
@@ -3321,14 +2774,10 @@ Leave the polygons on the server. Each storm's geometry payload is 370kB, of whi
 wind-radius rings and a forecast cone - rings in lon/lat walk into all four traps the land mesh paid for.
 The 17 LineStrings are 28kB and are a polyline, which this codebase already draws correctly.
 
-**Strongest wind over the storm's life, in km/h, or null when not published**
-
 Strongest wind over the storm's life, in km/h, or null when not published.
 
 Their `severity` number, never their `severitytext`. The two disagree systematically: a storm measured
 at 259 km/h is labelled "Tropical Storm". The number is unambiguous and carries a unit.
-
-**The track out of a storm's geometry payload, oldest point first**
 
 The track out of a storm's geometry payload, oldest point first.
 
@@ -3364,8 +2813,6 @@ its active projection, reading, scroll position and focus.
 
 ### src/sources/emsc.live.test.ts
 
-**The second and last test that touches the real internet. Excluded from the default run and**
-
 The second and last test that touches the real internet. Excluded from the default run and CI.
 
 It asserts the socket still accepts an anonymous connection and nothing about what comes down it: waiting
@@ -3374,14 +2821,10 @@ for an event would fail on a quiet planet.
 That connection is the whole basis for the push half of the design. If EMSC ever requires a key, the
 project needs a Worker to hold it.
 
-**The two facts the coverage claim rests on, argued rather than measured for a long time: a **
-
 The two facts the coverage claim rests on, argued rather than measured for a long time: a short page is a
 complete catalogue for the span asked for, and a full one is truncated at its oldest row. Both hold only
 while the portal's ceiling sits far above `SEED_LIMIT` and while it truncates from the old end. Neither
 is documented, so neither is promised.
-
-**Asking for four times the limit has to return more than the limit. Measured at 14,958 even**
 
 Asking for four times the limit has to return more than the limit. If it ever comes back at or under
 `SEED_LIMIT`, ours has stopped being the binding limit and a page under it could be silently truncated.
@@ -3389,8 +2832,6 @@ Asking for four times the limit has to return more than the limit. If it ever co
 Measured at 14,958 events over thirty days on 2026-08-19, against a portal ceiling of 20,000.
 
 ### src/sources/emsc.test.ts
-
-**The coverage claim, which nothing checked: every test in this file passed onSeeded an empt**
 
 The coverage claim, which nothing checked: every test in this file passed `onSeeded` an empty function, so
 the one branch that decides whether the app claims a month or eighteen hours of it had no test at all.
@@ -3400,40 +2841,15 @@ ours is always the binding limit and a short page is a short catalogue.
 
 ### src/sources/emsc.ts
 
-**EMSC, the push half of the pair**
-
-EMSC, the push half of the pair.
-
-The seismic portal publishes a public WebSocket standing order - no key, no registration - and WebSocket
-is exempt from CORS, so the browser reaches it directly and the deployment stays zero-invocation.
-
-Nothing about the data differs from the polling case. What differs is who decides when.
-
-**The catalogue, fetched once when the socket opens**
-
-The catalogue, fetched once when the socket opens.
-
-A push source has no history, so on a fresh load EMSC contributed nothing and the rail read `EMSC 0`
-beside `USGS 227` - which hid the project's headline claim, since corroboration needs both agencies.
-
-FDSN fixes it in one request: 600 events over 24 hours in 327kB, keyless, CORS-open.
-
-**Held at 600 whatever the window, and the coverage report is what makes that honest**
-
-Held at 600 whatever the window, and the coverage report is what makes that honest. A wider window asks
-FDSN for a wider `start` but not for more rows, and raising the cap would be guessing at a limit this
-endpoint has never stated - where being wrong is a 400 that takes the seed out entirely. `onSeeded`
-vouches only as far as its oldest row when a page comes back full.
-
-**The authority that computed it, which EMSC relays rather than produces: BMKG for Indonesia**
+The EMSC WebSocket provides live updates. On connection, fetch a catalogue page to
+cover the requested history. The limit stays at 600 even when the time window grows.
+If the page fills, claim coverage only back to the oldest returned row.
 
 The authority that computed it, which EMSC relays rather than produces: `BMKG` for Indonesia,
 `AK` for the Alaska Earthquake Center. USGS carries the same fact under `net`.
 
 `source_catalog` is deliberately not read. It is always `EMSC-RTS`, and reading a review state out
 of a catalogue name is guessing about provenance.
-
-**How far back this seed actually reaches, which is not always the whole window. The request**
 
 How far back this seed actually reaches, which is not always the whole window. The request is capped
 at SEED_LIMIT, so a full page vouches only as far as its oldest event.
@@ -3443,8 +2859,6 @@ The portal's own ceiling is 20,000 rows, so `SEED_LIMIT` is the binding limit, c
 `emsc.live.test.ts`. An unreadable page leaves backlog coverage unknown without changing socket status.
 
 ### src/sources/floods.ts
-
-**Floods happening now, which for once is a straightforward claim**
 
 Floods happening now, which for once is a straightforward claim.
 
@@ -3462,8 +2876,6 @@ No severity to read. GDACS writes `severity: 0.0` for every flood in the list.
 
 ### src/sources/gdacs.ts
 
-**The parts of GDACS every hazard layer needs, in one place**
-
 The parts of GDACS every hazard layer needs, in one place.
 
 The list caps at 100 and there is no way past it: `limit`, `pagesize`, `count` and `page` are all ignored
@@ -3477,15 +2889,11 @@ beside it on screen and the wildfire count does. `country=` is honoured, so it i
 
 One request per type. `eventlist=EQ;TC;FL;VO;DR;WF` returns 100 total, 69 of them wildfires.
 
-**Which agency reported it: JTWC for a Pacific typhoon, and so on. GDACS carries this on eve**
-
 Which agency reported it: `JTWC` for a Pacific typhoon, and so on. GDACS carries this on every event and
 it was being dropped, while earthquakes have carried their provenance from the beginning.
 
 Trimmed and null rather than empty, so a blank never reaches a label as a dangling separator. Left as the
 agency's own initials: expanding `JTWC` needs a lookup table of forecast centres that would go stale.
-
-**One fetch, one type, failing to an empty list rather than into the app**
 
 One fetch, one type, failing to an empty list rather than into the app.
 
@@ -3497,17 +2905,13 @@ status channel has no business changing any of that.
 
 ### src/sources/history.live.test.ts
 
-**EONET, for real. Run it deliberately:  pnpm test:live**
-
-EONET, for real. Run it deliberately:  pnpm test:live
+EONET, for real. Run it deliberately:  pnpm run test:live
 
 The whole feature rests on a claim about somebody else's API: that `start`/`end` are honoured. GDACS looked
 like it honoured them and did not, and the difference is invisible from a single query - which is how this
 nearly shipped as a layer that draws one storm on a day that had many. So the assertion is comparative.
 
 ### src/sources/history.ts
-
-**The four non-earthquake layers, for a day that has already happened**
 
 The four non-earthquake layers, for a day that has already happened.
 
@@ -3521,8 +2925,6 @@ CORS-open. v2.1 ignores the range and returns 18.5MB.
 
 The aurora stays withheld and always will: NOAA publishes a forecast for a stamped minute.
 
-**Where it was, from a title written in one of two shapes by two upstreams**
-
 Where it was, from a title written in one of two shapes by two upstreams. IRWIN writes "RANGE Wildfire,
 Roosevelt, New Mexico" and the useful part is the last segment; GDACS-sourced rows come through as
 "Wildfire in Russian Federation 1028712". Half the rows on a sample day were the second shape, and the
@@ -3530,64 +2932,23 @@ first version returned nothing for all of them.
 
 ### src/sources/types.ts
 
-**What a source is, written before there are two of them**
-
-What a source is, written before there are two of them.
-
-A contract written after the second source exists accidentally describes the first one. This interface has
-to be satisfiable by a thing that asks every sixty seconds and by a thing that is told.
-
-The two transports differ in exactly one place, and it is not the data: it is who decides when.
+The source contract supports polling and push delivery. The adapter owns scheduling and
+reports its status and retry time to the interface.
 
 ### src/sources/usgs.live.test.ts
 
-**The one test that touches the real internet. Excluded from the default run and from CI**
-
-The one test that touches the real internet. Excluded from the default run and from CI.
-
-  pnpm test:live
-
-Live-API tests are flaky by construction: they fail on a train and when an agency is doing maintenance.
-Fixtures cover behaviour; this covers whether the feed still exists, answers, and has the shape the parser
-expects. It asserts almost nothing about contents - the hourly feed is genuinely sometimes empty.
+The daily feed workflow runs `pnpm run test:live` separately from release checks.
+Check availability and response shape. An empty hour can be a valid result.
 
 ### src/sources/usgs.ts
 
-**USGS, asked once a minute**
+USGS uses public all-magnitude feeds. Seed the requested window with the day, week
+or month feed, then poll the rolling hour once a minute. Keep magnitude filtering local
+so the slider can show events below 2.5. A failed seed cannot establish coverage.
 
-USGS, asked once a minute.
-
-The polling half of the pair. No key, permissive CORS, and it is why DESIGN.md can promise that
-the first frame is never empty: this feed answers immediately to anyone who clones the repo.
-
-**The first request asks for a day; every one after asks for an hour. Not the 2.5+ daily fee**
-
-The first request asks for a day; every one after asks for an hour.
-
-Seeding from the last hour was the plan until it was measured: the hourly feed held 8 earthquakes, four of
-them above the default floor. The daily feed holds 227 in 163kB.
-
-Polling the day every minute would cost 163kB a minute to re-learn 8 events, so the seed is a one-off.
-
-Not the 2.5+ daily feed: the magnitude floor belongs to the viewer's filter, not to the fetch.
-
-**Which backlog to ask for, given how far back the viewer wants to see. Measured: the day is**
-
-Which backlog to ask for, given how far back the viewer wants to see. Measured: the day is 0.23MB, the
-week 1.5MB, the month 7.4MB. The 2.5+ month is 1.5MB for the same span and is rejected for the same
-reason the 2.5+ day is - a baked-in floor makes the slider below it say something untrue.
-
-The cost lands on a click rather than on a page load, which is what makes it acceptable.
-
-**What we have already told the store about. Replaced wholesale each poll rather than accumu**
-
-What we have already told the store about. Replaced wholesale each poll rather than accumulated: both
-feeds are rolling windows that restate themselves, so keeping every id ever seen grows forever.
-Only usable reports populate this cache. If a malformed report becomes readable without a changed
-update stamp, its earlier rejection cannot suppress it.
-
-It shrinks from 227 to 8 on the first hourly poll after the daily seed, which is harmless both ways:
-the hour is a subset of the day, and a day-event that reappears is treated by the store as a revision.
+Replace the set of known reports on every poll to bound memory. Retain only usable reports
+so a corrected record with the same update timestamp can be accepted. The store handles
+repeat IDs as revisions when a record reappears outside the rolling hour.
 
 **Publishing and scheduling stay outside response handling**
 
@@ -3599,8 +2960,6 @@ under Node, the catch reported a healthy feed as `failing` with an HTTP-shaped r
 blames the network for its own bugs shows a lie and schedules a retry that will never help.
 
 ### src/sources/volcanoes.ts
-
-**Volcanoes with an eruption episode on record, which is not the same as volcanoes erupting **
 
 Volcanoes with an eruption episode on record, which is not the same as volcanoes erupting now.
 
@@ -3615,8 +2974,6 @@ Alert level exists and is not used: an Orange on an episode that ended two hundr
 concern nobody has any more.
 
 ### src/sources/wildfires.ts
-
-**Forest fires burning now: live, complete in its dates, incomplete in its count**
 
 Forest fires burning now: live, complete in its dates, incomplete in its count.
 

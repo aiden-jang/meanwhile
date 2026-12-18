@@ -3,8 +3,8 @@ name: meanwhile.
 description: Aperture, a planet-first observation deck for real Earth, ocean and sky readings.
 colors:
   void: "#091219"
-  sphere: "#0a101c"
-  land: "#1e293f"
+  sphere: "#102730"
+  land: "#2d4b53"
   coast: "#555663"
   plate: "#646478"
   star: "#c8d2e2"
@@ -18,7 +18,7 @@ colors:
   feed-available: "#92c4a8"
   feed-unavailable: "#dcb3ab"
   hairline: "rgb(148 163 184 / 0.14)"
-  rim: "rgb(120 150 190 / 0.16)"
+  rim: "#7896be"
 typography:
   display:
     fontFamily: '"Instrument Serif", Georgia, serif'
@@ -167,8 +167,7 @@ is finite and interruptible, and the interface settles once an interaction compl
 - A stable lower-left author credit and continuous, reversible world framing.
 
 [PRODUCT.md](PRODUCT.md) owns product truth, [SYSTEM.md](SYSTEM.md) owns the system map, and
-[ARCHITECTURE.md](ARCHITECTURE.md) indexes implementation constraints. The Observatory surface
-contract carries the approved first-viewport composition; this system records its reusable rules.
+[ARCHITECTURE.md](ARCHITECTURE.md) indexes implementation constraints. The [Aperture invitation](#aperture-invitation) describes the opening view.
 
 ## Colors
 
@@ -181,7 +180,9 @@ Keep controls neutral and low-chroma. Active, focused and selected states use
 brightness, weight and a visible ring. Keep selection, focus, scrollbars and ranges in the neutral
 palette. Feed health uses muted green and warm accents with distinct shapes and text equivalents.
 
-`src/index.css` owns the runtime colors; the frontmatter records their normative design values.
+Interface colors live in `src/index.css`. The globe uses the palettes in `src/globe/scene.ts`.
+Sphere and land describe the default globe. Coast and plate describe the neutral legend swatches.
+The renderer varies rim intensity with the scene.
 
 | Token             | Role                                            |
 | ----------------- | ----------------------------------------------- |
@@ -197,8 +198,8 @@ A muted 2px focus ring remains visible. Buttons and input controls use an inset 
 primary buttons use a dark ring. Keep the dark teal ground
 distinct from pure black. Star, moon and eclipsed tokens describe scientific legend swatches;
 they do not become interface accents.
-The atmospheric rim uses the named rim token along the globe silhouette;
-it is a named visual exception, not permission for colored controls.
+The atmospheric rim follows the globe silhouette in `src/globe/surfaceLayers.ts`.
+Keep this accent confined to the scene.
 
 Data-ramp marks outside the canvas carry `data-ramp`, including legends and the
 individual values or swatches that explain a data encoding. The design test
@@ -930,7 +931,7 @@ timeline timing stay intact. Reduced motion restores full configured resolution.
 
 ### Don't:
 
-- **Don’t** use saturated interface accents, accent glows, pure-black surfaces, serif typography or emoji.
+- **Don’t** use saturated interface accents, accent glows, pure-black surfaces or emoji. Reserve serif type for the invitation and Pacific feature.
 - **Don’t** rotate the globe outside the controlled Earth landing view or introduce perpetual decorative interface motion.
 - **Don’t** use proportional figures in updating numbers, clip names or allow horizontal page overflow.
 - **Don’t** hide the product behind loading spinners or blank working layers because another source failed.

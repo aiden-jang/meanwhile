@@ -37,7 +37,7 @@ export interface ObservationRaster {
   corners?: readonly [GeoPoint, GeoPoint, GeoPoint, GeoPoint];
 }
 
-export interface Measurement {
+interface Measurement {
   label: string;
   value: string;
 }

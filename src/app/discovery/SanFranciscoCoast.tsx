@@ -5,8 +5,8 @@ import strip from "../../sources/observations/rain-coast/transect.png";
 import "./san-francisco-coast.css";
 
 export const sanFrancisco = { name: "San Francisco", lon: -122.4194, lat: 37.7749 };
-export const coastReplayTrigger = "coast-rain-replay";
-export const coastWeatherTrigger = "coast-weather-now";
+const coastReplayTrigger = "coast-rain-replay";
+const coastWeatherTrigger = "coast-weather-now";
 
 export function SanFranciscoCoast({
   close,

@@ -1,13 +1,5 @@
 .frame:has([data-field-study])
-  :is(
-    .zone-head,
-    .zone-foot,
-    .camera-recenter,
-    .canvas-information,
-    [data-scale],
-    .canvas-stamp,
-    .explorer-fold
-  ),
+  :is(.zone-head, .camera-recenter, .canvas-information, [data-scale], .explorer-fold),
 body:has([data-field-study]) .creator-credit {
   visibility: hidden;
 }

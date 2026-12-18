@@ -15,7 +15,7 @@ const J2000_MS = Date.UTC(2000, 0, 1, 12, 0, 0);
 
 /**
  * Greenwich mean sidereal time in degrees: how far the sky has turned over the prime meridian. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcgeostarsts.
  */
 export function gmstDeg(at: number): number {
   const days = (at - J2000_MS) / 86_400_000;

@@ -255,11 +255,11 @@
     pointer-events: auto;
   }
 
-  .story-dock > :is(.story-dock-time, .recorded-time, .story-time, .observation-transport) {
+  .story-dock > :is(.story-dock-time, .story-time, .observation-transport) {
     grid-column: 1;
   }
 
-  .story-dock > :is(.story-time, .recorded-time, .observation-transport) {
+  .story-dock > :is(.story-time, .observation-transport) {
     grid-row: 1 / span 2;
   }
 
@@ -419,24 +419,6 @@
   .story-time:has(.ending-timeline-toggle) time {
     min-width: 0;
     flex: 1 1 4ch;
-  }
-}
-
-@media (orientation: landscape) and (max-height: 440px) and (min-width: 600px) {
-  .story-dock:has([data-drift-opening]) {
-    width: fit-content;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .observation-transport[data-drift-opening] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 12px;
-  }
-
-  [data-drift-opening] .observation-scrub {
-    display: none;
   }
 }
 

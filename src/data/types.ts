@@ -44,7 +44,7 @@ export interface Reading {
   kind: string;
   /**
    * How many people told the agency they felt it, and how hard. The only human number in this app. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcdatatypests.
    */
   felt?: { reports: number; intensity?: number };
   /**
@@ -54,7 +54,7 @@ export interface Reading {
   review?: "automatic" | "reviewed";
   /**
    * The strongest shaking the agency's model thinks happened anywhere, on the same scale as `felt`. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcdatatypests.
    */
   shaking?: number;
   /** The network that actually computed this solution, when the agency names it. See ARCHITECTURE.md#srcdatatypests. */

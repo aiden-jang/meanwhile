@@ -21,7 +21,7 @@ const DENSIFY_DEG = 1.5;
 /** Beyond this a leg is a wrap across the antimeridian, not a mark crossing it. */
 const WRAP_DEG = 170;
 
-export type Polyline = readonly Point[];
+type Polyline = readonly Point[];
 
 /**
  * One drawn thing, and whether it is a symbol or a place. `anchor` is the point the glyph stands on, and

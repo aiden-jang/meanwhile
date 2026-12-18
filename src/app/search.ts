@@ -8,7 +8,7 @@ import { REGIONS, type Region } from "./regions";
    hold. See ARCHITECTURE.md#srcappsearchts. */
 
 /** Places are grouped rather than listed: a sequence puts three hundred rows behind one name. */
-export interface PlaceHit {
+interface PlaceHit {
   kind: "place";
   /** Case-normalised, which is also what merges the two agencies' spellings of one name. */
   name: string;
@@ -17,7 +17,7 @@ export interface PlaceHit {
   strongest: Quake;
 }
 
-export interface RegionHit {
+interface RegionHit {
   kind: "region";
   region: Region;
   count: number;

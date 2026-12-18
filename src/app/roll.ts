@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * How fast the gap closes, as the time constant of an exponential approach in milliseconds. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcapprollts.
  */
 export const ROLL_TAU_MS = 55;
 

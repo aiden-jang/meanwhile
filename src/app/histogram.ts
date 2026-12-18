@@ -41,7 +41,7 @@ export interface Activity {
   energyTotal: number;
   /**
    * Events inside the span both feeds cover, and how many of them both feeds reported. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcapphistogramts.
    */
   overlap: { events: number; both: number } | null;
 }

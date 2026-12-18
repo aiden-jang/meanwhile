@@ -443,19 +443,6 @@
   --journey-accent: #a9e1d8;
 }
 
-.night-earth-view {
-  margin: 0;
-  color: var(--color-dim);
-  font-size: var(--text-caption);
-  font-variant-numeric: tabular-nums;
-}
-
-.night-earth-view span {
-  display: block;
-  margin-block-end: 3px;
-  color: var(--color-ink);
-}
-
 @media (max-width: 599px) {
   .frame[data-presentation="observe"] .zones:has(.fixed-journey[data-sky-step]):has(.replay-sidebar) {
     grid-template-rows: clamp(110px, 27dvh, 245px) minmax(0, 1fr);
@@ -480,11 +467,6 @@
     font-size: clamp(30px, 9vw, 42px);
   }
 
-  .night-earth-view span {
-    display: inline;
-    margin-inline-end: 5px;
-  }
-
   .fixed-journey[data-sky-step] .fixed-journey-rail svg {
     width: 15px;
     height: 15px;
@@ -492,9 +474,7 @@
 }
 
 @media (min-width: 900px) {
-  .zones:has(.fixed-journey[data-sky-step]):has(.story-dock)
-    .observatory-stage
-    :is(.tonight-compass, .moonfall-stage-readout) {
+  .zones:has(.fixed-journey[data-sky-step]):has(.story-dock) .observatory-stage .tonight-compass {
     inset-block-end: calc(var(--story-dock-height, 0px) + var(--journey-footer-height) + 24px);
   }
 

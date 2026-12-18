@@ -4,8 +4,8 @@ import { ORIGIN, START, ERUPTION, WAVE_ORIGIN, mix } from "./tongaTimeline";
 import { honolulu } from "./honolulu";
 
 export const DURATION = 8.1;
-export const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
-export const ease = (v: number) => {
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+const ease = (v: number) => {
   const u = clamp01(v);
   return u * u * (3 - 2 * u);
 };

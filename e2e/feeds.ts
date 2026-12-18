@@ -1,20 +1,9 @@
 import { expect, type Page } from "@playwright/test";
 import { openEarthquakeTools } from "./earthquakeInspector";
+import { seeded } from "../src/data/fixtures";
 import { REPLAY_FRONT_MIN_MAG } from "../src/app/replay";
 
 /* Both feeds, served from the test. See ARCHITECTURE.md#e2efeedsts. */
-
-/** mulberry32, so a failure reproduces exactly rather than turning up once a week. */
-function seeded(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /* Real margins, because the rail groups events into named regions and a uniform sphere would leave that
  * panel empty. Weighted so Indonesia dominates. */
@@ -38,7 +27,7 @@ const BELTS: readonly {
   { lon: 125, lat: 8, place: "Mindanao, Philippines", weight: 4, spread: [5, 9] },
 ];
 
-export interface Quake {
+interface Quake {
   id: string;
   magnitude: number;
   lon: number;
@@ -59,7 +48,7 @@ const MIN_MAG = 2.5;
 
 /**
  * Held just under the magnitude that spawns a wavefront, and derived rather than written down. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#e2efeedsts.
  */
 const MAX_MAG = REPLAY_FRONT_MIN_MAG - 0.05;
 
@@ -333,7 +322,7 @@ export async function installFeeds(page: Page, options: FeedOptions = {}): Promi
 
 /**
  * Waits for the rail's counter to leave zero, which is the app's own "data has landed" signal. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#e2efeedsts.
  */
 /* The hazard feeds. Unstubbed they cost 14 requests to gdacs.org and 2 to swpc.noaa.gov per test, about a
    thousand a run, for data no test asserts on. See ARCHITECTURE.md#e2efeedsts. */

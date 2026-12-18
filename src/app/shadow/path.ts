@@ -2,7 +2,7 @@ import type { ObservationPath } from "../observations/types";
 import { limits, samples } from "./pathData";
 
 export const chaseStart = Date.UTC(2027, 7, 2, 8, 26);
-export const sampleInterval = 120_000;
+const sampleInterval = 120_000;
 export const chaseEnd = chaseStart + (samples.length - 1) * sampleInterval;
 export { luxor } from "./luxor";
 

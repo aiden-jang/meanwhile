@@ -65,7 +65,7 @@ interface Line {
 
 /**
  * The rows for a subject, as facts. Split out from the markup so it can be asserted without a DOM. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcappmarkcardtsx.
  */
 export function linesFor(
   found: MarkSubject,

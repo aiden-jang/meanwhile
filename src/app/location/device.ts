@@ -1,7 +1,7 @@
 import { locationAttempt } from "./attempt";
 import { coarsePosition, type CoarsePosition } from "./position";
 
-export const DEVICE_LOCATION_UNAVAILABLE = "Device location is unavailable. You can still choose a city.";
+const DEVICE_LOCATION_UNAVAILABLE = "Device location is unavailable. You can still choose a city.";
 
 export function requestDeviceLocation(
   apply: (point: CoarsePosition) => void,

@@ -26,7 +26,7 @@ function advisoryTime(raw: unknown): number | null {
 
 const nonEmpty = (value: unknown) => (typeof value === "string" && !value.trim() ? null : value);
 
-export function parseCycloneAdvisories(payload: unknown): CycloneFix[] {
+function parseCycloneAdvisories(payload: unknown): CycloneFix[] {
   const items = (payload as { channel?: { item?: unknown } } | null)?.channel?.item;
   if (!Array.isArray(items)) return [];
   const fixes = new Map<number, CycloneFix>();

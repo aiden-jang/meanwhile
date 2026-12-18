@@ -54,7 +54,7 @@ export const onward: Record<string, readonly [string, string]> = {
   float: ["drifter", "Compare the vertical profile with a recorded surface-current track."],
 };
 
-export interface JourneyStep {
+interface JourneyStep {
   id: string;
   prompt: string;
   context: string;

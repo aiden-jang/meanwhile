@@ -3,7 +3,7 @@ import { auroraAt, type Aurora } from "../../sources/aurora";
 import type { AuroraRun } from "../../sources/auroraRoute";
 import "./aurora-transect.css";
 
-export function latitude(value: number) {
+function latitude(value: number) {
   return `${Math.abs(value)}°${value < 0 ? "S" : "N"}`;
 }
 

@@ -1,6 +1,6 @@
 import type { EarthStoryId } from "./catalogue";
 
-export const choices = {
+const choices = {
   ozone: { label: "Compare season", options: ["2006", "2019"] },
   water: { label: "Region", options: ["California", "Northern California", "Central Valley"] },
   glacier: { label: "Annual velocity", options: ["2024", "2013"] },

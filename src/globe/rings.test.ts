@@ -35,8 +35,7 @@ describe("the rate is derived, not typed in", () => {
 
   it("plays back at exactly the multiplier the interface prints", () => {
     expect(RATE_DEG_PER_S).toBeCloseTo(TRUE_RATE_DEG_PER_S * PLAYBACK, 10);
-    // The rail says "WAVEFRONT x20". If PLAYBACK moves and that label does not, the app is
-    // quietly lying about a number, which section 10 forbids.
+    // The displayed multiplier must match the simulation.
     expect(PLAYBACK).toBe(20);
   });
 

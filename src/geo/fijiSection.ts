@@ -4,7 +4,7 @@ import { DEG, EARTH_RADIUS_KM, toVec3 } from "./sphere";
 
 export const FIJI_SECTION_KM = 900;
 export const FIJI_SECTION_BASE_KM = 720;
-export const FIJI_SECTION_HALF_WIDTH_KM = 100;
+const FIJI_SECTION_HALF_WIDTH_KM = 100;
 
 type Vector = readonly [number, number, number];
 const dot = (a: Vector, b: Vector) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];

@@ -2,7 +2,7 @@ import classes from "../../sources/observations/rain-coast/classes.json";
 
 export const rainArchiveId = "california-2023";
 export const rainArchiveStart = Date.UTC(2023, 0, 5);
-export const rainCadence = 30 * 60_000;
+const rainCadence = 30 * 60_000;
 export const rainArchiveTimes = classes.map((_, i) => rainArchiveStart + i * rainCadence);
 export const rainArchiveTarget = { lon: -126, lat: 38.2, zoom: 2.08 };
 export const rainArchiveMap = { lon: -126, lat: 38.2, zoom: 2.08 };

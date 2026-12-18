@@ -21,11 +21,6 @@
 .layer-player[hidden] {
   display: none;
 }
-.canvas-legend {
-  width: 300px;
-  max-height: min(36dvh, calc(100dvh - var(--head-h) - 200px));
-  overflow-y: auto;
-}
 .map-layers small {
   display: block;
   font-size: 11px;
@@ -35,22 +30,6 @@
   display: none;
 }
 
-.zone-rail.rail .titleblock {
-  position: static;
-  margin-top: 0;
-  padding-top: 0;
-}
-.zone-rail.rail .titleblock .tb-cell {
-  flex-direction: row;
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-}
-.zone-rail.rail .titleblock .view-mode {
-  background: transparent;
-}
 .weather-layer {
   padding-bottom: 14px;
   font-size: 14px;
@@ -92,11 +71,6 @@
   text-underline-offset: 3px;
 }
 
-.radar-layer-loading {
-  margin-block: 12px;
-  color: var(--color-dim);
-  font-size: 12px;
-}
 .layer-readout {
   display: flex;
   flex: 1;

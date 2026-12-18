@@ -26,7 +26,8 @@ concurrency group so two successful merges do not publish out of order.
 
 ## Hosting and credentials
 
-`wrangler.toml` configures static assets, anonymous analytics and fixed observation routes.
+`wrangler.toml` configures static assets and Worker routes for anonymous analytics,
+[approximate location](SYSTEM.md#current-architecture) and fixed observations.
 It has no database or migration step. Most feeds load directly in the browser. GFS transport,
 surface wind and Coral Reef Watch use the same-origin Worker relay for providers without browser CORS.
 The relay caches successful responses for an hour and provider failures for 30 seconds, limits

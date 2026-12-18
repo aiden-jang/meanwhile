@@ -23,7 +23,7 @@ export interface Nearby {
   largestAt: number | null;
   /**
    * Which way the local seismicity runs, as a bearing in [0, 180), or null when it does not run. See
-   * ARCHITECTURE.md.
+   * ARCHITECTURE.md#srcappnearbyts.
    */
   trendDeg: number | null;
 }
@@ -146,7 +146,7 @@ export function depthClass(depthKm: number): string | null {
 /**
  * The neighbours immediately either side of the pinned event in time. Nearest-in-time rather than
  * nearest-in-space, because a sequence unfolds: "the next one" means the next one to happen. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcappnearbyts.
  */
 export function stepsFrom(sequence: readonly { key: string; at: number; magnitude: number }[]): {
   earlier: { key: string; magnitude: number } | null;

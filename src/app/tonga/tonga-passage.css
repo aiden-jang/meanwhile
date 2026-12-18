@@ -1,6 +1,5 @@
 .frame:has(.tonga-passage) .zone-head,
-.frame:has(.tonga-passage)
-  :is(.canvas-information, .camera-recenter, [data-scale], .explorer-fold, .zone-foot, .canvas-stamp) {
+.frame:has(.tonga-passage) :is(.canvas-information, .camera-recenter, [data-scale], .explorer-fold) {
   visibility: hidden;
 }
 .frame:has(.tonga-passage) .zone-canvas {

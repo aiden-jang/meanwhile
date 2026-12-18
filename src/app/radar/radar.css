@@ -245,9 +245,6 @@
   .radar-reading p {
     margin-top: 4px;
   }
-  .radar-projection {
-    order: 1;
-  }
   .radar-coverage {
     order: 2;
   }

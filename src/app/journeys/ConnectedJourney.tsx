@@ -77,7 +77,7 @@ export function ConnectedJourney({ compact = false }: { compact?: boolean }) {
       </div>
       {!compact && <small>{step.context}</small>}
       {!next && (
-        <div className="journey-context" role="status">
+        <div role="status">
           <p>{journey.ending}</p>
           {reading?.at !== undefined && (
             <small>

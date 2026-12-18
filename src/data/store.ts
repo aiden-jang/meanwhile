@@ -20,7 +20,7 @@ export interface StoreStats {
   since: number | null;
 }
 
-export interface Ingested {
+interface Ingested {
   quake: Quake;
   /** False when this reading joined or revised an earthquake already held. */
   isNew: boolean;

@@ -19,7 +19,7 @@ const dateFormat = new Intl.DateTimeFormat("en-GB", {
 const asTime = (at: number) => new Date(at).toISOString().slice(11, 16);
 const signed = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 
-export function readingStatus(data: Readings<SpaceSample>): string {
+function readingStatus(data: Readings<SpaceSample>): string {
   const sample = data.points.at(-1);
   if (!sample) {
     if (data.status === "waiting") return "Waiting for NOAA";

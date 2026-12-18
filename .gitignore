@@ -7,14 +7,12 @@ dist
 .wrangler
 test-results
 playwright-report
-# launch.json is committed so the repo says how to run itself; local settings are per-machine
-# permission grants with absolute paths in them.
+
+# Keep the shared launch configuration, but ignore local permissions.
 .claude/settings.local.json
 
-# Generated review output; authored references and curated README images stay tracked.
+# Local design comparisons and generated review output.
 /docs/ui-qa/
 /docs/ui-review/
-
-# Local design comparisons and review state.
 /.impeccable/
 /assets/plates/

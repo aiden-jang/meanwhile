@@ -350,13 +350,8 @@ pnpm run test:e2e:build  # release journeys only, against the production bundle
 pnpm run test:live       # deliberate check against real agency endpoints
 ```
 
-CI runs browser shards on separate runners so each has its own software-rendered globe.
-Every shard must pass. Job logs record durations; failed runs retain results and traces as artifacts. Live feed checks
-run separately on a daily schedule and do not block pull requests.
-The ordinary journeys run against the release bundle; only camera/store instrumentation uses
-the development server. [Quality checks](docs/quality.md) explains the two origins and local captures.
-
-See [quality checks](docs/quality.md) for recovery and responsive coverage.
+[Quality checks](docs/quality.md) covers browser installation, the release and development servers,
+responsive checks and failure traces. The daily live-feed checks run separately from CI.
 Use the [visitor walkthrough](docs/visitor-review.md) for real-phone and first-visit observations.
 
 ## Data and attribution
@@ -497,8 +492,8 @@ if it cannot start, the event list and filters remain available.
 [ARCHITECTURE.md](ARCHITECTURE.md) explains indexed engineering constraints.
 [DESIGN.md](DESIGN.md) defines the visual system.
 
-Pushing to `main` triggers the existing Cloudflare deployment after verification succeeds.
-The app serves static assets with a small anonymous aggregate-analytics Worker and no database. Most feeds load directly in the browser. GFS and Coral Reef Watch use fixed, hourly cached same-origin routes. See [DEPLOY.md](DEPLOY.md).
+A push to `main` deploys to Cloudflare once all checks pass. [Deployment](DEPLOY.md)
+covers the Worker routes, hosting, credentials and release process.
 
 Code is [MIT licensed](LICENSE). Report vulnerabilities through
 [private reporting](https://github.com/aiden-jang/meanwhile/security/advisories/new).

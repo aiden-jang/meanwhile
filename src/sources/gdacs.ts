@@ -2,7 +2,7 @@
 
 const ENDPOINT = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH";
 
-export function hasUsableGdacsList(payload: unknown): boolean {
+function hasUsableGdacsList(payload: unknown): boolean {
   const features = featuresOf(payload);
   return features !== null && (features.length === 0 || features.some(eventOf));
 }
@@ -71,7 +71,7 @@ export function events(payload: unknown): Event[] {
 /**
  * Which agency reported it: `JTWC` for a Pacific typhoon, and so on. GDACS carries this on every event and
  * it was being dropped, while earthquakes have carried their provenance from the beginning. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcsourcesgdacsts.
  */
 export function reportedBy(props: Record<string, unknown>): string | null {
   const raw = props["source"];

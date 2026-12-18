@@ -224,7 +224,6 @@
 }
 @container explorer (max-width: 253px) {
   .explorer-tabs {
-    --explorer-tab-gap: 12px;
     gap: 2px;
   }
   .explorer-tab-options button {

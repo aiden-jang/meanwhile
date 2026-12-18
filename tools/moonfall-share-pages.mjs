@@ -1,7 +1,7 @@
 import { lunarTraverses } from "../src/sources/moonfall/traverses.ts";
 import { storyPreviewPage, storyPreviewPlugin } from "./story-preview-pages.mjs";
 
-export function moonfallPages(shell) {
+function moonfallPages(shell) {
   return lunarTraverses.flatMap((traverse, eva) =>
     traverse.stations.map((stop, station) =>
       storyPreviewPage(shell, {

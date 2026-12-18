@@ -18,7 +18,7 @@ const stamp = (at: number): string => new Date(at).toISOString().slice(0, -1);
 const timeQuery = (from: number, through: number): string =>
   `starttime=${stamp(from)}&endtime=${stamp(through)}`;
 
-export interface ArchiveAnswer {
+interface ArchiveAnswer {
   count: number;
   /** True when the response came back at the row limit, so the day is longer than what arrived. */
   truncated: boolean;

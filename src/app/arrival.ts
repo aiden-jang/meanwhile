@@ -84,7 +84,7 @@ export interface Separation {
 
 /**
  * Distance between two events, and how long the first one's P wave took to reach the second. See
- * ARCHITECTURE.md.
+ * ARCHITECTURE.md#srcapparrivalts.
  */
 export function between(aLon: number, aLat: number, bLon: number, bLat: number): Separation {
   const km = distanceKm(aLon, aLat, bLon, bLat);

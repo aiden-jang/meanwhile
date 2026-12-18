@@ -23,7 +23,7 @@ export const findHeadings = {
   report: "hazard-report-title",
 } as const;
 
-export const findEntrances = [
+const findEntrances = [
   { id: "live", name: "Earth", detail: "Live layers", terms: ["earth", "live layers"] },
   {
     id: "depth",

@@ -19,7 +19,7 @@ export interface SectionHinge {
   to: { x: number; y: number };
 }
 
-export interface SectionPoint {
+interface SectionPoint {
   key: string;
   /** Kilometres from the start of the line, along it. */
   alongKm: number;

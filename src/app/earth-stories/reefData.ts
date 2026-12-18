@@ -44,7 +44,7 @@ async function recentTemperatures(): Promise<Map<number, number>> {
   }
 }
 
-export function parseReef(buffer: ArrayBuffer) {
+function parseReef(buffer: ArrayBuffer) {
   const grid = new NetCDFReader(buffer);
   const read = (name: string) => grid.getDataVariable(name).map(Number);
   const times = read("time"),

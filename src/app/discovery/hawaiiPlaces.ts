@@ -1,7 +1,7 @@
 import { alohaStation } from "../pacific/pacificMoment";
 
 // The mapped starting vent on the USGS lower East Rift Zone transect (NAD83 / UTM 5N).
-export const fissureEight = { lon: -154.9098936, lat: 19.460775 };
+const fissureEight = { lon: -154.9098936, lat: 19.460775 };
 export const hawaiiPlaces = [
   {
     id: "kilauea",
