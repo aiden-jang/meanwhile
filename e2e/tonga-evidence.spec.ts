@@ -45,7 +45,7 @@ for (const [width, height] of [
     const paper = await evidencePanel.boundingBox();
     const credit = await page.locator(".creator-credit").boundingBox();
     if (width! < 900) expect(paper!.y + paper!.height).toBeLessThanOrEqual(credit!.y);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`tonga-inspect-${width}.png`) });
     const evidence = story.getByRole("region", { name: "Honolulu pressure evidence" });
     for (const name of ["Keep this reading", "Back to journey", "Share finding"]) {

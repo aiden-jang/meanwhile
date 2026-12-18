@@ -52,7 +52,7 @@ test("a kept pressure reading exports its source card and reopens the same stati
   await expect(saveNote).toBeFocused();
   await expect(collection.getByText("Note saved.", { exact: true })).toBeVisible();
   await expect(collection.getByRole("textbox", { name: "What did you notice?" })).toBeVisible();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("saved-pressure-reading.png") });
   const downloadEvent = page.waitForEvent("download");
   await collection.getByRole("button", { name: "Download card", exact: true }).click();

@@ -100,7 +100,7 @@ for (const [width, height] of [
         );
       });
     expect(collisions, "landing copy, controls and the fixed credit have separate space").toEqual([]);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`observe-live-${width}.png`) });
     await selectScene(page, "After Dark");
     await expect(page.getByRole("heading", { name: "The other side of day." })).toBeVisible();
@@ -121,7 +121,7 @@ for (const [width, height] of [
       });
       expect(alignment).toBeLessThan(5);
     }
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`observe-depth-${width}.png`) });
     await explore.click();
     await expect(page.locator("#chrome-rail")).toBeVisible();
@@ -139,10 +139,10 @@ test("scenes preserve existing preferences and shared event links open the explo
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() => {
-    localStorage.setItem("eif.flat", "1");
-    localStorage.setItem("eif.railOpen", "0");
-    localStorage.setItem("eif.depthSink", "0");
-    localStorage.setItem("eif.ramp", "cividis");
+    localStorage.setItem("meanwhile.flat", "1");
+    localStorage.setItem("meanwhile.railOpen", "0");
+    localStorage.setItem("meanwhile.depthSink", "0");
+    localStorage.setItem("meanwhile.ramp", "cividis");
   });
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Globe", exact: true })).toBeVisible();
@@ -158,10 +158,10 @@ test("scenes preserve existing preferences and shared event links open the explo
   await expect(page.getByRole("button", { name: "Hide Layers", exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => ({
-      depth: localStorage.getItem("eif.depthSink"),
-      ramp: localStorage.getItem("eif.ramp"),
-      figures: localStorage.getItem("eif.figures"),
-      rail: localStorage.getItem("eif.railOpen"),
+      depth: localStorage.getItem("meanwhile.depthSink"),
+      ramp: localStorage.getItem("meanwhile.ramp"),
+      figures: localStorage.getItem("meanwhile.figures"),
+      rail: localStorage.getItem("meanwhile.railOpen"),
     })),
   ).toEqual({ depth: "0", ramp: "cividis", figures: null, rail: "1" });
   await page.goto("/#e=usgs:missing-shared-event");

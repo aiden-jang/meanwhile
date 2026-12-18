@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { stored, store } from "../stored";
+import { PREFIX, stored, store } from "../stored";
 import { readHazardReport, type HazardReport } from "./hazardReport";
 import { keepReport, readSavedReports } from "./savedReports";
 
@@ -17,7 +17,7 @@ export function useSavedReports() {
   });
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (event.key && event.key !== `eif.${key}`) return;
+      if (event.key && event.key !== PREFIX + key) return;
       setSaved(read());
       setFeedback({ notice: "", noticeKey: null });
     };
@@ -36,7 +36,7 @@ export function useSavedReports() {
     };
     if (!navigator.locks) return apply();
     try {
-      return await navigator.locks.request(`eif.${key}`, apply);
+      return await navigator.locks.request(PREFIX + key, apply);
     } catch (error) {
       if (error instanceof DOMException && error.name === "SecurityError") return apply();
       throw error;

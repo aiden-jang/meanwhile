@@ -90,7 +90,7 @@ for (const width of [1440, 390]) {
     }
     await preview.click();
     await expect.poll(async () => (await camera(page))?.lon).toBeCloseTo(59.5, 1);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`preview-${width}.png`) });
     await page.locator("#search-story-aral").click();
     await page.getByRole("button", { name: "Back to stories", exact: true }).click();
@@ -155,7 +155,7 @@ test("returning visits are one action away and preserve their saved moment and f
   const resume = page.locator(".story-continue");
   await expect(resume).toContainText("Continue Vanishing Sea");
   await expect(resume).toBeInViewport({ ratio: 1 });
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("continue-phone.png") });
   await page.reload();
   await openStories(page, "search");
@@ -183,7 +183,7 @@ test("story endings reveal one next story without moving focus and only offer on
   await expect(panel.getByRole("button", { name: "Replay", exact: true })).toHaveCount(1);
   await expect(panel.getByRole("button", { name: "Restart", exact: true })).toHaveCount(0);
   await related.scrollIntoViewIfNeeded();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("story-ending.png") });
   await slider.press("Home");
   await expect(related).not.toHaveAttribute("open", "");

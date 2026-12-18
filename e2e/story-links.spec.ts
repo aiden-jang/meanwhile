@@ -95,7 +95,7 @@ test("Shadow Chase restores the selected city’s eclipse view without saving th
   const playback = panel.getByRole("group", { name: "Eclipse playback", exact: true });
   await expect(playback.locator("time")).toHaveAttribute("datetime", new Date(at).toISOString());
   await expect(playback.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("eif.sky-city"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.sky-city"))).toBeNull();
 });
 
 test("Tōhoku links retain the two recorded-wave stations and cursor", async ({ page }) => {

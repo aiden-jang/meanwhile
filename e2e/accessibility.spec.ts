@@ -30,9 +30,9 @@ for (const width of [390, 1440]) {
       expect(
         scan.violations.map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) })),
       ).toEqual([]);
-      if (process.env["EIF_CAPTURE_UI"]) {
+      if (process.env["MEANWHILE_CAPTURE_UI"]) {
         await page.screenshot({
-          path: `${process.env["EIF_CAPTURE_UI"]}/accessibility-${width}-${state}.png`,
+          path: `${process.env["MEANWHILE_CAPTURE_UI"]}/accessibility-${width}-${state}.png`,
         });
       }
     });

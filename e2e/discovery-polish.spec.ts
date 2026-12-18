@@ -56,7 +56,7 @@ test("isolating a layer restores choices without changing saved preferences", as
   await waitForData(page);
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   const layers = page.getByRole("region", { name: "Map layers", exact: true });
-  const saved = await page.evaluate(() => localStorage.getItem("eif.mapLayers"));
+  const saved = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
   const before = await layers
     .locator('button[aria-pressed="true"]')
     .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label")));
@@ -73,7 +73,7 @@ test("isolating a layer restores choices without changing saved preferences", as
         .locator('button[aria-pressed="true"]')
         .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label"))),
     ).toEqual(before);
-    expect(await page.evaluate(() => localStorage.getItem("eif.mapLayers"))).toBe(saved);
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBe(saved);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await layers.getByText("Find a place", { exact: true }).click();
@@ -202,7 +202,7 @@ test("monitor inspection and place comparisons retain their source, time and sha
   await expect(inspect.getByRole("status")).toContainText("12.5 µg/m³ PM₂.₅");
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("phone-place-comparison.png") });
 });
 

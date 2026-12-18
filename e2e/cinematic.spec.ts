@@ -4,7 +4,9 @@ import { DEFAULT_CAMERA } from "../src/globe/framing";
 
 test.use({
   video:
-    process.env["EIF_CAPTURE_MOTION"] === "1" ? { mode: "on", size: { width: 960, height: 600 } } : "off",
+    process.env["MEANWHILE_CAPTURE_MOTION"] === "1"
+      ? { mode: "on", size: { width: 960, height: 600 } }
+      : "off",
 });
 
 for (const [width, height] of [

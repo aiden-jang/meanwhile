@@ -61,7 +61,7 @@ test("the first landing frames stay wide when location arrives after first paint
   await setup(page);
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
-    localStorage.setItem("eif.landingRotation", "0");
+    localStorage.setItem("meanwhile.landingRotation", "0");
     type Globe = { state: () => { zoom: number }; step: (dt: number) => boolean };
     let globe: Globe | undefined;
     let release: (() => void) | undefined;

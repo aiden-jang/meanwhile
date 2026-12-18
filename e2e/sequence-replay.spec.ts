@@ -39,13 +39,13 @@ test("sequence replay holds the full regional cluster and restores the pinned pa
   await expect(replay).toContainText("4 / 4 events");
   await expect(replay.getByRole("button", { name: "Replay", exact: true })).toBeVisible();
   await expect(replay).toContainText("Full sequence");
-  if (process.env["EIF_CAPTURE_MOTION"] === "1") {
+  if (process.env["MEANWHILE_CAPTURE_MOTION"] === "1") {
     await page.screenshot({ path: info.outputPath("sequence-desktop.png") });
   }
   await replay.getByRole("slider", { name: "Sequence time" }).fill("500");
   await expect(replay).toContainText("Pinned quake");
   await expect(replay).toContainText("2 / 4 events");
-  if (process.env["EIF_CAPTURE_MOTION"] === "1") {
+  if (process.env["MEANWHILE_CAPTURE_MOTION"] === "1") {
     await page.screenshot({ path: info.outputPath("sequence-pin.png") });
   }
   await page.keyboard.press("Escape");
@@ -66,7 +66,7 @@ test("a phone can scrub the recorded timeline in reduced motion", async ({ page 
   await slider.press("End");
   await expect(replay).toContainText("4 / 4 events");
   await expect(slider).toHaveAttribute("aria-valuetext", last!);
-  if (process.env["EIF_CAPTURE_MOTION"] === "1") {
+  if (process.env["MEANWHILE_CAPTURE_MOTION"] === "1") {
     await page.screenshot({ path: info.outputPath("sequence-phone.png") });
   }
 });

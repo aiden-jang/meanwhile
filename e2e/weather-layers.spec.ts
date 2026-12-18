@@ -71,7 +71,7 @@ test("a shared weather view overrides recipient preferences without saving them 
     (await sources(other)).recover();
     await other.addInitScript(() =>
       localStorage.setItem(
-        "eif.mapLayers",
+        "meanwhile.mapLayers",
         JSON.stringify({ wind: false, lightning: false, earthquakes: true }),
       ),
     );
@@ -90,7 +90,7 @@ test("a shared weather view overrides recipient preferences without saving them 
     const restored = other.getByRole("region", { name: "Surface wind playback" });
     await expect(restored.locator("time")).toHaveAttribute("datetime", expected!);
     await expect(restored.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-    expect(await other.evaluate(() => JSON.parse(localStorage.getItem("eif.mapLayers")!))).toEqual({
+    expect(await other.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.mapLayers")!))).toEqual({
       wind: false,
       lightning: false,
       earthquakes: true,
@@ -180,13 +180,13 @@ for (const width of [1440, 390]) {
     expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
       true,
     );
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/weather-layers-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/weather-layers-${width}.png` });
     await page.locator("#chrome-rail").evaluate((rail) => {
       rail.scrollTop = 0;
     });
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/weather-overview-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/weather-overview-${width}.png` });
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     await page.getByRole("button", { name: "Back to layers", exact: true }).click();
     await layers.getByRole("button", { name: "Surface wind", exact: true }).click();
@@ -256,7 +256,10 @@ test("saved weather layers load on the landing globe and stay out of earthquake 
 }) => {
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() =>
-    localStorage.setItem("eif.mapLayers", JSON.stringify({ wind: true, lightning: true, radar: false })),
+    localStorage.setItem(
+      "meanwhile.mapLayers",
+      JSON.stringify({ wind: true, lightning: true, radar: false }),
+    ),
   );
   const source = await sources(page);
   source.recover();

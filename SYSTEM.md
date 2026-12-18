@@ -211,12 +211,12 @@ that callout restores the earlier catalogue camera and list position.
 The shared header keeps Explore, Find and Saved reachable during search and playback on desktop and phones.
 Find searches the loaded hazard feeds and saved readings, including alternate earthquake place names.
 A search departure retains the displayed matches so feed changes cannot shift the return row.
-Report snapshots in `eif.hazard-reports-v1` keep provider IDs, reported values, UTC times and coordinates
+Report snapshots in `meanwhile.hazard-reports-v1` keep provider IDs, reported values, UTC times and coordinates
 for up to 64 reports. A cyclone fix has its own key. Reopening a saved report uses its captured position
 and measurements even when a newer provider revision exists.
 
 The evidence collection is loaded on demand. The version-two library reads
-legacy records, writes a separate `eif.visits-v2` key only on changes, and bounds both record count
+legacy records, writes a separate `meanwhile.visits-v2` key only on changes, and bounds both record count
 and serialized size. Most stories keep one bookmark; Tonga keeps separate station/minute observations.
 New saves never evict older observations at capacity. Legacy Float observations remain readable. Tonga cards derive pressure only from
 an actual archived station sample; sky cards identify calculations and radar cards explain scan expiry.
@@ -252,13 +252,13 @@ explicit. No comparison performs interpolation or introduces another provider or
 `tools/make-earth-stories.py` regenerates the bounded historical archives. Run it in a temporary
 Python environment with NumPy, SciPy, Pillow, pyproj, pyshp and ppigrf; Node 22 performs the HTTPS
 fetches. Pass one or more of `fault dust comet fire ice north ozone water`, or no arguments for all.
-`EIF_ARCHIVE_CACHE` can select a reusable temporary download cache. Inputs and SHA-256 hashes are
+`MEANWHILE_ARCHIVE_CACHE` can select a reusable temporary download cache. Inputs and SHA-256 hashes are
 recorded in each `*-provenance.json`; raster origins and transformations are reproducible from the
 script. The larger fault, fire and ice JSON files load only when their story opens.
 
 `tools/make-atlas-imagery.py`, `make-atlas-orbits.py`, `make-atlas-terrain.py`,
 `make-atlas-ocean.py`, and `make-atlas-river.py` regenerate the additional atlas. They share
-`atlas_archive.py` and `EIF_ATLAS_CACHE`; use a temporary Python environment with the libraries above
+`atlas_archive.py` and `MEANWHILE_ATLAS_CACHE`; use a temporary Python environment with the libraries above
 plus rasterio, netcdf4 and h5py. Pass `bloom spring`, `apophis eclipse`, `seafloor glacier`, or
 `nino reef aral` to the corresponding generator. The river generator records its dated GFS subset.
 `*-sources.json` records input SHA-256 hashes; raster sidecars retain origins and transformations.

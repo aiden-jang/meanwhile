@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { stored, store } from "../stored";
+import { PREFIX, stored, store } from "../stored";
 import { readLibrary, readVisit, rememberVisit, savedVisitKey, type Library, type Visit } from "./library";
 import { forgetDepartures, isDeparture, readDepartures } from "./departingVisits";
 import { restoreVisits, type RemovedVisits } from "./restoreVisits";
@@ -15,7 +15,11 @@ export function useVisitLibrary() {
   const [removed, setRemoved] = useState<RemovedVisits | null>(null);
   useEffect(() => {
     const sync = (event: StorageEvent) => {
-      if (!event.key || isDeparture(event.key) || /^(eif|firstmotion)\.visits(-v2)?$/.test(event.key))
+      if (
+        !event.key ||
+        isDeparture(event.key) ||
+        /^(meanwhile|eif|firstmotion)\.visits(-v2)?$/.test(event.key)
+      )
         setLibrary(read());
     };
     window.addEventListener("storage", sync);
@@ -37,7 +41,7 @@ export function useVisitLibrary() {
       return { before, changed, persisted };
     };
     if (!navigator.locks) return Promise.resolve(apply());
-    return navigator.locks.request("eif.visits-v2", apply).catch((error: unknown) => {
+    return navigator.locks.request(PREFIX + "visits-v2", apply).catch((error: unknown) => {
       if (error instanceof DOMException && error.name === "SecurityError") return apply();
       throw error;
     });

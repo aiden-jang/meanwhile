@@ -98,8 +98,8 @@ test("Float Dive scrubs Argo measurements on the same globe", async ({ page }) =
       .evaluate((node) => parseFloat(getComputedStyle(node).fontSize)),
   ).toBeGreaterThanOrEqual(20);
   await expect(dive.locator(".float-value strong").first()).toBeInViewport({ ratio: 1 });
-  if (process.env["EIF_CAPTURE_UI"])
-    await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/float-reading-390.png` });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/float-reading-390.png` });
   await dive.getByText("Profile & evidence", { exact: true }).click();
   const picker = dive.getByRole("combobox", { name: "Float profile" });
   await picker.selectOption({ label: "30 Oct 2026 · WMO 6901932" });
@@ -192,12 +192,12 @@ for (const width of [1440, 390])
       await page.setViewportSize({ width, height: 844 });
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    if (process.env["EIF_CAPTURE_UI"]) {
+    if (process.env["MEANWHILE_CAPTURE_UI"]) {
       await page.locator(".float-profile").scrollIntoViewIfNeeded();
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/float-profile-${width}.png` });
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/float-profile-${width}.png` });
       if (width === 1440) await dive.locator(".float-takeaway").scrollIntoViewIfNeeded();
       if (width === 1440)
-        await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/float-ending-${width}.png` });
+        await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/float-ending-${width}.png` });
     }
     const share = width === 390 ? page.getByRole("region", { name: "Measured float profile" }) : dive;
     await share.getByRole("button", { name: "Share this moment" }).click();

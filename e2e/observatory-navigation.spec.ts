@@ -150,7 +150,7 @@ for (const width of [1440, 390]) {
       true,
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`compact-landing-${width}.png`) });
     await page.goBack();
     await expect(scenes.getByRole("button", { name: "After Dark", exact: true })).toHaveAttribute(

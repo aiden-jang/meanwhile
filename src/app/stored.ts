@@ -1,20 +1,14 @@
-/* Saved preferences, behind one prefix instead of ten string literals. Read falls back to the old prefix
-   once and writes the new one, which migrates a preference the first time its owner opens the page. See ARCHITECTURE.md#srcappstoredts. */
+// See ARCHITECTURE.md#srcappstoredts for migration order.
+export const PREFIX = "meanwhile.";
 
-const PREFIX = "eif.";
-/** The name this app shipped under before it grew past earthquakes. */
-const WAS = "firstmotion.";
-
-/** A stored string, preferring the current key and inheriting the old one once. */
 export function stored(key: string): string | null {
   try {
-    const now = localStorage.getItem(PREFIX + key);
-    if (now !== null) return now;
-    const before = localStorage.getItem(WAS + key);
-    if (before !== null) localStorage.setItem(PREFIX + key, before);
-    return before;
+    const current = localStorage.getItem(PREFIX + key);
+    if (current !== null) return current;
+    const legacy = localStorage.getItem("eif." + key) ?? localStorage.getItem("firstmotion." + key);
+    if (legacy !== null) store(key, legacy);
+    return legacy;
   } catch {
-    // Private browsing refuses storage entirely. A missing preference is a default, not a failure.
     return null;
   }
 }

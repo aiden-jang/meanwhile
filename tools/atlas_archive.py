@@ -15,7 +15,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/sources/earth-atlas'
 ASSETS = OUT / 'assets'
-CACHE = Path(os.environ.get('EIF_ATLAS_CACHE', str(Path(tempfile.gettempdir()) / 'eif-atlas-inputs')))
+CACHE = Path(os.environ.get('MEANWHILE_ATLAS_CACHE', str(Path(tempfile.gettempdir()) / 'meanwhile-atlas-inputs')))
 for folder in [OUT, ASSETS, CACHE]:
     folder.mkdir(parents=True, exist_ok=True)
 INPUTS = {}

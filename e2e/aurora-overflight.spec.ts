@@ -128,7 +128,7 @@ test("the reduced-motion phone can read the current forecast and exit to Explore
   await expect(page.getByRole("button", { name: "Browse stories", exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(page.locator("#chrome-rail")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("eif.figures"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.figures"))).toBeNull();
 });
 
 test("After Dark still opens when NOAA’s forecast is unavailable", async ({ page }) => {

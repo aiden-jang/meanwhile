@@ -138,7 +138,7 @@ test("Saved discloses a temporary report when the browser refuses storage", asyn
   await page.addInitScript(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === "eif.hazard-reports-v1") throw new DOMException("Denied", "QuotaExceededError");
+      if (key === "meanwhile.hazard-reports-v1") throw new DOMException("Denied", "QuotaExceededError");
       set.call(this, key, value);
     };
   });

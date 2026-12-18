@@ -81,7 +81,7 @@ async function annotationLayouts(page: Page, annotation: Locator, name: string) 
       ).toBe(false);
     }
     await painted(page);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${name}-${viewport.width}.png`) });
   }
 }
@@ -131,7 +131,7 @@ for (const [id, title, chapter, choice] of stories) {
     const selected = await slider.inputValue();
     const canvas = await page.locator("#globe-view canvas").elementHandle();
     await painted(page);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-globe.png`) });
     await panel.getByRole("button", { name: "Map", exact: true }).click();
     await expect(panel.getByRole("button", { name: "Map", exact: true })).toHaveAttribute(
@@ -147,7 +147,7 @@ for (const [id, title, chapter, choice] of stories) {
       await expect(panel.getByText("20.17 °C · 31 days", { exact: true })).toBeVisible();
     }
     await painted(page);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-map.png`) });
     await panel.getByRole("button", { name: "Globe", exact: true }).click();
     expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
@@ -163,7 +163,7 @@ for (const [id, title, chapter, choice] of stories) {
     });
     await expect(panel.getByRole("button", { name: "Globe", exact: true })).toBeInViewport();
     await painted(page);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-phone.png`), fullPage: true });
     expect(errors).toEqual([]);
   });
@@ -208,7 +208,7 @@ test("seafloor sections accept coordinates and reopen at the shared measured lin
   await expect(panel.getByRole("button", { name: "Play", exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await annotationLayouts(page, panel.locator(".terrain-section"), "seafloor-section");
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("seafloor-phone.png"), fullPage: true });
 });
 
@@ -265,7 +265,7 @@ for (const [id, title] of [
       )
       .toBeLessThan(5);
     await expect(time).toHaveAttribute("datetime", at!);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-city.png`) });
     await panel.getByRole("button", { name: "Back to Earth" }).click();
     await expect(page.locator("[data-sky-labels]")).toHaveCount(0);

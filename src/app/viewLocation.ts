@@ -10,7 +10,7 @@ export function holdReadingLocation() {
 
 export const readingLocationHeld = () => localPresentations.size > 0;
 
-const VIEW_LOCATION_CHANGE = "eif:view-location-change";
+const VIEW_LOCATION_CHANGE = "meanwhile:view-location-change";
 
 export function replaceViewLocation(url: string): void {
   history.replaceState(history.state, "", url);

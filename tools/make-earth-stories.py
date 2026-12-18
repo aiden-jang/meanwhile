@@ -23,7 +23,7 @@ from scipy.ndimage import map_coordinates
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'src/sources/earth-stories'
-CACHE = Path(os.environ.get('EIF_ARCHIVE_CACHE', str(Path(tempfile.gettempdir()) / 'eif-earth-archives')))
+CACHE = Path(os.environ.get('MEANWHILE_ARCHIVE_CACHE', str(Path(tempfile.gettempdir()) / 'meanwhile-earth-archives')))
 CACHE.mkdir(parents=True, exist_ok=True)
 ASSETS = OUT / 'assets'
 ASSETS.mkdir(parents=True, exist_ok=True)

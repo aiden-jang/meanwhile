@@ -90,8 +90,8 @@ for (const width of [1440, 390]) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
     const audit = await new AxeBuilder({ page }).include(".observatory-intro[data-storm-radar]").analyze();
     expect(audit.violations).toEqual([]);
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/global-radar-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/global-radar-${width}.png` });
     await scene.getByRole("button", { name: "Back to layers" }).click();
     expect(await canvas.evaluate((node, first) => node === first, original)).toBe(true);
   });

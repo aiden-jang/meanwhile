@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 function check(tool, files) {
-  const cwd = mkdtempSync(join(tmpdir(), "eif-quality-"));
+  const cwd = mkdtempSync(join(tmpdir(), "meanwhile-quality-"));
   try {
     for (const [name, text] of Object.entries(files)) {
       const path = join(cwd, name);

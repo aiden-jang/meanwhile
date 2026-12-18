@@ -37,7 +37,7 @@ function recoverStoryDownload(error: Error, story: string) {
     return;
   const entry = document.querySelector<HTMLScriptElement>('script[type="module"][src]')?.src;
   if (!entry) return;
-  const key = `eif.story-reload:${entry}:${story}`;
+  const key = `meanwhile.story-reload:${entry}:${story}`;
   try {
     if (sessionStorage.getItem(key)) return;
     sessionStorage.setItem(key, "1");

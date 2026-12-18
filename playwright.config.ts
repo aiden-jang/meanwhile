@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 
 const ci = Boolean(process.env["CI"]);
-const webkit = process.env["EIF_WEBKIT"] === "1";
+const webkit = process.env["MEANWHILE_WEBKIT"] === "1";
 const outputDir = `test-results/${webkit ? "webkit" : "chromium"}`;
 const rawShard = process.env["E2E_SHARD"];
 const shard = rawShard ? /^(\d+)\/(\d+)$/.exec(rawShard) : null;
@@ -12,7 +12,7 @@ if (rawShard && (!shard || Number(shard[1]) < 1 || Number(shard[1]) > Number(sha
 
 const preview = {
   command:
-    process.env["EIF_BUILD_READY"] === "1"
+    process.env["MEANWHILE_BUILD_READY"] === "1"
       ? "pnpm run preview"
       : ci && shard
         ? "pnpm exec vite build && pnpm run preview"

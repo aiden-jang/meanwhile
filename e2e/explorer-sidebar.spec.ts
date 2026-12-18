@@ -110,8 +110,8 @@ test("phone sheet offers three sizes without losing the globe or covering its co
   const collapsed = Number(await size());
   await sheet.press("Enter");
   const half = Number(await size());
-  if (process.env["EIF_CAPTURE_UI"])
-    await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/sheet-390.png` });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/sheet-390.png` });
   await sheet.press("Home");
   await expect(sheet).toBeFocused();
   await expect(sheet).toHaveCSS("outline-style", "none");
@@ -149,8 +149,8 @@ test("phone sheet offers three sizes without losing the globe or covering its co
   await expect(sheet).toHaveAttribute("aria-valuenow", String(Math.round(375 * 0.82) - 60));
   await sheet.press("Enter");
   await expect(page.getByRole("tab", { name: "Layers", exact: true })).toBeInViewport();
-  if (process.env["EIF_CAPTURE_UI"])
-    await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/sheet-667.png` });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/sheet-667.png` });
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   await page.getByRole("button", { name: "View options", exact: true }).click();
@@ -212,8 +212,8 @@ for (const width of [1440, 812, 390]) {
     await expect
       .poll(() => page.evaluate(() => Boolean((window as unknown as { __globe?: unknown }).__globe)))
       .toBe(true);
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/layers-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/layers-${width}.png` });
     await expect(page.getByRole("region", { name: "Earthquake activity" })).toBeHidden();
     const canvas = await page.locator("#globe-view canvas").elementHandle();
     const panelSurface = () =>
@@ -327,8 +327,8 @@ for (const width of [1440, 812, 390]) {
           ratio: 1,
         });
     }
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/stories-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/stories-${width}.png` });
     const saved = page.getByRole("button", { name: "Saved observations and recent visits" });
     await saved.click();
     const collection = page.getByRole("dialog", { name: "Saved observations" });

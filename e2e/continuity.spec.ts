@@ -20,7 +20,7 @@ test("Back restores projection and sheet height without saving the old choices",
   const sheet = page.getByRole("separator", { name: "Sheet height", exact: true });
   const layers = page.getByRole("tab", { name: "Layers", exact: true });
   const preferences = () =>
-    page.evaluate(() => [localStorage.getItem("eif.flat"), localStorage.getItem("eif.sheet")]);
+    page.evaluate(() => [localStorage.getItem("meanwhile.flat"), localStorage.getItem("meanwhile.sheet")]);
 
   await expect(world).toHaveAttribute("aria-label", "Map");
   expect(await preferences()).toEqual([null, null]);
@@ -325,7 +325,7 @@ test("Find goes directly to places and layers, while Explore and Back restore th
   await button("Map").click();
   const camera = () => new URLSearchParams(new URL(page.url()).hash.slice(1)).get("at");
   await expect.poll(camera).toBe("139.65,35.68,2.2");
-  const layerPreferences = await page.evaluate(() => localStorage.getItem("eif.mapLayers"));
+  const layerPreferences = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
   await find.click();
   await search.fill("Storm Radar");
   await expect(dialog.getByRole("button", { name: /^Storm radar$/i })).toHaveCount(1);
@@ -338,7 +338,7 @@ test("Find goes directly to places and layers, while Explore and Back restore th
     .click();
   await expect(page.getByRole("heading", { name: "Storm radar", exact: true })).toBeFocused();
   await expect(page.locator("#globe-view")).toHaveAttribute("aria-label", "Map");
-  expect(await page.evaluate(() => localStorage.getItem("eif.mapLayers"))).toBe(layerPreferences);
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBe(layerPreferences);
   await page.goBack();
   await expect(search).toHaveValue("Storm Radar");
   await expect(dialog.getByRole("button", { name: "Storm radar", exact: true })).toBeFocused();
@@ -455,7 +455,7 @@ test("From Radar to Recovery returns to the held scan, Gulf fix and night-light 
   await expect(page).toHaveURL(/at=/);
   const readPose = () =>
     page.evaluate(() => {
-      const raw = localStorage.getItem("eif.journey-progress-v1:radar-to-recovery");
+      const raw = localStorage.getItem("meanwhile.journey-progress-v1:radar-to-recovery");
       return JSON.parse(raw!).stops.find(([step]: [number]) => step === 0)[1].arrival.pose;
     });
 
@@ -538,8 +538,8 @@ test("Layers holds the radar scan and scene tabs restore each position", async (
   const now = new Date("2026-11-24T09:30:00Z").getTime();
   await page.clock.setFixedTime(now);
   await page.addInitScript(() => {
-    localStorage.setItem("eif.sky-city", "Tokyo");
-    localStorage.setItem("eif.mapLayers", JSON.stringify({ radar: false, earthquakes: false }));
+    localStorage.setItem("meanwhile.sky-city", "Tokyo");
+    localStorage.setItem("meanwhile.mapLayers", JSON.stringify({ radar: false, earthquakes: false }));
   });
   const scans = [now - 1_200_000, now - 600_000, now];
   await page.route("https://api.rainviewer.com/public/weather-maps.json", (route) =>
@@ -622,7 +622,9 @@ test("Layers holds the radar scan and scene tabs restore each position", async (
   await tab("Below the Surface").click();
   await expect(handle).toHaveAttribute("aria-valuetext", "900 km");
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("eif.mapLayers")!).radar)).toBe(true);
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.mapLayers")!).radar)).toBe(
+    true,
+  );
 });
 
 test("the cutaway and sky panels show the shared world through their edge", async ({ page }) => {
@@ -663,7 +665,7 @@ test("the phone sky exposes the selected object and returns from the Moon on the
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.clock.setFixedTime(new Date("2026-11-12T16:00:00Z"));
   await installFeeds(page, { presentation: "fresh", empty: true });
-  await page.addInitScript(() => localStorage.setItem("eif.sky-city", "Tokyo"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "Tokyo"));
   await page.goto("/");
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   await page.getByRole("button", { name: "After Dark Local sky", exact: true }).click();
@@ -756,7 +758,7 @@ test("Explore opens Layers and nearby Fiji reports keep the same world and readi
       },
     ],
   });
-  await page.addInitScript(() => localStorage.setItem("eif.sky-city", "Tokyo"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "Tokyo"));
   await page.goto("/#v=observe&at=-74,40,1");
   const globe = page.locator("#globe-view");
   const canvas = await globe.locator("canvas").elementHandle();
@@ -860,7 +862,7 @@ test("Explore opens Layers and nearby Fiji reports keep the same world and readi
   await expect(depth.getByText("670.8 km deep", { exact: true })).toBeVisible();
   await expect(globe).toHaveAttribute("aria-label", "Map");
   await expect.poll(pose).toBe("-176,-18.3,1.95");
-  expect(await page.evaluate(() => localStorage.getItem("eif.flat"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.flat"))).toBeNull();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
   await expect(globe.locator("canvas")).toHaveAttribute("data-world-contexts", contexts!);
 });
@@ -878,7 +880,7 @@ test("a pinned phone reading leaves room for its own controls while Layers is fo
       },
     ],
   });
-  await page.addInitScript(() => localStorage.setItem("eif.railOpen", "0"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.railOpen", "0"));
   await page.goto("/#v=explore&at=-119,34,1&m=2&w=24&s=usgs&e=usgs:uspinned01");
   const reading = page.getByRole("complementary", { name: "Pinned earthquake" });
   await expect(reading).toBeVisible();
@@ -928,7 +930,7 @@ test("Tokyo weather stays on the shared world and returns to the exact local sky
     }),
   );
   await installFeeds(page, { presentation: "fresh", empty: true });
-  await page.addInitScript(() => localStorage.setItem("eif.sky-city", "Tokyo"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "Tokyo"));
   await page.goto("/#v=observe&at=-74,40,1");
   const globe = page.locator("#globe-view");
   const canvas = await globe.locator("canvas").elementHandle();
@@ -950,7 +952,7 @@ test("Tokyo weather stays on the shared world and returns to the exact local sky
   const held = page.locator(".sky-held-reading time");
   await expect(held).toHaveText(minute!);
   const heldInstant = await held.getAttribute("datetime");
-  const preferences = await page.evaluate(() => localStorage.getItem("eif.mapLayers"));
+  const preferences = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
   const cityLayers = button("Explore live layers here");
   await expect(cityLayers).toBeInViewport({ ratio: 1 });
   await cityLayers.click();
@@ -965,7 +967,7 @@ test("Tokyo weather stays on the shared world and returns to the exact local sky
   await expect(wind).toHaveAttribute("aria-pressed", "true");
   await wind.click();
   await expect(wind).toHaveAttribute("aria-pressed", "false");
-  expect(await page.evaluate(() => localStorage.getItem("eif.mapLayers"))).toBe(preferences);
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBe(preferences);
   await button("Globe").click();
   await expect(globe).toHaveAttribute("aria-label", "Globe");
   await weather.getByRole("button", { name: "Back to local sky" }).click();

@@ -38,7 +38,7 @@ test("browser Back restores the selected Katrina reading deep in Saved", async (
     position: { moment: { id: "katrina", at: Date.parse(fix.at), chapter: "compare", map: true } },
   }));
   await page.addInitScript((records) => {
-    localStorage.setItem("eif.visits-v2", JSON.stringify({ version: 2, saved: records, recent: [] }));
+    localStorage.setItem("meanwhile.visits-v2", JSON.stringify({ version: 2, saved: records, recent: [] }));
   }, saved);
   await page.goto("/#v=explore&at=-91,28,7.4&p=map&layers=earthquakes");
   const world = page.locator("#globe-view");

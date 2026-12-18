@@ -924,10 +924,10 @@ test("the rail resizes in both directions, by pointer and by key", async ({ page
   // Wait for the write, not for a moment. Saving happens in an effect, so a reload fired straight after
   // the keypress can land before the effect has run and read back the size nobody chose.
   await expect
-    .poll(async () => await page.evaluate(() => localStorage.getItem("eif.rail")))
+    .poll(async () => await page.evaluate(() => localStorage.getItem("meanwhile.rail")))
     .toBe(String(wide + 16));
   await expect
-    .poll(async () => await page.evaluate(() => localStorage.getItem("eif.regions")))
+    .poll(async () => await page.evaluate(() => localStorage.getItem("meanwhile.regions")))
     .toBe(String(keyed + 32));
   await page.reload();
   await waitForData(page);
@@ -1027,7 +1027,7 @@ test("a link carrying a section opens on the map with the line drawn", async ({ 
   try {
     await installFeeds(page, { count: 400 });
     await page.goto(test.info().project.use.baseURL!);
-    await page.evaluate(() => localStorage.setItem("eif.flat", "0"));
+    await page.evaluate(() => localStorage.setItem("meanwhile.flat", "0"));
 
     await page.goto(`${test.info().project.use.baseURL}/#at=140,36,2.6&m=2&w=24&x=134.2,31.5,146.1,41.2`);
     await waitForData(page);
@@ -1993,7 +1993,7 @@ test("the bar's own fold does not make the bar taller", async ({ page }) => {
 test("a bar folded on a narrow screen is still there on a wide one", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await installFeeds(page);
-  await page.addInitScript(() => window.localStorage.setItem("eif.head", "0"));
+  await page.addInitScript(() => window.localStorage.setItem("meanwhile.head", "0"));
   await page.goto("/");
   await waitForData(page);
   await page.waitForTimeout(600);
@@ -2006,7 +2006,7 @@ test("a bar folded on a narrow screen is still there on a wide one", async ({ pa
 test("a stored rail width outside the handle's range is brought back inside it", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await installFeeds(page);
-  await page.addInitScript(() => window.localStorage.setItem("eif.rail", "1"));
+  await page.addInitScript(() => window.localStorage.setItem("meanwhile.rail", "1"));
   await page.goto("/");
   await waitForData(page);
   await page.waitForTimeout(600);
@@ -2109,7 +2109,7 @@ test("the marks key is reachable at every width", async ({ page }) => {
     const openKey = page.getByRole("region", { name: "Sources & legend", exact: true });
     await expect(openKey).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (w === 320 && process.env["EIF_CAPTURE_UI"])
+    if (w === 320 && process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath("phone-map-legend.png") });
     await page.getByRole("button", { name: "Close sources and legend", exact: true }).click();
   }
@@ -2158,8 +2158,8 @@ for (const [w, h] of [
     expect(seen.marker, "clear of the sheet").toBeLessThan(seen.bottom - 24);
     // And centred in it: the lift is arithmetic, not a guess, so this is tight on purpose.
     expect(Math.abs(seen.marker - seen.centre), "centred in the strip").toBeLessThan(8);
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/pin-${w}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/pin-${w}.png` });
   });
 }
 
@@ -2252,7 +2252,9 @@ test("a first visit saves no preference the visitor never chose", async ({ page 
   await page.goto("/");
   await waitForData(page);
 
-  const saved = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith("eif.")));
+  const saved = await page.evaluate(() =>
+    Object.keys(localStorage).filter((k) => k.startsWith("meanwhile.")),
+  );
   expect(saved, "nothing was touched, so nothing is remembered").toEqual([]);
 });
 

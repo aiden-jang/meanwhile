@@ -41,7 +41,8 @@ test("the day–night cue follows the world and clears when opening layers", asy
   await page.locator("#globe-view").focus();
   await page.keyboard.press("ArrowRight");
   await expect.poll(() => cue.evaluate((element) => element.style.transform)).not.toBe(initial);
-  if (process.env["EIF_CAPTURE_UI"]) await page.screenshot({ path: test.info().outputPath("boundary.jpg") });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: test.info().outputPath("boundary.jpg") });
   const world = await canvas.elementHandle();
   await page.getByRole("button", { name: "Explore", exact: true }).click();
   await expect(cue).toHaveCount(0);
@@ -64,7 +65,7 @@ test("a layer example points to a drawn report without reframing either projecti
   await openLayer(page, "Tropical cyclones");
   await expect(example).toHaveAttribute("data-picked", "");
   expect(pose()).toBe(before);
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("layer-globe.jpg") });
   await page.getByRole("button", { name: "Back to layers", exact: true }).click();
   await expect(example).toHaveCount(0);
@@ -74,7 +75,8 @@ test("a layer example points to a drawn report without reframing either projecti
   await openLayer(page, "Earthquakes");
   await expect(example).toHaveAttribute("data-picked", "");
   expect(pose()).toBe(mapPose);
-  if (process.env["EIF_CAPTURE_UI"]) await page.screenshot({ path: test.info().outputPath("layer-map.jpg") });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: test.info().outputPath("layer-map.jpg") });
   expect(await canvas!.evaluate((element) => document.querySelector("#globe-view canvas") === element)).toBe(
     true,
   );
@@ -93,10 +95,10 @@ test("featured artwork keeps the story’s subject at both crop ratios", async (
   await expect(art).toHaveAttribute("data-story", "float");
   await expect(art).toHaveAttribute("data-art-ready", "");
   await expect(art).toHaveCSS("object-position", "78% 30%");
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("artwork-phone.jpg") });
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(art).toHaveCSS("object-position", "78% 30%");
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("artwork-desktop.jpg") });
 });

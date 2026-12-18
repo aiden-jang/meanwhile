@@ -28,14 +28,14 @@ async function scrubScene(page: Page, surface: Locator, depth: Locator, drag: bo
 
 test.beforeEach(async ({ page }) => {
   await installFeeds(page, { presentation: "fresh", empty: true });
-  await page.addInitScript(() => localStorage.setItem("eif.landingRotation", "0"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.landingRotation", "0"));
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
 test("Hawaiʻi story markers return to the same view and recover focus", async ({ page, isMobile }) => {
   const projection = isMobile ? "map" : "globe";
   const at = isMobile ? "-155.7,19.73,6.2" : "-155.03,19.52,1.88";
-  await page.addInitScript(() => localStorage.setItem("eif.railOpen", "0"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.railOpen", "0"));
   await page.goto(`/#v=explore&p=${projection}&at=${at}&layers=earthquakes,volcanoes`);
   const canvas = await world(page).locator("canvas[data-engine]").elementHandle();
   const origin = () =>
@@ -96,9 +96,9 @@ test("ALOHA carries a recorded profile into Explore and returns to the exact sam
   await expect(page.locator(".place-reticle-label")).toHaveText("Station ALOHA");
   await origin.getByRole("button", { name: "Surface wind" }).click();
   await expect(page.getByRole("heading", { name: "Surface wind", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => JSON.parse(localStorage.getItem("eif.mapLayers") ?? "{}").wind)).not.toBe(
-    true,
-  );
+  expect(
+    await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.mapLayers") ?? "{}").wind),
+  ).not.toBe(true);
   const scene = world(page).locator(".globe-scene");
   const extent = (await scene.boundingBox())!.height;
   await origin.getByRole("button", { name: "Related stories" }).click();

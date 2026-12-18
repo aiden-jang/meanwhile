@@ -1193,8 +1193,8 @@ not match the marks above it.
 
 ### src/app/stored.ts
 
-Prefer the current `eif.` key. When it is absent, copy an existing `firstmotion.` value
-on first read. If storage is unavailable, use the default for this visit.
+Read `meanwhile.` first, then `eif.` and `firstmotion.` in that order. Copy a legacy value on
+first read without removing the original. If the browser refuses the copy, keep the value in memory.
 
 ### src/app/superlative.ts
 

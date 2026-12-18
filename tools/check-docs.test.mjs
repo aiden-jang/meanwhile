@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { after, test } from "node:test";
 
-const root = mkdtempSync(join(tmpdir(), "eif-docs-"));
+const root = mkdtempSync(join(tmpdir(), "meanwhile-docs-"));
 const checker = fileURLToPath(new URL("./check-docs.mjs", import.meta.url));
 mkdirSync(join(root, "src"));
 mkdirSync(join(root, ".github"));

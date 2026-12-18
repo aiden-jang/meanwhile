@@ -34,7 +34,7 @@ export const tide: ObservationSource = {
       units: "metric",
       format: "json",
       range: String(TIDE_RANGE),
-      application: "everythingisfine",
+      application: "meanwhile",
     });
     if (restoreAt !== undefined && restoreAt < Date.now() - 24 * HOUR) {
       params.set(

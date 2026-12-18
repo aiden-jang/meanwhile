@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { installFeeds, waitForData } from "./feeds";
 
-const capture = process.env["EIF_CAPTURE_MOTION"] === "1";
+const capture = process.env["MEANWHILE_CAPTURE_MOTION"] === "1";
 test.use({ video: capture ? { mode: "on", size: { width: 960, height: 600 } } : "off" });
 
 test("the drawn line becomes the depth chart hinge", async ({ page }) => {

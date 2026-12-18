@@ -166,7 +166,7 @@ for (const { width, height, covered } of [
     await expect(track.locator("time")).toHaveAttribute("datetime", "2026-11-14T06:00:00.000Z");
     await page.getByRole("button", { name: covered ? "Map" : "Globe", exact: true }).click();
     await expect(track).toContainText("998 hPa");
-    if (process.env["EIF_CAPTURE_UI"]) {
+    if (process.env["MEANWHILE_CAPTURE_UI"]) {
       await page.screenshot({ path: test.info().outputPath(`follow-storm-${width}.png`) });
     }
     if (covered) await page.getByRole("button", { name: "Back to previous view" }).click();

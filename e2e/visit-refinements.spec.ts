@@ -8,7 +8,8 @@ async function start(page: Page, width = 390) {
   await page.goto("/");
   await openStories(page, "search");
 }
-const visits = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("eif.visits-v2") ?? "{}"));
+const visits = (page: Page) =>
+  page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.visits-v2") ?? "{}"));
 
 test("completed Continue restarts from the beginning after reload while unfinished visits resume", async ({
   page,
@@ -30,7 +31,7 @@ test("completed Continue restarts from the beginning after reload while unfinish
   await openStories(page, "search");
   await expect(resume).toContainText("Watch again Vanishing Sea");
   await resume.scrollIntoViewIfNeeded();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("watch-again-phone.png") });
   await resume.click();
   await expect(slider).toHaveValue("0");
@@ -123,11 +124,14 @@ for (const blocked of [false, true]) {
   }) => {
     await page.addInitScript((blocked) => {
       const visit = { id: "aral", seen: Date.now(), position: {} };
-      localStorage.setItem("eif.visits", JSON.stringify({ version: 1, recent: [visit], saved: [visit] }));
+      localStorage.setItem(
+        "meanwhile.visits",
+        JSON.stringify({ version: 1, recent: [visit], saved: [visit] }),
+      );
       if (blocked) {
         const set = Storage.prototype.setItem;
         Storage.prototype.setItem = function (key, value) {
-          if (key === "eif.visits" || key === "eif.visits-v2")
+          if (key === "meanwhile.visits" || key === "meanwhile.visits-v2")
             throw new DOMException("Denied", "QuotaExceededError");
           set.call(this, key, value);
         };
@@ -146,7 +150,7 @@ for (const blocked of [false, true]) {
     await shelf.getByText("Recent visits", { exact: true }).click();
     await shelf.getByRole("button", { name: "Clear recent visits" }).click();
     await expect(page.locator(".story-continue")).toHaveCount(0);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`undo-phone-${blocked}.png`) });
     await shelf.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(shelf.locator(".kept-item")).toHaveCount(1);
@@ -181,7 +185,7 @@ for (const projection of ["globe", "map"]) {
       buttons.map((button) => button.getAttribute("aria-pressed")),
     );
     await page.getByRole("button", { name: "View options", exact: true }).click();
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`reset-${projection}.png`) });
     await page.getByRole("button", { name: "Reset camera", exact: true }).click();
     await expect

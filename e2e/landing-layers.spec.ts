@@ -216,8 +216,8 @@ for (const [width, height] of [
       await close.click();
       await expect(sources).toBeFocused();
     }
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/landing-radar-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/landing-radar-${width}.png` });
     await page.getByRole("button", { name: "Explore", exact: true }).click();
     await openLayer(page, "Storm radar");
     const controls = page.getByRole("region", { name: "Storm radar playback" });
@@ -527,7 +527,7 @@ test("the radar footer clears the pinned credit when Explore folds and reflows",
       await page.getByRole("button", { name: "Map", exact: true }).click();
       await expect(page.getByRole("region", { name: "Map", exact: true })).toBeVisible();
     }
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: info.outputPath(`footer-${viewport.width}.png`) });
     for (const control of [radar, sources]) {
       await expect(control).toBeInViewport({ ratio: 1 });

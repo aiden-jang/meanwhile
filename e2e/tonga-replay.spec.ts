@@ -53,7 +53,7 @@ test("Tonga transitions from satellite imagery to the atmospheric wave and can p
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.addInitScript(() => {
     const times: number[] = [];
-    window.addEventListener("eif:view-location-change", () => {
+    window.addEventListener("meanwhile:view-location-change", () => {
       const now = performance.now();
       while (times.length && now - times[0]! > 2000) times.shift();
       times.push(now);

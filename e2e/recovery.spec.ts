@@ -345,8 +345,8 @@ test("WebGL startup retry applies saved colors and loaded constellations @dev", 
   await installFeeds(page, { empty: true });
   await blockStartupGraphics(page);
   await page.addInitScript(() => {
-    localStorage.setItem("eif.ramp", "cividis");
-    localStorage.setItem("eif.figures", "1");
+    localStorage.setItem("meanwhile.ramp", "cividis");
+    localStorage.setItem("meanwhile.figures", "1");
   });
   await page.emulateMedia({ reducedMotion: "reduce" });
   const figureTable = page.waitForResponse((response) =>

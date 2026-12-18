@@ -158,7 +158,7 @@ for (const width of [1440, 390]) {
     await expect(controls.getByRole("slider")).toHaveCount(0);
     expect(await quakeOpacity(page)).toBe(1);
     expect(queries()).toBe(1);
-    expect(await page.evaluate(() => localStorage.getItem("eif.mapLayers"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBeNull();
     const feedToggle = page.getByRole("button", { name: /^Feed status,/ });
     const feedPanel = page.getByRole("region", { name: "Background feed status", exact: true });
     const radarFeed = feedPanel.getByRole("listitem").filter({ hasText: "RainViewer storm radar" });
@@ -232,8 +232,8 @@ for (const width of [1440, 390]) {
       "true",
     );
     await openLayer(page, "Storm radar");
-    if (process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/radar-layer-${width}.png` });
+    if (process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/radar-layer-${width}.png` });
     const audit = new AxeBuilder({ page }).include(".map-layers");
     expect((await audit.analyze()).violations).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
@@ -445,7 +445,7 @@ for (const width of [1440, 390]) {
     const canvas = await page.locator("#globe-view canvas").elementHandle();
     const layers = page.getByRole("tabpanel", { name: "Layers", exact: true });
     await layers.getByRole("button", { name: "Wildfires", exact: true }).click();
-    const preferences = await page.evaluate(() => localStorage.getItem("eif.mapLayers"));
+    const preferences = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
     const controls = page.locator("#radar-layer-controls");
     await openLayer(page, "Storm radar");
     const transport = width === 390 ? page.getByRole("group", { name: "Radar scan controls" }) : controls;
@@ -498,7 +498,7 @@ for (const width of [1440, 390]) {
     await expect.poll(async () => (await counts()).radar).toBe(true);
     await expect.poll(async () => (await counts()).quakes).toBeGreaterThan(0);
     await expect.poll(async () => (await counts()).hazards).toBeGreaterThan(0);
-    expect(await page.evaluate(() => localStorage.getItem("eif.mapLayers"))).toEqual(preferences);
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toEqual(preferences);
     expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
       true,
     );

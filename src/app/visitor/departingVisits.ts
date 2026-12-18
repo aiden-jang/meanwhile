@@ -1,6 +1,8 @@
+import { PREFIX } from "../stored";
 import { LIBRARY_MAX_LENGTH, readVisit, rememberVisit, type Library, type Visit } from "./library";
 
-const prefix = "eif.departing.";
+const prefix = PREFIX + "departing.";
+const legacyPrefix = "eif.departing.";
 
 // A page can be discarded before a Web Lock is granted. Write its final position separately
 // so departure never replaces another tab's saved readings.
@@ -13,7 +15,7 @@ export function recordDeparture(visit: Visit) {
 }
 
 export function isDeparture(key: string) {
-  return key.startsWith(prefix);
+  return key.startsWith(prefix) || key.startsWith(legacyPrefix);
 }
 
 export function readDepartures(library: Library) {
@@ -28,7 +30,7 @@ export function readDepartures(library: Library) {
       if (!raw || raw.length > LIBRARY_MAX_LENGTH) continue;
       try {
         const visit = readVisit(JSON.parse(raw));
-        if (visit) visits.push({ visit, departed: Number(key.slice(prefix.length).split(".")[0]) || 0 });
+        if (visit) visits.push({ visit, departed: Number(key.split(".")[2]) || 0 });
       } catch {
         // A damaged departure must not displace valid readings.
       }

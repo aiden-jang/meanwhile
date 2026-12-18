@@ -230,8 +230,8 @@ test("every control clears 44px where there is a finger", async ({ browser }) =>
     return bad;
   });
   expect(small).toEqual([]);
-  if (process.env["EIF_CAPTURE_UI"])
-    await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/touch-phone.png` });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/touch-phone.png` });
   await context.close();
 });
 
@@ -502,7 +502,7 @@ test("recent reports start in view and additional reports stay reachable", async
     await expect(rows).toHaveCount(10);
     await rows.last().scrollIntoViewIfNeeded();
     await expect(rows.last()).toBeInViewport({ ratio: 1 });
-    if (width === 1024 && process.env["EIF_CAPTURE_UI"])
-      await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/rows-1024.png` });
+    if (width === 1024 && process.env["MEANWHILE_CAPTURE_UI"])
+      await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/rows-1024.png` });
   }
 });

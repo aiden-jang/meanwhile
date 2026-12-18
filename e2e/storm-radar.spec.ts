@@ -82,8 +82,8 @@ test("Storm Radar scrubs published scans and keeps a missing image at its own ti
   await slider.press("ArrowLeft");
   await expect(time).toHaveAttribute("datetime", timestamp(1));
   await expect(scene.getByText("This scan’s image is unavailable.")).toBeInViewport({ ratio: 1 });
-  if (process.env["EIF_CAPTURE_UI"])
-    await page.screenshot({ path: `${process.env["EIF_CAPTURE_UI"]}/radar-missing-phone.png` });
+  if (process.env["MEANWHILE_CAPTURE_UI"])
+    await page.screenshot({ path: `${process.env["MEANWHILE_CAPTURE_UI"]}/radar-missing-phone.png` });
   await expect(canvas).toHaveAttribute("data-radar-uploads", "1");
   const options = await viewOptions(page);
   await expect(options.getByRole("button", { name: "Save image", exact: true })).toBeDisabled();

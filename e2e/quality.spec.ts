@@ -30,10 +30,10 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       expect(layout.overflow, state).toBeLessThanOrEqual(1);
       expect(layout.rail, state).toBeGreaterThan(200);
       expect(layout.head, state).toBeLessThan(150);
-      if (process.env["EIF_CAPTURE_UI"]) {
-        mkdirSync(process.env["EIF_CAPTURE_UI"], { recursive: true });
+      if (process.env["MEANWHILE_CAPTURE_UI"]) {
+        mkdirSync(process.env["MEANWHILE_CAPTURE_UI"], { recursive: true });
         await page.screenshot({
-          path: join(process.env["EIF_CAPTURE_UI"], `${info.project.name}-${width}-${state}.png`),
+          path: join(process.env["MEANWHILE_CAPTURE_UI"], `${info.project.name}-${width}-${state}.png`),
         });
       }
     };
@@ -120,9 +120,9 @@ test("invalid saved preferences cannot break the globe or layout", async ({ page
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("eif.ramp", "unknown-palette");
-    localStorage.setItem("eif.rail", "Infinity");
-    localStorage.setItem("eif.regions", "Infinity");
+    localStorage.setItem("meanwhile.ramp", "unknown-palette");
+    localStorage.setItem("meanwhile.rail", "Infinity");
+    localStorage.setItem("meanwhile.regions", "Infinity");
   });
   await installFeeds(page);
   await page.goto("/");
@@ -132,7 +132,7 @@ test("invalid saved preferences cannot break the globe or layout", async ({ page
   expect(await page.locator(".rail").evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(200);
   await earthquakeOptions(page);
   await expect(page.getByRole("button", { name: "Magnitude colors · Thermal", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("eif.ramp"))).toBe("unknown-palette");
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.ramp"))).toBe("unknown-palette");
 });
 
 test("cancelling a resize releases page selection and stops movement", async ({ page }) => {
@@ -154,7 +154,7 @@ test("cancelling a resize releases page selection and stops movement", async ({ 
 });
 
 test("an empty saved dimension keeps the default spacing", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("eif.regions", " "));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.regions", " "));
   await installFeeds(page);
   await page.goto("/");
   await waitForData(page);

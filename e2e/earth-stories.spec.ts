@@ -43,10 +43,10 @@ for (const [id, title, action] of stories) {
       true,
     );
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-map.png`) });
     await panel.getByRole("button", { name: "Globe", exact: true }).click();
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`${id}-globe.png`) });
     if (id === "fault") {
       await panel.getByRole("button", { name: "Back to survey" }).click();
@@ -119,7 +119,7 @@ test("story search finds another scene and returns to the retained query on a na
   await page.getByRole("button", { name: "Search all stories", exact: true }).click();
   await page.locator("#search-story-comet").click();
   await expect(page.locator("#earth-story-time")).toBeVisible();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("phone-comet.png") });
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   await page.getByRole("button", { name: "Back to stories", exact: true }).click();
@@ -127,7 +127,7 @@ test("story search finds another scene and returns to the retained query on a na
   await expect(page.locator("#search-story-comet")).toBeFocused();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("phone-story-search.png") });
 });
 

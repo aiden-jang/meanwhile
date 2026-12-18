@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { reportButtons } from "./earthquakeInspector";
 import { openLayer, installFeeds } from "./feeds";
 
-const capture = process.env["EIF_CAPTURE_MOTION"] === "1";
+const capture = process.env["MEANWHILE_CAPTURE_MOTION"] === "1";
 test.use({ video: capture ? { mode: "on", size: { width: 960, height: 600 } } : "off" });
 
 type Camera = {
@@ -48,7 +48,7 @@ for (const [width, height] of [
     await expect.poll(() => pose(page)).toEqual({ ...before, morph: 1 });
     const flat = await page.locator("canvas").screenshot();
     expect(flat.equals(globe)).toBe(false);
-    expect(await page.evaluate(() => localStorage.getItem("eif.flat"))).toBe("1");
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.flat"))).toBe("1");
     if (width === 390) {
       const [ruler, credit] = await Promise.all([
         page.locator("[data-scale]").boundingBox(),
@@ -61,7 +61,7 @@ for (const [width, height] of [
     await toggle.click();
     await expect.poll(() => pose(page)).toEqual(before);
     await expect(toggle).toHaveText("Map");
-    expect(await page.evaluate(() => localStorage.getItem("eif.flat"))).toBe("0");
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.flat"))).toBe("0");
 
     const reversedAt = await page.evaluate(() => {
       const globe = (window as unknown as { __globe: Camera }).__globe;
@@ -82,7 +82,7 @@ for (const [width, height] of [
     expect(reversedAt).toBeGreaterThan(0);
     expect(reversedAt).toBeLessThan(1);
     await expect.poll(() => pose(page)).toEqual(before);
-    expect(await page.evaluate(() => localStorage.getItem("eif.flat"))).toBe("0");
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.flat"))).toBe("0");
     expect(errors).toEqual([]);
   });
 }

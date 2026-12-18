@@ -82,7 +82,7 @@ test("the landing globe rotates, pauses, and hands the same camera to Explore @d
     "false",
   );
   await still(page);
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("landing-rotation-desktop.png") });
   await page.getByRole("button", { name: "Auto-rotate globe" }).click();
   await page.keyboard.press("Escape");
@@ -234,7 +234,7 @@ for (const [width, height] of [
       expect(after.y).toBeLessThan(height * 0.36);
     }
     expect(await clearEdges(after)).toEqual([null, null, null, null]);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`landing-zoomed-out-${width}.png`) });
   });
 }

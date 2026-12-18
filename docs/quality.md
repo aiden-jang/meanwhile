@@ -90,7 +90,7 @@ pinned event across phone, tablet and desktop widths. To save fresh viewport cap
 repository, run:
 
 ```bash
-EIF_CAPTURE_UI=/private/tmp/eif-review pnpm exec playwright test e2e/quality.spec.ts --project=release
+MEANWHILE_CAPTURE_UI=/private/tmp/meanwhile-review pnpm exec playwright test e2e/quality.spec.ts --project=release
 ```
 
 The same setting enables optional review screenshots in other tests, some of which write beside
@@ -123,7 +123,7 @@ detail without upsampling, and compact radar and sky previews are bounded to 600
 record the source capture, crop and conversion. A recorded thumbnail is neither evidence of current
 feed availability nor a live observation; generated scientific imagery and mockup pixels are not sources.
 
-For a local animation recording, set `EIF_CAPTURE_MOTION=1` when running
+For a local animation recording, set `MEANWHILE_CAPTURE_MOTION=1` when running
 `pnpm run test:e2e e2e/cinematic.spec.ts e2e/planetarium.spec.ts e2e/unfold.spec.ts e2e/section-fold.spec.ts`.
 Normal verification keeps video capture off. Recorded output follows the temporary-artifact policy above.
 

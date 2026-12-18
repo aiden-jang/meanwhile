@@ -49,7 +49,7 @@ test("a saved lunar traverse resumes after a new page visit", async ({ page }) =
   await page.evaluate(
     () =>
       new Promise<void>((acquired) => {
-        void navigator.locks.request("eif.visits-v2", () => {
+        void navigator.locks.request("meanwhile.visits-v2", () => {
           acquired();
           return new Promise<void>(() => {});
         });
@@ -110,7 +110,7 @@ test("saved views and recent history can be cleared independently", async ({ pag
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.addInitScript(() => {
     const visit = { id: "float", seen: Date.now(), position: {} };
-    localStorage.setItem("eif.visits", JSON.stringify({ version: 1, recent: [visit], saved: [visit] }));
+    localStorage.setItem("meanwhile.visits", JSON.stringify({ version: 1, recent: [visit], saved: [visit] }));
   });
   await page.goto("/");
   await openStories(page, "all");
@@ -132,7 +132,7 @@ test("refused storage keeps a usable visit without promising persistence", async
   await page.addInitScript(() => {
     const set = Storage.prototype.setItem;
     Storage.prototype.setItem = function (key, value) {
-      if (key === "eif.visits" || key === "eif.visits-v2")
+      if (key === "meanwhile.visits" || key === "meanwhile.visits-v2")
         throw new DOMException("Denied", "QuotaExceededError");
       set.call(this, key, value);
     };
@@ -145,5 +145,5 @@ test("refused storage keeps a usable visit without promising persistence", async
   await page.getByRole("button", { name: home }).click();
   await openStories(page, "all");
   await expect((await openSaved(page)).locator(".kept-item")).toContainText("Eye of the Storm");
-  expect(await page.evaluate(() => localStorage.getItem("eif.visits-v2"))).toBeNull();
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.visits-v2"))).toBeNull();
 });

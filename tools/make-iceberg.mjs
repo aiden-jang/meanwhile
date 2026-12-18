@@ -68,7 +68,7 @@ const images = [
   },
 ];
 
-const tmp = await mkdtemp(join(tmpdir(), "eif-iceberg-"));
+const tmp = await mkdtemp(join(tmpdir(), "meanwhile-iceberg-"));
 try {
   await mkdir(out, { recursive: true });
   const [parent, pieces] = await Promise.all([

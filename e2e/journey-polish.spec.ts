@@ -56,7 +56,7 @@ test("an interrupted journey resumes its current moment without replacing the gl
   await expect(resume).toBeHidden();
   expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(true);
   await panel.getByRole("button", { name: "Pause", exact: true }).click();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("journey-playback-desktop.png") });
 });
 
@@ -141,7 +141,7 @@ for (const width of [1440, 390]) {
     await expect.poll(() => camera(page)).toEqual(before);
     await expect.poll(() => page.locator("#chrome-rail").evaluate((el) => el.scrollTop)).toBe(scroll);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`returned-stories-${width}.png`) });
   });
 }
@@ -161,7 +161,7 @@ for (const width of [1440, 390, 320]) {
       const handle = page.getByRole("separator", { name: "Sheet height" });
       await expect(handle).toHaveCount(1);
       await expect(handle).toBeInViewport({ ratio: 1 });
-      if (process.env["EIF_CAPTURE_UI"])
+      if (process.env["MEANWHILE_CAPTURE_UI"])
         await page.screenshot({ path: test.info().outputPath(`panel-${width}.png`) });
     }
     await openStories(page, "search");
@@ -192,7 +192,7 @@ for (const width of [1440, 390, 320]) {
     expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     expect(await panel.evaluate((node) => node.scrollLeft)).toBe(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`playback-${width}.png`) });
   });
 }

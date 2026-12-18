@@ -3,7 +3,9 @@ import { installFeeds, selectScene, revealSceneEntry } from "./feeds";
 
 test.use({
   video:
-    process.env["EIF_CAPTURE_MOTION"] === "1" ? { mode: "on", size: { width: 960, height: 600 } } : "off",
+    process.env["MEANWHILE_CAPTURE_MOTION"] === "1"
+      ? { mode: "on", size: { width: 960, height: 600 } }
+      : "off",
 });
 
 const earthPosition = (page: Page) =>
@@ -60,7 +62,7 @@ for (const [width, height] of [
       await page.getByRole("button", { name: "Explore", exact: true }).click();
       await expect.poll(async () => Math.abs((await earthPosition(page)).y - 0.5)).toBeLessThan(0.01);
       await expect(page.locator("#chrome-rail")).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem("eif.figures"))).toBeNull();
+      expect(await page.evaluate(() => localStorage.getItem("meanwhile.figures"))).toBeNull();
       expect(errors).toEqual([]);
     },
   );
@@ -71,8 +73,8 @@ test("the reveal survives a saved map and restores its flat framing", { tag: "@d
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() => {
-    localStorage.setItem("eif.flat", "1");
-    localStorage.setItem("eif.figures", "0");
+    localStorage.setItem("meanwhile.flat", "1");
+    localStorage.setItem("meanwhile.figures", "0");
   });
   await page.goto("/");
   const morph = () =>
@@ -88,6 +90,9 @@ test("the reveal survives a saved map and restores its flat framing", { tag: "@d
   await expect.poll(morph).toBe(1);
   expect((await earthPosition(page)).ready).toBe(true);
   expect(
-    await page.evaluate(() => [localStorage.getItem("eif.flat"), localStorage.getItem("eif.figures")]),
+    await page.evaluate(() => [
+      localStorage.getItem("meanwhile.flat"),
+      localStorage.getItem("meanwhile.figures"),
+    ]),
   ).toEqual(["1", "0"]);
 });

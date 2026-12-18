@@ -6,7 +6,7 @@ for (const width of [1440, 844, 320]) {
     await page.setViewportSize({ width, height: width === 320 ? 568 : width === 844 ? 390 : 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await installFeeds(page, { presentation: "fresh", empty: true });
-    await page.addInitScript(() => localStorage.setItem("eif.landingRotation", "0"));
+    await page.addInitScript(() => localStorage.setItem("meanwhile.landingRotation", "0"));
     await page.goto("/#v=observe&at=-121,41,1.17");
     const canvas = page.locator("#globe-view canvas");
     const original = await canvas.elementHandle();
@@ -193,7 +193,7 @@ for (const width of [1440, 390]) {
     await expect.poll(() => panel.evaluate((element) => element.scrollTop)).toBe(0);
     await panel.getByRole("button", { name: "Keep the 62 m reading", exact: true }).click();
     await expect(panel.getByRole("button", { name: "Kept", exact: true })).toBeVisible();
-    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("eif.visits-v2")!).saved[0]);
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.visits-v2")!).saved[0]);
     expect(kept.position.float.index).toBe(536);
     expect(kept.observation.temperature).toBe(6.896);
     expect(kept.observation.salinity).toBe(34.928);

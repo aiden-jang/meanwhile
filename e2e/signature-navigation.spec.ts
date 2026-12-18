@@ -31,7 +31,7 @@ for (const width of [320, 390, 1440]) {
     await page.evaluate(() => document.fonts.ready);
     const initialPositions = await positions();
     await underHeader();
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`landing-${width}.png`) });
     await browse.click();
     await expect(page.getByRole("tab", { name: "Stories", exact: true })).toHaveAttribute(
@@ -63,7 +63,7 @@ for (const width of [320, 390, 1440]) {
     await expect(search).toBeFocused();
     await search.fill("Tonga");
     await expect(dialog.getByRole("button", { name: "Tonga’s shockwave", exact: true })).toBeVisible();
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`search-${width}.png`) });
     await page.keyboard.press("Escape");
     await expect(dialog).toHaveCount(0);
@@ -76,7 +76,7 @@ for (const width of [320, 390, 1440]) {
     const saved = page.getByRole("button", { name: "Saved observations and recent visits" });
     await saved.click();
     await expect(page.getByRole("dialog", { name: "Saved observations", exact: true })).toBeVisible();
-    if (process.env["EIF_CAPTURE_UI"])
+    if (process.env["MEANWHILE_CAPTURE_UI"])
       await page.screenshot({ path: test.info().outputPath(`saved-${width}.png`) });
     await page.keyboard.press("Escape");
     await expect(saved).toBeFocused();

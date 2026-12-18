@@ -36,16 +36,18 @@ Dataset columns: `index1/blob1` app, `blob2` event, `blob3` fixed page category 
 their established columns. Use `SUM(_sample_interval * double1)` for sampled totals.
 
 ```sql
-SELECT blob1 AS app, blob2 AS event, blob3 AS category,
+SELECT 'meanwhile' AS app, blob2 AS event, blob3 AS category,
        SUM(_sample_interval * double1) AS events
 FROM aidenjang_events
 WHERE timestamp >= NOW() - INTERVAL '7' DAY
-GROUP BY app, event, category
+  AND blob1 IN ('meanwhile', 'everythingisfine')
+GROUP BY event, category
 ORDER BY app, events DESC
 ```
 
 Cloudflare dashboard → Storage & databases → Analytics Engine → `aidenjang_events`
-→ Studio. Filter `blob1` to `everythingisfine`. Browser-only events remain affected by blockers
+→ Studio. Filter `blob1` to `meanwhile` for new events. The query above also includes
+records from before the rename. Browser-only events remain affected by blockers
 and offline use. Ordinary operational request logs remain separate; this change does
 not erase historical analytics URLs.
 

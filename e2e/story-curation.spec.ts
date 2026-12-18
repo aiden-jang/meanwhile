@@ -141,7 +141,7 @@ test("a shared story gives context, holds its moment, and ends with a finding @d
   await expect(year).toHaveAttribute("datetime", "2021");
   await expect(panel.getByText("Up next", { exact: true })).toBeVisible();
   await panel.getByRole("region", { name: "What this view showed" }).scrollIntoViewIfNeeded();
-  if (process.env["EIF_CAPTURE_UI"])
+  if (process.env["MEANWHILE_CAPTURE_UI"])
     await page.screenshot({ path: test.info().outputPath("story-finding.png") });
 });
 
@@ -262,7 +262,7 @@ test("the Moon shortcut opens a visible path for the selected city and restores 
   await page.setViewportSize({ width: 320, height: 568 });
   await page.clock.setFixedTime(new Date("2026-11-09T10:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("eif.sky-city", "Tokyo"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "Tokyo"));
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.goto("/");
   const canvas = await page.locator("#globe-view canvas").elementHandle();
