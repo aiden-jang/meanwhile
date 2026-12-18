@@ -12,7 +12,7 @@ test("a kept optical exposure opens at its quarter-second and Back restores the 
       seen: at - i * 1000,
       position: { moment: { id: "megaflash", chapter: "inspect", at: at + offset, map: true } },
     }));
-    localStorage.setItem("meanwhile.visits-v2", JSON.stringify({ version: 2, saved, recent: [] }));
+    localStorage.setItem("meanwhile.user.visits-v2", JSON.stringify({ version: 2, saved, recent: [] }));
   }, at);
   await page.goto("/#v=explore&p=map&at=-96,35,2.5&layers=earthquakes");
   const world = page.locator("#globe-view");

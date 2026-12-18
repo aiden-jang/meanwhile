@@ -5,7 +5,7 @@ test("Shadow Chase follows the globe and uses the saved city for local circumsta
   await page.setViewportSize({ width: 320, height: 640 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFeeds(page, { presentation: "fresh" });
-  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "New York"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.user.sky-city", "New York"));
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
@@ -46,7 +46,7 @@ test("Shadow Chase follows the globe and uses the saved city for local circumsta
   await expect(sun).not.toHaveAttribute("data-total", "true");
   await panel.getByRole("button", { name: "Peak eclipse" }).click();
   await expect(sun).toHaveAttribute("data-total", "true");
-  expect(await page.evaluate(() => localStorage.getItem("meanwhile.sky-city"))).toBe("New York");
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.sky-city"))).toBe("New York");
 
   await panel.getByRole("button", { name: "Shadow track", exact: true }).click();
   await expect(shadow).toHaveAttribute("aria-valuetext", "10:06 UTC");
@@ -67,7 +67,7 @@ test("normal motion starts the flight and reaches the saved city when animation 
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() => {
-    localStorage.setItem("meanwhile.sky-city", "London");
+    localStorage.setItem("meanwhile.user.sky-city", "London");
     const request = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (callback) =>
       request((now) => {
@@ -92,7 +92,7 @@ test("normal motion starts the flight and reaches the saved city when animation 
   await expect(stage.locator(".shadow-disc")).toBeVisible();
   await expect(stage.locator(".shadow-sight")).toHaveCSS("opacity", "1");
   await expect(stage.getByText("Partial phase · 41.9% covered")).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("meanwhile.sky-city"))).toBe("London");
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.sky-city"))).toBe("London");
 
   await page.evaluate(() => document.documentElement.removeAttribute("data-stall-frames"));
   await panel.getByRole("button", { name: "Back to stories" }).click();

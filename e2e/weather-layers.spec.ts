@@ -71,7 +71,7 @@ test("a shared weather view overrides recipient preferences without saving them 
     (await sources(other)).recover();
     await other.addInitScript(() =>
       localStorage.setItem(
-        "meanwhile.mapLayers",
+        "meanwhile.user.mapLayers",
         JSON.stringify({ wind: false, lightning: false, earthquakes: true }),
       ),
     );
@@ -90,11 +90,13 @@ test("a shared weather view overrides recipient preferences without saving them 
     const restored = other.getByRole("region", { name: "Surface wind playback" });
     await expect(restored.locator("time")).toHaveAttribute("datetime", expected!);
     await expect(restored.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-    expect(await other.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.mapLayers")!))).toEqual({
-      wind: false,
-      lightning: false,
-      earthquakes: true,
-    });
+    expect(await other.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.user.mapLayers")!))).toEqual(
+      {
+        wind: false,
+        lightning: false,
+        earthquakes: true,
+      },
+    );
     await other.reload();
     await openLayer(other, "Surface wind");
     await expect(restored.locator("time")).toHaveAttribute("datetime", expected!);
@@ -257,7 +259,7 @@ test("saved weather layers load on the landing globe and stay out of earthquake 
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() =>
     localStorage.setItem(
-      "meanwhile.mapLayers",
+      "meanwhile.user.mapLayers",
       JSON.stringify({ wind: true, lightning: true, radar: false }),
     ),
   );

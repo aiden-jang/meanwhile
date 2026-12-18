@@ -10,7 +10,10 @@ test.beforeEach(async ({ page }) => {
       seen: Date.now(),
       position: { moment: { id: "drifter", choice: "4401657" } },
     };
-    localStorage.setItem("meanwhile.visits-v2", JSON.stringify({ version: 2, recent: [recent], saved: [] }));
+    localStorage.setItem(
+      "meanwhile.user.visits-v2",
+      JSON.stringify({ version: 2, recent: [recent], saved: [] }),
+    );
   });
 });
 

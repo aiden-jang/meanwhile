@@ -158,7 +158,7 @@ for (const width of [1440, 390]) {
     await expect(controls.getByRole("slider")).toHaveCount(0);
     expect(await quakeOpacity(page)).toBe(1);
     expect(queries()).toBe(1);
-    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.mapLayers"))).toBeNull();
     const feedToggle = page.getByRole("button", { name: /^Feed status,/ });
     const feedPanel = page.getByRole("region", { name: "Background feed status", exact: true });
     const radarFeed = feedPanel.getByRole("listitem").filter({ hasText: "RainViewer storm radar" });
@@ -445,7 +445,7 @@ for (const width of [1440, 390]) {
     const canvas = await page.locator("#globe-view canvas").elementHandle();
     const layers = page.getByRole("tabpanel", { name: "Layers", exact: true });
     await layers.getByRole("button", { name: "Wildfires", exact: true }).click();
-    const preferences = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
+    const preferences = await page.evaluate(() => localStorage.getItem("meanwhile.user.mapLayers"));
     const controls = page.locator("#radar-layer-controls");
     await openLayer(page, "Storm radar");
     const transport = width === 390 ? page.getByRole("group", { name: "Radar scan controls" }) : controls;
@@ -498,7 +498,7 @@ for (const width of [1440, 390]) {
     await expect.poll(async () => (await counts()).radar).toBe(true);
     await expect.poll(async () => (await counts()).quakes).toBeGreaterThan(0);
     await expect.poll(async () => (await counts()).hazards).toBeGreaterThan(0);
-    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toEqual(preferences);
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.mapLayers"))).toEqual(preferences);
     expect(await canvas!.evaluate((node) => node === document.querySelector("#globe-view canvas"))).toBe(
       true,
     );

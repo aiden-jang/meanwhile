@@ -30,7 +30,7 @@ export function readDepartures(library: Library) {
       if (!raw || raw.length > LIBRARY_MAX_LENGTH) continue;
       try {
         const visit = readVisit(JSON.parse(raw));
-        if (visit) visits.push({ visit, departed: Number(key.split(".")[2]) || 0 });
+        if (visit) visits.push({ visit, departed: Number(key.split(".").at(-2)) || 0 });
       } catch {
         // A damaged departure must not displace valid readings.
       }

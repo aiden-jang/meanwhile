@@ -120,9 +120,9 @@ test("invalid saved preferences cannot break the globe or layout", async ({ page
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.addInitScript(() => {
-    localStorage.setItem("meanwhile.ramp", "unknown-palette");
-    localStorage.setItem("meanwhile.rail", "Infinity");
-    localStorage.setItem("meanwhile.regions", "Infinity");
+    localStorage.setItem("meanwhile.user.ramp", "unknown-palette");
+    localStorage.setItem("meanwhile.user.rail", "Infinity");
+    localStorage.setItem("meanwhile.user.regions", "Infinity");
   });
   await installFeeds(page);
   await page.goto("/");
@@ -132,7 +132,7 @@ test("invalid saved preferences cannot break the globe or layout", async ({ page
   expect(await page.locator(".rail").evaluate((el) => el.getBoundingClientRect().width)).toBeGreaterThan(200);
   await earthquakeOptions(page);
   await expect(page.getByRole("button", { name: "Magnitude colors · Thermal", exact: true })).toBeVisible();
-  expect(await page.evaluate(() => localStorage.getItem("meanwhile.ramp"))).toBe("unknown-palette");
+  expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.ramp"))).toBe("unknown-palette");
 });
 
 test("cancelling a resize releases page selection and stops movement", async ({ page }) => {
@@ -154,7 +154,7 @@ test("cancelling a resize releases page selection and stops movement", async ({ 
 });
 
 test("an empty saved dimension keeps the default spacing", async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem("meanwhile.regions", " "));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.user.regions", " "));
   await installFeeds(page);
   await page.goto("/");
   await waitForData(page);

@@ -177,15 +177,15 @@ export async function installFeeds(page: Page, options: FeedOptions = {}): Promi
   // Isolate unrelated journeys from radar imagery; radar scenarios exercise the real default separately.
   if (options.radar !== "default")
     await page.addInitScript(() => {
-      if (localStorage.getItem("meanwhile.mapLayers") === null)
-        localStorage.setItem("meanwhile.mapLayers", JSON.stringify({ radar: false }));
+      if (localStorage.getItem("meanwhile.user.mapLayers") === null)
+        localStorage.setItem("meanwhile.user.mapLayers", JSON.stringify({ radar: false }));
     });
 
   // Existing instrument journeys opt in; observatory journeys explicitly test a fresh visit.
   if (options.presentation !== "fresh")
     await page.addInitScript(() => {
-      if (localStorage.getItem("meanwhile.presentation") === null)
-        localStorage.setItem("meanwhile.presentation", "explore");
+      if (localStorage.getItem("meanwhile.user.presentation") === null)
+        localStorage.setItem("meanwhile.user.presentation", "explore");
     });
 
   await installHazards(page, options.auroraAt);

@@ -75,7 +75,9 @@ test("Kīlauea keeps the same coastline comparison on globe and map", async ({ p
   await expect(compare).toHaveValue("99");
   await keep.click();
   await expect(panel.getByRole("button", { name: "Comparison kept", exact: true })).toBeVisible();
-  const kept = await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.visits-v2")!).saved[0]);
+  const kept = await page.evaluate(
+    () => JSON.parse(localStorage.getItem("meanwhile.user.visits-v2")!).saved[0],
+  );
   expect(kept.position.moment).toMatchObject({ chapter: "compare", choice: "99" });
   await back.click();
   await expect(panel.getByRole("slider", { name: "Mapped extent date" })).toHaveAttribute(

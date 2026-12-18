@@ -62,7 +62,7 @@ for (const [width, height] of [
       await page.getByRole("button", { name: "Explore", exact: true }).click();
       await expect.poll(async () => Math.abs((await earthPosition(page)).y - 0.5)).toBeLessThan(0.01);
       await expect(page.locator("#chrome-rail")).toBeVisible();
-      expect(await page.evaluate(() => localStorage.getItem("meanwhile.figures"))).toBeNull();
+      expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.figures"))).toBeNull();
       expect(errors).toEqual([]);
     },
   );
@@ -73,8 +73,8 @@ test("the reveal survives a saved map and restores its flat framing", { tag: "@d
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() => {
-    localStorage.setItem("meanwhile.flat", "1");
-    localStorage.setItem("meanwhile.figures", "0");
+    localStorage.setItem("meanwhile.user.flat", "1");
+    localStorage.setItem("meanwhile.user.figures", "0");
   });
   await page.goto("/");
   const morph = () =>
@@ -91,8 +91,8 @@ test("the reveal survives a saved map and restores its flat framing", { tag: "@d
   expect((await earthPosition(page)).ready).toBe(true);
   expect(
     await page.evaluate(() => [
-      localStorage.getItem("meanwhile.flat"),
-      localStorage.getItem("meanwhile.figures"),
+      localStorage.getItem("meanwhile.user.flat"),
+      localStorage.getItem("meanwhile.user.figures"),
     ]),
   ).toEqual(["1", "0"]);
 });

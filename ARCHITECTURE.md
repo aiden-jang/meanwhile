@@ -1193,7 +1193,8 @@ not match the marks above it.
 
 ### src/app/stored.ts
 
-Read `meanwhile.` first, then `eif.` and `firstmotion.` in that order. Copy a legacy value on
+Keep saved choices under `meanwhile.user.` separately from automatic `meanwhile.gdacs.` caches.
+Read `meanwhile.user.` first, then `eif.` and `firstmotion.` in that order. Copy a legacy value on
 first read without removing the original. If the browser refuses the copy, keep the value in memory.
 
 ### src/app/superlative.ts

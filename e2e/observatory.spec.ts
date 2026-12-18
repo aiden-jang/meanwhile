@@ -139,10 +139,10 @@ test("scenes preserve existing preferences and shared event links open the explo
   await page.emulateMedia({ reducedMotion: "reduce" });
   await installFeeds(page, { presentation: "fresh" });
   await page.addInitScript(() => {
-    localStorage.setItem("meanwhile.flat", "1");
-    localStorage.setItem("meanwhile.railOpen", "0");
-    localStorage.setItem("meanwhile.depthSink", "0");
-    localStorage.setItem("meanwhile.ramp", "cividis");
+    localStorage.setItem("meanwhile.user.flat", "1");
+    localStorage.setItem("meanwhile.user.railOpen", "0");
+    localStorage.setItem("meanwhile.user.depthSink", "0");
+    localStorage.setItem("meanwhile.user.ramp", "cividis");
   });
   await page.goto("/");
   await expect(page.getByRole("button", { name: "Globe", exact: true })).toBeVisible();
@@ -158,10 +158,10 @@ test("scenes preserve existing preferences and shared event links open the explo
   await expect(page.getByRole("button", { name: "Hide Layers", exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => ({
-      depth: localStorage.getItem("meanwhile.depthSink"),
-      ramp: localStorage.getItem("meanwhile.ramp"),
-      figures: localStorage.getItem("meanwhile.figures"),
-      rail: localStorage.getItem("meanwhile.railOpen"),
+      depth: localStorage.getItem("meanwhile.user.depthSink"),
+      ramp: localStorage.getItem("meanwhile.user.ramp"),
+      figures: localStorage.getItem("meanwhile.user.figures"),
+      rail: localStorage.getItem("meanwhile.user.railOpen"),
     })),
   ).toEqual({ depth: "0", ramp: "cividis", figures: null, rail: "1" });
   await page.goto("/#e=usgs:missing-shared-event");

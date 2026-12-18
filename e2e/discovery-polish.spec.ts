@@ -56,7 +56,7 @@ test("isolating a layer restores choices without changing saved preferences", as
   await waitForData(page);
   const canvas = await page.locator("#globe-view canvas").elementHandle();
   const layers = page.getByRole("region", { name: "Map layers", exact: true });
-  const saved = await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"));
+  const saved = await page.evaluate(() => localStorage.getItem("meanwhile.user.mapLayers"));
   const before = await layers
     .locator('button[aria-pressed="true"]')
     .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label")));
@@ -73,7 +73,7 @@ test("isolating a layer restores choices without changing saved preferences", as
         .locator('button[aria-pressed="true"]')
         .evaluateAll((buttons) => buttons.map((b) => b.getAttribute("aria-label"))),
     ).toEqual(before);
-    expect(await page.evaluate(() => localStorage.getItem("meanwhile.mapLayers"))).toBe(saved);
+    expect(await page.evaluate(() => localStorage.getItem("meanwhile.user.mapLayers"))).toBe(saved);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await layers.getByText("Find a place", { exact: true }).click();

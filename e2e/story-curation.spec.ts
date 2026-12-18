@@ -262,7 +262,7 @@ test("the Moon shortcut opens a visible path for the selected city and restores 
   await page.setViewportSize({ width: 320, height: 568 });
   await page.clock.setFixedTime(new Date("2026-11-09T10:00:00Z"));
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.addInitScript(() => localStorage.setItem("meanwhile.sky-city", "Tokyo"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.user.sky-city", "Tokyo"));
   await installFeeds(page, { presentation: "fresh", empty: true });
   await page.goto("/");
   const canvas = await page.locator("#globe-view canvas").elementHandle();

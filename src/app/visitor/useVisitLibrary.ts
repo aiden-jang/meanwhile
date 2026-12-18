@@ -18,7 +18,7 @@ export function useVisitLibrary() {
       if (
         !event.key ||
         isDeparture(event.key) ||
-        /^(meanwhile|eif|firstmotion)\.visits(-v2)?$/.test(event.key)
+        /^(meanwhile\.user|eif|firstmotion)\.visits(-v2)?$/.test(event.key)
       )
         setLibrary(read());
     };

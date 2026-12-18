@@ -109,7 +109,7 @@ for (const projection of ["map", "globe"] as const) {
 
 test("Fiji enters from the landing and Back returns the same globe", async ({ page }) => {
   await installFeeds(page, { presentation: "fresh", empty: true });
-  await page.addInitScript(() => localStorage.setItem("meanwhile.landingRotation", "0"));
+  await page.addInitScript(() => localStorage.setItem("meanwhile.user.landingRotation", "0"));
   // Establish the exact departure before exercising the animated descent and return.
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/#v=observe&at=155,-14,1");

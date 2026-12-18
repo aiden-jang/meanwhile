@@ -211,12 +211,12 @@ that callout restores the earlier catalogue camera and list position.
 The shared header keeps Explore, Find and Saved reachable during search and playback on desktop and phones.
 Find searches the loaded hazard feeds and saved readings, including alternate earthquake place names.
 A search departure retains the displayed matches so feed changes cannot shift the return row.
-Report snapshots in `meanwhile.hazard-reports-v1` keep provider IDs, reported values, UTC times and coordinates
+Report snapshots in `meanwhile.user.hazard-reports-v1` keep provider IDs, reported values, UTC times and coordinates
 for up to 64 reports. A cyclone fix has its own key. Reopening a saved report uses its captured position
 and measurements even when a newer provider revision exists.
 
 The evidence collection is loaded on demand. The version-two library reads
-legacy records, writes a separate `meanwhile.visits-v2` key only on changes, and bounds both record count
+legacy records, writes a separate `meanwhile.user.visits-v2` key only on changes, and bounds both record count
 and serialized size. Most stories keep one bookmark; Tonga keeps separate station/minute observations.
 New saves never evict older observations at capacity. Legacy Float observations remain readable. Tonga cards derive pressure only from
 an actual archived station sample; sky cards identify calculations and radar cards explain scan expiry.

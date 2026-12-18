@@ -9,7 +9,7 @@ async function start(page: Page, width = 390) {
   await openStories(page, "search");
 }
 const visits = (page: Page) =>
-  page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.visits-v2") ?? "{}"));
+  page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.user.visits-v2") ?? "{}"));
 
 test("completed Continue restarts from the beginning after reload while unfinished visits resume", async ({
   page,
@@ -125,13 +125,13 @@ for (const blocked of [false, true]) {
     await page.addInitScript((blocked) => {
       const visit = { id: "aral", seen: Date.now(), position: {} };
       localStorage.setItem(
-        "meanwhile.visits",
+        "meanwhile.user.visits",
         JSON.stringify({ version: 1, recent: [visit], saved: [visit] }),
       );
       if (blocked) {
         const set = Storage.prototype.setItem;
         Storage.prototype.setItem = function (key, value) {
-          if (key === "meanwhile.visits" || key === "meanwhile.visits-v2")
+          if (key === "meanwhile.user.visits" || key === "meanwhile.user.visits-v2")
             throw new DOMException("Denied", "QuotaExceededError");
           set.call(this, key, value);
         };

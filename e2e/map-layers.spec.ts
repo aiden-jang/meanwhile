@@ -7,7 +7,7 @@ test("editing a linked layer saves just that device preference", async ({ page }
   await page.route("**/api/observations/wind", (route) => route.fulfill({ status: 503 }));
   const saved = { earthquakes: true, radar: true, floods: false };
   await page.addInitScript(
-    (layers) => localStorage.setItem("meanwhile.mapLayers", JSON.stringify(layers)),
+    (layers) => localStorage.setItem("meanwhile.user.mapLayers", JSON.stringify(layers)),
     saved,
   );
   await page.goto("/#v=explore&layers=floods");
@@ -28,7 +28,7 @@ test("editing a linked layer saves just that device preference", async ({ page }
     "true",
   );
   expect(
-    await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.mapLayers") ?? "null")),
+    await page.evaluate(() => JSON.parse(localStorage.getItem("meanwhile.user.mapLayers") ?? "null")),
   ).toEqual({
     ...saved,
     wind: true,

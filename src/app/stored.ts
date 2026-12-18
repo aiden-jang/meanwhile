@@ -1,5 +1,5 @@
 // See ARCHITECTURE.md#srcappstoredts for migration order.
-export const PREFIX = "meanwhile.";
+export const PREFIX = "meanwhile.user.";
 
 export function stored(key: string): string | null {
   try {
