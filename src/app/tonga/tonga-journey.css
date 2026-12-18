@@ -55,7 +55,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 44px;
+  /* Keep the projected hit area centered when inspection hides a multiline label. */
+  height: 44px;
   max-width: 140px;
   text-align: left;
   color: var(--color-ink);

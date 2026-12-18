@@ -276,7 +276,7 @@
   }
 
   .kilauea-narrative[data-kilauea-phase="compare"] {
-    gap: 6px;
+    gap: 5px;
   }
 
   .kilauea-narrative[data-kilauea-phase="compare"] h3,
