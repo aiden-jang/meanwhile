@@ -133,3 +133,45 @@ test("a visitor can switch from the quake to a forecast without replacing the gl
   await expect(live.getByRole("button", { name: "Aurora forecast" })).toBeVisible();
   expect(await globe!.evaluate((node) => node.isConnected)).toBe(true);
 });
+
+test("Earth today plays on the existing globe and restores Live and keyboard focus", async ({ page }) => {
+  const live = await open(page);
+  const original = await page.locator("#globe-view canvas").first().elementHandle();
+  const entry = live.getByRole("button", { name: "Earth today" });
+  await entry.click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  const rows = recap.locator("time");
+  await expect(rows).toHaveCount(3);
+  const timestamps = await rows.evaluateAll((items) => items.map((item) => item.dateTime));
+  expect(timestamps).toEqual([...timestamps].sort());
+  await recap.getByRole("button", { name: "Play the day" }).click();
+  await recap.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(recap.getByRole("button", { name: "Play", exact: true })).toBeVisible();
+  await recap.getByRole("button", { name: /Recorded|Calculated|Forecast|Storm report/ }).click();
+  await expect(recap.locator('[aria-expanded="true"]')).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ArrowRight");
+  await expect(recap.getByText("02 / 03")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await recap.getByRole("button", { name: "Finish" }).click();
+  await expect(recap.getByRole("button", { name: "Replay the day" })).toBeVisible();
+  await recap.getByRole("button", { name: "Back to Live" }).click();
+  await expect(entry).toBeFocused();
+  expect(await original!.evaluate((node) => node.isConnected)).toBe(true);
+  await expect(page).toHaveURL("/");
+});
+
+test("Earth today supports reduced motion on a phone without earthquake data", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page, true);
+  await live.getByRole("button", { name: "Earth today" }).click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  await recap.getByRole("button", { name: "Step through the day" }).click();
+  await expect(recap.getByText("01 / 03")).toBeVisible();
+  await expect(recap.getByRole("button", { name: "Pause", exact: true })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(recap.locator("time")).toHaveCount(3);
+  await page.keyboard.press("Escape");
+  await expect(live).toBeVisible();
+});

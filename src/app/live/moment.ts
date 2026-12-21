@@ -17,6 +17,16 @@ export interface Viewpoint {
   report?: string;
 }
 
+export function editionDate(at: number, weekday = false) {
+  return new Date(at).toLocaleDateString("en-GB", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: weekday ? "long" : "short",
+    year: "numeric",
+    ...(weekday ? ({ weekday: "long" } as const) : {}),
+  });
+}
+
 export function utc(at: number) {
   return new Date(at).toISOString().slice(11, 16) + " UTC";
 }

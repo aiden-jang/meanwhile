@@ -6,6 +6,7 @@ import type { HazardLayers } from "../useHazardLayers";
 import { useStoredFlag } from "../useStored";
 import { makeMoment, snapshotMoment, type LiveMoment } from "./moment";
 import { auroraHighlight, stormHighlight, featuredMoment } from "./highlights";
+import { earthToday, type Edition } from "./edition";
 import type { SharedLive } from "./snapshot";
 
 export function useInitialView(entry: SharedLive | null) {
@@ -41,6 +42,7 @@ export function useLiveMoment(
 ) {
   const active = opening.active && visible;
   const [held, setHeld] = useState<LiveMoment | null>(null);
+  const [daily, setDaily] = useState<{ edition: Edition; index: number } | null>(null);
   const [chosen, setChosen] = useState<LiveMoment | null>(null);
   const incoming = useMemo(
     () => (opening.arrival ? snapshotMoment(opening.arrival.snapshot) : null),
@@ -62,6 +64,7 @@ export function useLiveMoment(
     if (!active) {
       setHeld(null);
       setChosen(null);
+      setDaily(null);
     }
   }, [active]);
   const moment = active ? (incoming ?? chosen ?? held ?? featuredMoment(choices, now)) : null;
@@ -74,7 +77,15 @@ export function useLiveMoment(
     moment,
     choices,
     choose,
-    viewKey: incoming ? "shared" : (chosen?.snapshot.kind ?? "latest"),
+    today: daily,
+    openToday: () => setDaily({ edition: earthToday(now, choices), index: -1 }),
+    visit: useCallback((index: number) => setDaily((current) => current && { ...current, index }), []),
+    closeToday: () => {
+      setDaily(null);
+      choose(null);
+      requestAnimationFrame(() => document.getElementById("today-entry")?.focus({ preventScroll: true }));
+    },
+    viewKey: daily ? "today" : incoming ? "shared" : (chosen?.snapshot.kind ?? "latest"),
     shared: !!incoming,
     startIndex: opening.arrival?.index ?? 0,
     full: () => opening.setEnabled(false),
@@ -82,7 +93,7 @@ export function useLiveMoment(
     release: useCallback(() => setHeld(null), []),
     scene: moment
       ? {
-          moment: moment.at,
+          moment: daily ? (daily.edition.stories[daily.index]?.at ?? daily.edition.at) : moment.at,
           filters: hidden,
           marks,
           selected: null,

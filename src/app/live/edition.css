@@ -1,0 +1,539 @@
+.live-opening .today-entry {
+  color: var(--peach);
+}
+.edition .live-head nav button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.edition .live-head nav .day-back {
+  background: #081425cf;
+  border: 1px solid #a4c7e74a;
+  border-radius: 42px;
+  padding: 0 18px 0 12px;
+}
+.edition button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.edition button svg:not(.wordmark-symbol, [fill="currentColor"]) {
+  width: 21px;
+  height: 21px;
+  fill: none;
+}
+.edition .day-issue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d1dfed;
+  font: 14px var(--font-mono);
+}
+.day-issue span {
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+  background: #ffcaa1;
+  box-shadow: 0 0 10px 2px #ff894b99;
+}
+.day-issue em {
+  height: 16px;
+  border-left: 1px solid #b8c6ee54;
+}
+.edition-page {
+  width: min(40vw, 610px);
+}
+.edition-page h2 {
+  font:
+    400 min(9.4vw, 15dvh, 151px)/0.98 "Instrument Serif",
+    serif;
+  letter-spacing: -0.045em;
+  color: #fff8ed;
+  white-space: pre-line;
+  margin: 2.4dvh 0 3.8dvh;
+}
+.day-cover .edition-page h2 {
+  white-space: nowrap;
+}
+.play-row,
+.day-steps {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.play-row span,
+.day-steps span {
+  color: #c5d2e1;
+  font-size: 16px;
+  letter-spacing: -0.015em;
+}
+.edition button:is(.start-day, .day-round) {
+  background: #fff8ec;
+  color: #071321;
+  border-radius: 50px;
+  justify-content: center;
+  height: 54px;
+  font-weight: 560;
+}
+.edition button:is(.start-day, .day-round):hover {
+  background: #ffceb0;
+}
+.edition button.start-day {
+  padding: 0 28px 0 21px;
+  font-size: 17px;
+}
+.day-list {
+  margin-top: min(6.5dvh, 68px);
+  border-bottom: 1px solid #b0c5e046;
+}
+.day-list button {
+  border-top: 1px solid #b0c5e046;
+  width: 100%;
+  min-height: clamp(62px, 8.8dvh, 86px);
+  gap: 26px;
+  text-align: left;
+  transition: color 0.2s;
+}
+.day-list time {
+  font: 14px var(--font-mono);
+  color: var(--peach);
+}
+.day-list time small {
+  font-size: 12px;
+  color: #bdcedd;
+}
+.day-list b {
+  font-size: clamp(19px, 1.6vw, 25px);
+  letter-spacing: -0.035em;
+  font-weight: 470;
+}
+.day-list svg {
+  margin-left: auto;
+  color: #d3e0ee;
+  transition: transform 0.2s;
+}
+.day-list button[data-highlight="yes"] {
+  color: var(--peach);
+}
+.day-list button[data-highlight="yes"] svg {
+  transform: translateX(5px);
+  color: var(--peach);
+}
+.edition .earth-pin {
+  position: fixed;
+  transform: translate(-50%, -50%);
+  width: 46px;
+  height: 46px;
+  border-radius: 100%;
+  justify-content: center;
+  color: white;
+  text-shadow: 0 1px 4px black;
+}
+.edition .earth-pin[hidden] {
+  display: none;
+}
+.earth-pin i {
+  width: 10px;
+  height: 10px;
+  background: #fff5e0;
+  box-shadow:
+    0 0 6px #ffecdd,
+    0 0 12px 5px #ff9056,
+    0 0 46px 19px #e2693880;
+  position: relative;
+  border-radius: 100%;
+}
+.earth-pin i:before,
+.earth-pin i:after {
+  content: "";
+  position: absolute;
+  inset: -11px;
+  border-radius: 100%;
+  border: 1px solid #ffba8ab5;
+  transition: transform 0.3s;
+}
+.earth-pin i:after {
+  inset: -17px;
+  border-color: #ffb58740;
+}
+.earth-pin.day-lit i:after {
+  transform: scale(1.4);
+  border-color: #ffbf8bb3;
+}
+.earth-pin span {
+  background: linear-gradient(90deg, #03102250, #031022ad);
+  font-size: 16px;
+  font-weight: 490;
+  position: absolute;
+  left: calc(100% + 19px);
+  width: max-content;
+  letter-spacing: -0.01em;
+  line-height: 2;
+  padding: 0 10px;
+  border-radius: 6px;
+}
+.earth-pin span:before {
+  position: absolute;
+  width: 28px;
+  content: "";
+  top: 50%;
+  right: 100%;
+  border-top: 1px solid #ffc29bba;
+}
+.earth-pin.day-lit span {
+  color: #ffccab;
+  background: #081121ec;
+}
+.earth-pin[data-flip="1"] span {
+  right: calc(100% + 19px);
+  left: auto;
+}
+.earth-pin[data-flip="1"] span:before {
+  left: 100%;
+  right: auto;
+}
+.day-story h2 {
+  overflow-wrap: anywhere;
+  font-size: min(8.1vw, 12.5dvh, 125px);
+  margin-bottom: 2.4dvh;
+}
+.day-story p {
+  max-width: 472px;
+  font-size: clamp(17px, 1.45vw, 22px);
+  line-height: 1.5;
+  color: #d7e1ed;
+  text-wrap: pretty;
+  letter-spacing: -0.013em;
+}
+.day-story .day-source {
+  color: var(--peach);
+  font-size: 14px;
+  margin-top: 10px;
+  gap: 7px;
+}
+.edition .day-source svg:not(.wordmark-symbol) {
+  width: 17px;
+  height: 17px;
+}
+.day-source[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+.day-story p.day-explain {
+  font-size: 15px;
+  color: #c1d1df;
+  max-width: 440px;
+}
+.day-track {
+  display: flex;
+  gap: 8px;
+  max-width: 470px;
+  margin-top: min(2.8dvh, 25px);
+}
+.day-track button {
+  flex: 1;
+}
+.day-track i {
+  display: block;
+  width: 100%;
+  height: 2px;
+  background: #b6ccff46;
+}
+.day-track i:after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--peach);
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.day-track [data-progress="past"] i:after {
+  transform: none;
+}
+.day-track [data-progress="now"] i:after {
+  transform: scaleX(max(0.035, var(--fraction, 0)));
+}
+.day-steps {
+  max-width: 470px;
+  gap: 20px;
+}
+.day-steps .day-round {
+  width: 54px;
+}
+.day-steps button:last-child {
+  margin-left: auto;
+}
+.day-steps span {
+  font: 14px var(--font-mono);
+}
+.edition footer {
+  min-height: 44px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .edition-page {
+    animation: day-arrival 0.42s ease-out both;
+  }
+  @keyframes day-arrival {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+@media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
+  .frame[data-live-opening]:has(.edition) {
+    --live-globe: clamp(229px, min(92vw, calc(100dvh - 433px)), 445px);
+  }
+  .edition .live-head nav .day-back {
+    padding: 0 12px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .edition .live-head nav .day-back svg:not(.wordmark-symbol) {
+    width: 16px;
+    height: 16px;
+  }
+  .edition .live-head nav {
+    gap: 12px;
+  }
+  .edition.day-story .live-head nav .day-back {
+    font-size: 0;
+    width: 44px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+  }
+  .edition.day-story .live-head nav .day-back svg:not(.wordmark-symbol) {
+    width: 22px;
+    height: 22px;
+  }
+  .live-opening .live-head nav:has(.today-entry) {
+    gap: 13px;
+  }
+  .live-opening nav:has(.today-entry) .live-explore {
+    font-size: 0;
+    gap: 0;
+  }
+  .live-opening nav:has(.today-entry) .live-explore svg {
+    display: block;
+  }
+  .live-opening nav:has(.today-entry) .live-menu {
+    width: 28px;
+  }
+  .edition {
+    padding-top: calc(var(--live-globe) + 43px);
+  }
+  .edition-page {
+    width: 100%;
+  }
+  .edition .day-issue {
+    font-size: 12px;
+    gap: 9px;
+  }
+  .edition-page h2 {
+    font-size: min(17.5vw, 8.3dvh, 79px);
+    margin: 12px 0 18px;
+  }
+  .edition.day-story h2 {
+    overflow-wrap: anywhere;
+    font-size: min(14.8vw, 6.7dvh);
+    white-space: normal;
+    margin-bottom: 14px;
+  }
+  .edition button.start-day {
+    height: 47px;
+    font-size: 15px;
+    padding: 0 19px 0 15px;
+    gap: 8px;
+  }
+  .play-row {
+    gap: 16px;
+  }
+  .play-row span {
+    font-size: 14px;
+  }
+  .day-list {
+    margin-top: 24px;
+  }
+  .day-list button {
+    min-height: clamp(53px, 7.1dvh, 73px);
+    gap: 17px;
+  }
+  .day-list b {
+    font-size: 17px;
+  }
+  .day-list time,
+  .day-list time small {
+    font-size: 11px;
+  }
+  .edition .earth-pin span {
+    font-size: 12px;
+    padding: 0 6px;
+    left: calc(100% + 1px);
+  }
+  .edition .earth-pin span:before {
+    width: 13px;
+  }
+  .edition .earth-pin[data-flip="1"] span {
+    right: calc(100% + 1px);
+    left: auto;
+  }
+  .earth-pin i {
+    width: 8px;
+    height: 8px;
+  }
+  .earth-pin i:before {
+    inset: -7px;
+  }
+  .earth-pin i:after {
+    inset: -12px;
+  }
+  .day-story p {
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .day-story .day-source {
+    margin-top: 4px;
+    font-size: 13px;
+  }
+  .day-track {
+    margin-top: 0;
+  }
+  .day-steps {
+    gap: 17px;
+  }
+  .day-steps .day-round {
+    width: 46px;
+    height: 46px;
+  }
+  .edition footer {
+    bottom: 3px;
+    gap: 10px;
+  }
+  .edition footer span:last-child {
+    display: none;
+  }
+  .edition footer span:nth-child(2) {
+    margin-left: auto;
+  }
+}
+.edition .live-head nav button.day-back svg {
+  display: block;
+}
+.edition .live-head .day-back {
+  flex-shrink: 0;
+}
+@media (max-width: 600px) {
+  .edition .live-head nav button:not(.day-back) svg {
+    display: block;
+    width: 16px;
+    height: 16px;
+  }
+  .edition .live-head nav button {
+    gap: 5px;
+  }
+  .live-opening nav:has(.today-entry) .live-explore {
+    width: 26px;
+    justify-content: center;
+  }
+}
+
+.edition .day-round svg,
+.edition .start-day svg {
+  flex-shrink: 0;
+}
+.edition:focus {
+  outline: none;
+}
+.edition .day-steps button {
+  min-width: 44px;
+  justify-content: center;
+}
+.edition .day-steps button:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.edition .day-steps span {
+  white-space: nowrap;
+}
+.edition .day-steps svg {
+  flex-shrink: 0;
+}
+.edition .day-list svg {
+  flex-shrink: 0;
+}
+.edition .day-list time {
+  white-space: nowrap;
+}
+.day-story .day-issue {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .live-opening .live-head nav:has(.today-entry) {
+    gap: 7px;
+    font-size: 13px;
+  }
+  .live-head:has(.today-entry) .wordmark-symbol {
+    display: none;
+  }
+  .day-steps {
+    gap: 10px;
+  }
+  .day-story .edition-page h2 {
+    font-size: 13vw;
+  }
+  .play-row {
+    gap: 12px;
+  }
+  .play-row span {
+    font-size: 12px;
+  }
+  .edition button.start-day {
+    font-size: 14px;
+  }
+}
+@media (orientation: landscape) and (max-height: 570px) {
+  .edition-page {
+    width: 45vw;
+  }
+  .edition-page h2,
+  .edition.day-story h2 {
+    white-space: normal;
+    font-size: clamp(32px, 5vw, 47px);
+    margin: 6px 0 10px;
+  }
+  .day-story p,
+  .day-list b {
+    font-size: 15px;
+  }
+  .edition .day-list button {
+    min-height: 44px;
+    gap: 14px;
+  }
+  .day-list {
+    margin-top: 12px;
+  }
+  .edition .day-issue,
+  .day-list time,
+  .day-list time small,
+  .play-row span {
+    font-size: 12px;
+  }
+  .edition button.start-day,
+  .edition button.day-round {
+    height: 44px;
+    font-size: 14px;
+  }
+  .day-track,
+  .day-story .day-source {
+    margin: 0;
+  }
+  .edition .day-steps {
+    gap: 10px;
+  }
+}

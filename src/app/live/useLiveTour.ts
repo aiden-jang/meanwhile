@@ -5,9 +5,19 @@ import type { LiveMoment } from "./moment";
 
 const dwell = 8500;
 const reducedMotion = "(prefers-reduced-motion: reduce)";
+export function useReducedMotion() {
+  const [reduced, setReduced] = useState(() => matchMedia(reducedMotion).matches);
+  useEffect(() => {
+    const media = matchMedia(reducedMotion);
+    const change = () => setReduced(media.matches);
+    media.addEventListener("change", change);
+    return () => media.removeEventListener("change", change);
+  }, []);
+  return reduced;
+}
 type PlayState = "idle" | "playing" | "paused";
 
-function flight(from: CameraState, lon: number, lat: number) {
+export function flight(from: CameraState, lon: number, lat: number) {
   const dx = ((((lon - from.lon) % 360) + 540) % 360) - 180;
   const duration = 1300 + Math.abs(dx) * 6;
   let elapsed = 0;
@@ -36,7 +46,7 @@ export function useLiveTour(
   const [index, setIndex] = useState(startIndex);
   const [mode, setMode] = useState<PlayState>("idle");
   const [manual, setManual] = useState(false);
-  const [reduced, setReduced] = useState(() => matchMedia(reducedMotion).matches);
+  const reduced = useReducedMotion();
   const [revision, reset] = useState(0);
   const pin = useRef<HTMLButtonElement>(null);
   const meter = useRef<HTMLDivElement>(null);
@@ -81,14 +91,8 @@ export function useLiveTour(
   }, [release]);
 
   useEffect(() => {
-    const media = matchMedia(reducedMotion);
-    const change = () => {
-      setReduced(media.matches);
-      if (media.matches) setMode((m) => (m === "playing" ? "paused" : m));
-    };
-    media.addEventListener("change", change);
-    return () => media.removeEventListener("change", change);
-  }, []);
+    if (reduced) setMode((m) => (m === "playing" ? "paused" : m));
+  }, [reduced]);
 
   useLayoutEffect(() => {
     if (!world || manual) return;

@@ -5,6 +5,10 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
+**Earth today** is a 30-second recap of one UTC day. Play all three stories or pick a place on the
+globe. Open the source under each story to see when and how it was measured or calculated.
+The recap uses solar events when no eligible report is available. Reduced motion enables manual steps.
+
 **Play Meanwhile Live** follows one moment across three places. Use the label beside the time
 to choose among recent earthquakes, aurora forecasts and tropical cyclone reports when available.
 The opening rotates hourly among qualifying stories, with calculated sunlight in New York as a fallback.

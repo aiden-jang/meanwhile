@@ -6,13 +6,14 @@ import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { pushFilm } from "../film/filmLocation";
 import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
-import { utc, type LiveMoment } from "./moment";
+import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
+import { EarthToday, TodayEntry, type DayControls } from "./EarthToday";
 import { Playback, Picker, ShareMoment, ShareIcon, type Capture } from "./MomentActions";
 import { labels } from "./snapshot";
 
 type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories";
-interface Props {
+interface Props extends DayControls {
   app: ObservatoryProps;
   choices: LiveMoment[];
   choose: (next: LiveMoment | null) => void;
@@ -26,6 +27,14 @@ interface Props {
 }
 
 export function LiveLanding(props: Props) {
+  if (props.today)
+    return (
+      <EarthToday {...props.today} world={props.app.world} visit={props.visit} close={props.closeToday} />
+    );
+  return <LiveView {...props} />;
+}
+
+function LiveView(props: Props) {
   const { app, moment, hold, release, full, choices, choose, capture, shared, startIndex } = props;
   const nav = useStoryNavigation();
   const tour = useLiveTour(app.world, moment, hold, release, startIndex);
@@ -35,12 +44,7 @@ export function LiveLanding(props: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const iso = new Date(moment.at).toISOString();
   const coordinates = geographicCoordinates(point);
-  const day = new Date(moment.at).toLocaleDateString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  const day = editionDate(moment.at);
   function open(next: Panel) {
     hold();
     tour.pause();
@@ -73,7 +77,13 @@ export function LiveLanding(props: Props) {
       <header className="live-head">
         <Wordmark onHome={tour.exit} />
         <nav aria-label="Observatory">
-          <button type="button" onClick={(e) => nav?.explore(e.currentTarget)}>
+          {!shared && <TodayEntry open={props.openToday} />}
+          <button
+            type="button"
+            aria-label="Explore"
+            className="live-explore"
+            onClick={(e) => nav?.explore(e.currentTarget)}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <circle cx="12" cy="12" r="9" />
               <path d="m15.5 8.5-2 5-5 2 2-5 5-2Z" />
