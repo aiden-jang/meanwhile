@@ -3,7 +3,16 @@ import type { ObservatoryProps } from "../observatoryProps";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { setSolarOffsetMinutes } from "../../globe/landingSolarClock";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
-import { pushFilm } from "../film/filmLocation";
+import type { Feed } from "../feed";
+import type { FeedStatus } from "../feedStatus";
+import type { HazardLayers } from "../useHazardLayers";
+import type { useLiveMoment } from "./useOpening";
+import { LiveBrowse } from "./LiveBrowse";
+import { LiveCover } from "./LiveCard";
+import { LiveReading } from "./LiveReading";
+import { KeepLive } from "./KeepLive";
+import { useLiveShelf, type LiveShelf } from "./useLiveShelf";
+import "./live-browse.css";
 import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
@@ -13,8 +22,15 @@ import { LightControl, Playback, Picker, ShareMoment, ShareIcon, type Capture } 
 import { LocalSky } from "./LocalSky";
 import { labels } from "./snapshot";
 
-type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories";
-interface Props extends DayControls {
+type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories" | "saved";
+export interface LiveProps
+  extends
+    DayControls,
+    Pick<ReturnType<typeof useLiveMoment>, "drawerReturn" | "restoreEntry" | "frozen" | "saved"> {
+  feeds: FeedStatus;
+  quakeCounts: ReturnType<Feed["snapshot"]>["stats"]["readings"];
+  retry: HazardLayers["retry"];
+  retryQuake: Feed["retry"];
   app: ObservatoryProps;
   choices: LiveMoment[];
   choose: (next: LiveMoment | null) => void;
@@ -27,10 +43,27 @@ interface Props extends DayControls {
   full: () => void;
 }
 
-export function LiveLanding(props: Props) {
+export function LiveLanding(props: LiveProps) {
+  const shelf = useLiveShelf();
   if (props.today)
     return (
-      <EarthToday {...props.today} world={props.app.world} visit={props.visit} close={props.closeToday}>
+      <EarthToday
+        actions={
+          <div className="shared-note">
+            {props.frozen && <span>{props.saved ? "Saved" : "Shared"} recap · Original readings</span>}
+            <KeepLive entry={props.today.edition} shelf={shelf} label="Save day" />
+            {props.frozen && (
+              <button type="button" onClick={props.openToday}>
+                Today →
+              </button>
+            )}
+          </div>
+        }
+        {...props.today}
+        world={props.app.world}
+        visit={props.visit}
+        close={props.closeToday}
+      >
         <LocalSky
           world={props.app.world}
           preference={props.app.views.skyCity}
@@ -38,15 +71,15 @@ export function LiveLanding(props: Props) {
         />
       </EarthToday>
     );
-  return <LiveView {...props} />;
+  return <LiveView {...props} shelf={shelf} />;
 }
 
-function LiveView(props: Props) {
-  const { app, moment, hold, release, full, choices, choose, capture, shared, startIndex } = props;
+function LiveView(props: LiveProps & { shelf: LiveShelf }) {
+  const { app, moment, hold, release, choices, choose, capture, shared, startIndex } = props;
   const nav = useStoryNavigation();
   const tour = useLiveTour(app.world, moment, hold, release, startIndex);
   const { point, mode, playing, index, reduced } = tour;
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [panel, setPanel] = useState<Panel | null>(() => props.drawerReturn.current?.panel ?? null);
   const [offset, setOffset] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const iso = new Date(moment.at).toISOString();
@@ -64,7 +97,7 @@ function LiveView(props: Props) {
     if (mode === "idle" && index === 0 && !tour.manual) release();
   }
   useLayoutEffect(() => {
-    if (panel) dialog.current?.showModal();
+    if (panel && !dialog.current?.open) dialog.current?.showModal();
   }, [panel]);
   useLayoutEffect(() => {
     setSolarOffsetMinutes(offset);
@@ -76,8 +109,13 @@ function LiveView(props: Props) {
     choose(next);
   }
   const actions = panel === "pick" || panel === "share";
-  const label = shared ? "Shared moment" : labels[moment.snapshot.kind];
-  const report = point.report;
+  const label = shared ? (props.saved ? "Saved moment" : "Shared moment") : labels[moment.snapshot.kind];
+  const finished = mode === "finished";
+  const related = { solar: "sky", quake: "float", aurora: "north", storm: "radar" }[moment.snapshot.kind];
+  const browse = panel === "menu" || panel === "stories" || panel === "saved";
+  useLayoutEffect(() => {
+    if (finished) document.getElementById("live-replay")?.focus();
+  }, [finished]);
 
   return (
     <section className="live-opening" id="observatory-intro" tabIndex={-1} aria-label="Meanwhile Live">
@@ -104,7 +142,13 @@ function LiveView(props: Props) {
             </svg>
             Stories
           </button>
-          <button type="button" className="live-menu" aria-label="More options" onClick={() => open("menu")}>
+          <button
+            type="button"
+            id="live-more"
+            className="live-menu"
+            aria-label="More options"
+            onClick={() => open("menu")}
+          >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 8h18M3 16h18" />
             </svg>
@@ -127,7 +171,33 @@ function LiveView(props: Props) {
           Return to place
         </button>
       )}
-      <div className="live-feature">
+      {finished && (
+        <div className="live-finale">
+          <small>03 / 03 · Tour complete</small>
+          <h2>
+            At the same <br />
+            moment.
+          </h2>
+          <div className="finish-actions">
+            <button type="button" id="live-replay" className="live-take" onClick={tour.replay}>
+              ↻ Replay tour
+            </button>
+            <KeepLive shelf={props.shelf} entry={{ snapshot: moment.snapshot, index }} label="Save moment" />
+          </div>
+          {nav && !nav.unavailable(related) && (
+            <LiveCover
+              id={related}
+              trigger="live-related"
+              caption="Explore next"
+              show={() => nav.open(related, "live-stories")}
+            />
+          )}
+          <button type="button" onClick={() => (shared ? select(null) : tour.exit())}>
+            Back to Live
+          </button>
+        </div>
+      )}
+      <div className="live-feature" hidden={finished}>
         <div className="live-when">
           <time dateTime={iso}>
             {day} · {utc(moment.at)}
@@ -183,7 +253,12 @@ function LiveView(props: Props) {
               ←
             </button>
             <span>0{index + 1} / 03</span>
-            <button type="button" id="live-next" aria-label="Next place" onClick={() => tour.go(index + 1)}>
+            <button
+              type="button"
+              id="live-next"
+              aria-label={index === 2 ? "Finish tour" : "Next place"}
+              onClick={() => tour.go(index + 1)}
+            >
               →
             </button>
             <button type="button" onClick={tour.exit}>
@@ -192,7 +267,7 @@ function LiveView(props: Props) {
           </div>
         )}
       </div>
-      <div className="live-places" ref={tour.meter}>
+      <div className="live-places" hidden={finished} ref={tour.meter}>
         <p>At the same moment</p>
         <div>
           {moment.stops.map((s, i) => (
@@ -221,7 +296,7 @@ function LiveView(props: Props) {
         <ShareIcon />
         Share
       </button>
-      {shared && (
+      {shared && !finished && (
         <button type="button" className="moment-latest" onClick={() => select(null)}>
           ↩ Back to Live
         </button>
@@ -240,7 +315,7 @@ function LiveView(props: Props) {
       </footer>
       {panel && (
         <dialog
-          className={actions ? "moment-panel" : "live-panel"}
+          className={actions ? "moment-panel" : browse || panel === "reading" ? "live-drawer" : "live-panel"}
           ref={dialog}
           data-panel={panel}
           aria-labelledby="live-title"
@@ -256,128 +331,18 @@ function LiveView(props: Props) {
             {panel === "pick" && <Picker choices={choices} current={moment} select={select} />}
             {panel === "share" && <ShareMoment moment={moment} index={index} capture={capture} />}
             {panel === "reading" && (
-              <>
-                <small>{point.source}</small>
-                <h2 id="live-title">{point.name}</h2>
-                <p>
-                  {coordinates}
-                  <br />
-                  {day} · {iso.slice(11, 19)} UTC
-                </p>
-                <p>{point.note}</p>
-                {shared && (
-                  <p>
-                    This snapshot comes from a shared link. It hasn’t been verified against the latest feed.
-                  </p>
-                )}
-                {report && app.discoveries.quake?.key === report && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      close();
-                      app.discoveries.inspect(report);
-                    }}
-                  >
-                    Open earthquake report ↗
-                  </button>
-                )}
-                <p>
-                  All three places share this instant. Solar positions are calculated from the time and
-                  geographic coordinates.
-                </p>
-              </>
+              <LiveReading live={props} shelf={props.shelf} index={index} close={close} />
             )}
             {panel === "lighting" && <LightControl at={moment.at} offset={offset} setOffset={setOffset} />}
-            {panel === "stories" && (
-              <>
-                <small>Stories</small>
-                <h2 id="live-title">Earth, ocean & sky.</h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    nav?.browse(true);
-                  }}
-                >
-                  All stories
-                </button>
-                <button
-                  type="button"
-                  disabled={!app.ready || app.pacific.loading}
-                  onClick={() => {
-                    close();
-                    app.pacific.open(document.getElementById("live-stories")!);
-                  }}
-                >
-                  Through the Pacific
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    pushFilm("aurora", "live-stories");
-                  }}
-                >
-                  Illustrated films
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    nav?.openEntrance("night");
-                  }}
-                >
-                  After Dark
-                </button>
-              </>
-            )}
-            {panel === "menu" && (
-              <>
-                <small>Observatory</small>
-                <h2 id="live-title">Explore.</h2>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    nav?.openEntrance("live");
-                  }}
-                >
-                  Earth · Live layers
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    nav?.openEntrance("depth");
-                  }}
-                >
-                  Below the Surface
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    nav?.openEntrance("night");
-                  }}
-                >
-                  After Dark
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    close();
-                    full();
-                  }}
-                >
-                  Open full observatory
-                </button>
-                <p>
-                  Find places, saved views and feed status there. Switch back to Meanwhile Live in View
-                  options.
-                </p>
-                <a href="https://accounts.aidenjang.com/privacy#legal-cookies-and-analytics">Privacy</a>
-                <a href="https://accounts.aidenjang.com/terms">Terms</a>
-              </>
+            {browse && (
+              <LiveBrowse
+                key={panel}
+                panel={panel}
+                live={props}
+                shelf={props.shelf}
+                open={open}
+                close={close}
+              />
             )}
           </div>
         </dialog>

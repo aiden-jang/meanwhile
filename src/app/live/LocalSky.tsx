@@ -9,14 +9,16 @@ import type { SkyCityPreference } from "../tonight/SkyCityPicker";
 import { Wordmark } from "../Wordmark";
 import { evening, skyReading } from "./evening";
 import { flight, useReducedMotion } from "./useLiveTour";
+import { SkyActions } from "./SkyActions";
 import "./local-sky.css";
 
 interface Props {
+  menu?: boolean;
   preference: SkyCityPreference;
   forecast: Aurora | null;
   world: PassageCamera | null;
 }
-export function LocalSky({ preference, forecast, world }: Props) {
+export function LocalSky({ preference, forecast, world, menu = false }: Props) {
   const [opened, setOpened] = useState<{ at: number; city: SkyCityPreference["city"] } | null>(null);
   const entry = useRef<HTMLButtonElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
@@ -54,16 +56,22 @@ export function LocalSky({ preference, forecast, world }: Props) {
         type="button"
         ref={entry}
         aria-haspopup="dialog"
-        className="sky-next"
+        className={menu ? "live-line" : "sky-next"}
         onClick={() => setOpened({ at: Date.now(), city: preference.city })}
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M19 16A8.6 8.6 0 0 1 9 5a8.6 8.6 0 1 0 10 11ZM18 3v6m-3-3h6" />
-        </svg>
+        {!menu && (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M19 16A8.6 8.6 0 0 1 9 5a8.6 8.6 0 1 0 10 11ZM18 3v6m-3-3h6" />
+          </svg>
+        )}
         Tonight in {preference.name}
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 12h16m-7-7 7 7-7 7" />
-        </svg>
+        {menu ? (
+          <em aria-hidden="true">↗</em>
+        ) : (
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h16m-7-7 7 7-7 7" />
+          </svg>
+        )}
       </button>
       {opened !== null &&
         createPortal(
@@ -77,7 +85,7 @@ export function LocalSky({ preference, forecast, world }: Props) {
               entry.current?.focus({ preventScroll: true });
             }}
           >
-            <Night preference={preference} forecast={forecast} opened={opened.at} close={close} />
+            <Night menu={menu} preference={preference} forecast={forecast} opened={opened.at} close={close} />
           </dialog>,
           document.body,
         )}
@@ -85,6 +93,7 @@ export function LocalSky({ preference, forecast, world }: Props) {
   );
 }
 function Night({
+  menu,
   preference,
   forecast,
   opened,
@@ -146,7 +155,7 @@ function Night({
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M20 12H4m7-7-7 7" />
             </svg>
-            Earth today
+            {menu ? "Back to menu" : "Earth today"}
           </button>
         </nav>
       </header>
@@ -199,6 +208,7 @@ function Night({
             </button>
           ))}
         </div>
+        <SkyActions night={night} when={when} target={target} />
       </div>
       <div className="sky-rail">
         <div className="sky-readout">

@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Filters } from "../../data/types";
 import { decode, type Permalink } from "../permalink";
 import type { ObservatoryProps } from "../observatoryProps";
@@ -43,8 +43,16 @@ export function useLiveMoment(
   answered: HazardLayers["answered"],
 ) {
   const active = opening.active && visible;
+  const drawerReturn = useRef<{
+    panel: "stories" | "saved" | "menu";
+    scroll: number;
+    focus: string;
+    query: string;
+    topic: string;
+  } | null>(null);
+  const [saved, setSaved] = useState<OpeningEntry | null>(null);
   const [held, setHeld] = useState<LiveMoment | null>(null);
-  const arrival = opening.arrival;
+  const arrival = saved ?? opening.arrival;
   const [daily, setDaily] = useState<{ edition: Edition; index: number } | null>(() =>
     arrival && "stories" in arrival ? { edition: arrival, index: -1 } : null,
   );
@@ -68,6 +76,7 @@ export function useLiveMoment(
   useLayoutEffect(() => {
     if (!active) {
       setHeld(null);
+      setSaved(null);
       setChosen(null);
       setDaily(null);
     }
@@ -75,6 +84,7 @@ export function useLiveMoment(
   const moment = active ? (incoming ?? chosen ?? held ?? featuredMoment(choices, now)) : null;
   function choose(next: LiveMoment | null) {
     opening.clear();
+    setSaved(null);
     setHeld(null);
     setChosen(next);
   }
@@ -83,14 +93,31 @@ export function useLiveMoment(
     choices,
     choose,
     today: daily,
-    openToday: () => setDaily({ edition: earthToday(now, choices), index: -1 }),
+    drawerReturn,
+    saved: !!saved,
+    frozen: !!arrival,
+    restoreEntry: (entry: OpeningEntry) => {
+      choose(null);
+      setSaved(entry);
+      setDaily("stories" in entry ? { edition: entry, index: -1 } : null);
+    },
+    openToday: () => {
+      choose(null);
+      setDaily({ edition: earthToday(now, choices), index: -1 });
+    },
     visit: useCallback((index: number) => setDaily((current) => current && { ...current, index }), []),
     closeToday: () => {
       setDaily(null);
       choose(null);
       requestAnimationFrame(() => document.getElementById("today-entry")?.focus({ preventScroll: true }));
     },
-    viewKey: daily ? "today" : incoming ? "shared" : (chosen?.snapshot.kind ?? "latest"),
+    viewKey: daily
+      ? "today"
+      : saved && "snapshot" in saved
+        ? "saved-" + saved.snapshot.at + "-" + saved.index + "-" + saved.snapshot.kind
+        : incoming
+          ? "shared"
+          : (chosen?.snapshot.kind ?? "latest"),
     shared: !!incoming,
     startIndex: arrival && "index" in arrival ? arrival.index : 0,
     full: () => opening.setEnabled(false),

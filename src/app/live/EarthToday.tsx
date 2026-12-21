@@ -60,13 +60,14 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 
 interface Props extends Page {
+  actions: ReactNode;
   children: ReactNode;
   world: PassageCamera | null;
   visit: DayControls["visit"];
   close: () => void;
 }
 
-export function EarthToday({ world, edition, index, visit, close, children }: Props) {
+export function EarthToday({ world, edition, index, visit, close, children, actions }: Props) {
   const { stories, at } = edition;
   const story = stories[index],
     end = index === stories.length;
@@ -201,6 +202,7 @@ export function EarthToday({ world, edition, index, visit, close, children }: Pr
                 </button>
               ))}
             </div>
+            {!end && actions}
             {end && children}
           </>
         ) : (

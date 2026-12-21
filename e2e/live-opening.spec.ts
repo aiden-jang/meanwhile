@@ -249,6 +249,9 @@ test("a day link preserves all three stories after reload and closes back to Liv
   await expect(rows).toHaveText(stories);
   await expect(recap.getByRole("button", { name: "Play the day" })).toBeVisible();
   await expect(trigger).toBeInViewport({ ratio: 1 });
+  await expect(recap.getByText("Shared recap · Original readings")).toBeVisible();
+  await recap.getByRole("button", { name: "Save day", exact: true }).click();
+  await expect(recap.getByRole("button", { name: /✓ Saved/ })).toBeVisible();
   await rows.last().click();
   await recap.getByRole("button", { name: "Finish" }).click();
   await trigger.click();
@@ -302,7 +305,60 @@ test("the recap opens the local sky and keeps the city on return", async ({ page
   await expect(trigger).toHaveText("Tonight in Seoul");
   await trigger.click();
   await expect(sky.getByRole("combobox")).toHaveValue("Seoul");
+  await sky.getByRole("button", { name: /Share sky/ }).click();
+  const preview = page.getByRole("dialog", { name: "Share sky." });
+  await expect(preview.getByRole("link", { name: /Preview shared link/ })).toHaveAttribute(
+    "href",
+    /#story=(sky|meteors)&.*city=Seoul/,
+  );
+  await preview.getByRole("button", { name: "Close", exact: true }).click();
   await sky.getByRole("button", { name: "Earth today", exact: true }).click();
   await expect(trigger).toBeFocused();
   await expect(recap.getByRole("button", { name: "Replay the day" })).toBeVisible();
+});
+
+test("Live search keeps its filters and position when a preview closes", async ({ page }) => {
+  const live = await open(page, true);
+  await live.getByRole("button", { name: "Stories", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const input = dialog.getByRole("searchbox");
+  await input.fill("underwater");
+  await dialog.getByRole("button", { name: "Ocean", exact: true }).click();
+  const float = dialog.getByRole("button", { name: /Float Dive/ });
+  await float.click();
+  await expect(dialog.getByRole("heading", { name: "Float Dive." })).toBeVisible();
+  await dialog.getByRole("button", { name: /Back to Stories/ }).click();
+  await expect(float).toBeFocused();
+  await expect(input).toHaveValue("underwater");
+  await dialog.getByRole("button", { name: "Sky", exact: true }).click();
+  await expect(dialog.getByText(/No matching stories/)).toBeVisible();
+  await dialog.getByRole("button", { name: "Reset search" }).click();
+  await expect(input).toHaveValue("");
+});
+
+test("a manual tour finishes once, replays, and restores a kept stop after undo and reload", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page);
+  const step = live.getByRole("button", { name: "Next place" });
+  await live.getByRole("button", { name: "Step through the tour" }).click();
+  await step.click();
+  await step.click();
+  await live.getByRole("button", { name: "Finish tour" }).click();
+  await live.getByRole("button", { name: "Save moment" }).click();
+  await expect(live.getByRole("button", { name: /✓ Saved/ })).toBeVisible();
+  await live.getByRole("button", { name: /Replay tour/ }).click();
+  await expect(live.getByRole("heading", { name: "North Atlantic." })).toBeVisible();
+  await expect(step).toBeFocused();
+  await page.reload();
+  await live.getByRole("button", { name: "More options" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Saved", exact: true }).click();
+  await dialog.getByRole("button", { name: "Remove Tokyo" }).click();
+  await expect(dialog.getByRole("button", { name: "Remove Tokyo" })).toHaveCount(0);
+  await dialog.getByRole("button", { name: "Undo removal" }).click();
+  await dialog.getByRole("button", { name: /Quake replay.*Tokyo/ }).click();
+  await expect(live.getByRole("heading", { name: "Tokyo." })).toBeVisible();
+  await expect(live.getByRole("button", { name: "Saved moment" })).toBeVisible();
 });

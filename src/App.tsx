@@ -809,6 +809,7 @@ export function App({ entry }: { entry: OpeningEntry | null }): JSX.Element {
     },
   };
   const live = useLiveMoment(opening, !fiji && !pacific.active, observatoryProps, answered);
+  const sources = { feeds, retry, retryQuake: feed.retry, quakeCounts: snapshot.stats.readings };
   const quakeDetail =
     shownQuake && !observatory.observing ? (
       <DetailPanel
@@ -902,8 +903,7 @@ export function App({ entry }: { entry: OpeningEntry | null }): JSX.Element {
           {live.moment ? (
             <LiveLanding
               key={live.viewKey}
-              {...{ ...live, capture, app: observatoryProps }}
-              moment={live.moment}
+              {...{ ...live, ...sources, capture, app: observatoryProps, moment: live.moment }}
             />
           ) : observatory.observing && !fiji ? (
             <Observatory {...observatoryProps} />

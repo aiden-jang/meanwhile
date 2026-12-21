@@ -55,6 +55,7 @@ export function frontsFor(snapshot: Pick<FeedSnapshot, "arrived" | "seeding">): 
 
 export interface Feed {
   store: Store;
+  retry: (id: SourceId) => void;
   start: () => void;
   pause: () => void;
   stop: () => void;
@@ -152,8 +153,9 @@ export function createFeed(capacity = 50_000): Feed {
 
   // Extracted because a window change swaps the sources under a running feed, and the wiring is the one
   // thing that must be identical across that swap. Inline, the re-seed path would be a second copy.
-  const wire = (): void => {
+  const wire = (only?: SourceId): void => {
     for (const source of sources) {
+      if (only && only !== source.id) continue;
       delete seedFailed[source.id];
       source.start({
         onReadings: (batch) => {
@@ -213,6 +215,13 @@ export function createFeed(capacity = 50_000): Feed {
       wire();
     },
     pause,
+    retry: (id) => {
+      if (!running || archive || statuses[id].kind !== "failing") return;
+      sources.find((source) => source.id === id)?.stop();
+      statuses[id] = { kind: "idle" };
+      announce();
+      wire(id);
+    },
     setWindow: (windowMs) => {
       // Only ever wider. See the note on the interface.
       if (windowMs <= seededMs) return false;

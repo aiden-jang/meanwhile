@@ -15,7 +15,7 @@ export function useReducedMotion() {
   }, []);
   return reduced;
 }
-type PlayState = "idle" | "playing" | "paused";
+type PlayState = "idle" | "playing" | "paused" | "finished";
 
 export function flight(from: CameraState, lon: number, lat: number) {
   const dx = ((((lon - from.lon) % 360) + 540) % 360) - 180;
@@ -61,6 +61,11 @@ export function useLiveTour(
   function go(i: number) {
     hold();
     setManual(false);
+    if (i === 3) {
+      setMode("finished");
+      return;
+    }
+    if (mode === "finished") setMode("idle");
     setIndex((i + 3) % 3);
     reset((n) => n + 1);
   }
@@ -73,10 +78,10 @@ export function useLiveTour(
   function toggle() {
     if (playing) return pause();
     hold();
-    if (manual) go(index);
+    if (manual && mode !== "finished") go(index);
     stopped.current = false;
     setMode(reduced ? "paused" : "playing");
-    if (mode === "idle")
+    if (mode === "idle" || mode === "finished")
       requestAnimationFrame(() =>
         document.getElementById(reduced ? "live-next" : "live-toggle")?.focus({ preventScroll: true }),
       );
@@ -140,7 +145,7 @@ export function useLiveTour(
   }, [world, lon, lat]);
 
   useLayoutEffect(() => {
-    if (manual) return;
+    if (manual || mode === "finished") return;
     let last = 0,
       frame = 0;
     const paint = () =>
@@ -161,7 +166,8 @@ export function useLiveTour(
         progress.current += dt;
         paint();
         if (progress.current >= dwell) {
-          setIndex((i) => (i + 1) % 3);
+          if (index === 2) setMode("finished");
+          else setIndex(index + 1);
           return;
         }
       }
@@ -207,5 +213,9 @@ export function useLiveTour(
     window.addEventListener("keydown", key, options);
     return () => events.abort();
   }, [world, hold, mode, exit]);
-  return { index, mode, playing, manual, reduced, point, pin, meter, go, pause, toggle, exit };
+  function replay() {
+    go(0);
+    toggle();
+  }
+  return { index, mode, replay, playing, manual, reduced, point, pin, meter, go, pause, toggle, exit };
 }

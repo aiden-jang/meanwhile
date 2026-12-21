@@ -15,18 +15,31 @@ Reduced motion enables manual steps.
 The full link, including everything after `#`, opens the original three stories paused on the cover
 even after the feeds change. Select **Back to Live** to return to current readings.
 
-**Tonight near you** opens from the end of Earth today. Choose a city and move from sunset
+**Tonight near you** opens from More options or the end of Earth today. Choose a city and move from sunset
 to sunrise to follow the Moon and planets. This uses the current local night, even from a shared
 recap. The city preference is shared with After Dark and saved on this device when changed.
 Shower radiants appear on listed peak nights. Aurora estimates use the current NOAA grid near
 its forecast time. The skyline and sky artwork illustrate the view. Clouds and local obstructions
-can affect what you see.
+can affect what you see. **Share sky** links to the selected city, time and direction in After
+Dark. Live forecasts may change. **Open After Dark** takes you there directly.
 
 **Play Meanwhile Live** follows one moment across three places. Use the label beside the time
 to choose among recent earthquakes, aurora forecasts and tropical cyclone reports when available.
 The opening rotates hourly among qualifying stories, with calculated sunlight in New York as a fallback.
 **Share** saves the selected stop and time in a link so someone else can replay the same tour.
-Drag the globe to pause. Choose **More options → Open full observatory** for the full controls,
+Drag the globe to pause. The third stop ends the tour. Replay it, save the stop or open a related story.
+
+**Stories** lets you search by place or topic and filter by Earth, Ocean or Sky. **More options**
+also lets you continue an unfinished story. Open **Sources & time** for local and UTC timestamps,
+individual feed checks and a retry button when a source fails.
+
+**Saved** in More options brings together kept observations, reports and up to 40 Live moments
+and daily recaps on this device. Use **Save day** on the cover or **Save this moment** under
+Sources & time. A shared or saved recap preserves its original readings. Choose **Today** to
+open a fresh edition. Undo a removal in Saved before leaving the panel. If storage is blocked,
+new saves last only for the current visit.
+
+Choose **More options → Open full observatory** for the full controls,
 or **View options → Open Meanwhile Live** to return.
 
 [![The meanwhile. globe over the western Pacific](public/share.png)](https://meanwhile.aidenjang.com/)
