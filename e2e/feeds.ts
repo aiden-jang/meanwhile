@@ -145,6 +145,7 @@ const emscFeature = (q: Quake, now: number) => ({
 
 export interface FeedOptions {
   presentation?: "fresh" | "explore";
+  opening?: "full" | "default";
   radar?: "default" | "off";
   now?: number;
   auroraAt?: number;
@@ -181,7 +182,12 @@ export async function installFeeds(page: Page, options: FeedOptions = {}): Promi
         localStorage.setItem("meanwhile.user.mapLayers", JSON.stringify({ radar: false }));
     });
 
-  // Existing instrument journeys opt in; observatory journeys explicitly test a fresh visit.
+  // Instrument and story journeys use the full observatory. First-visit cases leave the choice unset.
+  if (options.opening !== "default")
+    await page.addInitScript(() => {
+      if (localStorage.getItem("meanwhile.user.liveOpening") === null)
+        localStorage.setItem("meanwhile.user.liveOpening", "0");
+    });
   if (options.presentation !== "fresh")
     await page.addInitScript(() => {
       if (localStorage.getItem("meanwhile.user.presentation") === null)

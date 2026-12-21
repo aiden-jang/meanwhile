@@ -7,6 +7,7 @@ import { FullscreenButton } from "./FullscreenButton";
 import "./observatory-options.css";
 
 export function ObservatoryOptions({
+  openLive,
   children,
   clip,
   ready,
@@ -16,6 +17,7 @@ export function ObservatoryOptions({
   landing,
   controlsLabel,
 }: {
+  openLive: () => void;
   children?: ReactNode;
   clip: Clip;
   ready: boolean;
@@ -108,7 +110,22 @@ export function ObservatoryOptions({
             panel.current?.hidePopover();
         }}
       >
-        {landing && preferences}
+        {landing && (
+          <>
+            <section className="view-option-group">
+              <button
+                type="button"
+                onClick={() => {
+                  panel.current?.hidePopover();
+                  openLive();
+                }}
+              >
+                Open Meanwhile Live
+              </button>
+            </section>
+            {preferences}
+          </>
+        )}
         {hasControls && (
           <section className="view-option-group" aria-label={controlsLabel}>
             <h2>{controlsLabel}</h2>

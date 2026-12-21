@@ -51,6 +51,7 @@ export default defineConfig({
           name: "webkit",
           testMatch: [
             resilience,
+            "**/live-opening.spec.ts",
             "**/continuity.spec.ts",
             "**/linked-explore.spec.ts",
             "**/fiji-descent.spec.ts",

@@ -50,6 +50,7 @@ export function composeMapLayers(layers: MapLayerPresentation | null) {
 
 export function isLandingPresentation(mode: GlobePresentation): boolean {
   return (
+    mode === "featured" ||
     mode === "landing" ||
     (mode !== null &&
       typeof mode === "object" &&

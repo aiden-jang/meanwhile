@@ -271,7 +271,7 @@ export function createPresentation(
       shadow.object.visible = !!chase;
       if (chase && observation) shadow.set(observation.frame.at, chase.point, chase.locator);
     }
-    presentGeography(geography, observation);
+    presentGeography(geography, observation, mode === "featured");
     catalogue.visible = local === null;
     if (weather) {
       returnCamera ??= controls.state();

@@ -9,6 +9,7 @@ import { readingLocationHeld, replaceViewLocation } from "./viewLocation";
 import type { VisitPosition } from "./visitor/library";
 
 interface Props {
+  featured: boolean;
   feed: Feed;
   filters: Filters;
   selected: string | null;
@@ -43,6 +44,7 @@ interface Props {
 }
 
 export function useSharedLocation({
+  featured,
   feed,
   filters,
   selected,
@@ -84,6 +86,13 @@ export function useSharedLocation({
     /* Never overwrite a hash this app did not write. See ARCHITECTURE.md#srcappusesharedlocationts. */
     const write = (): void => {
       if (readingLocationHeld() || window.location.hash !== lastWritten.current) return;
+      if (featured) {
+        if (window.location.hash) {
+          replaceViewLocation(window.location.pathname + window.location.search);
+          lastWritten.current = window.location.hash;
+        }
+        return;
+      }
       const day = pendingDay ?? loadedDay;
       const sameScope = day === loadedDay;
       const incomingScope = day === (incomingDay ?? null);
@@ -122,6 +131,7 @@ export function useSharedLocation({
       window.removeEventListener("pagehide", write);
     };
   }, [
+    featured,
     filters,
     selected,
     ramp,

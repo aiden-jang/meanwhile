@@ -492,7 +492,7 @@ export function Globe({
   }, [filters, selected, focus, scrubAt, flat, placePin]);
   useGlobeLayers(layerValues, layers, wakeRef);
 
-  const inspectable = landing && !unavailable;
+  const inspectable = landing && globePresentation !== "featured" && !unavailable;
   return (
     <div className="globe-scene relative h-full w-full [--scene-hud-top:76px]">
       {unavailable ? (

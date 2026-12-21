@@ -6,8 +6,13 @@ export interface SurfaceGeography {
   plates: readonly Object3D[];
 }
 
-export function presentGeography(geography: SurfaceGeography, observation: ObservationView | null) {
+export function presentGeography(
+  geography: SurfaceGeography,
+  observation: ObservationView | null,
+  featured = false,
+) {
   const modern = !observation?.frame.reconstruction;
   for (const layer of geography.land) layer.visible = modern;
-  for (const layer of geography.plates) layer.visible = modern && observation?.showPlateBoundaries !== false;
+  for (const layer of geography.plates)
+    layer.visible = !featured && modern && observation?.showPlateBoundaries !== false;
 }

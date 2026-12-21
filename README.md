@@ -5,6 +5,11 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
+**Play Meanwhile Live** follows one moment from a recent earthquake to solar noon and Tokyo.
+If no report qualifies, the tour starts with calculated daylight conditions in New York.
+Drag the globe to pause. Choose **More options → Open full observatory** for the full controls,
+or **View options → Open Meanwhile Live** to return.
+
 [![The meanwhile. globe over the western Pacific](public/share.png)](https://meanwhile.aidenjang.com/)
 
 **Try a recorded moment.** Inspect [Tonga’s pressure wave as recorded in San Francisco](https://meanwhile.aidenjang.com/share/tonga/SFO/723/)

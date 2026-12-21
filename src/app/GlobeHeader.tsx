@@ -1,9 +1,10 @@
+import { KeyboardHelp } from "./CanvasFooter";
 import { FilmHost } from "./film/FilmHost";
 import { ClipNotice } from "./capture/ClipControls";
 import type { Clip } from "./capture/useClip";
 import { ObservatoryOptions } from "./ObservatoryOptions";
 import { StillNotice } from "./StillNotice";
-import type { Dispatch, SetStateAction, ReactNode } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import type { FeedSnapshot } from "./feed";
 import type { FeedStatus } from "./feedStatus";
 import { FeedDot } from "./FeedDot";
@@ -34,7 +35,10 @@ interface Props {
   saving: boolean;
   saveStill: () => void;
   feeds: FeedStatus;
-  keyboard: ReactNode;
+  playing: boolean;
+  archived: boolean;
+  clearable: boolean;
+  openLive: () => void;
   rotation: { enabled: boolean; set: (enabled: boolean) => void };
 }
 
@@ -79,8 +83,12 @@ export function GlobeHeader({
   saveStill,
   feeds,
   rotation,
-  keyboard,
+  playing,
+  archived,
+  clearable,
+  openLive,
 }: Props): JSX.Element {
+  const keyboard = <KeyboardHelp {...{ flat, localSky, playing, archived, clearable }} />;
   return (
     <>
       <header id="chrome-head" className="zone-head flex items-center" hidden={!headShown}>
@@ -92,6 +100,7 @@ export function GlobeHeader({
           </nav>
           <FeedDot feeds={feeds} archiveFrom={snapshot.archive?.from ?? null} />
           <ObservatoryOptions
+            openLive={openLive}
             clip={clip}
             ready={ready}
             saving={saving}

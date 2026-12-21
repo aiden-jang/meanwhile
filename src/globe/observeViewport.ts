@@ -31,6 +31,7 @@ export function drawLayerResize(
 ) {
   // Resizing clears the WebGL buffer before a landing, held reading or field view is composited.
   if (
+    mode === "featured" ||
     mode === "landing" ||
     mode === null ||
     liveLayerView(mode) ||

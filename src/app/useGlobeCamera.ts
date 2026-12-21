@@ -12,11 +12,15 @@ export function flyToEvent(fly: FlyTo, point: Pick<CameraState, "lon" | "lat">, 
   fly(point.lon, point.lat, zoom, lift, "event");
 }
 
-export function useGlobeCamera(shared: Partial<Permalink>, setReady: (ready: boolean) => void) {
+export function useGlobeCamera(
+  shared: Partial<Permalink>,
+  setReady: (ready: boolean) => void,
+  featured: boolean,
+) {
   const world = useRef<PassageCamera | null>(null);
   const flyTo = useRef<FlyTo>(() => {});
   const home = useRef<CameraState>({ ...DEFAULT_CAMERA });
-  const untouched = useRef(true);
+  const untouched = useRef(!featured);
   const stopLocation = useRef<() => void>(() => {});
   const flight = useRef<FlyTo | null>(null);
   const framedExplore =
@@ -32,7 +36,7 @@ export function useGlobeCamera(shared: Partial<Permalink>, setReady: (ready: boo
   });
   const read = useRef(() => camera.current);
   useEffect(() => {
-    if (!untouched.current || !mayLocateInitially(shared)) return;
+    if (featured || !untouched.current || !mayLocateInitially(shared)) return;
     const stop = requestApproximateLocation((point) => {
       home.current = { ...point, zoom: DEFAULT_CAMERA.zoom };
       camera.current = home.current;
@@ -40,7 +44,7 @@ export function useGlobeCamera(shared: Partial<Permalink>, setReady: (ready: boo
     });
     stopLocation.current = stop;
     return stop;
-  }, [shared]);
+  }, [featured, shared]);
   const onReady = useCallback(
     (fly: FlyTo | null, current?: () => CameraState, scene?: PassageCamera) => {
       world.current = scene ?? null;

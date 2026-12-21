@@ -8,7 +8,7 @@ import type { TonightPresentation } from "./skyPresentation";
 
 type LocalView = RadarView | TonightPresentation | FloatDiveView | ObservationView;
 export type GlobePresentation =
-  "planetarium" | "dayline" | "landing" | AuroraRun | LocalView | MapLayerPresentation | null;
+  "planetarium" | "dayline" | "landing" | "featured" | AuroraRun | LocalView | MapLayerPresentation | null;
 
 export interface PassageOptics {
   magnification: number;

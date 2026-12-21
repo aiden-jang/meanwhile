@@ -38,7 +38,7 @@ export function attachMarkerInspection(
   let preview: MarkerTarget | null = null;
   let pending: MarkerTarget | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const landing = () => read().landing;
+  const landing = () => read().landing && read().globePresentation !== "featured";
   const same = (a: MarkerTarget | null, b: MarkerTarget | null) => a?.id === b?.id && a?.kind === b?.kind;
   let touchChoice: MarkerTarget | null = null;
   const display = (target: MarkerTarget | null, touch = false) => {

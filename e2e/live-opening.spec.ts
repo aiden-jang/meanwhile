@@ -1,0 +1,103 @@
+import { expect, test, type Page } from "@playwright/test";
+import { installFeeds } from "./feeds";
+
+async function open(page: Page, empty = false) {
+  const now = Date.now(),
+    time = now - 3600000;
+  const usgs = empty
+    ? []
+    : [
+        {
+          id: "live-reading",
+          properties: {
+            time,
+            updated: now,
+            mag: 5.4,
+            magType: "mww",
+            type: "earthquake",
+            place: "northern Mid-Atlantic Ridge",
+          },
+          geometry: { coordinates: [-27.619, 45.951, 10] },
+        },
+      ];
+  await installFeeds(page, { now, usgs, empty: true, presentation: "fresh", opening: "default" });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: empty ? "New York." : "North Atlantic." })).toBeVisible();
+  return page.getByRole("region", { name: "Meanwhile Live" });
+}
+
+test("a fresh visit opens one reading and retains the agency event in Explore", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const live = await open(page);
+  await expect(live.getByRole("button", { name: "Play Meanwhile Live" })).toBeInViewport({ ratio: 1 });
+  await live.getByRole("button", { name: "View reading for North Atlantic" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("USGS · mww · Recorded");
+  await expect(dialog).toContainText("M 5.4");
+  await dialog.getByRole("button", { name: "Open earthquake report" }).click();
+  await expect(page.getByRole("complementary", { name: "Pinned earthquake" })).toContainText(/Atlantic/);
+  const hash = () => new URL(page.url()).hash;
+  await expect.poll(() => new URLSearchParams(hash().slice(1)).get("e")).toBe("usgs:live-reading");
+  await page.getByRole("button", { name: /back to the Observatory/ }).click();
+  await expect(live).toBeVisible();
+  await expect.poll(hash).toBe("");
+  await expect(page.locator("#globe-view .pick")).toHaveCSS("opacity", "0");
+  await expect(live.getByRole("button", { name: "View reading for North Atlantic" })).toBeVisible();
+});
+
+test("tour playback pauses during travel, yields to drag, and exits on the same globe", async ({ page }) => {
+  const live = await open(page);
+  const canvas = page.locator("#globe-view canvas").first();
+  const original = await canvas.elementHandle();
+  const stamp = await live.locator("time").getAttribute("datetime");
+  await live.getByRole("button", { name: "Play Meanwhile Live" }).click();
+  await live.getByRole("button", { name: "Next place" }).click();
+  await live.getByRole("button", { name: "Pause", exact: true }).click();
+  await expect(live.getByRole("heading", { name: "Solar noon." })).toBeVisible();
+  await live.getByRole("button", { name: "Resume" }).click();
+  await expect(live.getByRole("button", { name: "View reading for Solar noon" })).toBeVisible();
+  const bounds = await canvas.boundingBox();
+  const x = bounds!.x + bounds!.width * (bounds!.width < 600 ? 0.34 : 0.58),
+    y = bounds!.y + bounds!.height * 0.4;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 50, y + 26, { steps: 6 });
+  await page.mouse.up();
+  await expect(live.getByRole("button", { name: "Resume" })).toBeVisible();
+  await live.getByRole("button", { name: "Return to place" }).click();
+  await live.getByRole("button", { name: "Next place" }).click();
+  await expect(live.locator("time")).toHaveAttribute("datetime", stamp!);
+  await expect(live.getByRole("heading", { name: "Tokyo." })).toBeVisible();
+  await live.getByRole("button", { name: "Exit tour" }).click();
+  await expect(live.getByRole("heading", { name: "North Atlantic." })).toBeVisible();
+  await expect(canvas).toBeVisible();
+  expect(await original!.evaluate((el) => el.isConnected)).toBe(true);
+});
+
+test("a quiet phone visit offers manual steps, solar time and the complete observatory", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page, true);
+  await expect(live.getByText("Calculated", { exact: true })).toBeVisible();
+  await expect(live.getByRole("button", { name: "View report" })).toHaveCount(0);
+  await live.getByRole("button", { name: "Step through the tour" }).click();
+  await expect(live.getByRole("button", { name: "Pause" })).toHaveCount(0);
+  await live.getByRole("button", { name: "Next place" }).click();
+  await expect(live.getByRole("heading", { name: "Solar noon." })).toBeVisible();
+  await live.getByRole("button", { name: "Exit tour" }).click();
+  await live.getByRole("button", { name: "Day–night" }).click();
+  const slider = page.getByRole("slider", { name: "Day–night time" });
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("1");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await live.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Open full observatory" }).click();
+  await expect(page.getByRole("heading", { name: "Look closer." })).toBeVisible();
+  await page.getByRole("button", { name: "View options" }).click();
+  await page.getByRole("button", { name: "Open Meanwhile Live" }).click();
+  await expect(live).toBeVisible();
+  await live.getByRole("button", { name: "Stories" }).click();
+  await page.getByRole("button", { name: "All stories", exact: true }).click();
+  await expect(page.locator("#story-search-input")).toBeVisible();
+});

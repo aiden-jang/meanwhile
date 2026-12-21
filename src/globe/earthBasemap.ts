@@ -40,6 +40,7 @@ export function showsSatellite(view?: SurfaceView) {
   const mode = view.globePresentation;
   return (
     mode === null ||
+    mode === "featured" ||
     mode === "landing" ||
     (typeof mode === "object" &&
       "kind" in mode &&
@@ -70,6 +71,7 @@ export function createEarthBasemap(
   wake: () => void,
 ) {
   const strength = { value: 0 };
+  const featured = { value: 0 };
   const stationTone = { value: 0 };
   const terrain = { value: null as Texture | null };
   const lights = { value: null as Texture | null };
@@ -83,6 +85,7 @@ export function createEarthBasemap(
       uAtlasOn: strength,
       uCinematic: cinematic,
       uStationTone: stationTone,
+      uFeatured: featured,
       uAtlas: terrain,
       uCityLights: lights,
       ...relief.uniforms,
@@ -99,6 +102,7 @@ export function createEarthBasemap(
       uniform float uAtlasOn;
       uniform float uCinematic;
       uniform float uStationTone;
+      uniform float uFeatured;
       uniform sampler2D uAtlas;
       uniform sampler2D uCityLights;
       ${fijiReliefShader}
@@ -143,6 +147,12 @@ export function createEarthBasemap(
           vec3 lit = mix(dim, ground * (.92 + .48 * max(light, 0.)), smoothstep(-.23, .43, light));
           lit += emission * (1. - smoothstep(-.13, .28, light)) * vec3(1., .738, .43);
           lit += vec3(.16, .50, 1.) * pow(1. - facing, 3.) * (.055 + .42 * daylight);
+          if (uFeatured > .5) {
+            vec3 natural = mix(water, terrain, smoothstep(-.035, .065, source.r - source.b));
+            vec3 noon = natural * (1.10 + .26 * max(light, 0.));
+            lit = mix(lit, noon, smoothstep(-.08, .54, light) * .88);
+            lit += vec3(.20, .42, .72) * pow(1. - facing, 3.) * (.3 + daylight);
+          }
           color = mix(lit, color, uSurfaceMorph);
         }
         if (uStationTone > .5) {
@@ -207,7 +217,10 @@ export function createEarthBasemap(
       const enabled = visible && loaded === 2;
       detail.update(enabled && !view?.cutaway, camera);
       const isStationAtlas = enabled && stationAtlas(view);
-      coast.visible = !(enabled && (hasRelief || isStationAtlas));
+      const focus = enabled && mode === "featured";
+      featured.value = Number(focus);
+      coast.visible = !(focus || (enabled && (hasRelief || isStationAtlas)));
+      grid.visible = !focus;
       if (enabled === Boolean(strength.value) && isStationAtlas === Boolean(stationTone.value)) return;
       stationTone.value = Number(isStationAtlas);
       strength.value = Number(enabled);

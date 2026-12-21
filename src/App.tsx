@@ -29,7 +29,7 @@ import { explorerCamera, flyToEvent, useGlobeCamera } from "./app/useGlobeCamera
 import { WaveReplayControls } from "./app/WaveReplayControls";
 import { useEventInspection } from "./app/useEventInspection";
 import { SequenceReplayControls } from "./app/SequenceReplayControls";
-import { CanvasStamp, KeyboardHelp } from "./app/CanvasFooter";
+import { CanvasStamp } from "./app/CanvasFooter";
 import { LayerReadout } from "./app/LayerReadout";
 import { Observatory, type ObservatoryProps } from "./app/Observatory";
 import { journeyFor, observatorySummary, observatoryFeedNote } from "./app/journeys";
@@ -42,6 +42,8 @@ import { reportAnalytics } from "../analytics/browser";
 import { useGlobeResources } from "./app/useGlobeResources";
 import { useGlobeTour } from "./app/useGlobeTour";
 import { GlobeLoading } from "./globe/GlobeLoading";
+import { LiveLanding } from "./app/live/LiveLanding";
+import { useOpening, useLiveMoment } from "./app/live/useOpening";
 import { useDiscoveries } from "./app/useDiscoveries";
 import { useFeedSnapshot } from "./app/useFeedSnapshot";
 import { useStill } from "./app/useStill";
@@ -112,7 +114,8 @@ export function App(): JSX.Element {
   const historyIntent = useRef<string | null>(null);
   const observatory = useObservatory(shared);
   const { enterExplore, enterObserve, chooseScene, setReady: setGlobeReady } = observatory;
-  const globeCamera = useGlobeCamera(shared, setGlobeReady);
+  const opening = useOpening(shared, observatory.landing);
+  const globeCamera = useGlobeCamera(shared, setGlobeReady, opening.active);
   const { flyTo, camera, home, read: readCamera, onReady } = globeCamera;
   const [liveFilters, setFilters] = useState<Filters>(() => ({
     minMagnitude: shared.minMagnitude ?? DEFAULT_FILTERS.minMagnitude,
@@ -202,7 +205,7 @@ export function App(): JSX.Element {
   );
   const mapLayers = useMapLayers(
     filters,
-    observatory.backgroundLayers,
+    observatory.backgroundLayers && !opening.active,
     shared.event || shared.day ? "quake:" : (shared.mark ?? undefined),
     archived || archiveBusy,
     shared,
@@ -302,6 +305,7 @@ export function App(): JSX.Element {
     [sheetCanvas, restoreSheet],
   );
   useSharedLocation({
+    featured: opening.active && !pacific.active,
     feed,
     filters,
     selected,
@@ -421,7 +425,7 @@ export function App(): JSX.Element {
       explorerView.open(undefined);
     });
     if (archived || archiveBusy) backToLive();
-    flyTo.current(home.current.lon, home.current.lat, home.current.zoom);
+    if (!opening.enabled) flyTo.current(home.current.lon, home.current.lat, home.current.zoom);
   }
   const section = useMemo(
     () =>
@@ -804,6 +808,7 @@ export function App(): JSX.Element {
           : null,
     },
   };
+  const live = useLiveMoment(opening.active && !fiji && !pacific.active, observatoryProps.discoveries);
   const quakeDetail =
     shownQuake && !observatory.observing ? (
       <DetailPanel
@@ -861,6 +866,7 @@ export function App(): JSX.Element {
         className="frame"
         data-presentation={observatory.presentation}
         data-landing={observatory.landing || undefined}
+        data-live-opening={live.moment ? true : undefined}
         data-pacific={pacific.visible || undefined}
         data-fiji={(!!fiji && !pacific.visible) || undefined}
         data-tonga-opening={observatory.observations.entry === "tonga" || undefined}
@@ -868,38 +874,18 @@ export function App(): JSX.Element {
         <SkipControls observing={observatory.observing} railShown={railShown} />
         <h1 className="sr-only">meanwhile.</h1>
         <GlobeHeader
-          keyboard={
-            <KeyboardHelp
-              flat={flat}
-              localSky={localSky}
-              playing={view.playing}
-              archived={archived}
-              clearable={Boolean(query || sectionLine || view.at !== null || selected || markId)}
-            />
-          }
-          clip={clip}
+          openLive={() => opening.setEnabled(true)}
+          playing={view.playing}
+          archived={archived}
+          clearable={Boolean(query || sectionLine || view.at !== null || selected || markId)}
           rotation={observatory.rotation}
           ready={observatory.canCapture && mapLayers.canCapture}
           observing={observatory.observing}
           landing={observatory.landing}
-          localSky={localSky}
           onHome={returnHome}
-          home={home}
           onReset={resetView}
-          {...{
-            headShown,
-            chromeFloats,
-            setHeadOpen,
-            snapshot,
-            flat,
-            setFlat,
-            saving,
-            saveStill,
-            feeds,
-            notice,
-            download,
-            dismiss,
-          }}
+          {...{ clip, localSky, home, headShown, chromeFloats, setHeadOpen }}
+          {...{ snapshot, flat, setFlat, saving, saveStill, feeds, notice, download, dismiss }}
         />
         <div
           className="zones"
@@ -913,7 +899,16 @@ export function App(): JSX.Element {
             } as React.CSSProperties
           }
         >
-          {observatory.observing && !fiji ? <Observatory {...observatoryProps} /> : null}
+          {live.moment ? (
+            <LiveLanding
+              app={observatoryProps}
+              {...live}
+              moment={live.moment}
+              full={() => opening.setEnabled(false)}
+            />
+          ) : observatory.observing && !fiji ? (
+            <Observatory {...observatoryProps} />
+          ) : null}
           {observatory.observing ? null : (
             <ExploreSheet
               {...{ flat, height: sheetCanvas, selection: markId ?? selected, onResize: setSheetCanvas }}
@@ -1080,13 +1075,11 @@ export function App(): JSX.Element {
           >
             <Suspense fallback={<GlobeLoading flat={pacific.projection ?? flat} />}>
               <Globe
-                feed={feed}
+                {...{ feed, ramp, marks, onReady, onCapture }}
                 filters={mapLayers.globeFilters}
                 selected={observatory.localReadings || !mapLayers.visible.earthquakes ? null : selected}
-                ramp={ramp}
                 focus={focusSpan}
                 aurora={observatory.observations.entry ? null : (overflight.run?.forecast ?? onGlobe.aurora)}
-                marks={marks}
                 scrubAt={view.at}
                 moment={overflight.run?.forecast.forecastAt ?? chase.frame ?? litAt}
                 inspection={inspection.run}
@@ -1110,8 +1103,6 @@ export function App(): JSX.Element {
                 {...observatoryBackdrop(observatory)}
                 onSection={(line, hinge) => setSectionLine(line && hinge ? { ...line, hinge } : line)}
                 onSelect={selectQuake}
-                onReady={onReady}
-                onCapture={onCapture}
                 {...(clip.recording ? { onFrame: clip.onFrame } : {})}
                 onSelectMark={selectWorldMark}
                 placePin={hidePlacePin ? null : (placePin ?? null)}
@@ -1132,9 +1123,11 @@ export function App(): JSX.Element {
                   observeTourCamera(state);
                 }}
                 onReplay={receiveReplay}
+                {...live.scene}
               />
             </Suspense>
             {!fiji &&
+            !live.moment &&
             !explorerView.world &&
             observatory.ready &&
             (observatory.landing || !observatory.observing) &&
