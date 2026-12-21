@@ -147,9 +147,13 @@ test("Earth today plays on the existing globe and restores Live and keyboard foc
   await recap.getByRole("button", { name: "Play the day" }).click();
   await recap.getByRole("button", { name: "Pause", exact: true }).click();
   await expect(recap.getByRole("button", { name: "Play", exact: true })).toBeVisible();
-  await recap.getByRole("button", { name: /Recorded|Calculated|Forecast|Storm report/ }).click();
-  await expect(recap.locator('[aria-expanded="true"]')).toBeVisible();
+  const source = recap.getByRole("button", { name: /Recorded|Calculated|Forecast|Storm report/ });
+  await source.click();
+  await expect(source).toHaveAttribute("aria-expanded", "true");
+  await expect(source).toBeVisible();
   await page.keyboard.press("Escape");
+  await expect(source).toHaveAttribute("aria-expanded", "false");
+  await expect(recap.getByText("01 / 03")).toBeVisible();
   await page.keyboard.press("ArrowRight");
   await expect(recap.getByText("02 / 03")).toBeVisible();
   await page.keyboard.press("ArrowRight");

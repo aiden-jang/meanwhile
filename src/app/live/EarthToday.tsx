@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { PassageCamera } from "../tonga/passageSurface";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { Wordmark } from "../Wordmark";
@@ -77,7 +77,8 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
     if (!story || reduced) pause();
     page.current?.focus({ preventScroll: true });
   }, [index, story, reduced, pause]);
-  useEffect(() => {
+  // Escape can arrive after the source panel opens but before the next paint.
+  useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
