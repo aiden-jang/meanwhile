@@ -53,6 +53,7 @@ export function useAuroraOverflight(
     },
     newerForecast:
       active.request?.at !== undefined && run !== null && run.forecast.forecastAt !== active.request.at,
+    localForecast: answer === "ok" ? current : null,
     forecastAt: current?.forecastAt,
     unavailable,
     routes,

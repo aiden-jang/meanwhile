@@ -15,6 +15,13 @@ Reduced motion enables manual steps.
 The full link, including everything after `#`, opens the original three stories paused on the cover
 even after the feeds change. Select **Back to Live** to return to current readings.
 
+**Tonight near you** opens from the end of Earth today. Choose a city and move from sunset
+to sunrise to follow the Moon and planets. This uses the current local night, even from a shared
+recap. The city preference is shared with After Dark and saved on this device when changed.
+Shower radiants appear on listed peak nights. Aurora estimates use the current NOAA grid near
+its forecast time. The skyline and sky artwork illustrate the view. Clouds and local obstructions
+can affect what you see.
+
 **Play Meanwhile Live** follows one moment across three places. Use the label beside the time
 to choose among recent earthquakes, aurora forecasts and tropical cyclone reports when available.
 The opening rotates hourly among qualifying stories, with calculated sunlight in New York as a fallback.

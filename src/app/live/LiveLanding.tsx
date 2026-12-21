@@ -9,7 +9,8 @@ import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
 import { EarthToday, TodayEntry, type DayControls } from "./EarthToday";
-import { Playback, Picker, ShareMoment, ShareIcon, type Capture } from "./MomentActions";
+import { LightControl, Playback, Picker, ShareMoment, ShareIcon, type Capture } from "./MomentActions";
+import { LocalSky } from "./LocalSky";
 import { labels } from "./snapshot";
 
 type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories";
@@ -29,7 +30,13 @@ interface Props extends DayControls {
 export function LiveLanding(props: Props) {
   if (props.today)
     return (
-      <EarthToday {...props.today} world={props.app.world} visit={props.visit} close={props.closeToday} />
+      <EarthToday {...props.today} world={props.app.world} visit={props.visit} close={props.closeToday}>
+        <LocalSky
+          world={props.app.world}
+          preference={props.app.views.skyCity}
+          forecast={props.app.aurora.localForecast}
+        />
+      </EarthToday>
     );
   return <LiveView {...props} />;
 }
@@ -280,24 +287,7 @@ function LiveView(props: Props) {
                 </p>
               </>
             )}
-            {panel === "lighting" && (
-              <>
-                <small>Day–night</small>
-                <h2 id="live-title">Move the light.</h2>
-                <output>{utc(moment.at + offset * 60000)}</output>
-                <input
-                  type="range"
-                  aria-label="Day–night time"
-                  aria-valuetext={utc(moment.at + offset * 60000)}
-                  value={offset}
-                  min="-360"
-                  max="360"
-                  step="1"
-                  onChange={(e) => setOffset(e.currentTarget.valueAsNumber)}
-                />
-                <p>Only the lighting changes. Close to restore the original time.</p>
-              </>
-            )}
+            {panel === "lighting" && <LightControl at={moment.at} offset={offset} setOffset={setOffset} />}
             {panel === "stories" && (
               <>
                 <small>Stories</small>

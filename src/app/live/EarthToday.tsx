@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { PassageCamera } from "../tonga/passageSurface";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { Wordmark } from "../Wordmark";
@@ -60,12 +60,13 @@ function Icon({ name }: { name: keyof typeof icons }) {
 }
 
 interface Props extends Page {
+  children: ReactNode;
   world: PassageCamera | null;
   visit: DayControls["visit"];
   close: () => void;
 }
 
-export function EarthToday({ world, edition, index, visit, close }: Props) {
+export function EarthToday({ world, edition, index, visit, close, children }: Props) {
   const { stories, at } = edition;
   const story = stories[index],
     end = index === stories.length;
@@ -87,7 +88,7 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
   // Escape can arrive after the source panel opens but before the next paint.
   useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
-      if (page.current?.querySelector("dialog[open]")) return;
+      if (document.querySelector("dialog[open]")) return;
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
         if (more) setMore(false);
@@ -200,6 +201,7 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
                 </button>
               ))}
             </div>
+            {end && children}
           </>
         ) : (
           <>

@@ -281,3 +281,28 @@ test("a truncated day link waits for the corrected fragment instead of showing a
   }, url.hash);
   await expect(rows).toHaveText(stories);
 });
+
+test("the recap opens the local sky and keeps the city on return", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page);
+  await live.getByRole("button", { name: "Earth today" }).click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  await recap.locator(".day-list button").last().click();
+  await recap.getByRole("button", { name: "Finish" }).click();
+  const trigger = recap.getByRole("button", { name: /^Tonight in / });
+  await trigger.click();
+  const sky = page.getByRole("dialog", { name: "Tonight near you" });
+  await sky.getByRole("combobox", { name: "Change city" }).selectOption({ label: "Seoul" });
+  const rail = sky.getByRole("slider", { name: "Local time" });
+  await rail.press("End");
+  await expect(rail).toHaveAttribute("aria-valuetext", /AM/);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveText("Tonight in Seoul");
+  await trigger.click();
+  await expect(sky.getByRole("combobox")).toHaveValue("Seoul");
+  await sky.getByRole("button", { name: "Earth today", exact: true }).click();
+  await expect(trigger).toBeFocused();
+  await expect(recap.getByRole("button", { name: "Replay the day" })).toBeVisible();
+});

@@ -181,3 +181,32 @@ export function ShareActions({
     </>
   );
 }
+
+export function LightControl({
+  at,
+  offset,
+  setOffset,
+}: {
+  at: number;
+  offset: number;
+  setOffset: (v: number) => void;
+}) {
+  return (
+    <>
+      <small>Day–night</small>
+      <h2 id="live-title">Move the light.</h2>
+      <output>{utc(at + offset * 60000)}</output>
+      <input
+        type="range"
+        aria-label="Day–night time"
+        aria-valuetext={utc(at + offset * 60000)}
+        value={offset}
+        min="-360"
+        max="360"
+        step="1"
+        onChange={(e) => setOffset(e.currentTarget.valueAsNumber)}
+      />
+      <p>Only the lighting changes. Close to restore the original time.</p>
+    </>
+  );
+}
