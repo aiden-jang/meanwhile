@@ -169,5 +169,10 @@ export function useStill(
         }
       }
     : null;
-  return { saving, stillCounts, saveStill, onCapture, notice, download, dismiss, clip };
+  return {
+    capture,
+    stillCounts,
+    onCapture,
+    controls: { saving, saveStill, notice, download, dismiss, clip },
+  };
 }

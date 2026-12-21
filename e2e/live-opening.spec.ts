@@ -101,3 +101,35 @@ test("a quiet phone visit offers manual steps, solar time and the complete obser
   await page.getByRole("button", { name: "All stories", exact: true }).click();
   await expect(page.locator("#story-search-input")).toBeVisible();
 });
+
+test("a recipient opens the same stop, reloads and returns to Live", async ({ page }) => {
+  const live = await open(page);
+  const time = await live.locator(".live-when time").getAttribute("datetime");
+  await live.getByRole("button", { name: /Tokyo/ }).click();
+  await expect(live.getByRole("button", { name: "View reading for Tokyo" })).toBeVisible();
+  await live.getByRole("button", { name: "Share this moment" }).click();
+  const preview = page.getByRole("link", { name: /Preview shared link/ });
+  await expect(preview).toHaveAttribute("href", /\/share\/live\/quake\/\d+\/2\/#v1=/);
+  const url = await preview.getAttribute("href");
+  await page.goto(url!);
+  await expect(live.getByRole("heading", { name: "Tokyo." })).toBeVisible();
+  await page.reload();
+  await expect(live.locator(".live-when time")).toHaveAttribute("datetime", time!);
+  await expect(live.getByRole("heading", { name: "Tokyo." })).toBeVisible();
+  await live.getByRole("button", { name: /Back to Live/ }).click();
+  await expect(live.getByRole("heading", { name: "North Atlantic." })).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
+
+test("a visitor can switch from the quake to a forecast without replacing the globe", async ({ page }) => {
+  const live = await open(page);
+  const globe = await page.locator("#globe-view canvas").first().elementHandle();
+  await live.getByRole("button", { name: "Quake replay" }).click();
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /NOAA forecast · 30%/ })
+    .click();
+  await expect(live.getByRole("heading", { name: /sky\./ })).toBeVisible();
+  await expect(live.getByRole("button", { name: "Aurora forecast" })).toBeVisible();
+  expect(await globe!.evaluate((node) => node.isConnected)).toBe(true);
+});

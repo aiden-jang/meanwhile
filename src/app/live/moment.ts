@@ -1,3 +1,4 @@
+import type { Snapshot } from "./snapshot";
 import type { Reading } from "../../data/types";
 import { subsolarPoint, sunElevation, solarHour } from "../../geo/sun";
 import { parsePlace } from "../arrival";
@@ -58,7 +59,7 @@ function region(reading: Reading) {
   return parts.find((part) => part.length > 1 && part.length <= 17 && !/\d/.test(part)) || "Epicenter";
 }
 
-function quake(reading: Reading, key: string): Viewpoint {
+function quake(reading: Reading, key?: string): Viewpoint {
   const { lon, lat, time, scale } = reading;
   const { phase, position } = sky(lon, lat, time);
   const agency = SOURCE_NAMES[reading.source];
@@ -71,16 +72,59 @@ function quake(reading: Reading, key: string): Viewpoint {
     lat,
     clock: utc(time),
     tag,
-    report: key,
+    ...(key ? { report: key } : {}),
     description: `${light[phase]}, a magnitude ${reading.magnitude.toFixed(1)} earthquake struck${detail}.`,
     source: [agency, scale === "unknown" ? "" : scale, "Recorded"].filter(Boolean).join(" · "),
     note: `${tag} · ${place(reading.place) || "Unnamed region"}. Depth ${depth(reading)}. The Sun was ${position}.`,
   };
 }
 
+function lead(snapshot: Snapshot, key?: string): Viewpoint {
+  const { at } = snapshot;
+  if (snapshot.kind === "solar") return city("New York", -74.006, 40.713, "America/New_York", at);
+  if (snapshot.kind === "quake")
+    return quake({ ...snapshot, kind: "earthquake", time: at, receivedAt: at }, key);
+  const { lon, lat } = snapshot;
+  const base = { lon, lat, clock: utc(at) };
+  if (snapshot.kind === "aurora") {
+    const tag = snapshot.probability + "%";
+    return {
+      ...base,
+      name: lat >= 0 ? "Northern sky" : "Southern sky",
+      tag,
+      description: `NOAA’s model put the chance of aurora here at ${tag}. Clouds could still hide it from view.`,
+      source: "NOAA · OVATION · Forecast",
+      note: `The model predicted a ${tag} chance of aurora at this point on Earth’s night side. This is a forecast, not a confirmed sighting.`,
+    };
+  }
+  const { name, source, peakKmh } = snapshot;
+  const named = name && name.toLowerCase() !== "unnamed";
+  const title = named && name.length <= 17 ? place(name) : "Tropical cyclone";
+  const wind =
+    peakKmh === null
+      ? "No peak wind speed was reported."
+      : `Its strongest reported winds reached ${Math.round(peakKmh)} km/h over the life of the storm.`;
+  return {
+    ...base,
+    name: title,
+    tag: "Cyclone",
+    description: `A tropical cyclone was reported here. ${wind}`,
+    source: [source, "GDACS", "Storm report"].filter(Boolean).join(" · "),
+    note: `${named ? place(name) : "Tropical cyclone"} · Last reported position at ${utc(at)}. ${wind}`,
+  };
+}
+
 export function makeMoment({ now, quake: highlight }: Pick<DiscoveriesData, "now" | "quake">) {
-  const report = highlight?.reading && highlight.key ? quake(highlight.reading, highlight.key) : null;
-  const at = highlight?.key && highlight.reading ? highlight.reading.time : now;
+  if (!highlight?.key || !highlight.reading) return snapshotMoment({ kind: "solar", at: now });
+  const { source, id, lon, lat, time: at, place, scale, magnitude, depthKm } = highlight.reading;
+  return snapshotMoment(
+    { kind: "quake", at, source, id, lon, lat, place, scale, magnitude, depthKm },
+    highlight.key,
+  );
+}
+
+export function snapshotMoment(snapshot: Snapshot, key?: string) {
+  const { at } = snapshot;
   const { lon, lat } = subsolarPoint(at);
   const noon: Viewpoint = {
     name: "Solar noon",
@@ -93,11 +137,7 @@ export function makeMoment({ now, quake: highlight }: Pick<DiscoveriesData, "now
     source: "Solar position · Calculated",
     note: "This point follows the Sun as Earth rotates. The clock here shows apparent solar time, which can differ from local civil time.",
   };
-  const stops = [
-    report ?? city("New York", -74.006, 40.713, "America/New_York", at),
-    noon,
-    city("Tokyo", 139.69, 35.68, "Asia/Tokyo", at),
-  ] as const;
-  return { at, stops, recorded: !!report };
+  const stops = [lead(snapshot, key), noon, city("Tokyo", 139.69, 35.68, "Asia/Tokyo", at)] as const;
+  return { at, stops, snapshot, recorded: snapshot.kind === "quake" || snapshot.kind === "storm" };
 }
 export type LiveMoment = ReturnType<typeof makeMoment>;

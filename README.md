@@ -5,8 +5,10 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
-**Play Meanwhile Live** follows one moment from a recent earthquake to solar noon and Tokyo.
-If no report qualifies, the tour starts with calculated daylight conditions in New York.
+**Play Meanwhile Live** follows one moment across three places. Use the label beside the time
+to choose among recent earthquakes, aurora forecasts and tropical cyclone reports when available.
+The opening rotates hourly among qualifying stories, with calculated sunlight in New York as a fallback.
+**Share** saves the selected stop and time in a link so someone else can replay the same tour.
 Drag the globe to pause. Choose **More options → Open full observatory** for the full controls,
 or **View options → Open Meanwhile Live** to return.
 

@@ -31,8 +31,9 @@ export function useLiveTour(
   moment: LiveMoment,
   hold: () => void,
   release: () => void,
+  startIndex: number,
 ) {
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(startIndex);
   const [mode, setMode] = useState<PlayState>("idle");
   const [manual, setManual] = useState(false);
   const [reduced, setReduced] = useState(() => matchMedia(reducedMotion).matches);

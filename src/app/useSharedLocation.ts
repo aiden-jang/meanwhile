@@ -9,7 +9,7 @@ import { readingLocationHeld, replaceViewLocation } from "./viewLocation";
 import type { VisitPosition } from "./visitor/library";
 
 interface Props {
-  featured: boolean;
+  featured: boolean | "shared";
   feed: Feed;
   filters: Filters;
   selected: string | null;
@@ -86,6 +86,11 @@ export function useSharedLocation({
     /* Never overwrite a hash this app did not write. See ARCHITECTURE.md#srcappusesharedlocationts. */
     const write = (): void => {
       if (readingLocationHeld() || window.location.hash !== lastWritten.current) return;
+      if (featured === "shared") return;
+      if (window.location.pathname.startsWith("/share/live/")) {
+        replaceViewLocation("/");
+        lastWritten.current = window.location.hash;
+      }
       if (featured) {
         if (window.location.hash) {
           replaceViewLocation(window.location.pathname + window.location.search);

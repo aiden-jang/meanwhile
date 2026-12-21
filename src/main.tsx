@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeStoryMoment } from "./app/observations/storyMoment";
 import { StorySourceProvider } from "./app/observations/StorySourceStatus";
+import { readLiveLink, type SharedLive } from "./app/live/snapshot";
 import { App } from "./App";
 import "./index.css";
 
@@ -9,8 +10,13 @@ const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
 
 async function start() {
+  let entry: SharedLive | null = null;
   if (location.pathname.startsWith("/share/")) {
     try {
+      if (location.pathname.startsWith("/share/live/")) {
+        entry = readLiveLink(location, Date.now());
+        if (!entry) throw new Error("Invalid moment link");
+      }
       const params = new URLSearchParams(location.hash.slice(1));
       const decode = async () => {
         if (location.pathname.startsWith("/share/tonga/")) {
@@ -43,7 +49,7 @@ async function start() {
   createRoot(root!).render(
     <StrictMode>
       <StorySourceProvider>
-        <App />
+        <App entry={entry} />
       </StorySourceProvider>
     </StrictMode>,
   );

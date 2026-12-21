@@ -8,27 +8,27 @@ import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
 import { utc, type LiveMoment } from "./moment";
 import "./live.css";
+import { Playback, Picker, ShareMoment, ShareIcon, type Capture } from "./MomentActions";
+import { labels } from "./snapshot";
 
-type Panel = "reading" | "lighting" | "menu" | "stories";
+type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories";
 interface Props {
   app: ObservatoryProps;
+  choices: LiveMoment[];
+  choose: (next: LiveMoment | null) => void;
+  capture: Capture;
+  shared: boolean;
+  startIndex: number;
   moment: LiveMoment;
   hold: () => void;
   release: () => void;
   full: () => void;
 }
 
-function Playback({ playing }: { playing: boolean }) {
-  return (
-    <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
-      <path d={playing ? "M5 4h5v16H5zM14 4h5v16h-5z" : "M6 4 20 12 6 20Z"} />
-    </svg>
-  );
-}
-
-export function LiveLanding({ app, moment, hold, release, full }: Props) {
+export function LiveLanding(props: Props) {
+  const { app, moment, hold, release, full, choices, choose, capture, shared, startIndex } = props;
   const nav = useStoryNavigation();
-  const tour = useLiveTour(app.world, moment, hold, release);
+  const tour = useLiveTour(app.world, moment, hold, release, startIndex);
   const { point, mode, playing, index, reduced } = tour;
   const [panel, setPanel] = useState<Panel | null>(null);
   const [offset, setOffset] = useState(0);
@@ -59,6 +59,13 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
     setSolarOffsetMinutes(offset);
     return () => setSolarOffsetMinutes(0);
   }, [offset]);
+  function select(next: LiveMoment | null) {
+    close();
+    tour.exit();
+    choose(next);
+  }
+  const actions = panel === "pick" || panel === "share";
+  const label = shared ? "Shared moment" : labels[moment.snapshot.kind];
   const report = point.report;
 
   return (
@@ -108,7 +115,23 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
           <time dateTime={iso}>
             {day} · {utc(moment.at)}
           </time>
-          <span>{moment.recorded ? "Replay" : "Calculated"}</span>
+          <span>
+            {choices.length > 1 || shared || choices[0]?.snapshot.kind !== moment.snapshot.kind ? (
+              <button
+                type="button"
+                className="moment-switch"
+                onClick={() => open("pick")}
+                aria-haspopup="dialog"
+              >
+                {label}
+                <svg aria-hidden="true" viewBox="0 0 16 16">
+                  <path d="m3 6 5 5 5-5" />
+                </svg>
+              </button>
+            ) : (
+              label
+            )}
+          </span>
         </div>
         <article aria-live="polite" aria-atomic="true">
           <h2 aria-label={point.name + "."} data-length={point.name.length > 14 ? "long" : "short"}>
@@ -123,7 +146,8 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
               {reduced ? "Step through the tour" : "Play Meanwhile Live"}
             </button>
             <button type="button" onClick={() => open("reading")}>
-              {report ? "View report" : "How we know"} <span aria-hidden="true">↗</span>
+              {index === 0 && moment.snapshot.kind !== "solar" ? "View report" : "How we know"}{" "}
+              <span aria-hidden="true">↗</span>
             </button>
           </div>
         ) : (
@@ -170,6 +194,21 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
         </svg>
         Day–night
       </button>
+      <button
+        type="button"
+        className="moment-share"
+        aria-label="Share this moment"
+        aria-haspopup="dialog"
+        onClick={() => open("share")}
+      >
+        <ShareIcon />
+        Share
+      </button>
+      {shared && (
+        <button type="button" className="moment-latest" onClick={() => select(null)}>
+          ↩ Back to Live
+        </button>
+      )}
       <footer>
         <span>
           By{" "}
@@ -184,7 +223,7 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
       </footer>
       {panel && (
         <dialog
-          className="live-panel"
+          className={actions ? "moment-panel" : "live-panel"}
           ref={dialog}
           data-panel={panel}
           aria-labelledby="live-title"
@@ -197,6 +236,8 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
             <button type="button" className="live-close" aria-label="Close" onClick={close}>
               ×
             </button>
+            {panel === "pick" && <Picker choices={choices} current={moment} select={select} />}
+            {panel === "share" && <ShareMoment moment={moment} index={index} capture={capture} />}
             {panel === "reading" && (
               <>
                 <small>{point.source}</small>
@@ -207,6 +248,11 @@ export function LiveLanding({ app, moment, hold, release, full }: Props) {
                   {day} · {iso.slice(11, 19)} UTC
                 </p>
                 <p>{point.note}</p>
+                {shared && (
+                  <p>
+                    This snapshot comes from a shared link. It hasn’t been verified against the latest feed.
+                  </p>
+                )}
                 {report && app.discoveries.quake?.key === report && (
                   <button
                     type="button"

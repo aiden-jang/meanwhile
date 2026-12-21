@@ -43,7 +43,7 @@ import { useGlobeResources } from "./app/useGlobeResources";
 import { useGlobeTour } from "./app/useGlobeTour";
 import { GlobeLoading } from "./globe/GlobeLoading";
 import { LiveLanding } from "./app/live/LiveLanding";
-import { useOpening, useLiveMoment } from "./app/live/useOpening";
+import { useOpening, useLiveMoment, useInitialView } from "./app/live/useOpening";
 import { useDiscoveries } from "./app/useDiscoveries";
 import { useFeedSnapshot } from "./app/useFeedSnapshot";
 import { useStill } from "./app/useStill";
@@ -93,7 +93,7 @@ import { Resizer } from "./app/Resizer";
 import { CrossSection } from "./app/CrossSection";
 import { buildSection, type SectionHinge, type SectionLine } from "./app/section";
 import { BUCKETS } from "./app/histogram";
-import { decode } from "./app/permalink";
+import type { SharedLive } from "./app/live/snapshot";
 import { replaceViewLocation } from "./app/viewLocation";
 import { type RampName } from "./globe/ramp";
 import { matches } from "./data/filter";
@@ -107,14 +107,14 @@ const feed = createFeed();
 const RAIL_MIN = 264;
 const RAIL_MAX = 620;
 const RAIL_DEFAULT = Math.min(480, Math.max(320, Math.round(window.innerWidth * 0.295)));
-export function App(): JSX.Element {
-  const shared = useMemo(() => decode(window.location.hash), []);
+export function App({ entry }: { entry: SharedLive | null }): JSX.Element {
+  const shared = useInitialView(entry);
 
   const snapshot = useFeedSnapshot(feed);
   const historyIntent = useRef<string | null>(null);
   const observatory = useObservatory(shared);
   const { enterExplore, enterObserve, chooseScene, setReady: setGlobeReady } = observatory;
-  const opening = useOpening(shared, observatory.landing);
+  const opening = useOpening(shared, observatory.landing, entry);
   const globeCamera = useGlobeCamera(shared, setGlobeReady, opening.active);
   const { flyTo, camera, home, read: readCamera, onReady } = globeCamera;
   const [liveFilters, setFilters] = useState<Filters>(() => ({
@@ -305,7 +305,7 @@ export function App(): JSX.Element {
     [sheetCanvas, restoreSheet],
   );
   useSharedLocation({
-    featured: opening.active && !pacific.active,
+    featured: !pacific.active && opening.featured,
     feed,
     filters,
     selected,
@@ -342,7 +342,7 @@ export function App(): JSX.Element {
     if (solar.touching) return { kind: solar.umbra > 0 ? "total" : "annular" } as const;
     return lunarEclipse(eclipseKey).umbral > 0 ? ({ kind: "lunar" } as const) : null;
   }, [eclipseKey]);
-  const { saving, stillCounts, saveStill, onCapture, notice, download, dismiss, clip } = useStill(
+  const { capture, stillCounts, onCapture, controls } = useStill(
     feed,
     mapLayers.globeFilters,
     ramp,
@@ -808,7 +808,7 @@ export function App(): JSX.Element {
           : null,
     },
   };
-  const live = useLiveMoment(opening.active && !fiji && !pacific.active, observatoryProps.discoveries);
+  const live = useLiveMoment(opening, !fiji && !pacific.active, observatoryProps, answered);
   const quakeDetail =
     shownQuake && !observatory.observing ? (
       <DetailPanel
@@ -884,8 +884,8 @@ export function App(): JSX.Element {
           landing={observatory.landing}
           onHome={returnHome}
           onReset={resetView}
-          {...{ clip, localSky, home, headShown, chromeFloats, setHeadOpen }}
-          {...{ snapshot, flat, setFlat, saving, saveStill, feeds, notice, download, dismiss }}
+          {...controls}
+          {...{ localSky, home, headShown, chromeFloats, setHeadOpen, snapshot, flat, setFlat, feeds }}
         />
         <div
           className="zones"
@@ -901,10 +901,9 @@ export function App(): JSX.Element {
         >
           {live.moment ? (
             <LiveLanding
-              app={observatoryProps}
-              {...live}
+              key={live.viewKey}
+              {...{ ...live, capture, app: observatoryProps }}
               moment={live.moment}
-              full={() => opening.setEnabled(false)}
             />
           ) : observatory.observing && !fiji ? (
             <Observatory {...observatoryProps} />
@@ -1103,7 +1102,7 @@ export function App(): JSX.Element {
                 {...observatoryBackdrop(observatory)}
                 onSection={(line, hinge) => setSectionLine(line && hinge ? { ...line, hinge } : line)}
                 onSelect={selectQuake}
-                {...(clip.recording ? { onFrame: clip.onFrame } : {})}
+                {...(controls.clip.recording ? { onFrame: controls.clip.onFrame } : {})}
                 onSelectMark={selectWorldMark}
                 placePin={hidePlacePin ? null : (placePin ?? null)}
                 onPlace={
