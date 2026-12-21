@@ -22,3 +22,22 @@ it("only serves preview pages for valid GET and HEAD requests", async () => {
   expect(await livePreview(new Request(url, { method: "POST" }), assets)).toBeNull();
   expect(await livePreview(new Request(url.replace("quake", "unknown")), assets)).toBeNull();
 });
+
+it("shows the dated Earth today card without publishing the recap data", async () => {
+  const day = "/share/day/2026-12-20/";
+  const request = new Request("https://example.org" + day + "?fake=1#v1=private");
+  const html = await (await livePreview(request, assets))?.text();
+  expect(html).toContain("<title>Earth today · 20 December 2026</title>");
+  expect(html).toContain('property="og:title" content="Earth today · 20 December 2026"');
+  expect(html?.match(/Replay 20 December 2026/g)).toHaveLength(2);
+  expect(html).toContain(
+    'property="og:image" content="https://meanwhile.aidenjang.com/share/earth-today.png"',
+  );
+  expect(html?.match(/Three stories in 30 seconds/g)).toHaveLength(2);
+  expect(html).toContain('rel="canonical" href="https://meanwhile.aidenjang.com' + day);
+  expect(html).not.toMatch(/example.org|fake=1|private|share\.png/);
+  expect((await livePreview(new Request(request, { method: "HEAD" }), assets))?.body).toBeNull();
+  for (const date of ["2026-02-29", "2026-13-01", "2026-00-01", "invalid"]) {
+    expect(await livePreview(new Request("https://example.org/share/day/" + date + "/"), assets)).toBeNull();
+  }
+});

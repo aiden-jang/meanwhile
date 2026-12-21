@@ -3,12 +3,17 @@ import { solarHour, sunElevation } from "../../geo/sun";
 import type { SkyCity } from "../../geo/nightWindow";
 import { wrapLon } from "../permalink";
 import { skyCities } from "../tonight/cities";
-import type { LiveMoment } from "./moment";
+import { snapshotMoment, type LiveMoment } from "./moment";
+import type { Snapshot } from "./snapshot";
 
 const hour = 3_600_000;
 const day = 24 * hour;
 
+type Solar = { kind: "noon" | "sunset" | "sunrise"; city: string };
+export type DayInput = Solar | Exclude<Snapshot, { kind: "solar" }>;
+
 interface DayStory {
+  input: DayInput;
   name: string;
   lon: number;
   lat: number;
@@ -48,6 +53,7 @@ function noon(city: SkyCity, start: number): DayStory {
   const angle = Math.abs(height).toFixed(1) + "° " + (height < 0 ? "below" : "above");
   return {
     ...city,
+    input: { kind: "noon", city: city.name },
     at,
     tag: height.toFixed(1).replace("-", "−") + "°",
     title: below ? "Noon without\nsunrise." : "The Sun at\nits highest.",
@@ -88,9 +94,10 @@ function edge(city: SkyCity, start: number, rising: boolean): DayStory {
   const clock = local(city, at);
   return {
     ...city,
+    input: { kind: rising ? "sunrise" : "sunset", city: city.name },
     at,
     tag: clock,
-    row: rising ? "Sunrise in " + city.name : (long ? "A long day in " : "Sunset in ") + city.name,
+    row: (rising ? "Sunrise in " : "Sunset in ") + city.name,
     title: rising ? "First light." : long ? "A late\nsunset." : "The day\nfades.",
     body: rising
       ? `The Sun rises over ${city.name} at ${clock} local time. From sunrise to sunset, the city gets ${length} of daylight.`
@@ -100,7 +107,11 @@ function edge(city: SkyCity, start: number, rising: boolean): DayStory {
   };
 }
 
-function report({ stops: [point], snapshot, at }: LiveMoment): DayStory {
+function report(snapshot: Exclude<Snapshot, { kind: "solar" }>): DayStory {
+  const {
+    stops: [point],
+    at,
+  } = snapshotMoment(snapshot);
   const { name, lon, lat, tag, description: body, source, note } = point;
   const elevation = sunElevation(lon, lat, at);
   const phase =
@@ -111,13 +122,21 @@ function report({ stops: [point], snapshot, at }: LiveMoment): DayStory {
         : solarHour(lon, at) < 12
           ? "at dawn"
           : "at dusk";
-  const row =
+  const title =
     snapshot.kind === "storm"
       ? "A tropical cyclone"
       : snapshot.kind === "aurora"
-        ? "Aurora forecast"
+        ? "A chance of aurora"
         : "A quake " + phase;
-  return { name, lon, lat, at, tag, body, source, note, row, title: row + "." };
+  const row =
+    snapshot.kind === "aurora"
+      ? "Aurora forecast"
+      : snapshot.kind === "storm"
+        ? name === "Tropical cyclone"
+          ? name
+          : "Cyclone " + name
+        : "M" + snapshot.magnitude.toFixed(1) + (name === "North Atlantic" ? " in the " : " · ") + name;
+  return { input: snapshot, name, lon, lat, at, tag, body, source, note, row, title: title + "." };
 }
 
 const regions = [
@@ -140,29 +159,74 @@ function center(points: { lon: number; lat: number }[]) {
   };
 }
 
+type Position = Pick<DayStory, "lon" | "lat">;
+function distance(a: Position, b: Position) {
+  return distanceKm(a.lon, a.lat, b.lon, b.lat);
+}
+function radius(points: Position[]) {
+  const view = center(points);
+  return Math.max(...points.map((p) => distance(p, view)));
+}
+
+export function eligible(input: Snapshot, now: number) {
+  return (
+    input.kind !== "solar" &&
+    Math.floor(input.at / day) === Math.floor(now / day) &&
+    (input.kind === "aurora" ? input.at <= now + 2 * hour : input.at <= now)
+  );
+}
+
+export function restoreEdition(at: number, inputs: DayInput[]): Edition {
+  const start = Math.floor(at / day) * day;
+  const stories = inputs
+    .map((input) => {
+      if (!("city" in input)) return report(input);
+      const city = skyCities.find((c) => c.name === input.city)!;
+      return input.kind === "noon" ? noon(city, start) : edge(city, start, input.kind === "sunrise");
+    })
+    .sort((a, b) => a.at - b.at);
+  return { at, stories, overview: center(stories) };
+}
+
 export function earthToday(now: number, choices: readonly LiveMoment[]): Edition {
-  const start = Math.floor(now / day) * day;
-  const current = choices.filter((m) => m.at >= start && m.at <= now && m.snapshot.kind !== "solar");
-  const lead = current.find((m) => m.snapshot.kind !== "aurora") ?? current[0];
-  const event = lead ? report(lead) : null;
+  const current = choices.flatMap(({ snapshot }) =>
+    snapshot.kind !== "solar" && eligible(snapshot, now) ? [snapshot] : [],
+  );
+  const lead = current.find((m) => m.kind !== "aurora") ?? current[0];
   let group = regions[Math.floor(now / day) % regions.length];
-  if (event) {
+  if (lead) {
     let best = Infinity;
     for (const pair of regions) {
-      const points = [event, pair[0], pair[1]];
-      const view = center(points);
-      const radius = Math.max(...points.map((p) => distanceKm(p.lon, p.lat, view.lon, view.lat)));
-      const nearest = Math.min(...points.slice(1).map((p) => distanceKm(p.lon, p.lat, event.lon, event.lat)));
-      const score = radius + Math.max(0, 3000 - nearest) * 2;
+      const points = [lead, pair[0], pair[1]];
+      const nearest = Math.min(distance(lead, pair[0]), distance(lead, pair[1]));
+      const score = radius(points) + Math.max(0, 3000 - nearest) * 2;
       if (score < best) {
         best = score;
         group = pair;
       }
     }
+    // Keep both reports and a sunset on the visible hemisphere, with room for each pin.
+    for (const other of current) {
+      if (
+        other.kind === lead.kind ||
+        distance(lead, other) < 1500 ||
+        (other.kind === "aurora" && other.probability < 50)
+      )
+        continue;
+      for (const [, city] of [group, ...regions]) {
+        if (
+          Math.min(distance(lead, city), distance(other, city)) < 1500 ||
+          radius([lead, other, city]) > 7100
+        )
+          continue;
+        return restoreEdition(now, [lead, other, { kind: "sunset", city: city.name }]);
+      }
+    }
   }
   const [north, south, east] = group;
-  const stories = [event ?? edge(east, start, true), noon(north, start), edge(south, start, false)].sort(
-    (a, b) => a.at - b.at,
-  );
-  return { at: now, stories, overview: center(stories) };
+  return restoreEdition(now, [
+    lead ?? { kind: "sunrise", city: east.name },
+    { kind: "noon", city: north.name },
+    { kind: "sunset", city: south.name },
+  ]);
 }

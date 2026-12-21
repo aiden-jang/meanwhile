@@ -28,7 +28,8 @@ describe("Earth today", () => {
     expect(stories.find((s) => s.at === at)).toMatchObject({
       source: "USGS · mww · Recorded",
       name: "North Atlantic",
-      row: "A quake at dawn",
+      title: "A quake at dawn.",
+      row: "M5.4 in the North Atlantic",
     });
     expect(stories.map((s) => s.at)).toEqual(stories.map((s) => s.at).sort((a, b) => a - b));
   });

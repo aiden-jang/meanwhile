@@ -1,0 +1,145 @@
+.edition .day-issue small {
+  font: inherit;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: #b4c9da;
+}
+.edition .day-issue small:before {
+  content: "";
+  border-left: 1px solid #a7c4dc55;
+  height: 1em;
+}
+.edition .day-cover-actions {
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.edition button.share-day {
+  padding: 0 24px 0 20px;
+  height: 54px;
+  border-radius: 28px;
+  border: 1px solid #c1d4ea66;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.018em;
+  background: #091728cc;
+}
+.share-day svg,
+.day-list .day-symbol {
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.edition .share-day:hover {
+  color: var(--peach);
+  border-color: currentColor;
+}
+.edition .day-list b {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+.edition .day-list .day-symbol {
+  margin: 0;
+  color: var(--peach);
+  transform: none;
+}
+.edition .day-share {
+  width: min(530px, 94vw);
+  margin: auto;
+  border-radius: 20px;
+  background: #131b26;
+  max-height: 94dvh;
+}
+.edition .day-share h2 {
+  font-size: clamp(28px, 6vw, 36px);
+  line-height: 1.1;
+  margin: 0 38px 20px 0;
+  white-space: normal;
+}
+.edition .day-share .live-close {
+  border-radius: 50%;
+  background: #ffffff0a;
+}
+.day-card {
+  background: #202b39;
+  border-radius: 15px;
+  overflow: hidden;
+}
+.day-card img {
+  width: 100%;
+  height: auto;
+}
+.day-card strong {
+  display: block;
+  padding: 14px 17px 0;
+  font-size: 17px;
+  letter-spacing: -0.03em;
+}
+.day-card small {
+  display: block;
+  padding: 0 17px 14px;
+  color: #aebfce;
+}
+.edition .day-share .moment-actions span {
+  font: inherit;
+  color: inherit;
+}
+@media (max-width: 960px) {
+  .edition .day-issue {
+    gap: 7px;
+    font-size: 11px;
+    flex-wrap: wrap;
+  }
+  .edition .day-issue small {
+    gap: 7px;
+  }
+  .edition .day-cover-actions {
+    gap: 10px;
+  }
+  .edition button.share-day {
+    height: 47px;
+    padding: 0 15px 0 12px;
+    font-size: 15px;
+    gap: 7px;
+  }
+  .edition .share-day svg:not(.wordmark-symbol) {
+    width: 18px;
+    height: 18px;
+  }
+  .edition .day-list button {
+    gap: 13px;
+  }
+  .edition .day-list time small {
+    display: none;
+  }
+  .edition .day-list b {
+    gap: 9px;
+    font-size: 16px;
+  }
+  .edition .day-list .day-symbol:not(.wordmark-symbol) {
+    height: 18px;
+    width: 18px;
+  }
+  .edition .day-list time {
+    font-size: 12px;
+  }
+}
+@media (max-width: 380px), (max-width: 1080px) and (orientation: landscape) {
+  .edition .day-cover-actions button:is(.start-day, .share-day) {
+    font-size: 14px;
+    padding: 0 12px;
+    gap: 6px;
+    height: 46px;
+  }
+}
+@media (max-width: 350px), (max-width: 750px) and (orientation: landscape) {
+  .edition .day-cover-actions button:is(.start-day, .share-day) {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .edition .day-cover-actions .share-day svg {
+    display: none;
+  }
+}

@@ -7,7 +7,13 @@ follow an Argo float through the North Atlantic, or see the night sky above your
 
 **Earth today** is a 30-second recap of one UTC day. Play all three stories or pick a place on the
 globe. Open the source under each story to see when and how it was measured or calculated.
-The recap uses solar events when no eligible report is available. Reduced motion enables manual steps.
+A recap can pair two different reports from earthquakes, tropical cyclones and aurora forecasts
+when the pins fit on one side of the globe. Calculated solar events fill the remaining stops.
+Reduced motion enables manual steps.
+
+**Share the day** on the cover or after playback to copy a link or use your device’s share sheet.
+The full link, including everything after `#`, opens the original three stories paused on the cover
+even after the feeds change. Select **Back to Live** to return to current readings.
 
 **Play Meanwhile Live** follows one moment across three places. Use the label beside the time
 to choose among recent earthquakes, aurora forecasts and tropical cyclone reports when available.

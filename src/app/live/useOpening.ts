@@ -9,14 +9,16 @@ import { auroraHighlight, stormHighlight, featuredMoment } from "./highlights";
 import { earthToday, type Edition } from "./edition";
 import type { SharedLive } from "./snapshot";
 
-export function useInitialView(entry: SharedLive | null) {
+export type OpeningEntry = SharedLive | Edition;
+
+export function useInitialView(entry: OpeningEntry | null) {
   return useMemo<Partial<Permalink>>(
     () => (entry ? { presentation: "observe" } : decode(window.location.hash)),
     [entry],
   );
 }
 
-export function useOpening(shared: Partial<Permalink>, landing: boolean, entry: SharedLive | null) {
+export function useOpening(shared: Partial<Permalink>, landing: boolean, entry: OpeningEntry | null) {
   const [enabled, setEnabled] = useStoredFlag(
     "liveOpening",
     true,
@@ -42,11 +44,14 @@ export function useLiveMoment(
 ) {
   const active = opening.active && visible;
   const [held, setHeld] = useState<LiveMoment | null>(null);
-  const [daily, setDaily] = useState<{ edition: Edition; index: number } | null>(null);
+  const arrival = opening.arrival;
+  const [daily, setDaily] = useState<{ edition: Edition; index: number } | null>(() =>
+    arrival && "stories" in arrival ? { edition: arrival, index: -1 } : null,
+  );
   const [chosen, setChosen] = useState<LiveMoment | null>(null);
   const incoming = useMemo(
-    () => (opening.arrival ? snapshotMoment(opening.arrival.snapshot) : null),
-    [opening.arrival],
+    () => (arrival && "snapshot" in arrival ? snapshotMoment(arrival.snapshot) : null),
+    [arrival],
   );
   const { archived, cyclones } = reports;
   const { forecastAt, routes } = aurora;
@@ -87,7 +92,7 @@ export function useLiveMoment(
     },
     viewKey: daily ? "today" : incoming ? "shared" : (chosen?.snapshot.kind ?? "latest"),
     shared: !!incoming,
-    startIndex: opening.arrival?.index ?? 0,
+    startIndex: arrival && "index" in arrival ? arrival.index : 0,
     full: () => opening.setEnabled(false),
     hold: useCallback(() => setHeld(moment), [moment]),
     release: useCallback(() => setHeld(null), []),

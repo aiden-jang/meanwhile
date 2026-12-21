@@ -5,7 +5,7 @@ import { liveUrl, readLiveLink } from "./snapshot";
 import { utc, type LiveMoment } from "./moment";
 import "./moments.css";
 
-const icons = {
+export const momentIcons = {
   quake: "M3 12h4l2-5 3 11 3-15 2 9h4",
   aurora: "M2 16Q7 12 9 6T12 10T16 12T22 3M3 20Q8 16 10 11T14 15T21 11",
   storm: "M17 3C8 4 4 10 7 15S19 18 19 10C19 6 13 5 10 8M7 21Q16 20 19 12M14 12a2 2 0 1 1-4 0 2 2 0 1 1 4 0",
@@ -66,7 +66,7 @@ export function Picker({
             onClick={() => select(m)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d={icons[kind]} />
+              <path d={momentIcons[kind]} />
             </svg>
             <span>
               <b>{m.stops[0].name}</b>
@@ -92,7 +92,6 @@ export function ShareMoment({
   index: number;
   capture: Capture;
 }) {
-  const [notice, setNotice] = useState("");
   const art = useRef<HTMLCanvasElement>(null);
   const { snapshot, stops, at } = moment;
   const point = stops[index]!;
@@ -120,17 +119,6 @@ export function ShareMoment({
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(source, 731 - ((1 + bleed) * width) / 2, 260 - height / 2, width, height);
   }, [capture]);
-  async function share() {
-    setNotice("");
-    try {
-      await navigator.share(payload);
-      reportAnalytics({ name: "share_created" });
-      setNotice("Moment shared.");
-    } catch (error) {
-      if (!(error instanceof Error && error.name === "AbortError"))
-        setNotice("Sharing is unavailable. Use Copy link instead.");
-    }
-  }
   return (
     <>
       <h2 id="live-title">Share this moment.</h2>
@@ -146,23 +134,50 @@ export function ShareMoment({
       {valid ? (
         <>
           <p>Your link opens here at {utc(at)}. Anyone can play the tour from this stop.</p>
-          <div className="moment-actions">
-            <CopyLink format={() => url} />
-            {typeof navigator.share === "function" && (
-              <button type="button" onClick={() => void share()}>
-                <ShareIcon />
-                Share…
-              </button>
-            )}
-          </div>
-          <span role="status">{notice}</span>
-          <a className="moment-preview" href={url} target="_blank" rel="noopener noreferrer">
-            Preview shared link ↗
-          </a>
+          <ShareActions payload={payload} success="Moment shared." />
         </>
       ) : (
         <p role="status">This reading can’t be shared. Choose another moment.</p>
       )}
+    </>
+  );
+}
+
+export function ShareActions({
+  payload,
+  success,
+}: {
+  payload: { url: string; title: string; text: string };
+  success: string;
+}) {
+  const { url } = payload;
+  const [notice, setNotice] = useState("");
+  async function share() {
+    setNotice("");
+    try {
+      await navigator.share(payload);
+      reportAnalytics({ name: "share_created" });
+      setNotice(success);
+    } catch (error) {
+      if (!(error instanceof Error && error.name === "AbortError"))
+        setNotice("Sharing is unavailable. Use Copy link instead.");
+    }
+  }
+  return (
+    <>
+      <div className="moment-actions">
+        <CopyLink format={() => url} />
+        {typeof navigator.share === "function" && (
+          <button type="button" onClick={() => void share()}>
+            <ShareIcon />
+            Share…
+          </button>
+        )}
+      </div>
+      <span role="status">{notice}</span>
+      <a className="moment-preview" href={url} target="_blank" rel="noopener noreferrer">
+        Preview shared link ↗
+      </a>
     </>
   );
 }

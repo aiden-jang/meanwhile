@@ -2,7 +2,9 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { writeStoryMoment } from "./app/observations/storyMoment";
 import { StorySourceProvider } from "./app/observations/StorySourceStatus";
-import { readLiveLink, type SharedLive } from "./app/live/snapshot";
+import { readLiveLink } from "./app/live/snapshot";
+import { readDayLink } from "./app/live/dayLink";
+import type { OpeningEntry } from "./app/live/useOpening";
 import { App } from "./App";
 import "./index.css";
 
@@ -10,10 +12,13 @@ const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
 
 async function start() {
-  let entry: SharedLive | null = null;
+  let entry: OpeningEntry | null = null;
   if (location.pathname.startsWith("/share/")) {
     try {
-      if (location.pathname.startsWith("/share/live/")) {
+      if (location.pathname.startsWith("/share/day/")) {
+        entry = readDayLink(location, Date.now());
+        if (!entry) throw new Error("Invalid recap link");
+      } else if (location.pathname.startsWith("/share/live/")) {
         entry = readLiveLink(location, Date.now());
         if (!entry) throw new Error("Invalid moment link");
       }
@@ -36,10 +41,21 @@ async function start() {
         history.replaceState(null, "", `/#${fragment.toString()}`);
       }
     } catch {
+      // Pasting a corrected fragment keeps this document open without mounting the app.
+      window.addEventListener("hashchange", () => window.location.reload(), { once: true });
       createRoot(root!).render(
         <main style={{ padding: "40px", color: "#e4edeb" }}>
-          <h1>This finding couldn’t open.</h1>
-          <p>The saved link is unchanged. Reload this page to try again.</p>
+          {location.pathname.startsWith("/share/day/") ? (
+            <>
+              <h1>This recap couldn’t open.</h1>
+              <p>Ask the sender for the full link, including the part after the #.</p>
+            </>
+          ) : (
+            <>
+              <h1>This finding couldn’t open.</h1>
+              <p>The saved link is unchanged. Reload this page to try again.</p>
+            </>
+          )}
           <a href="/">Explore the observatory</a>
         </main>,
       );

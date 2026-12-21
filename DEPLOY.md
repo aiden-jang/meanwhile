@@ -29,7 +29,8 @@ concurrency group so two successful merges do not publish out of order.
 `wrangler.toml` configures static assets and Worker routes for anonymous analytics,
 [approximate location](SYSTEM.md#current-architecture), fixed observations and Live link previews.
 For `/share/live/*`, the Worker sets social titles from the tour type, stop and UTC time.
-The reading stays in the URL fragment and is decoded in the browser.
+For `/share/day/*`, the Worker uses the UTC date and a static Earth today card.
+Readings and story selections stay in the URL fragment and are decoded in the browser.
 It has no database or migration step. Most feeds load directly in the browser. GFS transport,
 surface wind and Coral Reef Watch use the same-origin Worker relay for providers without browser CORS.
 The relay caches successful responses for an hour and provider failures for 30 seconds, limits

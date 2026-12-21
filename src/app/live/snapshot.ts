@@ -42,15 +42,32 @@ function plain(value: unknown, limit: number): value is string {
 export function liveUrl({ snapshot, index }: SharedLive, origin: string) {
   const { kind, at, ...fields } = snapshot;
   const url = new URL(`/share/live/${kind}/${at}/${index}/`, origin);
-  const bytes = new TextEncoder().encode(JSON.stringify(fields));
-  if (bytes.length > 1536) return url.href;
-  url.hash =
+  url.hash = encodeFragment(fields);
+  return url.href;
+}
+
+export function encodeFragment(value: unknown) {
+  const bytes = new TextEncoder().encode(JSON.stringify(value));
+  if (bytes.length > 1536) return "";
+  return (
     "v1=" +
     btoa(String.fromCharCode(...bytes))
       .replaceAll("+", "-")
       .replaceAll("/", "_")
-      .replace(/=+$/, "");
-  return url.href;
+      .replace(/=+$/, "")
+  );
+}
+
+export function decodeFragment(hash: string): unknown {
+  if (!/^#v1=[a-zA-Z0-9_-]{2,2048}$/.test(hash)) return null;
+  try {
+    const raw = atob(hash.slice(4).replaceAll("-", "+").replaceAll("_", "/"));
+    return JSON.parse(
+      new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))),
+    );
+  } catch {
+    return null;
+  }
 }
 
 export function readLiveLink(
@@ -58,52 +75,50 @@ export function readLiveLink(
   now: number,
 ): SharedLive | null {
   const path = livePath(pathname);
-  if (!path || !/^#v1=[a-zA-Z0-9_-]{2,2048}$/.test(hash)) return null;
-  const { kind, at, index } = path;
-  if (at > now + (kind === "aurora" ? 120 : 5) * 60_000) return null;
-  try {
-    const raw = atob(hash.slice(4).replaceAll("-", "+").replaceAll("_", "/"));
-    const fields: unknown = JSON.parse(
-      new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(raw, (c) => c.charCodeAt(0))),
-    );
-    if (!fields || typeof fields !== "object" || Array.isArray(fields)) return null;
-    const count = Object.keys(fields).length;
-    if (kind === "solar") return count === 0 ? { snapshot: { kind, at }, index } : null;
-    const { lon, lat, id, name, source, scale, place, depthKm, magnitude, probability, peakKmh } =
-      fields as Record<string, unknown>;
-    if (!inRange(lon, -180, 180) || !inRange(lat, -90, 90)) return null;
-    if (
-      kind === "aurora" &&
-      count === 3 &&
-      inRange(probability, 1, 100) &&
-      Number.isInteger(probability) &&
-      Math.abs(lat) >= 45
-    )
-      return { snapshot: { kind, at, lon, lat, probability }, index };
-    if (!plain(id, 96) || !id) return null;
-    if (
-      kind === "storm" &&
-      count === 6 &&
-      plain(name, 120) &&
-      (source === null || plain(source, 96)) &&
-      (peakKmh === null || inRange(peakKmh, 0, 600))
-    )
-      return { snapshot: { kind, at, lon, lat, name, id, source, peakKmh }, index };
-    if (
-      kind === "quake" &&
-      count === 8 &&
-      (source === "usgs" || source === "emsc") &&
-      plain(place, 256) &&
-      plain(scale, 24) &&
-      inRange(magnitude, -5, 12) &&
-      (depthKm === null || inRange(depthKm, -100, 1000))
-    )
-      return {
-        snapshot: { kind, at, lon, lat, id, source, scale, place, magnitude, depthKm: depthKm ?? NaN },
-        index,
-      };
-  } catch {
+  if (!path) return null;
+  const snapshot = readSnapshot(path.kind, path.at, decodeFragment(hash), now);
+  return snapshot ? { snapshot, index: path.index } : null;
+}
+
+export function readSnapshot(kind: unknown, at: unknown, fields: unknown, now: number): Snapshot | null {
+  if (
+    !inRange(at, Date.UTC(2000, 0), Date.UTC(2100, 0) - 1) ||
+    !Number.isInteger(at) ||
+    at > now + (kind === "aurora" ? 120 : 5) * 60000
+  )
     return null;
-  }
+  if (!fields || typeof fields !== "object" || Array.isArray(fields)) return null;
+  const count = Object.keys(fields).length;
+  if (kind === "solar") return count === 0 ? { kind, at } : null;
+  const { lon, lat, id, name, source, scale, place, depthKm, magnitude, probability, peakKmh } =
+    fields as Record<string, unknown>;
+  if (!inRange(lon, -180, 180) || !inRange(lat, -90, 90)) return null;
+  if (
+    kind === "aurora" &&
+    count === 3 &&
+    inRange(probability, 1, 100) &&
+    Number.isInteger(probability) &&
+    Math.abs(lat) >= 45
+  )
+    return { kind, at, lon, lat, probability };
+  if (!plain(id, 96) || !id) return null;
+  if (
+    kind === "storm" &&
+    count === 6 &&
+    plain(name, 120) &&
+    (source === null || plain(source, 96)) &&
+    (peakKmh === null || inRange(peakKmh, 0, 600))
+  )
+    return { kind, at, lon, lat, name, id, source, peakKmh };
+  if (
+    kind === "quake" &&
+    count === 8 &&
+    (source === "usgs" || source === "emsc") &&
+    plain(place, 256) &&
+    plain(scale, 24) &&
+    inRange(magnitude, -5, 12) &&
+    (depthKm === null || inRange(depthKm, -100, 1000))
+  )
+    return { kind, at, lon, lat, id, source, scale, place, magnitude, depthKm: depthKm ?? NaN };
   return null;
 }

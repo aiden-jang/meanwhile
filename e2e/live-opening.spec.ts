@@ -224,3 +224,60 @@ test("a persistent globe outage keeps Live, Earth today and Explore usable", asy
   expect(navigations).toBe(1);
   expect(errors).toEqual([]);
 });
+
+test("a day link preserves all three stories after reload and closes back to Live", async ({ page }) => {
+  const live = await open(page);
+  await live.getByRole("button", { name: "Earth today" }).click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  const rows = recap.locator(".day-list button");
+  await expect(rows).toHaveCount(3);
+  const stories = await rows.allTextContents();
+  const trigger = recap.getByRole("button", { name: "Share the day" });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", { name: "Share the day" });
+  await expect(dialog.getByRole("button", { name: "Copy link" })).toBeVisible();
+  const link = dialog.getByRole("link", { name: /Preview shared link/ });
+  await expect(link).toHaveAttribute("href", /\/share\/day\/\d{4}-\d\d-\d\d\/#v1=/);
+  const url = await link.getAttribute("href");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(url!);
+  await expect(rows).toHaveText(stories);
+  await page.reload();
+  await expect(rows).toHaveText(stories);
+  await expect(recap.getByRole("button", { name: "Play the day" })).toBeVisible();
+  await expect(trigger).toBeInViewport({ ratio: 1 });
+  await rows.last().click();
+  await recap.getByRole("button", { name: "Finish" }).click();
+  await trigger.click();
+  await expect(link).toHaveAttribute("href", url!);
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(recap.getByRole("button", { name: "Replay the day" })).toBeVisible();
+  await recap.getByRole("button", { name: "Back to Live" }).click();
+  await expect(live.getByRole("button", { name: "Earth today" })).toBeFocused();
+  await expect(page).toHaveURL("/");
+});
+
+test("a truncated day link waits for the corrected fragment instead of showing a fresh recap", async ({
+  page,
+}) => {
+  const live = await open(page);
+  await live.getByRole("button", { name: "Earth today" }).click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  const rows = recap.locator(".day-list button");
+  await expect(rows).toHaveCount(3);
+  const stories = await rows.allTextContents();
+  await recap.getByRole("button", { name: "Share the day" }).click();
+  const link = await page.getByRole("link", { name: /Preview shared link/ }).getAttribute("href");
+  const url = new URL(link!, page.url());
+  await page.goto(url.origin + url.pathname + "#v1=broken");
+  await expect(page.getByRole("heading", { name: "This recap couldn’t open." })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Earth today" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Explore the observatory" })).toHaveAttribute("href", "/");
+  await page.evaluate((hash) => {
+    window.location.hash = hash;
+  }, url.hash);
+  await expect(rows).toHaveText(stories);
+});

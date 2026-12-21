@@ -93,7 +93,7 @@ import { Resizer } from "./app/Resizer";
 import { CrossSection } from "./app/CrossSection";
 import { buildSection, type SectionHinge, type SectionLine } from "./app/section";
 import { BUCKETS } from "./app/histogram";
-import type { SharedLive } from "./app/live/snapshot";
+import type { OpeningEntry } from "./app/live/useOpening";
 import { replaceViewLocation } from "./app/viewLocation";
 import { type RampName } from "./globe/ramp";
 import { matches } from "./data/filter";
@@ -107,7 +107,7 @@ const feed = createFeed();
 const RAIL_MIN = 264;
 const RAIL_MAX = 620;
 const RAIL_DEFAULT = Math.min(480, Math.max(320, Math.round(window.innerWidth * 0.295)));
-export function App({ entry }: { entry: SharedLive | null }): JSX.Element {
+export function App({ entry }: { entry: OpeningEntry | null }): JSX.Element {
   const shared = useInitialView(entry);
 
   const snapshot = useFeedSnapshot(feed);

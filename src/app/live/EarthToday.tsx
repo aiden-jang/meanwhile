@@ -2,7 +2,8 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { PassageCamera } from "../tonga/passageSurface";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { Wordmark } from "../Wordmark";
-import { Playback } from "./MomentActions";
+import { ShareDay } from "./ShareDay";
+import { Playback, momentIcons } from "./MomentActions";
 import { utc, editionDate } from "./moment";
 import { useReducedMotion } from "./useLiveTour";
 import { useEdition } from "./useEdition";
@@ -29,6 +30,12 @@ export function TodayEntry({ open }: { open: () => void }) {
     </button>
   );
 }
+const symbols = {
+  ...momentIcons,
+  noon: momentIcons.solar,
+  sunset: "M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 2v5m-3-3 3 3 3-3M3 9l2 2m14 0 2-2",
+  sunrise: "M2 17h20M6 21h12M6 17a6 6 0 0 1 12 0M12 7V2m-3 3 3-3 3 3M3 9l2 2m14 0 2-2",
+};
 const icons = {
   right: "M4 12h16m-7-7 7 7-7 7",
   left: "M20 12H4m7-7-7 7 7 7",
@@ -80,6 +87,7 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
   // Escape can arrive after the source panel opens but before the next paint.
   useLayoutEffect(() => {
     function key(e: KeyboardEvent) {
+      if (page.current?.querySelector("dialog[open]")) return;
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
       if (e.key === "Escape") {
         if (more) setMore(false);
@@ -149,9 +157,10 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
             <div className="day-issue">
               <span />
               {date}
+              <small>{reduced ? "3 stories" : "3 stories · 30 sec"}</small>
             </div>
             <h2>{end ? "Today in full." : "Earth today."}</h2>
-            <div className="play-row">
+            <div className="play-row day-cover-actions">
               <button
                 type="button"
                 className="start-day"
@@ -163,7 +172,7 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
                 {end ? <Icon name="repeat" /> : <Playback playing={false} />}
                 {end ? "Replay the day" : reduced ? "Step through the day" : "Play the day"}
               </button>
-              <span>{end ? "New stories tomorrow" : reduced ? "3 stories" : "3 stories · 30 seconds"}</span>
+              <ShareDay edition={edition} />
             </div>
             <div className="day-list">
               {stories.map((v, k) => (
@@ -181,7 +190,12 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
                     {utc(v.at).slice(0, 5)}
                     <small> UTC</small>
                   </time>
-                  <b>{v.row}</b>
+                  <b>
+                    <svg className="day-symbol" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={symbols[v.input.kind]} />
+                    </svg>
+                    {v.row}
+                  </b>
                   <Icon name="right" />
                 </button>
               ))}
