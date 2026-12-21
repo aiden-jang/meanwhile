@@ -95,15 +95,19 @@ export function useLiveTour(
   }, [reduced]);
 
   useLayoutEffect(() => {
+    if (manual) return;
+    stopped.current = false;
+    progress.current = 0;
+  }, [lon, lat, index, manual, revision]);
+
+  useLayoutEffect(() => {
+    travel.current = null;
     if (!world || manual) return;
     const from = world.controls.state();
     const y = lat * 0.72;
     const x = lon - 5;
-    stopped.current = false;
-    progress.current = 0;
     if (first.current || reduced || Math.hypot(x - from.lon, y - from.lat) < 0.01) {
       world.controls.setView({ lon: x, lat: y, zoom: 1 });
-      travel.current = null;
     } else travel.current = flight(from, x, y);
     first.current = false;
     world.wake();
@@ -136,7 +140,7 @@ export function useLiveTour(
   }, [world, lon, lat]);
 
   useLayoutEffect(() => {
-    if (!world || manual) return;
+    if (manual) return;
     let last = 0,
       frame = 0;
     const paint = () =>
@@ -148,7 +152,7 @@ export function useLiveTour(
       if (document.hidden || stopped.current) return;
       const dt = last ? Math.min(120, time - last) : 0;
       last = time;
-      if (travel.current) {
+      if (world && travel.current) {
         const { pose, done } = travel.current(dt);
         world.controls.setView(pose);
         if (done) travel.current = null;
@@ -177,9 +181,8 @@ export function useLiveTour(
     };
   }, [world, lon, lat, index, manual, mode, playing, revision, reduced]);
 
-  useEffect(() => {
-    const canvas = document.querySelector("#globe-view canvas");
-    if (!canvas || !world) return;
+  useLayoutEffect(() => {
+    const canvas = world && document.querySelector("#globe-view canvas");
     const interrupt = () => {
       travel.current = null;
       hold();
@@ -191,6 +194,7 @@ export function useLiveTour(
         e.preventDefault();
         exit();
       } else if (
+        canvas &&
         (e.target === canvas || e.target === document.body || e.target === canvas.closest("#globe-view")) &&
         /^(Arrow|[+=_0-])/.test(e.key)
       )
@@ -198,8 +202,8 @@ export function useLiveTour(
     };
     const events = new AbortController();
     const options = { signal: events.signal, capture: true };
-    canvas.addEventListener("pointerdown", interrupt, options);
-    canvas.addEventListener("wheel", interrupt, options);
+    canvas?.addEventListener("pointerdown", interrupt, options);
+    canvas?.addEventListener("wheel", interrupt, options);
     window.addEventListener("keydown", key, options);
     return () => events.abort();
   }, [world, hold, mode, exit]);

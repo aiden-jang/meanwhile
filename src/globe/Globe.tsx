@@ -497,7 +497,7 @@ export function Globe({
     <div className="globe-scene relative h-full w-full [--scene-hud-top:76px]">
       {unavailable ? (
         <GlobeUnavailable
-          lost={unavailable === "lost"}
+          reason={unavailable}
           onRetry={() => {
             if (!restoreGraphics(canvas.current)) setAttempt((n) => n + 1);
           }}

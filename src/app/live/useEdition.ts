@@ -22,9 +22,12 @@ export function useEdition(
     if (zone) zone.scrollTop = 0;
     progress.current = 0;
     meter.current?.style.setProperty("--fraction", "0");
+  }, [edition, index]);
+
+  useLayoutEffect(() => {
+    travel.current = null;
     if (!world) return;
     const target = story ? { lon: story.lon - 5, lat: story.lat * 0.8 } : edition.overview;
-    travel.current = null;
     if (reduced || !story) world.controls.setView({ ...target, zoom: 1 });
     else travel.current = flight(world.controls.state(), target.lon, target.lat);
     world.wake();
@@ -56,14 +59,14 @@ export function useEdition(
   }, [world, edition, index]);
 
   useLayoutEffect(() => {
-    if (!world || !story) return;
+    if (!story) return;
     let frame = 0,
       last = 0;
     const tick = (t: number) => {
       if (document.hidden) return;
       const dt = last ? t - last : 0;
       last = t;
-      if (travel.current) {
+      if (world && travel.current) {
         const { pose, done } = travel.current(dt);
         world.controls.setView(pose);
         if (done) travel.current = null;

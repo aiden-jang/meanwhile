@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFeeds } from "./feeds";
 
+const globeModule = /\/a\/Globe-[\w-]+\.js(?:\?|$)/;
+
 async function open(page: Page, empty = false) {
   const now = Date.now(),
     time = now - 3600000;
@@ -178,4 +180,47 @@ test("Earth today supports reduced motion on a phone without earthquake data", a
   await expect(recap.locator("time")).toHaveCount(3);
   await page.keyboard.press("Escape");
   await expect(live).toBeVisible();
+});
+
+test("an interrupted globe download recovers on explicit retry", async ({ page }) => {
+  let offline = true;
+  await page.route(globeModule, (route) => (offline ? route.abort() : route.continue()));
+  const live = await open(page);
+  const retry = page.getByRole("button", { name: "Try the globe again" });
+  await expect(page.getByText("The globe couldn’t load.")).toBeVisible();
+  await expect(retry).toBeInViewport({ ratio: 1 });
+  await expect(page.locator("#globe-view canvas")).toHaveCount(0);
+  offline = false;
+  await retry.click();
+  await expect(page.locator("#globe-view canvas")).toBeVisible();
+  await expect(live.getByRole("button", { name: "View reading for North Atlantic" })).toBeVisible();
+  await expect(retry).toHaveCount(0);
+});
+
+test("a persistent globe outage keeps Live, Earth today and Explore usable", async ({ page }) => {
+  const errors: string[] = [];
+  let navigations = 0;
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) navigations++;
+  });
+  await page.route(globeModule, (route) => route.fulfill({ status: 503, body: "" }));
+  const live = await open(page);
+  await expect(page.getByText("The globe couldn’t load.")).toBeVisible();
+  await live.getByRole("button", { name: "Play Meanwhile Live" }).click();
+  await live.getByRole("button", { name: "Next place" }).click();
+  await expect(live.getByRole("heading", { name: "Solar noon." })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(live.getByRole("button", { name: "Play Meanwhile Live" })).toBeFocused();
+  await live.getByRole("button", { name: "Earth today" }).click();
+  const recap = page.getByRole("region", { name: "Earth today" });
+  await expect(recap.locator("time")).toHaveCount(3);
+  await expect(recap.getByRole("button", { name: /^Visit / })).toHaveCount(0);
+  await recap.getByRole("button", { name: "Play the day" }).click();
+  await expect(recap.getByText("02 / 03")).toBeVisible();
+  await recap.getByRole("button", { name: "Back to Live" }).click();
+  await live.getByRole("button", { name: "Explore", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Earthquakes details" })).toBeVisible();
+  expect(navigations).toBe(1);
+  expect(errors).toEqual([]);
 });

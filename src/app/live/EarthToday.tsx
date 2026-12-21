@@ -125,7 +125,7 @@ export function EarthToday({ world, edition, index, visit, close }: Props) {
         </nav>
       </header>
       {stories.map((item, k) =>
-        !story || k === index ? (
+        world && (!story || k === index) ? (
           <button
             type="button"
             key={k}

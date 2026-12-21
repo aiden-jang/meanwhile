@@ -18,10 +18,10 @@ export default defineConfig({
   build: {
     assetsDir: "a",
     manifest: true,
-    // Let import() request the story entry. WebKit can retain a failed modulepreload across reloads.
+    // Let import() request these entries. WebKit can retain a failed modulepreload across reloads.
     modulePreload: {
       resolveDependencies: (_entry, dependencies) =>
-        dependencies.filter((dependency) => !/^a\/RuptureStage-[^/]+\.js$/.test(dependency)),
+        dependencies.filter((dependency) => !/^a\/(?:RuptureStage|Globe)-[^/]+\.js$/.test(dependency)),
     },
     // Separate chunks keep the JavaScript budgets attributable to the code that changed.
     rollupOptions: {

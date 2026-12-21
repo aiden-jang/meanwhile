@@ -508,7 +508,9 @@ imagery retain their timestamps and source labels. Live requests can keep their 
 on a failed refresh. The header shows the background sources separately and tracks when this
 browser last heard from each one.
 
-WebGL startup failures have a retry surface; they do not remove the event list and filters.
+If the globe download fails, Live and Earth today keep playing without a camera. The retry
+button reloads the page to clear failed module imports. WebGL startup and context failures
+retry in place. The event list and filters remain available throughout.
 Scene callbacks use current refs so changing a selection does not recreate WebGL resources.
 The still exporter copies the drawing buffer before the browser composites it.
 Sharing starts in the same click. A refused sheet retains its file behind an explicit download
