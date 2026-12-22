@@ -1,3 +1,4 @@
+import { readKept, keptPath, type Kept } from "./paths/kept";
 import { useEffect, useState } from "react";
 import { PREFIX, store, stored } from "../stored";
 import { dayUrl, readDayLink } from "./dayLink";
@@ -7,7 +8,7 @@ import type { OpeningEntry } from "./useOpening";
 const origin = "https://meanwhile.aidenjang.com";
 const key = "live-shelf-v1";
 const limit = 40;
-type Item = { path: string; entry: OpeningEntry };
+type Item = { path: string; entry: OpeningEntry | Kept };
 let temporary: Item[] | null = null;
 
 export function shelfPath(entry: OpeningEntry) {
@@ -22,6 +23,8 @@ export function shelfPath(entry: OpeningEntry) {
 function parse(path: unknown, now: number): Item | null {
   if (typeof path !== "string" || !path.startsWith("/share/") || path.length > 2200) return null;
   const url = new URL(path, origin);
+  const kept = readKept(url, now);
+  if (kept) return { path: keptPath(kept), entry: kept };
   const entry = readDayLink(url, now) ?? readLiveLink(url, now);
   return entry ? { path: shelfPath(entry), entry } : null;
 }
@@ -70,7 +73,7 @@ export function useLiveShelf() {
       } else {
         const item = parse(path, Date.now());
         if (!item) return setNotice("This reading could not be saved.");
-        if (next.length >= limit) return setNotice("Saved is full. Remove a moment or day to make room.");
+        if (next.length >= limit) return setNotice("Saved is full. Remove an item to make room.");
         next.splice(index, 0, item);
         setRemoved(null);
       }

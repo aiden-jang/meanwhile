@@ -1,3 +1,4 @@
+import type { HistoryView } from "./kept";
 import { skyCities } from "../../tonight/cities";
 import { decodeFragment, encodeFragment, readSnapshot, type Snapshot } from "../snapshot";
 
@@ -7,8 +8,9 @@ export type Week = { end: number; quake: Quake | null; coverage: string; stop: n
 export type Route =
   | { page: "pair"; pair?: Pair; city?: string }
   | { page: "week"; week?: Week }
-  | { page: "archive" | "motion" }
-  | { page: "tonight"; pair?: Pair };
+  | { page: "archive"; history?: HistoryView }
+  | { page: "motion" }
+  | { page: "tonight"; city?: string; pair?: Pair };
 export const byName = (name: string) => skyCities.find((c) => c.name === name)!;
 const slug = (name: string) =>
   name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("ø", "o").replaceAll(" ", "-");

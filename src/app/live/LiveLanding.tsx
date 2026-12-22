@@ -1,3 +1,5 @@
+import { TourChoices } from "./UpNext";
+import "./visits.css";
 import type { LiveProps } from "./liveProps";
 export type { LiveProps } from "./liveProps";
 import { useEarthPins } from "../elsewhere/places/useEarthPins";
@@ -76,6 +78,7 @@ export function LiveLanding(props: LiveProps) {
       >
         {typeof view === "object" ? (
           <Paths
+            shelf={shelf}
             live={props}
             route={view}
             go={(next) => {
@@ -88,10 +91,25 @@ export function LiveLanding(props: LiveProps) {
         )}
       </Suspense>
     );
-  return <LiveView {...props} shelf={shelf} go={go} initial={view === "home" ? null : view} />;
+  return (
+    <LiveView
+      {...props}
+      shelf={shelf}
+      go={go}
+      city={favorites[0] ?? props.app.views.skyCity.city}
+      initial={view === "home" ? null : view}
+    />
+  );
 }
 
-function LiveView(props: LiveProps & { shelf: LiveShelf; go: (v: View) => void; initial: Panel | null }) {
+function LiveView(
+  props: LiveProps & {
+    city: LiveProps["app"]["views"]["skyCity"]["city"];
+    shelf: LiveShelf;
+    go: (v: View) => void;
+    initial: Panel | null;
+  },
+) {
   const { app, moment, hold, release, choices, choose, capture, shared, startIndex } = props;
   const nav = useStoryNavigation();
   const tour = useLiveTour(app.world, moment, hold, release, startIndex);
@@ -289,17 +307,7 @@ function LiveView(props: LiveProps & { shelf: LiveShelf; go: (v: View) => void; 
           </div>
         )}
       </div>
-      <div className="live-places" hidden={finished} ref={tour.meter}>
-        <p>At the same moment</p>
-        <div>
-          {moment.stops.map((s, i) => (
-            <button type="button" key={i} aria-current={i === index} onClick={() => tour.go(i)}>
-              <small>{s.clock}</small>
-              <strong>{s.name}</strong>
-            </button>
-          ))}
-        </div>
-      </div>
+      <TourChoices live={props} city={props.city} go={changeView} tour={tour} />
       <button type="button" className="live-solar" onClick={() => open("lighting")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="6" />

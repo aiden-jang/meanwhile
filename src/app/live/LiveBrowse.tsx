@@ -99,7 +99,11 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
   }
   const heading = panel === "stories" ? "Stories" : panel === "saved" ? "Saved" : "Explore";
   const cue =
-    panel === "stories" ? "Earth, ocean & sky" : panel === "saved" ? "On this device" : "Meanwhile Live";
+    panel === "stories"
+      ? "Earth, ocean & sky"
+      : panel === "saved"
+        ? "On this device · " + count + " saved"
+        : "Meanwhile Live";
   const { places, layers, results } = useMemo(() => {
     if (panel !== "stories" || picks) return { places: [], layers: [], results: [] };
     const found = findObservatory(query);
@@ -360,6 +364,7 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
       )}
       {panel === "saved" && (
         <Saved
+          go={go}
           live={live}
           shelf={shelf}
           close={close}

@@ -32,6 +32,10 @@ For `/share/live/*`, the Worker sets social titles from the tour type, stop and 
 For `/share/day/*`, the Worker uses the UTC date and a static Earth today card.
 For `/share/pair/*`, the Worker derives the preview from two allowlisted city names and a UTC minute.
 For `/share/week/*`, it names the week by its exclusive UTC end date.
+Both routes serve `card.png` beneath the shared path. The Worker draws indexed PNGs with
+the bundled lettering in `worker/cardType.json`. Check the city labels, both clocks, the week
+range and stop on deployment. The card uses public URL paths only. Report fragments remain
+on the recipient’s device. The static share image remains the fallback if rendering fails.
 Weekly archive coverage and the selected earthquake stay in the URL fragment, decoded in the browser.
 It has no database or migration step. Most feeds load directly in the browser. GFS transport,
 surface wind and Coral Reef Watch use the same-origin Worker relay for providers without browser CORS.

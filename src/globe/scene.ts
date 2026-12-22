@@ -34,7 +34,7 @@ import { buildLand, RADIUS_GRATICULE, RADIUS_SPHERE, type LandGeometry } from ".
 import type { RampName } from "./ramp";
 import { graticule } from "../geo/sphere";
 import { buildPlates, orderByProximity } from "../geo/plates";
-import { subsolarPoint } from "../geo/sun";
+import { pointSun, drawDaylight } from "./daylightSplit";
 import { lunarEclipse } from "../geo/eclipse";
 import { gmstDeg, type FigureTable, type StarTable } from "../geo/stars";
 import { createStarfield } from "./starfield";
@@ -290,11 +290,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   /* The instant the sun, sky and moon are aimed at, or null to follow the wall clock. See ARCHITECTURE.md#srcglobescenets. */
   let moment: number | null = null;
   const aimSun = (at: number): void => {
-    const { lon, lat } = subsolarPoint(at);
-    const phi = lat * (Math.PI / 180);
-    const lam = lon * (Math.PI / 180);
-    const c = Math.cos(phi);
-    sunDir.set(c * Math.sin(lam), Math.sin(phi), c * Math.cos(lam));
+    pointSun(sunDir, at);
     (night.material as ShaderMaterial).uniforms["uSun"]!.value = sunDir;
     placeShadow(at, presentation.shadows());
     // Reuse the turn so a constellation line cannot separate from its stars.
@@ -539,7 +535,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
       renderer.autoClear = true;
       for (let k = first; k <= last; k += 1) {
         world.position.x = k * period;
-        renderer.render(scene, camera);
+        drawDaylight(renderer, scene, camera, sunDir);
         renderer.autoClear = false;
       }
       renderer.autoClear = true;

@@ -1,3 +1,4 @@
+import { previewArt } from "./previewArt";
 import { skyCities } from "../src/app/tonight/cities";
 import { readPair, weekInfo } from "../src/app/live/paths/links";
 import { dayPath } from "../src/app/live/dayPath";
@@ -69,6 +70,23 @@ function metadata(pathname: string) {
 export async function livePreview(request: Request, assets: { fetch(request: Request): Promise<Response> }) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;
   const url = new URL(request.url);
+  if (url.pathname.endsWith("/card.png")) {
+    if (url.search || !/^\/share\/(pair|week)\//.test(url.pathname))
+      return new Response(null, { status: 404 });
+    try {
+      const image = await previewArt(url.pathname.slice(0, -8));
+      if (!image) return new Response(null, { status: 404 });
+      return new Response(request.method === "HEAD" ? null : image, {
+        headers: {
+          "Content-Type": "image/png",
+          "Cache-Control": "public, max-age=86400",
+          "Content-Length": String(image.size),
+        },
+      });
+    } catch {
+      return assets.fetch(new Request(new URL("/share.png", url), { method: request.method }));
+    }
+  }
   const meta = metadata(url.pathname);
   if (!meta) return null;
   const shell = await assets.fetch(new Request(new URL("/", url)));
@@ -79,7 +97,17 @@ export async function livePreview(request: Request, assets: { fetch(request: Req
     .replace(/(property="og:title"\s+content=")[^"]+"/, `$1${title}"`)
     .replace(/((?:property="og:description"|name="description")\s+content=")[^"]+"/g, `$1${description}"`)
     .replace(/((?:property="og:url"\s+content|rel="canonical"\s+href)=")[^"]+"/g, `$1${canonical}"`);
-  if (card) {
+  if (/^\/share\/(pair|week)\//.test(url.pathname)) {
+    html = html
+      .replace(
+        /(property="og:image"\s+content=")[^"]+"/,
+        "$1" + canonical.replace(/\/?$/, "/") + "card.png" + '"',
+      )
+      .replace(
+        /((?:name="twitter:image:alt"|property="og:image:alt")\s+content=")[^"]+"/g,
+        "$1" + description + '"',
+      );
+  } else if (card) {
     html = html
       .replace(
         /(property="og:image"\s+content=")[^"]+"/,

@@ -1,3 +1,6 @@
+import { SaveView } from "./SaveView";
+import type { HistoryView } from "./kept";
+import { CompareLight } from "./CompareLight";
 import { useEffect, useMemo, useState } from "react";
 import { reportAnalytics } from "../../../../analytics/browser";
 import { sunElevation } from "../../../geo/sun";
@@ -51,14 +54,24 @@ const dates = [
     source: "USGS · Recorded earthquake",
   },
 ];
-export function Archive({ live, home, week }: Props & { week: () => void }) {
-  const [date, choose] = useState(dates[0].day),
-    [min, seek] = useState(dates[0].minute),
+export function Archive({
+  live,
+  home,
+  week,
+  initial,
+}: Props & { initial: HistoryView | undefined; week: () => void }) {
+  const [compare, showCompare] = useState(initial?.split != null);
+  const [date, choose] = useState(initial ? iso(initial.at) : dates[0].day),
+    [min, seek] = useState(
+      initial
+        ? new Date(initial.at).getUTCHours() * 60 + new Date(initial.at).getUTCMinutes()
+        : dates[0].minute,
+    ),
     [details, open] = useState(false);
   const item = dates.find((a) => a.day === date);
   const from = Date.parse(date),
     time = from + min * 60000;
-  const { current, reload } = useArchive(from, from + day, 4);
+  const { current, reload } = useArchive(compare ? null : from, from + day, 4);
   const reading = useMemo(() => current && featuredQuake(current, 4), [current]);
   const event = useMemo(() => reading && report(reading), [reading]);
   const aim = item ?? event ?? live.app.views.skyCity.city;
@@ -81,9 +94,27 @@ export function Archive({ live, home, week }: Props & { week: () => void }) {
       : code === "++"
         ? "No M4+ earthquakes reported."
         : "No matches in the available reports.";
+  if (compare)
+    return (
+      <CompareLight
+        live={live}
+        initial={initial}
+        time={time}
+        pick={pick}
+        site={site}
+        aim={aim}
+        close={() => showCompare(false)}
+        home={home}
+      />
+    );
   return (
     <div className="geo archive">
-      <Top home={home} label="Earth this week" action={week} />
+      <Top home={home} label="Earth this week" action={week}>
+        <SaveView
+          label="historical moment"
+          view={{ page: "archive", history: { at: time, split: null, reference: 0 } }}
+        />
+      </Top>
       <EarthPin
         live={live}
         aim={aim}
@@ -110,6 +141,9 @@ export function Archive({ live, home, week }: Props & { week: () => void }) {
             </button>
           ))}
         </div>
+        <button className="edge" onClick={() => showCompare(true)}>
+          Then vs. now →
+        </button>
         <button className="story" onClick={() => open(true)}>
           {item && <StoryThumbnail id={item.art} />}
           <span>
@@ -230,7 +264,13 @@ function WeekPlayer({ live, home, edition, retry }: Props & { edition: Week; ret
   const range = dateLabel(edition.end - 7 * day) + " – " + editionDate(edition.end - day);
   return (
     <div className="geo">
-      <Top home={home} label="Share week ↗" action={() => show("share")} />
+      <Top home={home} label="Share week ↗" action={() => show("share")}>
+        <SaveView
+          label="week"
+          pause={() => play(false)}
+          view={{ page: "week", week: { ...edition, stop: k } }}
+        />
+      </Top>
       <EarthPin live={live} aim={item} at={item.when} label={item.title} open={() => show("source")} />
       <section>
         <small>

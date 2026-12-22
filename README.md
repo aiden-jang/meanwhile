@@ -7,19 +7,24 @@ follow an Argo float through the North Atlantic, or see the night sky above your
 
 Open **More options → Live** for **My Earth**. Choose a city, then open its local update
 to favorite it, check daylight, see recent nearby earthquake reports or open radar and wind.
-With favorites, a fresh visit starts on My Earth. Choose **Live** to return to the global view.
+With favorites, a fresh visit starts on My Earth. Its daily briefing shows local clocks and recent
+changes for your places, covering up to 24 hours since your last local report. A partial feed is
+flagged separately. **Live** suggests a recap, quake replay or night sky based on the city’s
+daylight and available reports. Switch to **Tour stops** to jump to a place.
 
 Open **More options → Across time** for these views.
 
 - **Compare cities** shows the local date, clock and daylight in two cities at the same instant.
   Start from My Earth to use your selected city. **Share pair** exports a postcard or a short clip
   and links to the two public cities and the selected UTC minute.
-- **Tonight’s highlights** suggests times to look for the Moon, planets and shower radiants.
+- **Tonight’s highlights** opens **Seven nights**. Choose an evening for the Moon, planets and
+  shower radiants. After-midnight events show their actual calendar date.
   Download a calendar reminder to import into your calendar app. Visibility depends on local conditions.
 - **Earth this week** covers seven complete UTC days. Its three stops combine calculated skies
   with an M5+ earthquake report when available. Share the full link to preserve the selected stop.
 - **Time machine** combines historical sunlight with recorded events and M4+ earthquake reports.
-  Open the event to check which agencies responded. Explore retains its full archive controls.
+  Drag the **Then vs. now** divider to compare sunlight on the same terrain. This shows
+  calculated illumination, excluding eclipse shadows. Open the event to check agency coverage. Explore retains its full archive controls.
 - **Tour controls** lets you swipe across the globe, press the arrow keys or step through places
   with motion disabled.
 
@@ -60,7 +65,8 @@ also lets you continue an unfinished story. Open **Sources & time** for local an
 individual feed checks and a retry button when a source fails.
 
 **Saved** in More options brings together kept observations, reports and up to 40 Live moments
-and daily recaps on this device. Use **Save day** on the cover or **Save this moment** under
+and recaps, city pairs and historical views on this device. Use the category filters to find a view.
+A saved comparison keeps the two times and divider position. Archive reports refresh on reopening. Use **Save day** on the cover or **Save this moment** under
 Sources & time. A shared or saved recap preserves its original readings. Choose **Today** to
 open a fresh edition. Undo a removal in Saved before leaving the panel. If storage is blocked,
 new saves last only for the current visit.

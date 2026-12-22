@@ -1,3 +1,5 @@
+import type { LiveShelf } from "../useLiveShelf";
+import { ViewShelf } from "./SaveView";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { EarthProps } from "../EarthView";
 import { useEarthPins } from "../../elsewhere/places/useEarthPins";
@@ -15,7 +17,7 @@ const counts = {
   archive: "history_opened",
   motion: "tour_controls_opened",
 } as const;
-export default function Paths({ live, go, route }: EarthProps & { route: Route }) {
+export default function Paths({ live, go, route, shelf }: EarthProps & { route: Route; shelf: LiveShelf }) {
   const { favorites } = useEarthPins();
   const [now] = useState(() => Math.floor(Date.now() / 60000) * 60000);
   const root = useRef<HTMLElement>(null);
@@ -35,31 +37,41 @@ export default function Paths({ live, go, route }: EarthProps & { route: Route }
     return () => window.removeEventListener("keydown", key);
   }, [go]);
   return (
-    <section ref={root} id="observatory-intro" tabIndex={-1} className="earth-path" aria-label="Across time">
-      {route.page === "pair" && (
-        <Compare
-          initial={route.pair ?? { first, second, at: now }}
-          home={home}
-          tonight={(pair) => go({ page: "tonight", pair })}
-        />
-      )}
-      {route.page === "tonight" && (
-        <Highlights
-          initial={route.pair?.first ?? live.app.views.skyCity.name}
-          home={home}
-          compare={(city) => {
-            const pair = route.pair;
-            if (!pair) return go({ page: "pair", city });
-            go({
-              page: "pair",
-              pair: { ...pair, first: city, second: city === pair.second ? pair.first : pair.second },
-            });
-          }}
-        />
-      )}
-      {route.page === "archive" && <Archive live={live} home={home} week={() => go({ page: "week" })} />}
-      {route.page === "week" && <Recap home={home} live={live} shared={route.week ?? null} />}
-      {route.page === "motion" && <Motion live={live} home={home} />}
-    </section>
+    <ViewShelf.Provider value={shelf}>
+      <section
+        ref={root}
+        id="observatory-intro"
+        tabIndex={-1}
+        className="earth-path"
+        aria-label="Across time"
+      >
+        {route.page === "pair" && (
+          <Compare
+            initial={route.pair ?? { first, second, at: now }}
+            home={home}
+            tonight={(pair) => go({ page: "tonight", pair })}
+          />
+        )}
+        {route.page === "tonight" && (
+          <Highlights
+            initial={route.pair?.first ?? route.city ?? live.app.views.skyCity.name}
+            home={home}
+            compare={(city) => {
+              const pair = route.pair;
+              if (!pair) return go({ page: "pair", city });
+              go({
+                page: "pair",
+                pair: { ...pair, first: city, second: city === pair.second ? pair.first : pair.second },
+              });
+            }}
+          />
+        )}
+        {route.page === "archive" && (
+          <Archive initial={route.history} live={live} home={home} week={() => go({ page: "week" })} />
+        )}
+        {route.page === "week" && <Recap home={home} live={live} shared={route.week ?? null} />}
+        {route.page === "motion" && <Motion live={live} home={home} />}
+      </section>
+    </ViewShelf.Provider>
   );
 }

@@ -1,0 +1,72 @@
+.live-drawer[data-panel="saved"] {
+  inset: 0;
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100dvh;
+  border: none;
+  border-radius: 0;
+  background: radial-gradient(ellipse at top right, #112941, transparent 60%), #060f1b;
+  padding: clamp(20px, 5vw, 70px);
+}
+.live-drawer[data-panel="saved"] > div {
+  padding: 0;
+  max-width: 1500px;
+  margin: auto;
+}
+.live-drawer[data-panel="saved"] h2 {
+  font-size: clamp(56px, 7vw, 100px);
+}
+.live-drawer[data-panel="saved"] .live-close {
+  top: 14px;
+  right: var(--edge);
+}
+.live-drawer[data-panel="saved"] .live-filter {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow: visible;
+}
+.live-drawer[data-panel="saved"] .live-filter button {
+  font-size: 16px;
+  padding: 7px 17px;
+  border-radius: 32px;
+}
+.savedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 325px), 1fr));
+  gap: 8px 28px;
+  margin: 22px 0;
+}
+.savedGrid .live-shot button:first-child {
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+.savedGrid .live-shot img {
+  width: min(30%, 118px);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.savedGrid .live-shot em {
+  display: none;
+}
+.savedGrid:not(:empty) + .emptyShelf {
+  display: none;
+}
+@media (max-width: 600px) {
+  .live-drawer[data-panel="saved"] .live-filter {
+    gap: 6px;
+  }
+  .live-drawer[data-panel="saved"] .live-filter button {
+    padding: 6px 13px;
+    font-size: 14px;
+  }
+  .savedGrid .live-shot button:first-child {
+    padding: 10px 0;
+  }
+  .savedGrid .live-shot img {
+    width: 76px;
+  }
+}

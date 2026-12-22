@@ -53,3 +53,39 @@ it("shows only the validated pair and public local times", async () => {
   expect(html).not.toMatch(/private|example.org/);
   expect(await livePreview(new Request(pair.replace("seoul", "unknown")), assets)).toBeNull();
 });
+
+it("serves distinct 1200 by 630 PNG cards from public paths only", async () => {
+  const urls = [
+    "pair/new-york/seoul/1797876000000",
+    "pair/tokyo/sao-paulo/1797876000000",
+    "week/2026-12-22/0",
+    "week/2026-12-22/1",
+  ];
+  const sizes = [];
+  for (const key of urls) {
+    const base = "https://example.org/share/" + key + "/";
+    const html = await (await livePreview(new Request(base + "?private=abc#test"), assets))!.text();
+    expect(html).toContain(
+      'property="og:image" content="https://meanwhile.aidenjang.com/share/' + key + '/card.png"',
+    );
+    expect(html).not.toMatch(/private|example.org|#test/);
+    const r = await livePreview(new Request(base + "card.png"), assets);
+    expect(r?.headers.get("Content-Type")).toBe("image/png");
+    const bytes = await r!.arrayBuffer();
+    expect([...new Uint8Array(bytes, 0, 8)]).toEqual([137, 80, 78, 71, 13, 10, 26, 10]);
+    const data = new DataView(bytes);
+    expect([data.getUint32(16), data.getUint32(20)]).toEqual([1200, 630]);
+    sizes.push(new Uint8Array(bytes));
+  }
+  expect(sizes[0]).not.toEqual(sizes[1]);
+  expect(sizes[2]).not.toEqual(sizes[3]);
+});
+it("rejects unknown card paths and query overrides", async () => {
+  for (const path of [
+    "pair/a/b/1797876000000/card.png",
+    "week/2026-02-30/0/card.png",
+    "week/2026-12-22/2/card.png?city=private",
+  ]) {
+    expect((await livePreview(new Request("https://example.org/share/" + path), assets))?.status).toBe(404);
+  }
+});

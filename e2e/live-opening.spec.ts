@@ -504,3 +504,45 @@ test("tour controls step on keys and swipe without a second globe", async ({ pag
   await expect(page.getByRole("region", { name: "Meanwhile Live" })).toBeVisible();
   expect(await before!.evaluate((node) => node.isConnected)).toBe(true);
 });
+
+test("the next suggestion keeps tour stops reachable and offers seven local nights", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const live = await open(page, true);
+  await live.getByRole("button", { name: /Tour stops/ }).click();
+  await expect(live.getByRole("button", { name: /Solar noon/ })).toBeVisible();
+  await live.getByRole("button", { name: /Up next/ }).click();
+  await expect(live.getByRole("button", { name: /Tour stops/ })).toBeVisible();
+  await live.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Tonight’s highlights" }).click();
+  const dates = page.getByRole("group", { name: "Choose a night" }).getByRole("button");
+  await expect(dates).toHaveCount(7);
+  await dates.nth(6).click();
+  await expect(dates.nth(6)).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("heading", { name: "Seven nights." })).toBeVisible();
+});
+
+test("a daylight comparison reopens with the same divider and one globe", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await open(page, true);
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Time machine" }).click();
+  await page.getByRole("button", { name: /Then vs. now/ }).click();
+  const slider = page.getByRole("slider", { name: "Reveal historical daylight" });
+  await slider.press("ArrowRight");
+  await expect(slider).toHaveValue("51");
+  await page.getByRole("button", { name: "Save comparison" }).click();
+  await expect(page.getByRole("button", { name: "Remove comparison" })).toBeVisible();
+  await page.reload();
+  await page.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Saved", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "History", exact: true }).click();
+  await dialog.getByRole("button", { name: /8 Apr 2024.*Then & now/ }).click();
+  await expect(slider).toHaveValue("51");
+  await expect(page.locator("#globe-view canvas").first()).toBeAttached();
+  await page.getByRole("button", { name: "Time machine", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "Historical sunlight" })).toHaveAttribute(
+    "aria-valuetext",
+    "18:42 UTC",
+  );
+});

@@ -1,3 +1,4 @@
+import { SaveView } from "./SaveView";
 import { useMemo, useLayoutEffect, useRef, useState, useEffect, lazy, Suspense } from "react";
 import { sunElevation } from "../../../geo/sun";
 import type { SkyCity } from "../../../geo/tonight";
@@ -108,6 +109,11 @@ export function Compare({
           studio(true);
         }}
       >
+        <SaveView
+          label="pair"
+          view={{ page: "pair", pair: { first: pair[0], second: pair[1], at: t } }}
+          pause={() => play(false)}
+        />
         <button className="textAction" onClick={() => tonight({ first: pair[0], second: pair[1], at: t })}>
           Tonight
         </button>

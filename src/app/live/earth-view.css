@@ -3,22 +3,8 @@
   color: var(--peach);
 }
 .earth-view .live-feature,
-.earth-view .live-places,
 .earth-rail {
   pointer-events: auto;
-}
-.earth-view .live-places select {
-  background: #0c1929;
-  color: #ffe3cd;
-  padding: 6px 10px;
-  margin-left: 8px;
-  border-radius: 12px;
-  font-size: 16px;
-  max-width: 44vw;
-}
-.earth-view .live-places > div {
-  max-height: 21dvh;
-  overflow: auto;
 }
 .earth-view footer {
   justify-content: space-between;
@@ -91,13 +77,6 @@
 @media (max-width: 850px) and (orientation: portrait), (max-width: 600px), (max-height: 570px) {
   .earth-view[data-replay] {
     padding-bottom: 18px;
-  }
-  .earth-view .live-places {
-    padding-top: 10px;
-    margin-top: 0;
-  }
-  .earth-view .live-places > div {
-    margin-top: 6px;
   }
   .earth-view .live-actions {
     margin-top: 10px;

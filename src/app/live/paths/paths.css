@@ -293,7 +293,7 @@
   margin-left: var(--pad);
 }
 .earth-path .highlights section {
-  padding: 128px 0 22px;
+  padding: 100px 0 22px;
 }
 .earth-path .highlights .citychoice {
   font: inherit;
@@ -304,8 +304,8 @@
   width: 14px;
 }
 .earth-path .highlights h1 {
-  font-size: 101px;
-  margin: 3px 0 25px;
+  font-size: min(7vw, 88px);
+  margin: 3px 0 15px;
 }
 .earth-path .events {
   width: 92%;
@@ -314,11 +314,11 @@
 .earth-path .events button {
   width: 100%;
   display: grid;
-  grid-template-columns: 132px auto 24px;
+  grid-template-columns: 166px auto 24px;
   text-align: left;
   align-items: center;
   border-top: 1px solid #ffffff42;
-  padding: 13px 0;
+  padding: 10px 0;
 }
 .earth-path .events button:last-child {
   border-bottom: 1px solid #ffffff42;
@@ -712,7 +712,7 @@
     margin-bottom: 16px;
   }
   .earth-path .events button {
-    grid-template-columns: 105px auto 22px;
+    grid-template-columns: 145px auto 22px;
     padding: 6px 0;
     min-height: 45px;
   }
@@ -917,5 +917,79 @@
   }
   .earth-path .barTime .primary {
     padding: 0 8px;
+  }
+}
+
+.earth-path .nightWeek {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  width: 92%;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+.earth-path .nightWeek button {
+  font-size: 21px;
+  padding: 7px 0;
+  border-radius: 10px;
+}
+.earth-path .nightWeek span {
+  display: block;
+  font-size: 13px;
+}
+.earth-path .nightWeek button[aria-pressed="true"] {
+  color: #0a1a25;
+  background: var(--hint);
+}
+.earth-path .events button .tomorrow {
+  font: inherit;
+  color: var(--fine);
+  font-size: 0.86em;
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .earth-path .nightWeek {
+    width: 100%;
+    margin-bottom: 11px;
+  }
+  .earth-path .nightWeek button {
+    padding: 4px 0;
+    font-size: 17px;
+  }
+  .earth-path .highlights h1 {
+    font-size: 50px;
+    margin: 0 0 8px;
+  }
+  .earth-path .highlights section p {
+    min-height: 25px;
+  }
+  .earth-path .highlights .credit {
+    margin-top: 8px;
+  }
+}
+.earth-path .top .saveView {
+  font-size: 16px;
+  color: var(--hint);
+  white-space: nowrap;
+}
+.earth-path .viewNotice {
+  position: fixed;
+  bottom: 8px;
+  left: 5%;
+  width: 90%;
+  font-size: 15px;
+  padding: 12px;
+  background: #0c1929;
+  text-align: center;
+  border-radius: 12px;
+}
+@media (max-width: 600px) {
+  .earth-path .top .saveView {
+    font-size: 13px;
+  }
+  .earth-path .top:has(.saveView) .wordmark-name {
+    display: none;
+  }
+  .earth-path .top:has(.saveView) .edge {
+    padding: 0 9px;
   }
 }

@@ -1,4 +1,5 @@
-import { useMemo, useRef, useState } from "react";
+import { DailyBrief } from "./DailyBrief";
+import { useMemo, useState } from "react";
 import { skyCities } from "../tonight/cities";
 import { useEarthPins } from "../elsewhere/places/useEarthPins";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
@@ -43,7 +44,7 @@ export function MyEarth({ live, go }: EarthProps) {
       ...skyCities.filter((c) => ["New York", "Seoul", "Tokyo"].includes(c.name)),
     ]),
   ].slice(0, Math.max(3, favorites.length + (selected(city.name) ? 0 : 1)));
-  const start = useRef<{ x: number; y: number } | null>(null);
+
   const open = () => {
     save(now);
     show("detail");
@@ -65,7 +66,7 @@ export function MyEarth({ live, go }: EarthProps) {
       <EarthPin live={live} aim={city} at={now} label={clock(city)} open={open} />
       <div className="live-feature">
         <div className="live-when">
-          My Earth{" "}
+          Daily briefing{" "}
           <span>
             {new Date(now).toLocaleDateString("en-GB", {
               day: "numeric",
@@ -77,6 +78,15 @@ export function MyEarth({ live, go }: EarthProps) {
         </div>
         <h2 data-length={city.name.length > 10 ? "long" : "short"}>{city.name}.</h2>
         <p>{change.description}</p>
+        <DailyBrief
+          live={live}
+          city={city}
+          places={places}
+          pick={pick}
+          previous={previous}
+          partial={partial}
+          selected={selected}
+        />
         <div className="live-actions">
           <button className="live-take" onClick={open}>
             {previous ? "Since you left" : "Local update"} ↗
@@ -84,48 +94,8 @@ export function MyEarth({ live, go }: EarthProps) {
           <button onClick={() => go("replay")}>Play 24 hours →</button>
         </div>
       </div>
-      <div
-        className="live-places"
-        onTouchStart={(e) => {
-          const t = e.touches[0];
-          start.current = e.touches.length === 1 ? { x: t.clientX, y: t.clientY } : null;
-        }}
-        onTouchEnd={(e) => {
-          const t = e.changedTouches[0],
-            s = start.current;
-          start.current = null;
-          if (!s || Math.abs(t.clientX - s.x) < 60 || Math.abs(t.clientY - s.y) > 40) return;
-          pick(places[(places.indexOf(city) + (t.clientX < s.x ? 1 : -1) + places.length) % places.length]);
-        }}
-      >
-        <p>
-          <label>
-            Your places{" "}
-            <select
-              aria-label="Choose city"
-              value={city.name}
-              onChange={(e) => pick(skyCities.find((c) => c.name === e.currentTarget.value) ?? city)}
-            >
-              {skyCities.map((c) => (
-                <option key={c.name} value={c.name}>
-                  {selected(c.name) ? "★ " : ""}
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-        </p>
-        <div>
-          {places.map((c) => (
-            <button key={c.name} aria-current={city.name === c.name} onClick={() => pick(c)}>
-              <small>{clock(c)}</small>
-              <strong>{c.name}</strong>
-            </button>
-          ))}
-        </div>
-      </div>
       <footer>
-        <button onClick={() => go("stories")}>Today’s story ↗</button>
+        <button onClick={() => go({ page: "tonight", city: city.name })}>Seven nights ↗</button>
         <button onClick={() => go({ page: "pair", city: city.name })}>Compare cities</button>
         <button onClick={() => show("sky")}>Share sky ↗</button>
       </footer>

@@ -1,5 +1,5 @@
 import { useRef, useState, useMemo, useLayoutEffect } from "react";
-import { evening, skyReading } from "../evening";
+import { evening, eveningFor, skyReading } from "../evening";
 import { loadStars } from "../../../geo/stars";
 import { downloadStill } from "../../stillDelivery";
 import { byName } from "./links";
@@ -16,6 +16,7 @@ export function Highlights({
   home: () => void;
   compare: (name: string) => void;
 }) {
+  const [offset, chooseDate] = useState(0);
   const [name, cityPick] = useState(initial),
     [selected, pick] = useState(0),
     [modal, open] = useState(false),
@@ -24,7 +25,16 @@ export function Highlights({
     [notice, say] = useState("");
   const art = useRef<HTMLCanvasElement>(null),
     city = byName(name);
-  const night = useMemo(() => evening(city, at), [city, at]);
+  const first = useMemo(() => evening(city, at), [city, at]);
+  const days = useMemo(
+    () => Array.from({ length: 7 }, (_, i) => new Date(Date.parse(first.day) + 86400000 * i)),
+    [first],
+  );
+  const night = useMemo(
+    () => (offset ? eveningFor(city, at, days[offset].toISOString().slice(0, 10)) : first),
+    [city, at, days, offset, first],
+  );
+  const label = dateLabel(Date.parse(night.day));
   const choices = useMemo(() => sightsTonight(night, at), [night, at]);
   const row = choices[selected] ?? choices[0],
     when = row?.when ?? night.initial;
@@ -54,6 +64,7 @@ export function Highlights({
     const now = Date.now();
     if (now >= when - lead * 60000) {
       open(false);
+      chooseDate(0);
       refresh(now);
       say("That reminder time has passed. Choose an updated time.");
       return;
@@ -77,7 +88,7 @@ export function Highlights({
       <Top home={home} label="Compare cities" action={() => compare(name)} />
       <section>
         <small>
-          {dateLabel(when, city.zone)} ·{" "}
+          Night of {label} ·{" "}
           <Choice
             label="Tonight’s city"
             value={name}
@@ -89,7 +100,24 @@ export function Highlights({
             }}
           />
         </small>
-        <h1>Tonight.</h1>
+        <h1>Seven nights.</h1>
+        <div className="nightWeek" role="group" aria-label="Choose a night">
+          {days.map((d, i) => (
+            <button
+              key={d.getTime()}
+              aria-pressed={offset === i}
+              aria-label={"Night of " + dateLabel(d.getTime())}
+              onClick={() => {
+                chooseDate(i);
+                pick(0);
+                say("");
+              }}
+            >
+              <span>{d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })}</span>
+              {d.getUTCDate()}
+            </button>
+          ))}
+        </div>
         <div className="events">
           {choices.map((item, i) => (
             <button
@@ -100,14 +128,19 @@ export function Highlights({
               }}
               aria-pressed={item === row}
             >
-              <span>{night.clock(item.when)}</span>
+              <span>
+                {night.clock(item.when)}
+                {dateLabel(item.when, city.zone) !== label && (
+                  <small className="tomorrow"> · {dateLabel(item.when, city.zone)}</small>
+                )}
+              </span>
               <b>{item.body}</b>
               <em aria-hidden="true">{item === row ? "●" : "○"}</em>
             </button>
           ))}
         </div>
         <div aria-live="polite">
-          <h3>{row ? reading.title : "No more highlights tonight."}</h3>
+          <h3>{row ? reading.title : "No more highlights for this night."}</h3>
           <p>
             {phase} · {row ? reading.copy : "No upcoming sights meet the darkness and elevation criteria."}
           </p>

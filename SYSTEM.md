@@ -23,8 +23,10 @@ The share studio composites the synchronous globe capture or calculated sky onto
 weekly recap query the existing USGS and EMSC archive readers. A new date cancels pending
 requests. The weekly window ends at the start of the current UTC day. The two-city clock
 uses one UTC minute, and the on-demand postcard studio renders illustrated horizons locally.
-Tonight samples the remaining night for visible objects and exports UTC calendar events
-with a local time description. Feature counts use the existing privacy-aware transport.
+Seven nights evaluates the selected civil evening in the city’s time zone. Calendar events
+use UTC with a local description. The Live shelf validates old and new entries on read.
+Daylight comparison clips two passes of the existing renderer at the divider, restoring
+the camera’s lighting and scissor bounds before returning to Live. Feature counts use the existing privacy-aware transport.
 
 An explicit download registers `public/offline/reader.js` with scope `/offline/`. It caches only
 the reader page and handles navigation to that exact path. Up to 80 dated text summaries live
