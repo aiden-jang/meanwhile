@@ -19,6 +19,8 @@ test("a downloaded summary survives an offline navigation and can be removed ind
   await dialog.getByRole("button", { name: /Download reading/ }).click();
   const link = dialog.getByRole("link", { name: /Open offline reader/ });
   await expect(link).toHaveAttribute("href", "/offline/");
+  const available = dialog.getByText("Available in the offline reader.");
+  await expect(available).toBeVisible();
   const reader = await context.newPage();
   try {
     await context.setOffline(true);
@@ -32,5 +34,6 @@ test("a downloaded summary survives an offline navigation and can be removed ind
     await context.setOffline(false);
   }
   await expect(dialog.getByRole("link", { name: /Open offline reader/ })).toHaveCount(0);
+  await expect(available).toHaveCount(0);
   await expect(dialog.getByRole("button", { name: /Remove New York/ })).toBeVisible();
 });

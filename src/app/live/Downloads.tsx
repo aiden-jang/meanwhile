@@ -26,8 +26,10 @@ export function Downloads({ items }: { items: Download[] }) {
     say("");
     try {
       change(await updateDownload(d, !!kept));
-      say(kept ? "Download removed." : "Available in the offline reader.");
-      if (kept) select(null);
+      if (kept) {
+        say("Download removed.");
+        select(null);
+      }
     } catch (err) {
       say(
         err instanceof Error && /^(Downloads are|Storage unavailable|Offline access)/.test(err.message)
@@ -98,7 +100,7 @@ export function Downloads({ items }: { items: Download[] }) {
             </button>
           ))
         )}
-        <p role="status">{message}</p>
+        <p role="status">{message || (kept && "Available in the offline reader.")}</p>
       </details>
     </div>
   );
