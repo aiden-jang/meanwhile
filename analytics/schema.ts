@@ -12,6 +12,18 @@ const ACTIONS = [
   "archive_opened",
   "explore_opened",
   "clip_created",
+  "pair_opened",
+  "pair_compared",
+  "highlights_opened",
+  "reminder_created",
+  "week_opened",
+  "week_completed",
+  "history_opened",
+  "history_selected",
+  "postcard_opened",
+  "postcard_created",
+  "tour_controls_opened",
+  "tour_completed",
 ] as const;
 export type Page = (typeof PAGES)[number];
 export type AnalyticsEvent =

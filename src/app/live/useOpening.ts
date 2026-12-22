@@ -9,16 +9,18 @@ import { auroraHighlight, stormHighlight, featuredMoment } from "./highlights";
 import { earthToday, type Edition } from "./edition";
 import type { SharedLive } from "./snapshot";
 
+import type { Route } from "./paths/links";
+export type InitialEntry = OpeningEntry | { route: Route };
 export type OpeningEntry = SharedLive | Edition;
 
-export function useInitialView(entry: OpeningEntry | null) {
+export function useInitialView(entry: InitialEntry | null) {
   return useMemo<Partial<Permalink>>(
     () => (entry ? { presentation: "observe" } : decode(window.location.hash)),
     [entry],
   );
 }
 
-export function useOpening(shared: Partial<Permalink>, landing: boolean, entry: OpeningEntry | null) {
+export function useOpening(shared: Partial<Permalink>, landing: boolean, entry: InitialEntry | null) {
   const [enabled, setEnabled] = useStoredFlag(
     "liveOpening",
     true,
@@ -99,6 +101,7 @@ export function useLiveMoment(
     drawerReturn,
     saved: !!saved,
     frozen: !!arrival,
+    route: arrival && "route" in arrival ? arrival.route : null,
     restoreEntry: (entry: OpeningEntry) => {
       choose(null);
       setSaved(entry);

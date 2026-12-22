@@ -41,3 +41,15 @@ it("shows the dated Earth today card without publishing the recap data", async (
     expect(await livePreview(new Request("https://example.org/share/day/" + date + "/"), assets)).toBeNull();
   }
 });
+
+it("shows only the validated pair and public local times", async () => {
+  const at = Date.UTC(2026, 11, 21, 18);
+  const pair = "https://example.org/share/pair/new-york/seoul/" + at + "/";
+  const response = await livePreview(new Request(pair + "?favorite=private"), assets);
+  const html = await response?.text();
+  expect(html).toContain("New York and Seoul");
+  expect(html).toContain("1:00 PM in New York");
+  expect(html).toContain("3:00 AM in Seoul");
+  expect(html).not.toMatch(/private|example.org/);
+  expect(await livePreview(new Request(pair.replace("seoul", "unknown")), assets)).toBeNull();
+});

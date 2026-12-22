@@ -4,7 +4,7 @@ import { writeStoryMoment } from "./app/observations/storyMoment";
 import { StorySourceProvider } from "./app/observations/StorySourceStatus";
 import { readLiveLink } from "./app/live/snapshot";
 import { readDayLink } from "./app/live/dayLink";
-import type { OpeningEntry } from "./app/live/useOpening";
+import type { InitialEntry } from "./app/live/useOpening";
 import { App } from "./App";
 import "./index.css";
 
@@ -12,10 +12,15 @@ const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
 
 async function start() {
-  let entry: OpeningEntry | null = null;
+  let entry: InitialEntry | null = null;
   if (location.pathname.startsWith("/share/")) {
     try {
-      if (location.pathname.startsWith("/share/day/")) {
+      if (/^\/share\/(pair|week)\//.test(location.pathname)) {
+        const { readRoute } = await import("./app/live/paths/links");
+        const route = readRoute(location, Date.now());
+        if (!route) throw new Error("Invalid shared view");
+        entry = { route };
+      } else if (location.pathname.startsWith("/share/day/")) {
         entry = readDayLink(location, Date.now());
         if (!entry) throw new Error("Invalid recap link");
       } else if (location.pathname.startsWith("/share/live/")) {
@@ -45,7 +50,7 @@ async function start() {
       window.addEventListener("hashchange", () => window.location.reload(), { once: true });
       createRoot(root!).render(
         <main style={{ padding: "40px", color: "#e4edeb" }}>
-          {location.pathname.startsWith("/share/day/") ? (
+          {/^\/share\/(day|week)\//.test(location.pathname) ? (
             <>
               <h1>This recap couldn’t open.</h1>
               <p>Ask the sender for the full link, including the part after the #.</p>

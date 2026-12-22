@@ -8,7 +8,7 @@ import { MyEarth } from "./MyEarth";
 import { Replay } from "./Replay";
 import "./earth-view.css";
 
-export type View = "home" | "earth" | "replay" | "stories" | "menu";
+export type View = import("./paths/links").Route | "home" | "earth" | "replay" | "stories" | "menu";
 export type EarthProps = { live: LiveProps; go: (view: View) => void };
 export function EarthView({ live, go, replay, shelf }: EarthProps & { replay: boolean; shelf: LiveShelf }) {
   const nav = useStoryNavigation();

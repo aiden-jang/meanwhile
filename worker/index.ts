@@ -8,7 +8,7 @@ interface Env extends AnalyticsBindings {
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const { pathname } = new URL(request.url);
-    if (pathname.startsWith("/share/live/") || pathname.startsWith("/share/day/")) {
+    if (/^\/share\/(live|day|pair|week)\//.test(pathname)) {
       const preview = await livePreview(request, env.ASSETS);
       if (preview) return preview;
     }

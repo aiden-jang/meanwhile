@@ -4,18 +4,28 @@ import { useLiveTour } from "./useLiveTour";
 export function EarthPin({
   live,
   aim,
+  still = false,
   at,
   label,
   open,
 }: {
   live: LiveProps;
+  still?: boolean;
   aim: { lat: number; lon: number };
   at: number;
   label: string;
   open: () => void;
 }) {
   const { setDisplayTime } = live;
-  const { pin, manual, go } = useLiveTour(live.app.world, live.moment, live.hold, live.release, 0, aim);
+  const { pin, manual, go } = useLiveTour(
+    live.app.world,
+    live.moment,
+    live.hold,
+    live.release,
+    0,
+    aim,
+    still,
+  );
   useLayoutEffect(() => {
     setDisplayTime(at);
   }, [at, setDisplayTime]);

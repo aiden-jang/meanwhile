@@ -1,14 +1,11 @@
+import type { LiveProps } from "./liveProps";
+export type { LiveProps } from "./liveProps";
 import { useEarthPins } from "../elsewhere/places/useEarthPins";
 import type { View } from "./EarthView";
 import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
-import type { ObservatoryProps } from "../observatoryProps";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { setSolarOffsetMinutes } from "../../globe/landingSolarClock";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
-import type { Feed } from "../feed";
-import type { FeedStatus } from "../feedStatus";
-import type { HazardLayers } from "../useHazardLayers";
-import type { useLiveMoment } from "./useOpening";
 import { LiveBrowse } from "./LiveBrowse";
 import { LiveCover } from "./LiveCard";
 import { LiveReading } from "./LiveReading";
@@ -19,49 +16,28 @@ import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
-import { EarthToday, TodayEntry, type DayControls } from "./EarthToday";
-import { LightControl, Playback, Picker, ShareIcon, type Capture } from "./MomentActions";
+import { EarthToday, TodayEntry } from "./EarthToday";
+import { LightControl, Playback, Picker, ShareIcon } from "./MomentActions";
 import { Studio } from "./Studio";
 import { LocalSky } from "./LocalSky";
 import { labels } from "./snapshot";
 
+const Paths = lazy(() => import("./paths/Paths"));
 const EarthView = lazy(() => import("./EarthView").then((m) => ({ default: m.EarthView })));
 type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories" | "saved";
-export interface LiveProps
-  extends
-    DayControls,
-    Pick<
-      ReturnType<typeof useLiveMoment>,
-      "setDisplayTime" | "drawerReturn" | "restoreEntry" | "frozen" | "saved"
-    > {
-  feeds: FeedStatus;
-  snapshot: ReturnType<Feed["snapshot"]>;
-  store: Feed["store"];
-  retry: HazardLayers["retry"];
-  retryQuake: Feed["retry"];
-  app: ObservatoryProps;
-  choices: LiveMoment[];
-  choose: (next: LiveMoment | null) => void;
-  capture: Capture;
-  shared: boolean;
-  startIndex: number;
-  moment: LiveMoment;
-  hold: () => void;
-  release: () => void;
-  full: () => void;
-}
-
 export function LiveLanding(props: LiveProps) {
   const shelf = useLiveShelf();
   const { favorites } = useEarthPins();
-  const [view, go] = useState<View>(() =>
-    favorites.length &&
-    !props.frozen &&
-    !props.today &&
-    !props.drawerReturn.current &&
-    !props.snapshot.archive
-      ? "earth"
-      : "home",
+  const [view, go] = useState<View>(
+    () =>
+      props.route ??
+      (favorites.length &&
+      !props.frozen &&
+      !props.today &&
+      !props.drawerReturn.current &&
+      !props.snapshot.archive
+        ? "earth"
+        : "home"),
   );
   if (props.today)
     return (
@@ -89,7 +65,7 @@ export function LiveLanding(props: LiveProps) {
         />
       </EarthToday>
     );
-  if (view === "earth" || view === "replay")
+  if (typeof view === "object" || view === "earth" || view === "replay")
     return (
       <Suspense
         fallback={
@@ -98,7 +74,18 @@ export function LiveLanding(props: LiveProps) {
           </section>
         }
       >
-        <EarthView live={props} shelf={shelf} go={go} replay={view === "replay"} />
+        {typeof view === "object" ? (
+          <Paths
+            live={props}
+            route={view}
+            go={(next) => {
+              if (props.route) props.choose(null);
+              go(next);
+            }}
+          />
+        ) : (
+          <EarthView live={props} shelf={shelf} go={go} replay={view === "replay"} />
+        )}
       </Suspense>
     );
   return <LiveView {...props} shelf={shelf} go={go} initial={view === "home" ? null : view} />;

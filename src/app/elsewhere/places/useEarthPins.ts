@@ -24,6 +24,7 @@ const other = [
   "Singapore",
   "Sydney",
   "Toronto",
+  "São Paulo",
 ];
 let session: number | undefined, extraSession: number | undefined;
 export function useEarthPins() {

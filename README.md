@@ -9,6 +9,20 @@ Open **More options → Live** for **My Earth**. Choose a city, then open its lo
 to favorite it, check daylight, see recent nearby earthquake reports or open radar and wind.
 With favorites, a fresh visit starts on My Earth. Choose **Live** to return to the global view.
 
+Open **More options → Across time** for these views.
+
+- **Compare cities** shows the local date, clock and daylight in two cities at the same instant.
+  Start from My Earth to use your selected city. **Share pair** exports a postcard or a short clip
+  and links to the two public cities and the selected UTC minute.
+- **Tonight’s highlights** suggests times to look for the Moon, planets and shower radiants.
+  Download a calendar reminder to import into your calendar app. Visibility depends on local conditions.
+- **Earth this week** covers seven complete UTC days. Its three stops combine calculated skies
+  with an M5+ earthquake report when available. Share the full link to preserve the selected stop.
+- **Time machine** combines historical sunlight with recorded events and M4+ earthquake reports.
+  Open the event to check which agencies responded. Explore retains its full archive controls.
+- **Tour controls** lets you swipe across the globe, press the arrow keys or step through places
+  with motion disabled.
+
 **Play 24 hours** follows earthquake reports from USGS and EMSC. Playback spaces out stops so
 the globe has time to settle. Drag the timeline or step through individual M3.5+ reports.
 **Compare days** appears when one agency covers both 24-hour windows.

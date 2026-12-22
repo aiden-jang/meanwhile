@@ -43,11 +43,12 @@ export function useLiveTour(
   release: () => void,
   startIndex: number,
   aim?: { lon: number; lat: number },
+  still = false,
 ) {
   const [index, setIndex] = useState(startIndex);
   const [mode, setMode] = useState<PlayState>("idle");
   const [manual, setManual] = useState(false);
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotion() || still;
   const [revision, reset] = useState(0);
   const pin = useRef<HTMLButtonElement>(null);
   const meter = useRef<HTMLDivElement>(null);

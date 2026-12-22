@@ -126,6 +126,7 @@ export function MyEarth({ live, go }: EarthProps) {
       </div>
       <footer>
         <button onClick={() => go("stories")}>Today’s story ↗</button>
+        <button onClick={() => go({ page: "pair", city: city.name })}>Compare cities</button>
         <button onClick={() => show("sky")}>Share sky ↗</button>
       </footer>
       {panel === "detail" && (

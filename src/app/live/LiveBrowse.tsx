@@ -313,6 +313,12 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
               pushFilm("aurora", "live-more");
             }}
           />
+          <h3>Across time</h3>
+          {line("Compare cities", () => go({ page: "pair" }))}
+          {line("Tonight’s highlights", () => go({ page: "tonight" }))}
+          {line("Earth this week", () => go({ page: "week" }))}
+          {line("Time machine", () => go({ page: "archive" }))}
+          {line("Tour controls", () => go({ page: "motion" }))}
           <h3>Your activity</h3>
           {line("Saved", () => open("saved"), count + " · Downloads")}
           {last && (

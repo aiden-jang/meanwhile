@@ -19,6 +19,13 @@ Replay freezes its end time on entry and keeps each agency’s origin time and m
 Day comparisons count one agency across both windows and require complete coverage.
 The share studio composites the synchronous globe capture or calculated sky onto a local canvas.
 
+`src/app/live/paths/` loads when a visitor opens an Across time view. The time machine and
+weekly recap query the existing USGS and EMSC archive readers. A new date cancels pending
+requests. The weekly window ends at the start of the current UTC day. The two-city clock
+uses one UTC minute, and the on-demand postcard studio renders illustrated horizons locally.
+Tonight samples the remaining night for visible objects and exports UTC calendar events
+with a local time description. Feature counts use the existing privacy-aware transport.
+
 An explicit download registers `public/offline/reader.js` with scope `/offline/`. It caches only
 the reader page and handles navigation to that exact path. Up to 80 dated text summaries live
 in local storage, separately from bookmarks. Feed requests and the main page stay outside its scope.

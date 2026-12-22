@@ -1,0 +1,85 @@
+import { expect, it } from "vitest";
+import { skyCities } from "../../tonight/cities";
+import { evening } from "../evening";
+import { day } from "../replayWindow";
+import { calendar, sightsTonight } from "./schedule";
+import { coverage, featuredQuake, sources, weekStops } from "./history";
+import { byName, pairPath, readPair, readWeek, weekPath, type Week } from "./links";
+import type { Archive } from "../../../sources/archive";
+import { isBrowserAnalyticsEvent } from "../../../../analytics/schema";
+const end = Date.UTC(2026, 11, 22);
+const origin = "https://example.org";
+const quake = {
+  id: "agency-report",
+  time: end - day,
+  kind: "earthquake",
+  source: "usgs",
+  magnitude: 5.7,
+  scale: "mww",
+  depthKm: 12,
+  place: "Pacific",
+  lon: -141,
+  lat: 35,
+  receivedAt: end,
+} as const;
+const archive: Archive = {
+  from: end - 7 * day,
+  to: end,
+  readings: [quake, { ...quake, time: end, magnitude: 7 }, { ...quake, kind: "explosion", magnitude: 6 }],
+  answered: { usgs: { count: 3, truncated: false }, emsc: null },
+};
+it("round-trips all public city names, rejecting aliases and repeated cities", () => {
+  for (const { name } of skyCities) {
+    const pair = { first: name, second: name === "Seoul" ? "Tokyo" : "Seoul", at: end };
+    expect(readPair(pairPath(pair))).toEqual(pair);
+  }
+  expect(readPair("/share/pair/private/seoul/" + end + "/")).toBeNull();
+  expect(readPair("/share/pair/seoul/seoul/" + end + "/")).toBeNull();
+  expect(readPair("/share/pair/seoul/tokyo/" + (end + 1) + "/")).toBeNull();
+});
+it("keeps the same UTC reminder and local date through calendar import", () => {
+  const at = Date.UTC(2026, 11, 21, 18);
+  const night = evening(byName("New York"), at);
+  const sights = sightsTonight(night, at);
+  expect(sights.map((s) => s.body)).toContain("Ursids");
+  expect(
+    sights.every((s, i) => s.when < night.end && s.when > at && (!i || sights[i - 1].when <= s.when)),
+  ).toBe(true);
+  const first = sights[0];
+  const ics = calendar(night, first, 10, at);
+  const lines = ics.split("\r\n");
+  expect(lines.every((line) => new TextEncoder().encode(line).length <= 75)).toBe(true);
+  expect(lines).toContain(
+    "DTSTART:" + new Date(first.when).toISOString().replace(/[-:]/g, "").replace(".000Z", "Z"),
+  );
+  expect(lines).toContain("TRIGGER:-PT10M");
+  expect(ics).toContain("END:VCALENDAR\r\n");
+  expect(sightsTonight(night, night.end)).toEqual([]);
+});
+it("distinguishes a missing source from a complete empty result", () => {
+  expect(sources(coverage(archive))).toContain("EMSC unavailable");
+  const empty = { count: 0, truncated: false };
+  expect(coverage({ ...archive, readings: [], answered: { usgs: empty, emsc: empty } })).toBe("++");
+  expect(coverage({ ...archive, answered: { usgs: null, emsc: null } })).toBe("??");
+  expect(featuredQuake(archive, 5)).toMatchObject({ at: quake.time, scale: "mww", magnitude: 5.7 });
+});
+it("freezes three stops within seven complete UTC days and rejects mismatched reports", () => {
+  const week: Week = { end, stop: 1, coverage: coverage(archive), quake: featuredQuake(archive, 5) };
+  const url = new URL(weekPath(week), origin);
+  const restored = readWeek(url.pathname, url.hash, end + 8 * day);
+  expect(restored).toEqual(week);
+  const stops = weekStops(restored!);
+  expect(stops).toHaveLength(3);
+  expect(stops.every((s) => s.when >= end - 7 * day && s.when < end)).toBe(true);
+  expect(readWeek(url.pathname, url.hash, end - 1)).toBeNull();
+  expect(readWeek(url.pathname, "#v1=broken", end)).toBeNull();
+  const bad = new URL(weekPath({ ...week, coverage: "??" }), origin);
+  expect(readWeek(bad.pathname, bad.hash, end)).toBeNull();
+});
+it("only accepts aggregate feature events without identifying fields", () => {
+  for (const name of ["pair_compared", "week_completed", "reminder_created", "postcard_created"]) {
+    expect(isBrowserAnalyticsEvent({ name })).toBe(true);
+    expect(isBrowserAnalyticsEvent({ name, city: "Seoul" })).toBe(false);
+    expect(isBrowserAnalyticsEvent({ name, at: end })).toBe(false);
+  }
+});
