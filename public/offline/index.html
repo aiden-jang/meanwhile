@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Saved offline · meanwhile.</title>
+    <style>
+      :root {
+        font:
+          17px/1.55 system-ui,
+          sans-serif;
+        background: #05101d;
+        color: #fff7ee;
+        color-scheme: dark;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 42rem;
+        padding: 2rem 6vw;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font:
+          normal clamp(3.5rem, 10vw, 6.5rem)/1 Georgia,
+          serif;
+        letter-spacing: -0.055em;
+        margin: 2rem 0 0.5rem;
+      }
+      small,
+      a,
+      button {
+        color: #ffc193;
+      }
+      p {
+        color: #c4d6ea;
+        white-space: pre-line;
+      }
+      details {
+        border-top: 1px solid #aac8db47;
+        padding: 1rem 0;
+      }
+      summary,
+      button {
+        cursor: pointer;
+        font-size: 1.12rem;
+        padding: 0.45rem 0;
+      }
+      button {
+        background: none;
+        border: 0;
+        font-size: 1rem;
+        min-height: 44px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <a href="/">meanwhile.</a>
+      <h1>Saved offline.</h1>
+      <p>Original readings on this device. These copies don’t update with live reports.</p>
+      <section aria-label="Downloads"></section>
+      <p role="status"></p>
+    </main>
+    <script>
+      const key = "meanwhile.user.readings-offline-v1";
+      const list = document.querySelector("section");
+      const statusLine = document.querySelector('[role="status"]');
+      function line(parent, tag, text) {
+        const el = document.createElement(tag);
+        el.textContent = text;
+        parent.append(el);
+        return el;
+      }
+      function render() {
+        list.replaceChildren();
+        try {
+          const entries = JSON.parse(localStorage.getItem(key) || "[]");
+          if (!Array.isArray(entries)) throw Error();
+          for (const item of entries.slice(0, 80)) {
+            if (!item || typeof item.title !== "string" || typeof item.body !== "string") continue;
+            const entry = line(list, "details", "");
+            line(entry, "summary", item.title);
+            line(entry, "small", item.source);
+            line(entry, "p", item.body);
+            line(entry, "button", "Remove download").onclick = () => {
+              try {
+                const current = JSON.parse(localStorage.getItem(key) || "[]");
+                localStorage.setItem(key, JSON.stringify(current.filter((d) => d.id !== item.id)));
+                render();
+              } catch {
+                statusLine.textContent = "Unable to remove this download.";
+              }
+            };
+          }
+          statusLine.textContent = list.children.length
+            ? ""
+            : "No downloads yet. When online, open Saved and choose a reading to download.";
+        } catch {
+          statusLine.textContent = "Couldn’t read local downloads. Check this browser’s storage settings.";
+        }
+      }
+      window.addEventListener("storage", render);
+      window.addEventListener("pageshow", render);
+      render();
+    </script>
+  </body>
+</html>

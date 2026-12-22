@@ -19,7 +19,7 @@ function status(row: FeedRow, live: LiveProps) {
   if (state === "failed") return checks ? "Delayed · last received " + checks : "Unavailable";
   const quiet =
     id === "usgs" || id === "emsc"
-      ? live.quakeCounts[id] === 0
+      ? live.snapshot.stats.readings[id] === 0
       : id === "aurora"
         ? false
         : id === "fires" || id === "floods" || id === "volcanoes" || id === "cyclones"

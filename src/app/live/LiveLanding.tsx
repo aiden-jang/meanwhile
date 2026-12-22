@@ -1,4 +1,6 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEarthPins } from "../elsewhere/places/useEarthPins";
+import type { View } from "./EarthView";
+import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
 import type { ObservatoryProps } from "../observatoryProps";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { setSolarOffsetMinutes } from "../../globe/landingSolarClock";
@@ -18,17 +20,23 @@ import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
 import { EarthToday, TodayEntry, type DayControls } from "./EarthToday";
-import { LightControl, Playback, Picker, ShareMoment, ShareIcon, type Capture } from "./MomentActions";
+import { LightControl, Playback, Picker, ShareIcon, type Capture } from "./MomentActions";
+import { Studio } from "./Studio";
 import { LocalSky } from "./LocalSky";
 import { labels } from "./snapshot";
 
+const EarthView = lazy(() => import("./EarthView").then((m) => ({ default: m.EarthView })));
 type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories" | "saved";
 export interface LiveProps
   extends
     DayControls,
-    Pick<ReturnType<typeof useLiveMoment>, "drawerReturn" | "restoreEntry" | "frozen" | "saved"> {
+    Pick<
+      ReturnType<typeof useLiveMoment>,
+      "setDisplayTime" | "drawerReturn" | "restoreEntry" | "frozen" | "saved"
+    > {
   feeds: FeedStatus;
-  quakeCounts: ReturnType<Feed["snapshot"]>["stats"]["readings"];
+  snapshot: ReturnType<Feed["snapshot"]>;
+  store: Feed["store"];
   retry: HazardLayers["retry"];
   retryQuake: Feed["retry"];
   app: ObservatoryProps;
@@ -45,6 +53,16 @@ export interface LiveProps
 
 export function LiveLanding(props: LiveProps) {
   const shelf = useLiveShelf();
+  const { favorites } = useEarthPins();
+  const [view, go] = useState<View>(() =>
+    favorites.length &&
+    !props.frozen &&
+    !props.today &&
+    !props.drawerReturn.current &&
+    !props.snapshot.archive
+      ? "earth"
+      : "home",
+  );
   if (props.today)
     return (
       <EarthToday
@@ -71,15 +89,27 @@ export function LiveLanding(props: LiveProps) {
         />
       </EarthToday>
     );
-  return <LiveView {...props} shelf={shelf} />;
+  if (view === "earth" || view === "replay")
+    return (
+      <Suspense
+        fallback={
+          <section className="live-opening">
+            <button onClick={() => go("home")}>Back to Live</button>
+          </section>
+        }
+      >
+        <EarthView live={props} shelf={shelf} go={go} replay={view === "replay"} />
+      </Suspense>
+    );
+  return <LiveView {...props} shelf={shelf} go={go} initial={view === "home" ? null : view} />;
 }
 
-function LiveView(props: LiveProps & { shelf: LiveShelf }) {
+function LiveView(props: LiveProps & { shelf: LiveShelf; go: (v: View) => void; initial: Panel | null }) {
   const { app, moment, hold, release, choices, choose, capture, shared, startIndex } = props;
   const nav = useStoryNavigation();
   const tour = useLiveTour(app.world, moment, hold, release, startIndex);
   const { point, mode, playing, index, reduced } = tour;
-  const [panel, setPanel] = useState<Panel | null>(() => props.drawerReturn.current?.panel ?? null);
+  const [panel, setPanel] = useState<Panel | null>(() => props.drawerReturn.current?.panel ?? props.initial);
   const [offset, setOffset] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
   const iso = new Date(moment.at).toISOString();
@@ -107,6 +137,11 @@ function LiveView(props: LiveProps & { shelf: LiveShelf }) {
     close();
     tour.exit();
     choose(next);
+  }
+  function changeView(view: View) {
+    close();
+    release();
+    props.go(view);
   }
   const actions = panel === "pick" || panel === "share";
   const label = shared ? (props.saved ? "Saved moment" : "Shared moment") : labels[moment.snapshot.kind];
@@ -329,16 +364,26 @@ function LiveView(props: LiveProps & { shelf: LiveShelf }) {
               ×
             </button>
             {panel === "pick" && <Picker choices={choices} current={moment} select={select} />}
-            {panel === "share" && <ShareMoment moment={moment} index={index} capture={capture} />}
+            {panel === "share" && <Studio live={{ moment, index, capture, city: app.views.skyCity.city }} />}
             {panel === "reading" && (
               <LiveReading live={props} shelf={props.shelf} index={index} close={close} />
             )}
-            {panel === "lighting" && <LightControl at={moment.at} offset={offset} setOffset={setOffset} />}
+            {panel === "lighting" && (
+              <>
+                <LightControl at={moment.at} offset={offset} setOffset={setOffset} />
+                {!props.snapshot.archive && (
+                  <button className="live-take" onClick={() => changeView("replay")}>
+                    Play 24 hours →
+                  </button>
+                )}
+              </>
+            )}
             {browse && (
               <LiveBrowse
                 key={panel}
                 panel={panel}
                 live={props}
+                go={changeView}
                 shelf={props.shelf}
                 open={open}
                 close={close}

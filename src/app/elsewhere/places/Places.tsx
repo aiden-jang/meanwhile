@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { coverStyle } from "../../film/Artwork";
-import { stored } from "../../stored";
-import { useStoredNumber } from "../../useStored";
+import { useEarthPins } from "./useEarthPins";
 import { useVisitLibrary } from "../../visitor/useVisitLibrary";
 import { CityArt } from "../city/CityArt";
-import { places, localTime, placeDetails, validPins, recapMoments, type Moment } from "./localTime";
+import { places, localTime, placeDetails, recapMoments, type Moment } from "./localTime";
 import "./places.css";
 
 type Props = { phone: boolean; paused: boolean; recap: boolean };
@@ -63,10 +62,8 @@ function useMinute(paused: boolean) {
   return time;
 }
 
-let temporaryPins: number | undefined;
-
 export function Places({ phone, paused, recap }: Props) {
-  const [pins, save] = useStoredNumber("earthPlaces", 0, (value) => temporaryPins ?? validPins(value));
+  const { pins, toggle, temporary } = useEarthPins();
   const [city, select] = useState(() => places.find((place) => place.bit & pins) ?? places[0]);
   const now = useMinute(paused || recap);
   if (recap) return <Recap pins={pins} phone={phone} />;
@@ -88,20 +85,11 @@ export function Places({ phone, paused, recap }: Props) {
         <h2>{city.name}</h2>
         <p>{caption}</p>
         <div className="places-geo">{coordinates}</div>
-        <button
-          className="places-save"
-          type="button"
-          aria-pressed={saved}
-          onClick={() => {
-            const next = pins ^ city.bit;
-            save(next);
-            temporaryPins = stored("earthPlaces") === String(next) ? undefined : next;
-          }}
-        >
+        <button className="places-save" type="button" aria-pressed={saved} onClick={() => toggle(city.name)}>
           <Bookmark saved={saved} />
           {saved ? "Saved to My Earth" : "Save to My Earth"}
         </button>
-        {temporaryPins !== undefined && (
+        {temporary && (
           <small className="places-notice" role="status">
             Changes last until this tab reloads.
           </small>

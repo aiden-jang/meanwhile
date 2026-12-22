@@ -809,7 +809,7 @@ export function App({ entry }: { entry: OpeningEntry | null }): JSX.Element {
     },
   };
   const live = useLiveMoment(opening, !fiji && !pacific.active, observatoryProps, answered);
-  const sources = { feeds, retry, retryQuake: feed.retry, quakeCounts: snapshot.stats.readings };
+  const sources = { feeds, retry, retryQuake: feed.retry, snapshot, store: feed.store };
   const quakeDetail =
     shownQuake && !observatory.observing ? (
       <DetailPanel

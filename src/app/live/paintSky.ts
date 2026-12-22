@@ -148,13 +148,14 @@ export function paintSky(
   { bodies, target, sun }: SkyReading,
   stars: StarTable,
   trail: SkyLook[],
+  output?: { width: number; height: number; ratio: number },
 ) {
   const auroraOn = target.kind === "aurora",
     meteorOn = target.kind === "meteor";
-  const w = node.clientWidth,
-    h = node.clientHeight,
+  const w = output?.width ?? node.clientWidth,
+    h = output?.height ?? node.clientHeight,
     phone = w <= 850,
-    ratio = Math.min(1.65, window.devicePixelRatio, 2400 / Math.max(w, h));
+    ratio = output?.ratio ?? Math.min(1.65, window.devicePixelRatio, 2400 / Math.max(w, h));
   node.width = w * ratio;
   node.height = h * ratio;
   const c = node.getContext("2d");

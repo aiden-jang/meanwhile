@@ -11,6 +11,18 @@ temperature pixel. It accepts no parameters, caps responses at 4 MB, coalesces c
 and caches successes for an hour or provider failures for 30 seconds. Valid provider data stays
 available when the cache fails.
 
+## Live views and offline reading
+
+The lazy-loaded My Earth and replay views reuse the active globe and feed store. Favorites share
+the existing Places preference. Discover ranks stories using the date and local visit history.
+Replay freezes its end time on entry and keeps each agency’s origin time and magnitude scale.
+Day comparisons count one agency across both windows and require complete coverage.
+The share studio composites the synchronous globe capture or calculated sky onto a local canvas.
+
+An explicit download registers `public/offline/reader.js` with scope `/offline/`. It caches only
+the reader page and handles navigation to that exact path. Up to 80 dated text summaries live
+in local storage, separately from bookmarks. Feed requests and the main page stay outside its scope.
+
 ## Data flow
 
 1. `src/sources` adapts USGS polling, the EMSC socket and catalogue, GDACS hazards, EONET history,

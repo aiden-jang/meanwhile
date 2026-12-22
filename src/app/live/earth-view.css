@@ -1,0 +1,131 @@
+.earth-view .live-head nav button:first-child,
+.replay-source {
+  color: var(--peach);
+}
+.earth-view .live-feature,
+.earth-view .live-places,
+.earth-rail {
+  pointer-events: auto;
+}
+.earth-view .live-places select {
+  background: #0c1929;
+  color: #ffe3cd;
+  padding: 6px 10px;
+  margin-left: 8px;
+  border-radius: 12px;
+  font-size: 16px;
+  max-width: 44vw;
+}
+.earth-view .live-places > div {
+  max-height: 21dvh;
+  overflow: auto;
+}
+.earth-view footer {
+  justify-content: space-between;
+  border-top: 1px solid #adc6dc38;
+  font-size: 15px;
+}
+.earth-view .live-actions {
+  flex-wrap: wrap;
+}
+.earth-view .live-take {
+  min-height: 48px;
+}
+.earth-view[data-replay] {
+  padding-bottom: max(170px, 20dvh);
+}
+.earth-view[data-replay] .live-pin span {
+  white-space: nowrap;
+  font-size: 12px;
+}
+.earth-rail {
+  position: absolute;
+  bottom: 2%;
+  left: var(--edge);
+  right: var(--edge);
+  color: #edf6ff;
+}
+.earth-rail > div,
+.earth-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.earth-rail small,
+.replay-source {
+  font: 13px/1.4 var(--font-mono);
+}
+.earth-rail small {
+  color: #c4d6ea;
+  text-align: right;
+}
+.earth-track {
+  position: relative;
+  margin-top: 12px;
+}
+.earth-track i {
+  position: absolute;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--peach);
+  pointer-events: none;
+}
+.earth-track input {
+  width: 100%;
+  height: 44px;
+  accent-color: var(--peach);
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+.earth-count {
+  margin: 18px 0;
+}
+.earth-count meter {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--peach);
+}
+@media (max-width: 850px) and (orientation: portrait), (max-width: 600px), (max-height: 570px) {
+  .earth-view[data-replay] {
+    padding-bottom: 18px;
+  }
+  .earth-view .live-places {
+    padding-top: 10px;
+    margin-top: 0;
+  }
+  .earth-view .live-places > div {
+    margin-top: 6px;
+  }
+  .earth-view .live-actions {
+    margin-top: 10px;
+  }
+  .earth-rail {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    margin-top: 18px;
+    font-size: 14px;
+  }
+  .earth-rail small,
+  .replay-source {
+    font-size: 11px;
+  }
+  .earth-view .live-head nav {
+    gap: 10px;
+  }
+  .earth-view footer {
+    font-size: 13px;
+  }
+  .earth-view .live-menu {
+    width: 30px;
+  }
+  .earth-view .live-pin span {
+    max-width: 108px;
+  }
+  .earth-view[data-replay] .live-pin span {
+    white-space: normal;
+  }
+}

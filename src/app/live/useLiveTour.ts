@@ -42,6 +42,7 @@ export function useLiveTour(
   hold: () => void,
   release: () => void,
   startIndex: number,
+  aim?: { lon: number; lat: number },
 ) {
   const [index, setIndex] = useState(startIndex);
   const [mode, setMode] = useState<PlayState>("idle");
@@ -55,9 +56,12 @@ export function useLiveTour(
   const first = useRef(true);
   const stopped = useRef(false);
   const point = moment.stops[index]!;
-  const { lon, lat } = point;
+  const { lon, lat } = aim ?? point;
   const playing = mode === "playing";
 
+  useLayoutEffect(() => {
+    if (aim) setManual(false);
+  }, [aim]);
   function go(i: number) {
     hold();
     setManual(false);

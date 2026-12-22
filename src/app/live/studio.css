@@ -1,0 +1,90 @@
+.moment-panel:has(.share-studio) {
+  width: min(880px, 96vw);
+  max-height: 96dvh;
+  color: #fff7ee;
+}
+.share-studio {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 32px;
+  --peach: #ffbd96;
+}
+.share-studio h2 {
+  font-size: clamp(36px, 4.4vw, 56px);
+  margin: 8px 0 20px;
+}
+.share-studio select {
+  background: #081523;
+  color: #fff7ee;
+  width: 100%;
+  border: 1px solid #8fabbc88;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 16px;
+}
+.share-studio .live-filter button {
+  padding: 0 13px;
+  min-height: 44px;
+}
+.share-studio .live-filter button[aria-pressed="true"]:hover,
+.share-studio .live-take:hover {
+  background: #ffcfad;
+  color: #071523;
+}
+.studio-art canvas {
+  display: block;
+  margin: auto;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(65dvh, 560px);
+  border-radius: 10px;
+  border: 1px solid #b8daff22;
+}
+.studio-art > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  gap: 16px;
+}
+.studio-art small {
+  display: block;
+  text-align: center;
+  color: #ffcfad;
+}
+.studio-art button {
+  min-height: 44px;
+}
+@media (max-width: 740px) {
+  .share-studio {
+    display: block;
+  }
+  .share-studio h2 {
+    font-size: 34px;
+    margin: 10px 0;
+  }
+  .share-studio .live-kicker {
+    display: none;
+  }
+  .share-studio .live-filter {
+    margin: 8px 0;
+    gap: 5px;
+  }
+  .share-studio .live-filter button {
+    font-size: 14px;
+    padding: 0 11px;
+  }
+  .share-studio p {
+    font-size: 13px;
+    margin: 12px 0;
+  }
+  .studio-art canvas {
+    max-height: 36dvh;
+  }
+  .moment-panel:has(.share-studio) > div {
+    padding: 18px;
+  }
+}

@@ -208,7 +208,7 @@ function Night({
             </button>
           ))}
         </div>
-        <SkyActions night={night} when={when} target={target} />
+        <SkyActions night={night} when={when} reading={reading} />
       </div>
       <div className="sky-rail">
         <div className="sky-readout">

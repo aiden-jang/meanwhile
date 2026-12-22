@@ -5,6 +5,17 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
+Open **More options → Live** for **My Earth**. Choose a city, then open its local update
+to favorite it, check daylight, see recent nearby earthquake reports or open radar and wind.
+With favorites, a fresh visit starts on My Earth. Choose **Live** to return to the global view.
+
+**Play 24 hours** follows earthquake reports from USGS and EMSC. Playback spaces out stops so
+the globe has time to settle. Drag the timeline or step through individual M3.5+ reports.
+**Compare days** appears when one agency covers both 24-hour windows.
+
+**Share** opens the studio for a Live moment or a sky postcard. Choose portrait, square or an
+eight-second clip on supported browsers. Copy the link to reopen the view at its original time.
+
 **Earth today** is a 30-second recap of one UTC day. Play all three stories or pick a place on the
 globe. Open the source under each story to see when and how it was measured or calculated.
 A recap can pair two different reports from earthquakes, tropical cyclones and aurora forecasts
@@ -29,7 +40,8 @@ The opening rotates hourly among qualifying stories, with calculated sunlight in
 **Share** saves the selected stop and time in a link so someone else can replay the same tour.
 Drag the globe to pause. The third stop ends the tour. Replay it, save the stop or open a related story.
 
-**Stories** lets you search by place or topic and filter by Earth, Ocean or Sky. **More options**
+**Stories** opens Discover with daily and weekly picks. **For you** uses recent visits on this device.
+Search by place or topic and filter by Earth, Ocean or Sky. **More options**
 also lets you continue an unfinished story. Open **Sources & time** for local and UTC timestamps,
 individual feed checks and a retry button when a source fails.
 
@@ -38,6 +50,10 @@ and daily recaps on this device. Use **Save day** on the cover or **Save this mo
 Sources & time. A shared or saved recap preserves its original readings. Choose **Today** to
 open a fresh edition. Undo a removal in Saved before leaving the panel. If storage is blocked,
 new saves last only for the current visit.
+
+Under **Saved → Manage downloads**, choose a reading and download its dated summary while online.
+Bookmark the **[offline reader](https://meanwhile.aidenjang.com/offline/)** to reopen it without
+a connection. You can remove downloads and bookmarks independently. Live feeds require a connection.
 
 Choose **More options → Open full observatory** for the full controls,
 or **View options → Open Meanwhile Live** to return.

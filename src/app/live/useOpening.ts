@@ -45,11 +45,13 @@ export function useLiveMoment(
   const active = opening.active && visible;
   const drawerReturn = useRef<{
     panel: "stories" | "saved" | "menu";
+    tab: number;
     scroll: number;
     focus: string;
     query: string;
     topic: string;
   } | null>(null);
+  const [displayTime, setDisplayTime] = useState<number | null>(null);
   const [saved, setSaved] = useState<OpeningEntry | null>(null);
   const [held, setHeld] = useState<LiveMoment | null>(null);
   const arrival = saved ?? opening.arrival;
@@ -90,6 +92,7 @@ export function useLiveMoment(
   }
   return {
     moment,
+    setDisplayTime,
     choices,
     choose,
     today: daily,
@@ -125,7 +128,9 @@ export function useLiveMoment(
     release: useCallback(() => setHeld(null), []),
     scene: moment
       ? {
-          moment: daily ? (daily.edition.stories[daily.index]?.at ?? daily.edition.at) : moment.at,
+          moment: daily
+            ? (daily.edition.stories[daily.index]?.at ?? daily.edition.at)
+            : (displayTime ?? moment.at),
           filters: hidden,
           marks,
           selected: null,

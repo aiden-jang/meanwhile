@@ -1,7 +1,7 @@
-import { useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useState, type RefObject } from "react";
 import { reportAnalytics } from "../../../analytics/browser";
 import { CopyLink } from "../CopyLink";
-import { liveUrl, readLiveLink } from "./snapshot";
+
 import { utc, type LiveMoment } from "./moment";
 import "./moments.css";
 
@@ -83,66 +83,6 @@ export function Picker({
 }
 
 export type Capture = RefObject<() => HTMLCanvasElement | null>;
-export function ShareMoment({
-  moment,
-  index,
-  capture,
-}: {
-  moment: LiveMoment;
-  index: number;
-  capture: Capture;
-}) {
-  const art = useRef<HTMLCanvasElement>(null);
-  const { snapshot, stops, at } = moment;
-  const point = stops[index]!;
-  const url = liveUrl({ snapshot, index }, location.origin);
-  const valid = !!readLiveLink(new URL(url), Date.now());
-  const date = new Date(at).toLocaleDateString("en-GB", {
-    timeZone: "UTC",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-  const payload = { url, title: `${point.name} · meanwhile.`, text: `${point.name} · ${date} · ${utc(at)}` };
-  useLayoutEffect(() => {
-    const canvas = art.current,
-      ctx = canvas?.getContext("2d");
-    if (!ctx || !canvas) return;
-    // Copy the WebGL frame before the browser clears the drawing buffer.
-    const source = capture.current?.();
-    if (!source?.width || !source.height) return;
-    const bleed = Number(getComputedStyle(source).getPropertyValue("--landing-sky-bleed")) / 100 || 0;
-    const scale = 590 / Math.min(source.height, source.width * (1 - bleed));
-    const width = source.width * scale,
-      height = source.height * scale;
-    ctx.fillStyle = "#06101d";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(source, 731 - ((1 + bleed) * width) / 2, 260 - height / 2, width, height);
-  }, [capture]);
-  return (
-    <>
-      <h2 id="live-title">Share this moment.</h2>
-      <div className="moment-card">
-        <canvas ref={art} width="960" height="504" aria-hidden="true" />
-        <div>meanwhile.</div>
-        <strong>{point.name}.</strong>
-        <div>{index === 0 ? caption(moment) : point.tag}</div>
-        <small>
-          {date} · {utc(at)}
-        </small>
-      </div>
-      {valid ? (
-        <>
-          <p>Your link opens here at {utc(at)}. Anyone can play the tour from this stop.</p>
-          <ShareActions payload={payload} success="Moment shared." />
-        </>
-      ) : (
-        <p role="status">This reading can’t be shared. Choose another moment.</p>
-      )}
-    </>
-  );
-}
-
 export function ShareActions({
   payload,
   success,

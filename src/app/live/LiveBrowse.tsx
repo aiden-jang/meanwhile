@@ -1,3 +1,6 @@
+import { Discovery } from "./Discovery";
+import type { View } from "./EarthView";
+import { Saved } from "./Saved";
 import { Shot, LiveCover } from "./LiveCard";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { StoryThumbnail } from "../StoryThumbnail";
@@ -6,19 +9,20 @@ import { findObservatory } from "../visitor/observatorySearch";
 import { visitAction } from "../visitor/visitAction";
 import { visitNote } from "../visitor/VisitShelf";
 import { useHazardReports } from "../visitor/HazardReports";
-import { savedVisitKey } from "../visitor/library";
+
 import { searchStories, storyById, normalizeStoryQuery, type SearchStory } from "../storyIndex";
 import { storyPlace } from "../discovery/places";
 import { pushFilm } from "../film/filmLocation";
 import { LocalSky } from "./LocalSky";
-import { editionDate, snapshotMoment, utc } from "./moment";
-import { labels } from "./snapshot";
+import { editionDate } from "./moment";
+
 import type { LiveShelf } from "./useLiveShelf";
 import type { LiveProps } from "./LiveLanding";
 
 type Screen = "menu" | "stories" | "saved";
 interface Props {
   live: LiveProps;
+  go: (view: View) => void;
   shelf: LiveShelf;
   panel: Screen;
   open: (panel: Screen) => void;
@@ -45,7 +49,7 @@ const catalogue = [
   ...searchStories.filter((s) => !first.includes(s.id)),
 ];
 
-export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
+export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
   const nav = useStoryNavigation()!;
   const reports = useHazardReports();
   const { app, drawerReturn } = live;
@@ -58,7 +62,8 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
   const [query, search] = useState(initial?.query ?? "");
   const [topic, filter] = useState(initial?.topic ?? "All");
   const [chosen, select] = useState<SearchStory | null>(null);
-  const [undo, setUndo] = useState<"shelf" | "reports" | "library" | null>(null);
+  const [tab, pick] = useState(initial?.tab ?? 0);
+  const picks = panel === "stories" && !query && topic === "All" && tab >= 0;
   const scroll = useRef(initial?.scroll ?? 0);
   const focus = useRef(initial?.focus ?? "");
   const title = useRef<HTMLHeadingElement>(null);
@@ -80,7 +85,7 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
   }
   function leave(id: string, run: () => void) {
     if (!chosen) remember(id);
-    drawerReturn.current = { panel, focus: focus.current, scroll: scroll.current, topic, query };
+    drawerReturn.current = { panel, tab, focus: focus.current, scroll: scroll.current, topic, query };
     close();
     run();
   }
@@ -96,7 +101,7 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
   const cue =
     panel === "stories" ? "Earth, ocean & sky" : panel === "saved" ? "On this device" : "Meanwhile Live";
   const { places, layers, results } = useMemo(() => {
-    if (panel !== "stories") return { places: [], layers: [], results: [] };
+    if (panel !== "stories" || picks) return { places: [], layers: [], results: [] };
     const found = findObservatory(query);
     const terms = normalizeStoryQuery(query).split(/\s+/);
     const results = catalogue.filter((s) => {
@@ -117,7 +122,7 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
     const places = topic === "All" ? found.places : [];
     const layers = topic === "All" || topic === "Earth" ? found.layers : [];
     return { places, layers, results };
-  }, [panel, query, topic]);
+  }, [panel, query, topic, picks]);
   if (chosen)
     return (
       <>
@@ -147,12 +152,42 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
     );
   return (
     <>
-      <small className="live-kicker">{cue}</small>
+      <small className="live-kicker">{picks ? editionDate(app.discoveries.now, true) + " · UTC" : cue}</small>
       <h2 id="live-title" tabIndex={-1} ref={title}>
-        {heading}.
+        {picks ? "Discover" : heading}.
       </h2>
       {panel === "stories" && (
         <>
+          {picks && (
+            <Discovery
+              now={app.discoveries.now}
+              history={library.recent.map((v) => v.id)}
+              tab={tab}
+              pick={(n) => {
+                pick(n);
+                if (n === -1)
+                  requestAnimationFrame(() =>
+                    document.querySelector<HTMLInputElement>(".live-search input")?.focus(),
+                  );
+              }}
+              preview={(id, story) => {
+                remember(id);
+                select(story);
+              }}
+            />
+          )}
+          {!picks && (
+            <button
+              className="live-kicker"
+              onClick={() => {
+                filter("All");
+                search("");
+                pick(0);
+              }}
+            >
+              ← Discover
+            </button>
+          )}
           <label className="live-search">
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
               <circle cx="10" cy="10" r="7" />
@@ -161,14 +196,25 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
             <input
               type="search"
               value={query}
-              onInput={(e) => search(e.currentTarget.value)}
+              onInput={(e) => {
+                pick(-1);
+                search(e.currentTarget.value);
+              }}
               placeholder="Find a story, place or topic"
               aria-label="Find a story, place or topic"
             />
           </label>
           <div className="live-filter">
             {["All", "Earth", "Ocean", "Sky"].map((k) => (
-              <button key={k} type="button" aria-pressed={topic === k} onClick={() => filter(k)}>
+              <button
+                key={k}
+                type="button"
+                aria-pressed={topic === k}
+                onClick={() => {
+                  pick(-1);
+                  filter(k);
+                }}
+              >
                 {k}
               </button>
             ))}
@@ -205,7 +251,7 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
               />
             );
           })}
-          {!results.length && !places.length && !layers.length && (
+          {!picks && !results.length && !places.length && !layers.length && (
             <>
               <p role="status">No matching stories. Try a different topic.</p>
               <button
@@ -232,6 +278,43 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
       )}
       {panel === "menu" && (
         <>
+          <Shot
+            id="go-live"
+            title="Live"
+            detail="My Earth and Earth today"
+            art="epic"
+            show={() => go("earth")}
+          />
+          {!live.snapshot.archive && line("Play 24 hours", () => go("replay"))}
+          <Shot
+            id="go-explore"
+            title="Explore"
+            detail="Layers, time and depth"
+            art="radar"
+            show={() => {
+              close();
+              nav.explore(document.getElementById("live-more")!);
+            }}
+          />
+          <Shot
+            id="go-stories"
+            title="Stories"
+            detail="Daily picks and the catalog"
+            art="float"
+            show={() => open("stories")}
+          />
+          <Shot
+            id="go-cinema"
+            title="Cinema"
+            detail="Films and ambient scenes"
+            art="aurora"
+            show={() => {
+              close();
+              pushFilm("aurora", "live-more");
+            }}
+          />
+          <h3>Your activity</h3>
+          {line("Saved", () => open("saved"), count + " · Downloads")}
           {last && (
             <LiveCover
               trigger="live-continue"
@@ -240,8 +323,7 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
               show={() => leave("live-continue", () => nav.resume(last, "live-more"))}
             />
           )}
-          {line("Find a place or story", () => open("stories"))}
-          {line("Saved", () => open("saved"), String(count))}
+
           <LocalSky
             menu
             world={app.world}
@@ -271,99 +353,14 @@ export function LiveBrowse({ live, shelf, panel, open, close }: Props) {
         </>
       )}
       {panel === "saved" && (
-        <>
-          <p>
-            {count
-              ? "Reopen the exact reading, recap or story you kept."
-              : "Save a moment from Sources & time, or keep a day from its recap."}
-          </p>
-          {shelf.items.map(({ path, entry }, i) => {
-            const stop = "snapshot" in entry ? snapshotMoment(entry.snapshot).stops[entry.index] : null;
-            const art =
-              "stories" in entry
-                ? "day"
-                : { quake: "fault", storm: "radar", solar: "sun", aurora: "aurora" }[entry.snapshot.kind];
-            return (
-              <Shot
-                key={path}
-                id={"live-kept-" + i}
-                art={art}
-                title={stop?.name ?? "Earth today"}
-                detail={
-                  "stories" in entry
-                    ? "Recap · " + editionDate(entry.at)
-                    : labels[entry.snapshot.kind] +
-                      " · " +
-                      editionDate(entry.snapshot.at) +
-                      " · " +
-                      utc(entry.snapshot.at)
-                }
-                show={() => {
-                  close();
-                  live.restoreEntry(entry);
-                }}
-                remove={() => {
-                  setUndo("shelf");
-                  void shelf.remove(path);
-                }}
-              />
-            );
-          })}
-          {library.saved.map((v, i) => {
-            const id = "live-visit-" + i;
-            const key = savedVisitKey(v);
-            return (
-              <Shot
-                key={key}
-                id={id}
-                title={storyById(v.id)?.title ?? v.id}
-                detail={visitNote(v)}
-                art={v.id}
-                show={() => leave(id, () => nav.resume(v, "live-more"))}
-                remove={() => {
-                  setUndo("library");
-                  void library.remove(key);
-                }}
-              />
-            );
-          })}
-          {reports.saved.map((r, i) => (
-            <Shot
-              key={r.key}
-              id={"live-report-" + i}
-              art={
-                r.kind === "quake"
-                  ? "fault"
-                  : r.kind === "cyclone"
-                    ? "radar"
-                    : r.kind === "fire"
-                      ? "fire"
-                      : r.kind === "volcano"
-                        ? "kilauea"
-                        : "rain"
-              }
-              title={r.title}
-              detail={r.source + " · " + r.value}
-              show={() => {
-                close();
-                nav.findTarget({ kind: "report", report: r, saved: true });
-              }}
-              remove={() => {
-                setUndo("reports");
-                void reports.remove(r.key);
-              }}
-            />
-          ))}
-          <div role="status">
-            {undo === "reports" ? reports.notice : undo === "library" ? library.notice : shelf.notice}
-          </div>
-          {undo === "reports" && reports.canUndo && line("Undo removal", () => void reports.undo())}
-          {undo === "library" && library.canUndo && line("Undo removal", () => void library.undo())}
-          {(undo === "shelf" || !undo) && shelf.undo && line("Undo removal", shelf.undo)}
-          <button type="button" className="live-take" onClick={() => open("stories")}>
-            Browse stories →
-          </button>
-        </>
+        <Saved
+          live={live}
+          shelf={shelf}
+          close={close}
+          browse={() => open("stories")}
+          leave={leave}
+          count={count}
+        />
       )}
     </>
   );

@@ -34,15 +34,29 @@ export function recordClip({
   if (!ctx) throw new Error("Canvas unavailable");
   ctx.scale(canvas.width / STILL_WIDTH, canvas.height / STILL_HEIGHT);
   let last = -Infinity;
-  let closed = false;
-  let cancelled = false;
+
   const frame = (view: HTMLCanvasElement) => {
     const now = performance.now();
-    if (closed || now - last < 1000 / 24) return;
+    if (now - last < 1000 / 24) return;
     last = now;
     drawStill(ctx, view, view.width, view.height, caption(), theme);
   };
   frame(source);
+  return recordCanvas(canvas, ctx, mimeType, CLIP_SECONDS, complete, failed, frame);
+}
+
+export function recordCanvas(
+  canvas: HTMLCanvasElement,
+  ctx: CanvasRenderingContext2D,
+  mimeType: string,
+  seconds: number,
+  complete: (file: File) => void,
+  failed: () => void,
+  frame: (view: HTMLCanvasElement) => void,
+  animate?: () => void,
+) {
+  let closed = false,
+    cancelled = false;
   const stream = canvas.captureStream(24);
   let recorder: MediaRecorder;
   try {
@@ -103,12 +117,21 @@ export function recordClip({
     recorder.start(250);
     // A static globe sleeps. Repaint the retained 2D frame without waking WebGL.
     heartbeat = window.setInterval(() => {
+      if (animate) {
+        try {
+          animate();
+        } catch {
+          stop(true);
+          failed();
+        }
+        return;
+      }
       ctx.save();
       ctx.resetTransform();
       ctx.drawImage(canvas, 0, 0);
       ctx.restore();
     }, 1000 / 24);
-    deadline = window.setTimeout(() => stop(), CLIP_SECONDS * 1000);
+    deadline = window.setTimeout(() => stop(), seconds * 1000);
   } catch (error) {
     cancelled = true;
     release();
@@ -117,7 +140,7 @@ export function recordClip({
   return {
     frame(source: HTMLCanvasElement) {
       try {
-        frame(source);
+        if (!closed) frame(source);
       } catch {
         stop(true);
         release();

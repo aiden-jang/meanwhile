@@ -362,3 +362,59 @@ test("a manual tour finishes once, replays, and restores a kept stop after undo 
   await expect(live.getByRole("heading", { name: "Tokyo." })).toBeVisible();
   await expect(live.getByRole("button", { name: "Saved moment" })).toBeVisible();
 });
+
+test("My Earth keeps a favorite and shares the selected local sky without overwriting Live", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const live = await open(page);
+  await live.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: /My Earth and Earth today/ }).click();
+  const earth = page.getByRole("region", { name: "My Earth" });
+  await earth.getByRole("combobox", { name: "Choose city" }).selectOption("Seoul");
+  await earth.getByRole("button", { name: /Local update|Since you left/ }).click();
+  const detail = page.getByRole("dialog", { name: "Seoul" });
+  await detail.getByRole("button", { name: /Add to favorites/ }).click();
+  await detail.getByRole("button", { name: "Close" }).click();
+  await page.reload();
+  await expect(earth.getByRole("heading", { name: "Seoul." })).toBeVisible();
+  await earth.getByRole("button", { name: /Share sky/ }).click();
+  const studio = page.getByRole("dialog", { name: "Share sky" });
+  await expect(studio.getByRole("combobox")).toHaveValue("Seoul");
+  await studio.getByRole("button", { name: "Square" }).click();
+  await expect(studio.getByRole("img")).toHaveAttribute("height", "1080");
+  await expect(studio.getByRole("button", { name: /Save image/ })).toBeEnabled();
+  await expect(studio.getByRole("link", { name: /Preview shared link/ })).toHaveAttribute("href", /Seoul/);
+  await studio.getByRole("button", { name: "Close" }).click();
+  await earth.getByRole("button", { name: "Live", exact: true }).click();
+  await expect(live.getByRole("heading", { name: "North Atlantic." })).toBeVisible();
+});
+
+test("reduced motion lets a reader step through recorded reports and return to discovery", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page);
+  await live.getByRole("button", { name: "Day–night" }).click();
+  await page.getByRole("button", { name: /Play 24 hours/ }).click();
+  const replay = page.getByRole("region", { name: "Earth in motion" });
+  await expect(replay.getByRole("button", { name: "Pause" })).toHaveCount(0);
+  await replay.getByRole("button", { name: /Next report/ }).click();
+  await expect(replay.getByRole("heading", { name: "North Atlantic." })).toBeVisible();
+  await replay.getByRole("button", { name: /USGS · mww/ }).click();
+  await expect(page.getByRole("dialog", { name: "Recorded report" })).toContainText("5.4");
+  await page
+    .getByRole("dialog", { name: "Recorded report" })
+    .getByRole("button", { name: "Close", exact: true })
+    .click();
+  await replay.getByRole("button", { name: "Stories", exact: true }).click();
+  const drawer = page.getByRole("dialog");
+  await drawer.getByRole("button", { name: "This week", exact: true }).click();
+  await expect(drawer.getByRole("button", { name: "This week", exact: true })).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await drawer.getByRole("button", { name: "For you", exact: true }).click();
+  await drawer.getByRole("button", { name: /Search all stories/ }).click();
+  await expect(drawer.getByRole("searchbox")).toBeFocused();
+});
