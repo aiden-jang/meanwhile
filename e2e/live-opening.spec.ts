@@ -107,6 +107,7 @@ test("a quiet phone visit offers manual steps, solar time and the complete obser
 test("a recipient opens the same stop, reloads and returns to Live", async ({ page }) => {
   const live = await open(page);
   const time = await live.locator(".live-when time").getAttribute("datetime");
+  await live.getByRole("button", { name: /Tour stops/ }).click();
   await live.getByRole("button", { name: /Tokyo/ }).click();
   await expect(live.getByRole("button", { name: "View reading for Tokyo" })).toBeVisible();
   await live.getByRole("button", { name: "Share this moment" }).click();
