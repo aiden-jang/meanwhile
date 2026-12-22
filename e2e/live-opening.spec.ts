@@ -311,7 +311,16 @@ test("the recap opens the local sky and keeps the city on return", async ({ page
     "href",
     /#story=(sky|meteors)&.*city=Seoul/,
   );
+  const postcard = preview.getByRole("combobox", { name: "Postcard city" });
+  await expect(postcard).toHaveCSS("opacity", "1");
+  await expect(preview.getByRole("img")).toHaveCSS("position", "static");
+  await postcard.selectOption("Tokyo");
+  await expect(preview.getByRole("link", { name: /Preview shared link/ })).toHaveAttribute(
+    "href",
+    /city=Tokyo/,
+  );
   await preview.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(sky.getByRole("combobox", { name: "Change city" })).toHaveValue("Seoul");
   await sky.getByRole("button", { name: "Earth today", exact: true }).click();
   await expect(trigger).toBeFocused();
   await expect(recap.getByRole("button", { name: "Replay the day" })).toBeVisible();

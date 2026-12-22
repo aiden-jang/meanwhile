@@ -43,7 +43,7 @@
 .sky-copy h2 label svg {
   flex-shrink: 0;
 }
-.sky-copy select {
+.sky-copy label > select {
   pointer-events: auto;
 }
 .night {
@@ -53,7 +53,7 @@
   justify-content: start;
   isolation: isolate;
 }
-.night canvas {
+.night > canvas {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -112,7 +112,7 @@
 .sky-date span {
   color: #aab9ca;
 }
-.sky-copy h2 {
+.sky-copy > h2 {
   font:
     400 0/1.02 "Instrument Serif",
     serif;
@@ -136,7 +136,7 @@
   outline: 2px solid var(--peach);
   outline-offset: 4px;
 }
-.sky-copy select {
+.sky-copy label > select {
   opacity: 0;
   position: absolute;
   inset: 0;
@@ -309,7 +309,7 @@
     font-size: 12px;
     gap: 9px;
   }
-  .sky-copy h2 {
+  .sky-copy > h2 {
     margin: 10px 0 16px;
   }
   .sky-copy label {
@@ -389,7 +389,7 @@
     width: 100%;
     margin: max(396px, 48dvh) 0 24px;
   }
-  .night canvas {
+  .night > canvas {
     height: max(820px, 100dvh);
   }
   .night .sky-rail {
@@ -432,7 +432,7 @@
   }
   .local-sky[data-fly="yes"] .sky-copy,
   .local-sky[data-fly="yes"] .sky-rail,
-  .local-sky[data-fly="yes"] canvas {
+  .local-sky[data-fly="yes"] .night > canvas {
     animation-delay: 1s;
   }
   @keyframes sky-in {
@@ -449,7 +449,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .night canvas,
+  .night > canvas,
   .sky-copy,
   .sky-rail {
     animation: none;
