@@ -21,7 +21,6 @@ import { floatExploreTrigger } from "./float/firstProfile";
 import { RadarReadout, StormRadar } from "./radar/StormRadar";
 import { AuroraOverflightControls } from "./AuroraOverflightControls";
 import { geographicCoordinates } from "../globe/orbitReadout";
-import "./experience.css";
 import "./sun/sun-watch.css";
 import "./tonight/tonight.css";
 import "./float/float-dive.css";
@@ -32,7 +31,6 @@ import "./measurement-sound.css";
 import "./moonfall/moonfall.css";
 import { ObservationDeckShell } from "./observations/ObservationEntry";
 import { LandingStories, ObservatoryEntryActions } from "./ObservatoryEntryActions";
-import { StoryBoundary } from "./StoryBoundary";
 import { StoryLoading } from "./StoryLoading";
 import { StoryDockProvider } from "./observations/StoryDock";
 import { useAfterDarkSky } from "./tonight/useAfterDarkSky";
@@ -43,14 +41,12 @@ import { stormJourney } from "./journeys/stormJourney";
 import "./journeys/aurora-journey.css";
 import { LandingReport } from "./LandingReport";
 import { PassageEntry } from "./tonga/PassageEntry";
-export function Observatory(props: ObservatoryProps): JSX.Element {
+export default function Observatory(props: ObservatoryProps): JSX.Element {
   const entry = useSceneEntrances(props);
   return (
-    <StoryBoundary resetKey={props.views.navigation.key} onHome={props.onHome}>
-      <PassageEntry world={props.world} deck={props.views.observations}>
-        <ObservatoryContent {...props} entry={entry} />
-      </PassageEntry>
-    </StoryBoundary>
+    <PassageEntry world={props.world} deck={props.views.observations}>
+      <ObservatoryContent {...props} entry={entry} />
+    </PassageEntry>
   );
 }
 function ObservatoryContent({

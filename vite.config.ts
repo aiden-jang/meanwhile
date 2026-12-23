@@ -29,7 +29,9 @@ export default defineConfig({
     // Let import() request these entries. WebKit can retain a failed modulepreload across reloads.
     modulePreload: {
       resolveDependencies: (_entry, dependencies) =>
-        dependencies.filter((dependency) => !/^a\/(?:RuptureStage|Globe)-[^/]+\.js$/.test(dependency)),
+        dependencies.filter(
+          (dependency) => !/^a\/(?:RuptureStage|Globe|Observatory)-[^/]+\.js$/.test(dependency),
+        ),
     },
     // Separate chunks keep the JavaScript budgets attributable to the code that changed.
     rollupOptions: {

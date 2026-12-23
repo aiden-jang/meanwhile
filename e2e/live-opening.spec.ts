@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFeeds } from "./feeds";
 
+const observatoryModule = /\/a\/Observatory-[\w-]+\.js(?:\?|$)/;
 const globeModule = /\/a\/Globe-[\w-]+\.js(?:\?|$)/;
 
 async function open(page: Page, empty = false) {
@@ -79,6 +80,10 @@ test("tour playback pauses during travel, yields to drag, and exits on the same 
 test("a quiet phone visit offers manual steps, solar time and the complete observatory", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ reducedMotion: "reduce" });
+  const downloads: string[] = [];
+  page.on("request", (request) => {
+    if (observatoryModule.test(request.url())) downloads.push(request.url());
+  });
   const live = await open(page, true);
   await expect(live.getByText("Calculated", { exact: true })).toBeVisible();
   await expect(live.getByRole("button", { name: "View report" })).toHaveCount(0);
@@ -94,8 +99,10 @@ test("a quiet phone visit offers manual steps, solar time and the complete obser
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await live.getByRole("button", { name: "More options" }).click();
+  expect(downloads).toEqual([]);
   await page.getByRole("button", { name: "Open full observatory" }).click();
   await expect(page.getByRole("heading", { name: "Look closer." })).toBeVisible();
+  expect(downloads.length).toBeGreaterThan(0);
   await page.getByRole("button", { name: "View options" }).click();
   await page.getByRole("button", { name: "Open Meanwhile Live" }).click();
   await expect(live).toBeVisible();
@@ -759,4 +766,17 @@ test("the globe opens when the browser blocks land workers", async ({ page }) =>
   await open(page);
   await expect(page.locator("#globe-view canvas").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Try the globe again" })).toHaveCount(0);
+});
+
+test("a failed observatory download leaves a way back to Live on the same globe", async ({ page }) => {
+  await page.route(observatoryModule, (route) => route.abort());
+  const live = await open(page);
+  const globe = await page.locator("#globe-view canvas").first().elementHandle();
+  await live.getByRole("button", { name: "More options" }).click();
+  await page.getByRole("button", { name: "Open full observatory" }).click();
+  const unavailable = page.getByRole("region", { name: "Story unavailable" });
+  await expect(unavailable).toBeFocused();
+  await unavailable.getByRole("button", { name: /Back to/ }).click();
+  await expect(live).toBeVisible();
+  expect(await globe!.evaluate((node) => node.isConnected)).toBe(true);
 });

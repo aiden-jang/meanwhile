@@ -7,6 +7,7 @@ import { ECLIPSE_DAYS, eclipseMoment } from "./eclipseDays";
 import { ArchiveDatePicker } from "./ArchiveDatePicker";
 import type { FeedSnapshot } from "./feed";
 import type { useArchive } from "./useArchive";
+import "./archive-scene.css";
 
 interface Props {
   archive: FeedSnapshot["archive"];

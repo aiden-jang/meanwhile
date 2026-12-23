@@ -6,6 +6,7 @@ import { CopyLink } from "../CopyLink";
 import type { useMapLayers } from "../useMapLayers";
 import type { MapLayer } from "../layerVisibility";
 import { rewindLink } from "./rewindLink";
+import "./radar.css";
 
 const RadarLayer = lazy(() => import("./RadarLayer").then(({ RadarLayer }) => ({ default: RadarLayer })));
 

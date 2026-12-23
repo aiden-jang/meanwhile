@@ -31,7 +31,7 @@ import { useEventInspection } from "./app/useEventInspection";
 import { SequenceReplayControls } from "./app/SequenceReplayControls";
 import { CanvasStamp } from "./app/CanvasFooter";
 import { LayerReadout } from "./app/LayerReadout";
-import { Observatory, type ObservatoryProps } from "./app/Observatory";
+import { LazyObservatory, type ObservatoryProps } from "./app/LazyObservatory";
 import { journeyFor, observatorySummary, observatoryFeedNote } from "./app/journeys";
 import { GlobeHeader, SkipControls } from "./app/GlobeHeader";
 import { earthSceneTarget, useObservatory, type EarthScene } from "./app/useObservatory";
@@ -906,7 +906,7 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
               {...{ ...live, ...sources, capture, app: observatoryProps, moment: live.moment }}
             />
           ) : observatory.observing && !fiji ? (
-            <Observatory {...observatoryProps} />
+            <LazyObservatory {...observatoryProps} openLive={() => opening.setEnabled(true)} />
           ) : null}
           {observatory.observing ? null : (
             <ExploreSheet

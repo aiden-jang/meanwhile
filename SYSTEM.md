@@ -25,6 +25,9 @@ requests. The weekly window ends at the start of the current UTC day. The two-ci
 uses one UTC minute, and the on-demand postcard studio renders illustrated horizons locally.
 Live shortcuts restore keyboard focus when returning to the opening screen. The recap, browse
 drawer and share studio load on demand. A failed download leaves a way back to Live.
+Live loads the full observatory on first use. Its loading and recovery controls stay in the
+opening bundle. The land worker runs alongside the globe download. A browser that blocks or
+cannot finish the worker uses the same mesh builder on the main thread.
 The opening scene requests its terrain size and night lights while the renderer downloads,
 unless the browser has enabled data saving. My Earth and Live share the current favorites.
 The briefing uses the latest nearby report or the last solar transition within the visit window.
@@ -110,7 +113,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `src/app/observations/`, `src/sources/observations/`, and `src/globe/observationLayer.ts` | Optional observations and replays, provider readers, shared playback, and projected data layers |
 | `src/app/radar/`, `src/sources/{radar,rainviewer}.ts`, and `src/globe/radarSurface.ts` | Storm Radar controls, international/US catalogues, and globe overlay |
 | `src/app/{ExplorerSidebar,MapLayers,LayerCatalogue,LayerSources,LayerReadout,WeatherLayer}.tsx`, `useMapLayers.ts`, and `weatherLayers.ts` | Layer/story navigation, independent inspectors, weather clocks, feed health and scene composition |
-| `src/app/Observatory.tsx` | Intro, scene choices, captured-story narration and tour controls |
+| `src/app/LazyObservatory.tsx`, `src/app/Observatory.tsx` | On-demand intro, scene choices, captured-story narration and tour controls |
 | `src/app/GlobeHeader.tsx` | Shared masthead, capture, source status and explorer tools |
 | `src/app/HeaderNavigation.tsx`, `src/app/visitor/SavedCollection.tsx` | Persistent search and lazy-loaded local evidence collection over the shared world |
 | `src/app/panelReturn.ts`, `usePanelReturn.ts` | Cancellable scroll and visible-focus restoration for story and browser returns |

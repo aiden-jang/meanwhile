@@ -8,8 +8,6 @@ import type { EarthScene } from "./useObservatory";
 import type { Stop } from "./tour";
 import type { AuroraRun } from "../sources/auroraRoute";
 import type { ReactNode } from "react";
-import "./scene-cues.css";
-
 import { OBSERVATORY_SCENES } from "./SceneEntrances";
 
 export function ObservatoryStage({
