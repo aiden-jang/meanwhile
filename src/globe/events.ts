@@ -3,7 +3,8 @@ import type { Filters } from "../data/types";
 import type { Store } from "../data/store";
 import { matches } from "../data/filter";
 import { DEG } from "../geo/sphere";
-import { MAG_MIN, rampTexture, type RampName } from "./ramp";
+import { MAG_MIN, type RampName } from "./ramp";
+import { rampTexture } from "./rampTexture";
 import { cellKey, cellSizeDeg } from "./cluster";
 import { MORPH_GLSL } from "./morph";
 

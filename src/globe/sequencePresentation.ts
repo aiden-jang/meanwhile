@@ -2,7 +2,8 @@ import { BufferAttribute, BufferGeometry, Points, ShaderMaterial } from "three";
 import type { SequenceRun } from "../app/sequenceReplay";
 import { toVec3 } from "../geo/sphere";
 import { markerRadiusPx } from "./events";
-import { MAG_MAX, MAG_MIN, rampTexture } from "./ramp";
+import { MAG_MAX, MAG_MIN } from "./ramp";
+import { rampTexture } from "./rampTexture";
 import type { createRegionalFraming } from "./regionalFraming";
 
 export function createSequencePresentation(framing: ReturnType<typeof createRegionalFraming>) {

@@ -5,6 +5,20 @@ import { spanDeg } from "./sphere";
 describe("the land mesh", () => {
   const land = buildLand();
 
+  it("keeps the same land and coastline across the seam after refinement", () => {
+    expect(land.stats).toMatchObject({ vertices: 186901, triangles: 326506, segments: 4997 });
+    expect(land.wrapped).toBe(1398);
+    expect(land.stats.maxEdgeDeg).toBeCloseTo(3.99973130649, 7);
+    expect(land.coast.length).toBe(land.stats.segments * 6);
+    expect(land.coastLonLat.length).toBe(land.stats.segments * 4);
+    const start = land.index.length - land.wrapped * 3;
+    for (let t = start; t < land.index.length; t += 3) {
+      const lon = Array.from(land.index.slice(t, t + 3), (v) => land.lonLat[2 * v]!);
+      expect(Math.max(...lon) - Math.min(...lon)).toBeLessThanOrEqual(90);
+      expect(lon.some((x) => Math.abs(x) <= 180)).toBe(true);
+    }
+  });
+
   /* The guard for a bug reported four times and misdiagnosed three. See ARCHITECTURE.md#srcgeolandtestts. */
   it("keeps every edge short enough that a stranded vertex cannot open a visible gap", () => {
     let longest = 0;

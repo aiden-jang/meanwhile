@@ -7,7 +7,7 @@ import {
   type Color,
   type Vector3,
 } from "three";
-import { RADIUS_ATMOSPHERE } from "../geo/land";
+import { RADIUS_ATMOSPHERE } from "../geo/radii";
 import { attachLonLat, SPHERE_PHI_START } from "./morph";
 import { ATMOSPHERE, GLINT, GLINT_RADIUS } from "./surfaceLight";
 

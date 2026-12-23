@@ -1,12 +1,6 @@
 import type { PerspectiveCamera } from "three";
 import { visibleCopies } from "./morph";
-
-function sceneBleed(element: HTMLElement): number {
-  const style = getComputedStyle(element);
-  const landing = Number(style.getPropertyValue("--landing-sky-bleed"));
-  const panel = parseFloat(style.getPropertyValue("--scene-left-bleed"));
-  return panel || (landing * document.documentElement.clientWidth) / 100 || 0;
-}
+import { sceneBleed } from "./frameBounds";
 
 export function fitGlobeCamera(
   camera: PerspectiveCamera,
@@ -27,12 +21,6 @@ export function fitGlobeCamera(
   const byHeight = 1 / (0.86 * halfFov);
   const fit = byHeight / Math.min(1, (width - bleed) / framedHeight);
   return { fit, byHeight, bleed, topBleed, radiusPx: framedHeight / (2 * fit * halfFov) };
-}
-
-export function globeFramingRect(element: HTMLElement): DOMRect {
-  const rect = element.getBoundingClientRect();
-  const bleed = element.clientWidth ? (sceneBleed(element) * rect.width) / element.clientWidth : 0;
-  return bleed ? new DOMRect(rect.x + bleed, rect.y, rect.width - bleed, rect.height) : rect;
 }
 
 export function visibleMapCopies(camera: PerspectiveCamera, period: number) {

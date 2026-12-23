@@ -1,6 +1,6 @@
 import type { Vector3 } from "three";
 import { smallCircle } from "../geo/antipode";
-import { RADIUS_NIGHT } from "../geo/land";
+import { RADIUS_NIGHT } from "../geo/radii";
 import { DEG } from "../geo/sphere";
 import type { Controls } from "./controlsTypes";
 import { placeSceneCue, sceneCueBounds } from "./sceneCueBounds";

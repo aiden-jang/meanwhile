@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { revealReadings, shiftGlobe } from "./presentationMotion";
-import { globeFramingRect } from "../globe/globeFraming";
+import { globeFramingRect } from "../globe/frameBounds";
 
 // Keep the visible pose of an interrupted flight before the next layout takes over.
 function visibleRect(globe: HTMLElement, target: DOMRect, origin: readonly [number, number]): DOMRect {

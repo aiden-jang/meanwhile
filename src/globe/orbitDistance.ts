@@ -1,5 +1,5 @@
 import type { PerspectiveCamera } from "three";
-import { RADIUS_ATMOSPHERE } from "../geo/land";
+import { RADIUS_ATMOSPHERE } from "../geo/radii";
 import { DEG } from "../geo/sphere";
 import { MAP_HALF_WIDTH } from "./morph";
 

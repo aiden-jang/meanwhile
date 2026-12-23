@@ -1,4 +1,4 @@
-import { globeFramingRect } from "../globe/globeFraming";
+import { globeFramingRect } from "../globe/frameBounds";
 import { refreshAnnotations } from "../globe/annotationInput";
 
 export function shiftGlobe(

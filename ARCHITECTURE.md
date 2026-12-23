@@ -106,6 +106,7 @@ index to the matching implementation note.
 - [src/geo/plateMotion.ts](#srcgeoplatemotionts)
 - [src/geo/plates.test.ts](#srcgeoplatestestts)
 - [src/geo/plates.ts](#srcgeoplatests)
+- [src/geo/refineLand.ts](#srcgeorefinelandts)
 - [src/geo/slab.test.ts](#srcgeoslabtestts)
 - [src/geo/slab.ts](#srcgeoslabts)
 - [src/geo/sphere.test.ts](#srcgeospheretestts)
@@ -1627,7 +1628,7 @@ edge rather than clipping against a meridian: in one continuous frame the midpoi
 
 No edge longer than `MAX_EDGE_DEG`, and every split shared by both triangles owning the edge.
 
-The adaptive passes above strand a midpoint on the straight edge of an unsplit neighbour. That vertex is
+Splitting only one owner's triangle would strand a midpoint on the straight edge of its neighbour. That vertex is
 lifted onto the sphere while the edge stays a chord, so the mesh opens a lens and the ocean shows through.
 Reported four times, proved by painting the ocean green and watching the scratch turn green with it.
 
@@ -1746,6 +1747,14 @@ there. A fade says nothing and a wipe has a direction that means nothing.
 
 Ordering plus a growing draw range, not a shader: a threshold reveal would need a per-vertex attribute
 and a custom material for a line layer that needs neither.
+
+### src/geo/refineLand.ts
+
+The mesh uses fixed-size index buffers. Each edge is indexed by its lower endpoint and a list
+of higher endpoints, so triangles that visit a shared edge in opposite directions use the same
+midpoint. The sum of absolute longitude and latitude differences bounds the span from above.
+Only candidates for the four-degree limit need a latitude correction. After the first pass,
+only newly split faces need another length check. Unchanged spans copy directly into the next buffer.
 
 ### src/geo/slab.test.ts
 
@@ -1900,6 +1909,12 @@ inside the canvas area, clear of the mobile credit and keyboard controls. A shar
 the header's measured height with a ResizeObserver, including narrow-phone wrapping and folding.
 
 ### src/globe/Globe.tsx
+
+The lazy entry starts a dedicated land worker alongside the renderer import. The worker transfers
+the five geometry buffers in one message and exits. If workers are blocked, fail, or stall, the
+same builder loads on the main thread. Both paths supply the mesh once per lazy component so
+graphics recovery can reuse it. UI colors, framing bounds and shell radii stay independent of
+the renderer and the land atlas.
 
 **Scene lifetime.** Marker drawing, picking, hover labels, and entrance replay share the feed
 clock and drawn time boundary. Camera frames reuse the last archive boundary instead of

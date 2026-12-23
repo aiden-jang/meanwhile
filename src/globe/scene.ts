@@ -30,7 +30,8 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
-import { buildLand, RADIUS_GRATICULE, RADIUS_SPHERE, type LandGeometry } from "../geo/land";
+import type { LandGeometry } from "../geo/land";
+import { RADIUS_GRATICULE, RADIUS_SPHERE } from "../geo/radii";
 import type { RampName } from "./ramp";
 import { graticule } from "../geo/sphere";
 import { buildPlates, orderByProximity } from "../geo/plates";
@@ -150,7 +151,7 @@ export interface Globe {
   stats: LandGeometry["stats"];
 }
 
-export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake = () => {}): Globe {
+export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake: () => void): Globe {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearAlpha(0);
   const scene = new Scene();
@@ -184,8 +185,6 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   morphable(ocean.material, morph);
   ocean.renderOrder = 0;
   spin.add(ocean);
-
-  const land = buildLand();
 
   const fillGeom = new BufferGeometry();
   fillGeom.setAttribute("position", new BufferAttribute(land.position, 3));
@@ -314,7 +313,7 @@ export function createGlobe(canvas: HTMLCanvasElement, capacity = 50_000, wake =
   const planets = createPlanets();
   scene.add(planets.object);
 
-  const events = createEventLayer(capacity, "thermal", morph);
+  const events = createEventLayer(50_000, "thermal", morph);
   catalogue.add(events.object);
   const rings = createRingLayer("thermal", morph);
   catalogue.add(rings.object);

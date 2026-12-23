@@ -1,5 +1,6 @@
 import { lazy, useLayoutEffect } from "react";
 import type { GlobeProps } from "./GlobeProps";
+import { prepareLand } from "../geo/prepareLand";
 import { GlobeUnavailable } from "./GlobeUnavailable";
 
 function DownloadFailed({ onReady }: GlobeProps) {
@@ -11,8 +12,8 @@ function DownloadFailed({ onReady }: GlobeProps) {
 }
 
 export const LazyGlobe = lazy(() =>
-  import("./Globe").then(
-    ({ Globe }) => ({ default: Globe }),
+  Promise.all([import("./Globe"), prepareLand()]).then(
+    ([{ Globe }, land]) => ({ default: (props: GlobeProps) => <Globe {...props} land={land} /> }),
     () => ({ default: DownloadFailed }),
   ),
 );

@@ -711,3 +711,52 @@ test("the night planner keeps a visible home button on compact phones", async ({
   await expect(page.getByRole("button", { name: /Compare cities/ })).toBeInViewport();
   await expect(page.getByRole("group", { name: "Choose a night" })).toBeInViewport();
 });
+
+test("Live works during renderer download and receives land from a worker", async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const renderer = /\/a\/three-[\w-]+\.js$/;
+  await page.route(renderer, async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const NativeWorker = window.Worker;
+    window.Worker = class extends NativeWorker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        super(url, options);
+        if (String(url).includes("landWorker"))
+          this.addEventListener("message", ({ data }) => {
+            document.documentElement.dataset.landReady = String(data.index.length);
+          });
+      }
+    };
+  });
+  try {
+    await installFeeds(page, { presentation: "fresh", opening: "default", empty: true });
+    await page.goto("/", { waitUntil: "domcontentloaded" });
+    const live = page.getByRole("region", { name: "Meanwhile Live" });
+    await expect(live.getByRole("button", { name: "Play Meanwhile Live" })).toBeVisible();
+    await expect(page.locator("html")).toHaveAttribute("data-land-ready", /^[1-9]\d+$/);
+    await expect(page.locator("#globe-view canvas")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.locator("#globe-view canvas").first()).toBeVisible();
+});
+
+test("the globe opens when the browser blocks land workers", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class extends Worker {
+      constructor(url: string | URL, options?: WorkerOptions) {
+        if (String(url).includes("landWorker")) throw new DOMException("Blocked worker", "SecurityError");
+        super(url, options);
+      }
+    };
+  });
+  await open(page);
+  await expect(page.locator("#globe-view canvas").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Try the globe again" })).toHaveCount(0);
+});

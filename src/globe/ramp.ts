@@ -1,5 +1,3 @@
-import { DataTexture, LinearFilter, RGBAFormat, UnsignedByteType } from "three";
-
 /* The only place hue is allowed to exist. See ARCHITECTURE.md#srcgloberampts. */
 
 export type RampName = "thermal" | "cividis";
@@ -24,44 +22,33 @@ function hexToRgb(hex: string): [number, number, number] {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 }
 
-const WIDTH = 256;
+const colors = {
+  thermal: STOPS.thermal.map(hexToRgb),
+  cividis: STOPS.cividis.map(hexToRgb),
+};
 
-/**
- * A ramp as a 1D texture. Interpolated in sRGB between the stops, which is not the perceptually correct space
- * and is right anyway: the stops were picked by eye against this background, and interpolating in a space they
- * were not chosen in moves the midtones somewhere nobody looked at.
- */
-export function rampTexture(name: RampName): DataTexture {
-  const stops = STOPS[name].map(hexToRgb);
-  const data = new Uint8Array(WIDTH * 4);
-
-  for (let i = 0; i < WIDTH; i += 1) {
-    const t = (i / (WIDTH - 1)) * (stops.length - 1);
-    const lo = Math.min(stops.length - 2, Math.floor(t));
-    const f = t - lo;
-    const a = stops[lo]!;
-    const b = stops[lo + 1]!;
-    data[i * 4] = Math.round(a[0] + (b[0] - a[0]) * f);
-    data[i * 4 + 1] = Math.round(a[1] + (b[1] - a[1]) * f);
-    data[i * 4 + 2] = Math.round(a[2] + (b[2] - a[2]) * f);
-    data[i * 4 + 3] = 255;
-  }
-
-  const texture = new DataTexture(data, WIDTH, 1, RGBAFormat, UnsignedByteType);
-  texture.minFilter = LinearFilter;
-  texture.magFilter = LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-/** Sampled straight from the same table the shader uses, so the legend cannot drift from the data. */
-export function rampColorAt(name: RampName, t: number): string {
-  const stops = STOPS[name].map(hexToRgb);
+// The legend and the GPU texture interpolate the same display-space stops.
+function sample(name: RampName, t: number) {
+  const stops = colors[name];
   const p = Math.max(0, Math.min(1, t)) * (stops.length - 1);
   const lo = Math.min(stops.length - 2, Math.floor(p));
   const f = p - lo;
   const a = stops[lo]!;
   const b = stops[lo + 1]!;
   const mix = (i: number): number => Math.round(a[i]! + (b[i]! - a[i]!) * f);
-  return `rgb(${mix(0)}, ${mix(1)}, ${mix(2)})`;
+  return [mix(0), mix(1), mix(2)];
+}
+
+export function rampColorAt(name: RampName, t: number): string {
+  return "rgb(" + sample(name, t).join(", ") + ")";
+}
+
+export function rampPixels(name: RampName) {
+  const width = 256;
+  const data = new Uint8Array(width * 4);
+  for (let i = 0; i < width; i++) {
+    data.set(sample(name, i / (width - 1)), i * 4);
+    data[i * 4 + 3] = 255;
+  }
+  return data;
 }

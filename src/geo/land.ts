@@ -1,3 +1,5 @@
+import { RADIUS_SPHERE } from "./radii";
+import { refineLand } from "./refineLand";
 import earcut from "earcut";
 import { feature } from "topojson-client";
 import type { Topology, GeometryObject } from "topojson-specification";
@@ -11,34 +13,12 @@ import { spanDeg, toVec3 } from "./sphere";
 const DENSIFY_DEG = 1.5;
 
 /**
- * Uniform subdivision passes on the filled triangles.
- *
- * Measure, do not guess: two passes was expected to leave a worst-case edge near 10 degrees and left 31.3,
- * sagging 0.037 of a radius below the sphere, so the ocean cut through the middle of every large landmass.
- * earcut promises nothing about the triangles it emits in a continent's interior.
- */
-const SUBDIVISIONS = 3;
-
-/**
  * Widest a triangle may be, in degrees of longitude, before it is split rather than subdivided. Ninety is a
  * margin rather than a measurement: a 200-degree triangle drew a wash and streaks, and nothing said 180.
  */
 const MAX_TRI_SPAN_DEG = 90;
 
-const R_SPHERE = 1;
-/** Flush with the sphere. Nothing is gained by lifting it: the fill is ordered, not depth-tested. */
-const RADIUS_LAND = 1;
 const RADIUS_COAST = 1.004;
-export const RADIUS_SPHERE = R_SPHERE;
-export const RADIUS_GRATICULE = 1.003;
-
-/**
- * Outer shell carrying the rim light. Exported because the camera has to stay outside it: fly inside an
- * additively blended backside shell and the halo becomes a wash over the whole screen.
- */
-/** Between the coastline and the markers: night dims the geography and never the data. */
-export const RADIUS_NIGHT = 1.0045;
-export const RADIUS_ATMOSPHERE = 1.3;
 
 type Ring = number[][];
 
@@ -125,43 +105,6 @@ function densify(ring: Ring): Ring {
   return out;
 }
 
-/**
- * Split every triangle into four, sharing edge midpoints. Uniform rather than adaptive: subdividing only
- * what needs it leaves a T-junction, which on a flat fill is a hairline of ocean through a continent.
- */
-function subdivide(verts: number[], tris: number[]): { verts: number[]; tris: number[] } {
-  const out: number[] = [];
-  const cache = new Map<number, number>();
-
-  const mid = (i: number, j: number): number => {
-    const key = i < j ? i * 1e7 + j : j * 1e7 + i;
-    const hit = cache.get(key);
-    if (hit !== undefined) return hit;
-    /*
-     * A plain average. Never take the short way round the date line here: `unwrap` deliberately runs a
-     * coastline past 180, so folding the midpoint of 185 and 183 back to -175 tears the triangle across the
-     * whole world. Safe because the seam filter guarantees every triangle here spans less than half a world.
-     */
-    const lon = (verts[i * 2]! + verts[j * 2]!) / 2;
-    const lat = (verts[i * 2 + 1]! + verts[j * 2 + 1]!) / 2;
-    const idx = verts.length / 2;
-    verts.push(lon, lat);
-    cache.set(key, idx);
-    return idx;
-  };
-
-  for (let t = 0; t < tris.length; t += 3) {
-    const a = tris[t]!,
-      b = tris[t + 1]!,
-      c = tris[t + 2]!;
-    const ab = mid(a, b),
-      bc = mid(b, c),
-      ca = mid(c, a);
-    out.push(a, ab, ca, ab, b, bc, ca, bc, c, ab, bc, ca);
-  }
-  return { verts, tris: out };
-}
-
 export interface LandGeometry {
   /** Shared vertices for the filled shell, already on the sphere. */
   position: Float32Array;
@@ -194,85 +137,6 @@ export interface LandGeometry {
     /** How far that edge chords inside the sphere, in radii. Now a fill-vs-coastline gap, not a hole. */
     maxPullIn: number;
   };
-}
-
-/** Longest edge the fill may keep. See the note at the call site for how this number was chosen. */
-const MAX_EDGE_DEG = 4;
-
-/**
- * Splits long edges until none exceeds `MAX_EDGE_DEG`, without leaving T-junctions. Red-green refinement,
- * with marks on the edge rather than on the triangle, which is what makes both owners agree.
- */
-function capEdges(verts: number[], tris: number[]): { verts: number[]; tris: number[]; split: number } {
-  const key = (i: number, j: number): number => (i < j ? i * 1e7 + j : j * 1e7 + i);
-  const len = (i: number, j: number): number =>
-    spanDeg(verts[i * 2]!, verts[i * 2 + 1]!, verts[j * 2]!, verts[j * 2 + 1]!);
-
-  const marked = new Set<number>();
-  for (let t = 0; t < tris.length; t += 3) {
-    const [a, b, c] = [tris[t]!, tris[t + 1]!, tris[t + 2]!];
-    if (len(a, b) > MAX_EDGE_DEG) marked.add(key(a, b));
-    if (len(b, c) > MAX_EDGE_DEG) marked.add(key(b, c));
-    if (len(c, a) > MAX_EDGE_DEG) marked.add(key(c, a));
-  }
-  // A triangle with any marked edge also splits its longest, or refinement leaves slivers. Eight rounds is
-  // a backstop against a degenerate triangle cycling forever.
-  for (let round = 0; round < 8; round += 1) {
-    let changed = false;
-    for (let t = 0; t < tris.length; t += 3) {
-      const [a, b, c] = [tris[t]!, tris[t + 1]!, tris[t + 2]!];
-      const e = [key(a, b), key(b, c), key(c, a)];
-      if (!e.some((k) => marked.has(k))) continue;
-      const d = [len(a, b), len(b, c), len(c, a)];
-      const longest = d[0]! >= d[1]! && d[0]! >= d[2]! ? 0 : d[1]! >= d[2]! ? 1 : 2;
-      if (!marked.has(e[longest]!)) {
-        marked.add(e[longest]!);
-        changed = true;
-      }
-    }
-    if (!changed) break;
-  }
-
-  const mids = new Map<number, number>();
-  const mid = (i: number, j: number): number => {
-    const k = key(i, j);
-    const hit = mids.get(k);
-    if (hit !== undefined) return hit;
-    const idx = verts.length / 2;
-    verts.push((verts[i * 2]! + verts[j * 2]!) / 2, (verts[i * 2 + 1]! + verts[j * 2 + 1]!) / 2);
-    mids.set(k, idx);
-    return idx;
-  };
-
-  const out: number[] = [];
-  for (let t = 0; t < tris.length; t += 3) {
-    let [a, b, c] = [tris[t]!, tris[t + 1]!, tris[t + 2]!];
-    let [ab, bc, ca] = [marked.has(key(a, b)), marked.has(key(b, c)), marked.has(key(c, a))];
-    const count = Number(ab) + Number(bc) + Number(ca);
-    if (count === 0) {
-      out.push(a, b, c);
-      continue;
-    }
-    if (count === 3) {
-      const [p, q, r] = [mid(a, b), mid(b, c), mid(c, a)];
-      out.push(a, p, r, p, b, q, r, q, c, p, q, r);
-      continue;
-    }
-    // Rotate so the cases below only handle `ab` (and `bc`) being marked. Rotating preserves the winding;
-    // swapping would not.
-    for (let turn = 0; turn < 3 && !(ab && (count === 1 || bc)); turn += 1) {
-      [a, b, c] = [b, c, a];
-      [ab, bc, ca] = [bc, ca, ab];
-    }
-    const p = mid(a, b);
-    if (count === 1) {
-      out.push(a, p, c, p, b, c);
-      continue;
-    }
-    const q = mid(b, c);
-    out.push(a, p, c, p, b, q, p, q, c);
-  }
-  return { verts, tris: out, split: marked.size };
 }
 
 export function buildLand(): LandGeometry {
@@ -374,66 +238,33 @@ export function buildLand(): LandGeometry {
 
   for (let i = 0; i < tris.length; i += 3) emit(tris[i]!, tris[i + 1]!, tris[i + 2]!, 8);
 
-  let mesh = { verts, tris: flatTris };
-  for (let i = 0; i < SUBDIVISIONS; i += 1) mesh = subdivide(mesh.verts, mesh.tris);
+  const { index, wrapped } = refineLand(verts, flatTris);
 
-  /* No edge longer than `MAX_EDGE_DEG`, and every split shared by both triangles owning the edge. See ARCHITECTURE.md#srcgeolandts. */
-  // To a fixed point, because one pass only halves. The bound is a backstop; the loop stops as soon as a
-  // pass finds nothing left to mark.
-  for (let pass = 0; pass < 6; pass += 1) {
-    const capped = capEdges(mesh.verts, mesh.tris);
-    mesh = { verts: capped.verts, tris: capped.tris };
-    if (capped.split === 0) break;
-  }
-
-  /* Repeat whole triangles across the seam, so the mesh is periodic like the map that draws it. See ARCHITECTURE.md#srcgeolandts. */
-  let wrapped = 0;
-  {
-    // The original triangles only. Appending to the array being walked reruns the duplicates, and each one
-    // is out of range at the other edge by construction, so it would qualify to be copied back.
-    const original = mesh.tris.length;
-    for (let t = 0; t < original; t += 3) {
-      const vs = [mesh.tris[t]!, mesh.tris[t + 1]!, mesh.tris[t + 2]!];
-      const lons = vs.map((v) => mesh.verts[v * 2]!);
-      const turn = Math.max(...lons) > 180 ? -360 : Math.min(...lons) < -180 ? 360 : 0;
-      if (turn === 0) continue;
-      wrapped += 1;
-      for (const v of vs) {
-        mesh.tris.push(mesh.verts.length / 2);
-        mesh.verts.push(mesh.verts[v * 2]! + turn, mesh.verts[v * 2 + 1]!);
-      }
-    }
-  }
-
-  const count = mesh.verts.length / 2;
+  const count = verts.length / 2;
   const position = new Float32Array(count * 3);
   for (let v = 0; v < count; v += 1) {
-    const [x, y, z] = toVec3(mesh.verts[v * 2]!, mesh.verts[v * 2 + 1]!, RADIUS_LAND);
+    const [x, y, z] = toVec3(verts[v * 2]!, verts[v * 2 + 1]!, RADIUS_SPHERE);
     position[v * 3] = x;
     position[v * 3 + 1] = y;
     position[v * 3 + 2] = z;
   }
 
-  // Measured, and kept measured. This is why SUBDIVISIONS is what it is, and it depends on the longest edge
-  // earcut happened to emit inside a continent. A data or densify change moves it silently otherwise.
+  // Keep measuring the longest chord after refinement so atlas and triangulation changes remain visible.
   let maxEdgeDeg = 0;
-  for (let t = 0; t < mesh.tris.length; t += 3) {
+  for (let t = 0; t < index.length; t += 3) {
     for (let e = 0; e < 3; e += 1) {
-      const a = mesh.tris[t + e]!;
-      const b = mesh.tris[t + ((e + 1) % 3)]!;
-      const s = spanDeg(
-        mesh.verts[a * 2]!,
-        mesh.verts[a * 2 + 1]!,
-        mesh.verts[b * 2]!,
-        mesh.verts[b * 2 + 1]!,
-      );
+      const a = index[t + e]!;
+      const b = index[t + ((e + 1) % 3)]!;
+      const dx = Math.abs(verts[a * 2]! - verts[b * 2]!);
+      const dy = Math.abs(verts[a * 2 + 1]! - verts[b * 2 + 1]!);
+      if (dx + dy <= maxEdgeDeg) continue;
+      const s = spanDeg(verts[a * 2]!, verts[a * 2 + 1]!, verts[b * 2]!, verts[b * 2 + 1]!);
       if (s > maxEdgeDeg) maxEdgeDeg = s;
     }
   }
 
   /* Every triangle wound so its face points away from the centre. See ARCHITECTURE.md#srcgeolandts. */
-  const lonLat = new Float32Array(mesh.verts);
-  const index = new Uint32Array(mesh.tris);
+  const lonLat = new Float32Array(verts);
   let flipped = 0;
   for (let i = 0; i < index.length; i += 3) {
     const a = index[i]! * 3;

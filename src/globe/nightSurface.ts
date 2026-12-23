@@ -3,7 +3,7 @@ import { Color, FrontSide, Mesh, ShaderMaterial, SphereGeometry, Vector3 } from 
 import { attachLonLat, MORPH_GLSL, SPHERE_PHI_START } from "./morph";
 import { AURORA_LAT, AURORA_LON, type Aurora } from "../sources/aurora";
 import { auroraTexture, writeAurora } from "./auroraTexture";
-import { RADIUS_NIGHT } from "../geo/land";
+import { RADIUS_NIGHT } from "../geo/radii";
 
 const NIGHT_SURFACE = {
   vertexShader: /* glsl */ `

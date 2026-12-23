@@ -1,7 +1,8 @@
 import { BufferAttribute, BufferGeometry, LineSegments, NormalBlending, ShaderMaterial, Sphere } from "three";
 import { DEG, EARTH_RADIUS_KM } from "../geo/sphere";
 import { PLAYBACK, P_WAVE_KM_PER_S, S_OVER_P } from "../geo/waves";
-import { MAG_MIN, rampTexture, type RampName } from "./ramp";
+import { MAG_MIN, type RampName } from "./ramp";
+import { rampTexture } from "./rampTexture";
 import { MORPH_GLSL } from "./morph";
 
 /* The signature: a wavefront leaving the epicentre. See ARCHITECTURE.md#srcgloberingsts. */

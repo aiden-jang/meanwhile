@@ -36,23 +36,14 @@ export default defineConfig({
       input: ["index.html", "city.html", "planner.html"],
       output: {
         manualChunks: (id) => {
-          // A manual chunk would make these deferred geography modules part of the eager preload.
-          if (
-            id.includes("plateMotion.json") ||
-            id.includes("slab.json") ||
-            id.includes("stars.json") ||
-            id.includes("figures.json") ||
-            id.endsWith("/src/geo/tonight.ts") ||
-            id.endsWith("/src/geo/eclipse2027.ts") ||
-            id.endsWith("/src/geo/nightTrail.ts")
-          )
-            return undefined;
+          // Keep the atlas and triangulation behind the renderer, separate from UI geography.
+          if (id.endsWith("/world-atlas/land-110m.json") || id.includes("/node_modules/earcut/"))
+            return "land";
           if (/\/src\/geo\/(sun|sphere|nightWindow)\.ts$/.test(id)) return "solar";
           if (id.endsWith("/src/index.css")) return "theme";
           // Sky math has its own budget. City pages share solar calculations without the world geometry.
           if (/\/src\/geo\/(stars|moon|planets|eclipse|aprilEclipse|aprilEclipseData)\.ts$/.test(id))
             return "sky";
-          if (id.includes("world-atlas") || id.includes("/src/geo/")) return "land";
           if (id.includes("/node_modules/three/")) return "three";
           // Keep the existing vendor budget name for the React compatibility runtime.
           if (id.includes("/node_modules/preact") || id.includes("/node_modules/react")) return "react";

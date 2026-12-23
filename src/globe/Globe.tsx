@@ -25,10 +25,12 @@ import { frontsFor, type FeedSnapshot } from "../app/feed";
 import { createReplay, replayFrom, REPLAY_FRONT_MIN_MAG, type Replay } from "../app/replay";
 import { type SectionLine } from "../app/section";
 import type { GlobeProps } from "./GlobeProps";
+import type { LandGeometry } from "../geo/land";
 
 /* The canvas, and the smallest possible amount of React around it. three.js owns everything inside it. See ARCHITECTURE.md#srcglobeglobetsx. */
 
 export function Globe({
+  land,
   feed,
   filters,
   selected,
@@ -58,7 +60,7 @@ export function Globe({
   inspection = null,
   section = null,
   onSection,
-}: GlobeProps): JSX.Element {
+}: GlobeProps & { land: LandGeometry }): JSX.Element {
   const rotation = useLandingRotation(globePresentation, rotateLanding);
   const canvas = useRef<HTMLCanvasElement>(null);
   const orbit = useRef<HTMLDivElement>(null);
@@ -112,18 +114,16 @@ export function Globe({
   onCameraRef.current = onCamera;
   const onReplayRef = useRef(onReplay);
   onReplayRef.current = onReplay;
-
   const [unavailable, setUnavailable] = useState<"startup" | "lost" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [guide, setGuide] = useState<CameraGuidance | null>(null);
 
   useEffect(() => {
     const el = canvas.current;
-    if (!el) return undefined;
-
+    if (!el) return;
     let globe: ReturnType<typeof createGlobe>;
     try {
-      globe = createGlobe(el, undefined, () => wakeRef.current());
+      globe = createGlobe(el, land, () => wakeRef.current());
     } catch {
       setUnavailable("startup");
       onReady(null);
@@ -486,7 +486,7 @@ export function Globe({
       readout.dispose();
       globe.dispose();
     };
-  }, [feed, onReady, onCapture, attempt, rotation]);
+  }, [feed, onReady, onCapture, attempt, rotation, land]);
   useLayoutEffect(() => {
     redrawRef.current();
   }, [filters, selected, focus, scrubAt, flat, placePin]);

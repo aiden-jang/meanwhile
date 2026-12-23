@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { useReadingArrival } from "./useReadingArrival";
 import { flushSync } from "react-dom";
 import { shiftGlobe } from "./presentationMotion";
-import { globeFramingRect } from "../globe/globeFraming";
+import { globeFramingRect } from "../globe/frameBounds";
 import type { ObservatoryProps } from "./Observatory";
 import { ReportInspector } from "./visitor/ReportInspector";
 import { Discoveries } from "./visitor/Discoveries";
