@@ -3,6 +3,9 @@
   max-height: 96dvh;
   color: #fff7ee;
 }
+.moment-panel:has(.share-studio) .live-close {
+  z-index: 1;
+}
 .share-studio {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -80,6 +83,9 @@
   .share-studio p {
     font-size: 13px;
     margin: 12px 0;
+  }
+  .studio-art .guideframe {
+    max-width: calc(100% - 88px);
   }
   .studio-art canvas {
     max-height: 36dvh;
