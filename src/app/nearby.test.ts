@@ -92,6 +92,18 @@ describe("nearby activity", () => {
     expect(near.largestAt).toBe(1000);
   });
 
+  it("preserves exact chronological order and arrival ties across dense swarms", () => {
+    const store = createStore(4100);
+    const target = store.ingest(reading("pin", 120, -8, 4)).quake;
+    const expected = [];
+    for (let i = 0; i < 4096; i++) {
+      const at = (((i * 379) % 1031) - 512) * 1.25;
+      const { quake } = store.ingest(reading(String(i), 120.02, -8, 3, -at));
+      expected.push({ key: quake.key, at, magnitude: 3 });
+    }
+    expect(findNearby(store, target, filters, NOW).sequence).toEqual(expected.sort((a, b) => a.at - b.at));
+  });
+
   it("uses a radius wide enough for a sequence and narrower than a margin", () => {
     expect(NEARBY_KM).toBeGreaterThan(50);
     expect(NEARBY_KM).toBeLessThan(400);

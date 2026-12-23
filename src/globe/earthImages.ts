@@ -1,7 +1,7 @@
-export function earthImages() {
+export function earthImages(phone = matchMedia("(max-width: 760px)").matches) {
   return {
-    terrain: matchMedia("(max-width: 760px)").matches ? "/earth/terrain-small.webp" : "/earth/terrain.webp",
-    lights: "/earth/lights.webp",
+    terrain: phone ? "/earth/terrain-small.webp" : "/earth/terrain.webp",
+    lights: phone ? "/earth/lights-small.webp" : "/earth/lights.webp",
   };
 }
 

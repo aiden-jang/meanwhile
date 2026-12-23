@@ -1,3 +1,4 @@
+import { earthImages } from "../../../globe/earthImages";
 const mapWidth = 2048;
 const tilt = (20 * Math.PI) / 180;
 const sinTilt = Math.sin(tilt);
@@ -26,8 +27,9 @@ export async function loadOrbitMaps(phone: boolean): Promise<Maps> {
     return data;
   }
   try {
-    const terrain = await sample(phone ? "/earth/terrain-small.webp" : "/earth/terrain.webp", 2);
-    const lights = await sample("/earth/lights.webp", 1);
+    const images = earthImages(phone);
+    const terrain = await sample(images.terrain, 2);
+    const lights = await sample(images.lights, 1);
     return { terrain, lights, width };
   } finally {
     source.width = source.height = 0;

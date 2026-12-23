@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sunrise, sunset and daylight in CITY_NAME · meanwhile.</title>
+    <meta
+      name="description"
+      content="See today’s sunrise, solar noon, sunset and daylight in CITY_NAME, then plan seven nights of skywatching in local time."
+    />
+    <link rel="canonical" href="https://meanwhile.aidenjang.com/city/CITY_SLUG/" />
+    <link rel="icon" href="/icon.svg" />
+    <meta property="og:title" content="CITY_NAME · Today’s light and tonight’s sky" />
+    <meta property="og:url" content="https://meanwhile.aidenjang.com/city/CITY_SLUG/" />
+    <meta property="og:image" content="https://meanwhile.aidenjang.com/share.png" />
+  </head>
+  <body>
+    <main class="citypage">
+      <div class="illustration" aria-hidden="true"></div>
+      <header>
+        <a class="wordmark" href="/"><img src="/icon.svg" alt="" width="30" height="30" />meanwhile.</a>
+        <details>
+          <summary>Change city ⌄</summary>
+          <nav aria-label="Cities">CITY_OPTIONS</nav>
+        </details>
+      </header>
+      <article>
+        <small>Local time · CITY_ZONE</small>
+        <h1>CITY_NAME.</h1>
+        <p>Sunrise, solar noon and sunset in CITY_NAME. Enable JavaScript for today’s daylight times.</p>
+        <div class="strip" hidden>
+          <div><span>Sunrise</span><time></time></div>
+          <div><span>Solar noon</span><time></time></div>
+          <div><span>Sunset</span><time></time></div>
+        </div>
+        <div class="cta">
+          <a href="/share/tonight/CITY_SLUG/">Seven nights ↗</a><a href="/">Open globe →</a>
+        </div>
+      </article>
+      <footer>Local time · CITY_ZONE <span>Calculated sunlight</span></footer>
+    </main>
+    <script type="module" src="/src/city/page.ts"></script>
+  </body>
+</html>

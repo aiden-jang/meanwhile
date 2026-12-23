@@ -32,6 +32,7 @@ export async function pairArt(pair: Pair) {
   await document.fonts.ready;
   return (canvas: HTMLCanvasElement, progress = 0) => {
     const ctx = canvas.getContext("2d")!;
+    const portrait = canvas.height > canvas.width;
     const wide = canvas.width > canvas.height;
     const width = wide ? canvas.width / 2 : canvas.width;
     const height = wide ? canvas.height : canvas.height / 2;
@@ -55,18 +56,22 @@ export async function pairArt(pair: Pair) {
       ctx.fillStyle = "#fff7eb";
       const sizeText = width * (names[i].length > 10 ? 0.087 : 0.114);
       ctx.font = sizeText + 'px "Instrument Serif", serif';
-      const y = height * 0.18 + sizeText;
-      ctx.fillText(names[i], width * 0.065, y, width * 0.87);
+      const y = height * (portrait ? 0.25 : 0.18) + sizeText;
+      ctx.fillText(names[i], width * 0.065, y, width * (portrait ? 0.76 : 0.87));
       ctx.font = "500 " + width * 0.052 + 'px "Geist Variable", sans-serif';
       ctx.fillText(timeLabel(pair.at, byName(names[i]).zone), width * 0.065, y + width * 0.07);
       ctx.restore();
     });
     ctx.fillStyle = "#fff7eb";
     ctx.font = '600 32px "Geist Variable", sans-serif';
-    ctx.fillText("meanwhile.", width * 0.065, 51);
+    ctx.fillText("meanwhile.", width * 0.065, portrait ? 214 : 51);
     ctx.font = '25px "Geist Mono Variable", monospace';
     ctx.textAlign = "right";
-    ctx.fillText(editionDate(pair.at) + " · " + utc(pair.at), canvas.width - 41, canvas.height - 31);
+    ctx.fillText(
+      editionDate(pair.at) + " · " + utc(pair.at),
+      canvas.width - (portrait ? 180 : 41),
+      canvas.height - (portrait ? 320 : 31),
+    );
     ctx.textAlign = "left";
   };
 }

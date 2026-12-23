@@ -1,3 +1,4 @@
+import { greatestEclipse, localEclipse } from "../../../geo/eclipse2027";
 import { skyBodies } from "../../../geo/tonight";
 import { skyReading, type Evening } from "../evening";
 type EventTime = { when: number; body: string; alt: number; meteor: boolean };
@@ -49,10 +50,16 @@ function fold(line: string) {
   return out;
 }
 const escapeText = (s: string) => s.replace(/[,;\\]/g, "\\$&").replace(/\r\n?|\n/g, "\\n");
-export function calendar(night: Evening, event: EventTime, minutes: number, now: number) {
+type Reminder = { body: string; when: number; detail?: string };
+export function reminderDetail(night: Evening, event: Reminder, now: number) {
+  if (event.detail) return event.detail;
+  const { title, copy } = skyReading(night, event.when, event.body, null, now);
+  return title + " " + copy;
+}
+export function calendar(night: Evening, event: Reminder, minutes: number, now: number) {
   const { city, clock } = night,
     { when, body } = event;
-  const { title, copy } = skyReading(night, when, body, null, now);
+
   const summary = escapeText(body + " in " + city.name);
   return [
     "BEGIN:VCALENDAR",
@@ -70,7 +77,8 @@ export function calendar(night: Evening, event: EventTime, minutes: number, now:
     "DTSTART:" + stamp(when),
     "DTEND:" + stamp(when + 1800000),
     "SUMMARY:" + summary,
-    "DESCRIPTION:" + escapeText(clock(when) + " local time · " + city.zone + ". " + title + " " + copy),
+    "DESCRIPTION:" +
+      escapeText(clock(when) + " local time · " + city.zone + ". " + reminderDetail(night, event, now)),
     "LOCATION:" + escapeText(city.name),
     "BEGIN:VALARM",
     "ACTION:DISPLAY",
@@ -83,4 +91,25 @@ export function calendar(night: Evening, event: EventTime, minutes: number, now:
   ]
     .map(fold)
     .join("\r\n");
+}
+
+export function reminders(night: Evening, now: number, selected: EventTime | undefined, events: EventTime[]) {
+  const options: Reminder[] = [];
+  if (selected) options.push(selected);
+  if (night.sunrise && night.end > now + 300000)
+    options.push({
+      body: "Sunrise",
+      when: night.end,
+      detail: "Calculated sunrise. The local horizon can change when the Sun appears.",
+    });
+  const shower = events.find((e) => e.meteor);
+  if (shower && shower !== selected) options.push(shower);
+  const eclipse = now < greatestEclipse + 86400000 ? localEclipse(night.city).visible : null;
+  if (eclipse && eclipse.peak > now + 300000)
+    options.push({
+      body: "Solar eclipse",
+      when: eclipse.peak,
+      detail: "Peak local coverage on 2 August 2027. Use certified eclipse glasses for solar viewing.",
+    });
+  return options;
 }

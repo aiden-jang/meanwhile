@@ -57,7 +57,7 @@ export function paintCard(canvas: HTMLCanvasElement, art: HTMLCanvasElement, car
     w,
     (w * art.height) / art.width,
   );
-  const gradient = c.createLinearGradient(0, h - (square ? 570 : 850), 0, h - 70);
+  const gradient = c.createLinearGradient(0, h - (square ? 570 : 1100), 0, h - (square ? 70 : 310));
   gradient.addColorStop(0, "#06111d00");
   gradient.addColorStop(0.6, "#06111df2");
   gradient.addColorStop(1, "#06111d");
@@ -66,9 +66,9 @@ export function paintCard(canvas: HTMLCanvasElement, art: HTMLCanvasElement, car
   const line = (text: string, font: string, y: number, color = "#fbf6ed") => {
     c.fillStyle = color;
     c.font = font;
-    c.fillText(text, 72, y, 936);
+    c.fillText(text, 72, square ? y : y - 245, square ? 936 : 820);
   };
-  line("meanwhile.", '600 54px "Geist Variable", sans-serif', 98);
+  line("meanwhile.", '600 54px "Geist Variable", sans-serif', square ? 98 : 490);
   line(card.stamp, '35px "Geist Mono Variable", monospace', h - (square ? 335 : 490), "#ffbe96");
   line(
     card.title + ".",

@@ -72,6 +72,32 @@ export function trendFrom(
   return ((bearing % 180) + 180) % 180;
 }
 
+function chronological(entries: Nearby["sequence"]) {
+  const byTime = (a: Nearby["sequence"][number], b: Nearby["sequence"][number]) => a.at - b.at;
+  if (entries.length < 2048) return entries.sort(byTime);
+  let first = Infinity,
+    last = -Infinity;
+  for (const entry of entries) {
+    first = Math.min(first, entry.at);
+    last = Math.max(last, entry.at);
+  }
+  if (first === last) return entries;
+  // Split dense swarms by time before sorting. Equal times share a bucket and retain arrival order.
+  const count = Math.ceil(entries.length / 16);
+  const buckets: Nearby["sequence"][] = new Array(count);
+  const scale = (count - 1) / (last - first);
+  for (const entry of entries) {
+    const index = Math.floor((entry.at - first) * scale);
+    (buckets[index] ??= []).push(entry);
+  }
+  let i = 0;
+  for (const bucket of buckets) {
+    if (!bucket) continue;
+    for (const entry of bucket.sort(byTime)) entries[i++] = entry;
+  }
+  return entries;
+}
+
 export function findNearby(store: Store, quake: Quake, filters: Filters, now: number): Nearby {
   const notable: { quake: Quake; km: number }[] = [];
   const sequence: Nearby["sequence"] = [];
@@ -117,14 +143,12 @@ export function findNearby(store: Store, quake: Quake, filters: Filters, now: nu
   });
 
   const biggest = notable[0];
-  // Arrival order is not origin order; the timeline needs every neighbour in origin order.
-  sequence.sort((a, b) => a.at - b.at);
 
   return {
     count: n,
     notable,
     largest: biggest ? biggest.quake.primary.magnitude : null,
-    sequence,
+    sequence: chronological(sequence),
     before,
     after: n - before,
     largestAt: biggest ? biggest.quake.primary.time - origin : null,

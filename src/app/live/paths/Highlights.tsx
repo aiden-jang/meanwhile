@@ -4,7 +4,7 @@ import { loadStars } from "../../../geo/stars";
 import { downloadStill } from "../../stillDelivery";
 import { byName } from "./links";
 import { Top, Paper, dateLabel, Choice } from "./Controls";
-import { moonPhase, calendar, sightsTonight } from "./schedule";
+import { moonPhase, calendar, sightsTonight, reminders, reminderDetail } from "./schedule";
 import { reportAnalytics } from "../../../../analytics/browser";
 
 export function Highlights({
@@ -20,6 +20,7 @@ export function Highlights({
   const [name, cityPick] = useState(initial),
     [selected, pick] = useState(0),
     [modal, open] = useState(false),
+    [option, selectEvent] = useState(0),
     [reminder, remind] = useState(30);
   const [at, refresh] = useState(Date.now),
     [notice, say] = useState("");
@@ -58,11 +59,14 @@ export function Highlights({
       observer?.disconnect();
     };
   }, [city, when, reading]);
-  const leads = [5, 10, 30, 60].filter((m) => when - at > m * 60000);
+  const options = useMemo(() => reminders(night, at, row, choices), [night, at, row, choices]);
+  const event = options[option] ?? options[0];
+  const time = event?.when ?? 0;
+  const leads = [5, 10, 30, 60].filter((m) => time - at > m * 60000);
   const lead = leads.includes(reminder) ? reminder : leads[0];
   function save() {
     const now = Date.now();
-    if (now >= when - lead * 60000) {
+    if (!lead || now >= time - lead * 60000) {
       open(false);
       chooseDate(0);
       refresh(now);
@@ -71,7 +75,7 @@ export function Highlights({
     }
     try {
       downloadStill(
-        new File([calendar(night, row, lead, now)], "meanwhile-tonight.ics", {
+        new File([calendar(night, event, lead, now)], "meanwhile-tonight.ics", {
           type: "text/calendar;charset=utf-8",
         }),
       );
@@ -145,20 +149,35 @@ export function Highlights({
             {phase} · {row ? reading.copy : "No upcoming sights meet the darkness and elevation criteria."}
           </p>
         </div>
-        {row && (
-          <button className="primary" onClick={() => open(true)}>
+        {options.length > 0 && (
+          <button
+            className="primary"
+            onClick={() => {
+              selectEvent(0);
+              open(true);
+            }}
+          >
             ＋ Calendar reminder
           </button>
         )}
         <div className="credit">Calculated sky · Weather may affect visibility</div>
         {notice && <p role="status">{notice}</p>}
       </section>
-      {modal && row && (
-        <Paper title={row.body + " in " + name} close={() => open(false)}>
+      {modal && event && (
+        <Paper title={event.body + " in " + name} close={() => open(false)}>
+          {options.length > 1 && (
+            <div className="format" role="group" aria-label="Event">
+              {options.map((e, i) => (
+                <button key={e.body} aria-pressed={event === e} onClick={() => selectEvent(i)}>
+                  {e.body}
+                </button>
+              ))}
+            </div>
+          )}
           <p>
-            {dateLabel(when, city.zone)} · {night.clock(when)} local time
+            {dateLabel(time, city.zone)} · {night.clock(time)} local time
             <br />
-            {reading.title} {reading.copy}
+            {reminderDetail(night, event, at)}
           </p>
           <div className="format">
             {leads.map((m) => (
@@ -168,7 +187,8 @@ export function Highlights({
             ))}
           </div>
           <p>
-            Reminder at {night.clock(when - lead * 60000)} in {name}, {lead} minutes before.
+            Reminder at {night.clock(time - lead * 60000)} on {dateLabel(time - lead * 60000, city.zone)} in{" "}
+            {name}, {lead} minutes before.
           </p>
           <button className="primary" onClick={save}>
             Download .ics

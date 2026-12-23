@@ -8,6 +8,9 @@ import type { InitialEntry } from "./app/live/useOpening";
 import { App } from "./App";
 import "./index.css";
 
+if (matchMedia("(display-mode: standalone)").matches && navigator.serviceWorker)
+  void navigator.serviceWorker.register("/reader.js").catch(() => {});
+
 const root = document.getElementById("root");
 if (!root) throw new Error("#root missing from index.html");
 
@@ -15,7 +18,7 @@ async function start() {
   let entry: InitialEntry | null = null;
   if (location.pathname.startsWith("/share/")) {
     try {
-      if (/^\/share\/(pair|week)\//.test(location.pathname)) {
+      if (/^\/share\/(pair|week|tonight)\//.test(location.pathname)) {
         const { readRoute } = await import("./app/live/paths/links");
         const route = readRoute(location, Date.now());
         if (!route) throw new Error("Invalid shared view");

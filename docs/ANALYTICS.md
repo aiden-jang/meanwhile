@@ -68,3 +68,11 @@ request contains only the fixed event and no Referer or Cookie headers. Check ea
 beacon. The free Cloudflare plan does not offer hostname-specific injection rules;
 the injected script may still appear in HTML but must not execute on private apps.
 Keep automatic public-site measurements set to exclude EU visitors.
+
+## Private activity report
+
+Export the aggregate query above as CSV with the header row. Set INPUT to the path of the CSV
+and OUTPUT to a new HTML file in a private folder. From the repository root, run
+`node tools/activity.mjs < "$INPUT" > "$OUTPUT"` and open the resulting HTML file locally. Keep both files outside the repository and deployed
+assets. The report sums categories by action over the exported period. It includes no scripts,
+network requests, credentials or individual event records.

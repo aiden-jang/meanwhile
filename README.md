@@ -9,6 +9,11 @@ Drag the globe to turn it, select the glowing pin for its source, or play the th
 The drag hint disappears after you move the globe. Below the Live suggestion, open **My Earth**,
 **Seven nights** or **Time machine** in one tap. **Tour stops** brings back all three places.
 
+Open [New York](https://meanwhile.aidenjang.com/city/new-york/) or
+[Tokyo](https://meanwhile.aidenjang.com/city/tokyo/) for sunrise, solar noon, sunset and daylight
+without loading the globe. **Change city** lists all 23 cities. **Seven nights** keeps the same city.
+A dash means the Sun does not cross that horizon on the local date.
+
 In **My Earth**, choose a city and tap the star beside its name to favorite it on this device.
 With favorites, your next visit starts here. The briefing highlights a nearby earthquake or the
 most recent sunrise or sunset, with local clocks for your places. It looks back up to 24 hours
@@ -22,7 +27,9 @@ Open **More options → Across time** for these views.
   and links to the two public cities and the selected UTC minute.
 - **Tonight’s highlights** opens **Seven nights**. Choose an evening for the Moon, planets and
   shower radiants. After-midnight events show their actual calendar date.
-  Download a calendar reminder to import into your calendar app. Visibility depends on local conditions.
+  Choose a sight or the following sunrise and import the downloaded .ics file into your calendar.
+  The 2 August 2027 solar eclipse appears where visible. Available lead times depend on the
+  time remaining. Local weather affects visibility.
 - **Earth this week** covers seven complete UTC days. Its three stops combine calculated skies
   with an M5+ earthquake report when available. Share the full link to preserve the selected stop.
 - **Time machine** combines historical sunlight with recorded events and M4+ earthquake reports.
@@ -36,7 +43,8 @@ the globe has time to settle. Drag the timeline or step through individual M3.5+
 **Compare days** appears when one agency covers both 24-hour windows.
 
 **Share** opens the studio for a Live moment or a sky postcard. Choose portrait, square or an
-eight-second clip on supported browsers. Copy the link to reopen the view at its original time.
+eight-second clip on supported browsers. Portrait guides show space for social video controls
+and stay out of saved files. Copy the link to reopen the view at its original time.
 
 **Earth today** is a 30-second recap of one UTC day. Play all three stories or pick a place on the
 globe. Open the source under each story to see when and how it was measured or calculated.
@@ -76,7 +84,9 @@ new saves last only for the current visit.
 
 Under **Saved → Manage downloads**, choose a reading and download its dated summary while online.
 Bookmark the **[offline reader](https://meanwhile.aidenjang.com/offline/)** to reopen it without
-a connection. You can remove downloads and bookmarks independently. Live feeds require a connection.
+a connection. Use **Add to Home Screen** or **Install** in your browser, then open Meanwhile online
+and download summaries in the installed app. Some browsers keep separate storage for installed apps.
+You can remove downloads and bookmarks independently. Live feeds require a connection.
 
 Choose **More options → Open full observatory** for the full controls,
 or **View options → Open Meanwhile Live** to return.

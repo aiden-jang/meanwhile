@@ -1,0 +1,26 @@
+.share-studio .guides,
+.earth-path .guides {
+  color: #ffc79f;
+  font-size: 14px;
+  min-height: 44px;
+}
+.guideframe {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: auto;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.guideframe canvas {
+  display: block;
+}
+:is(.share-studio, .sendBody):has(.guides[aria-pressed="true"]) .guideframe::after {
+  position: absolute;
+  content: "";
+  inset: 9% 15% 15% 5%;
+  border: 1px dashed #ffdeb4;
+  box-shadow: 0 0 0 200px #030a15a6;
+  pointer-events: none;
+}

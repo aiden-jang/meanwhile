@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Saved offline · meanwhile.</title>
@@ -52,6 +53,11 @@
         font-size: 1rem;
         min-height: 44px;
       }
+          main > a:first-child {color:#fff;font:600 24px system-ui;letter-spacing:-.06em;text-decoration:none}
+      aside {border-top:1px solid #aac8db47;padding:.75rem 0}
+      aside p {font-size:.9rem;margin:0 0 .5rem}
+      main > a:last-child {display:inline-block;padding:12px 0}
+      @media (display-mode:standalone){aside {display:none}}
     </style>
   </head>
   <body>
@@ -59,10 +65,24 @@
       <a href="/">meanwhile.</a>
       <h1>Saved offline.</h1>
       <p>Original readings on this device. These copies don’t update with live reports.</p>
+      <aside>
+        <button aria-expanded="false" aria-controls="instructions">＋ Add to Home Screen</button>
+        <p id="instructions">Keep downloaded readings close, even without a connection.</p>
+      </aside>
       <section aria-label="Downloads"></section>
       <p role="status"></p>
+      <a href="/">Open Live when online ↗</a>
     </main>
     <script>
+      const button = document.querySelector("aside button");
+      button.onclick = () => {
+        const show = button.getAttribute("aria-expanded") !== "true";
+        button.setAttribute("aria-expanded", String(show));
+        button.textContent = (show ? "−" : "＋") + " Add to Home Screen";
+        document.querySelector("#instructions").textContent = show
+          ? "In Safari, tap Share, then Add to Home Screen. In other browsers, look for Install in the menu. Open Meanwhile once online and download readings inside the installed app. Browser downloads may stay separate."
+          : "Keep downloaded readings close, even without a connection.";
+      };
       const key = "meanwhile.user.readings-offline-v1";
       const list = document.querySelector("section");
       const statusLine = document.querySelector('[role="status"]');

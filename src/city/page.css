@@ -1,0 +1,234 @@
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("../app/pacific/instrument-serif.woff2") format("woff2");
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  font:
+    16px/1.4 "Geist Variable",
+    sans-serif;
+  margin: 0;
+  background: #06101c;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+p {
+  margin: 0;
+}
+.citypage {
+  position: relative;
+  min-height: 100dvh;
+  background: #06101c;
+  color: #faf6ec;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  padding: 105px 6vw;
+}
+.citypage .illustration {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 72vw;
+  z-index: -2;
+  overflow: hidden;
+  background: linear-gradient(#132747, #ffa879 59%, #102743 60%);
+}
+.illustration :is(img, canvas) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.citypage:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #06101c 28%, #06101cd9 40%, #06101c00 78%),
+    linear-gradient(#06101c70, transparent 25%, transparent 70%, #06101cdf);
+}
+.citypage header,
+.citypage footer {
+  position: absolute;
+  top: 25px;
+  left: 6vw;
+  right: 6vw;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.citypage a {
+  min-height: 44px;
+  cursor: pointer;
+}
+.citypage footer {
+  top: auto;
+  bottom: 25px;
+  font-size: 14px;
+  color: #d7e0eb;
+}
+.citypage article {
+  width: min(475px, 100%);
+  max-width: 100%;
+}
+.citypage small {
+  font:
+    14px "Geist Mono Variable",
+    monospace;
+  color: #ffbd96;
+}
+.citypage h1 {
+  font: 400 clamp(90px, 10.8vw, 138px)/1 "Instrument Serif";
+  letter-spacing: -0.04em;
+  width: max(100%, min(50vw, 600px));
+  overflow-wrap: break-word;
+  text-wrap: balance;
+  margin: 16px 0 20px;
+}
+.citypage p {
+  color: #d3dfeb;
+  max-width: 38ch;
+  font-size: 20px;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+.strip:not([hidden]) {
+  display: flex;
+  justify-content: space-between;
+  margin: 32px 0;
+  border-block: 1px solid #8fa9c04f;
+  padding: 19px 0;
+  font-size: 21px;
+}
+.strip span {
+  display: block;
+  color: #b9c7d8;
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.cta {
+  display: flex;
+  gap: 26px;
+  align-items: center;
+}
+.cta a:first-child {
+  background: #fff6e8;
+  color: #06101c;
+  border-radius: 40px;
+  font-weight: 550;
+  padding: 14px 25px;
+}
+@media (max-width: 600px) {
+  .citypage {
+    align-items: flex-end;
+    padding: max(115px, 31svh) 5vw 83px;
+  }
+  .citypage .illustration {
+    inset: 0 0 auto;
+    width: 100%;
+    height: 50vh;
+  }
+  .citypage:before {
+    background: linear-gradient(#06101c80, transparent 18%, #06101c30 29%, #06101c 49%);
+  }
+  .citypage header {
+    top: 10px;
+    font-size: 14px;
+  }
+  .citypage h1 {
+    font-size: min(19vw, 81px);
+    margin: 10px 0;
+  }
+  .citypage small {
+    font-size: 12px;
+  }
+  .citypage p {
+    font-size: 17px;
+  }
+  .strip {
+    font-size: 17px;
+    margin: 23px 0;
+    padding: 15px 0;
+  }
+  .strip span {
+    font-size: 12px;
+  }
+  .cta {
+    flex-wrap: wrap;
+    font-size: 15px;
+    gap: 18px;
+  }
+  .citypage footer {
+    font-size: 11px;
+    gap: 20px;
+    left: 5vw;
+    right: 5vw;
+  }
+}
+.wordmark {
+  font-weight: 620;
+  letter-spacing: -0.06em;
+  gap: 8px;
+  font-size: 24px;
+}
+header {
+  z-index: 1;
+}
+summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 12px 0;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+nav {
+  position: absolute;
+  right: 0;
+  width: min(300px, 88vw);
+  background: #0d2034;
+  border: 1px solid #395068;
+  box-shadow: 0 15px 45px #0008;
+  max-height: 70dvh;
+  overflow: auto;
+  padding: 8px;
+  border-radius: 14px;
+}
+nav a {
+  display: flex;
+  padding: 0 16px;
+}
+nav a:hover,
+nav a[aria-current] {
+  background: #203349;
+  color: #ffbd96;
+  border-radius: 7px;
+}
+.cta a:hover,
+summary:hover {
+  text-decoration: underline;
+}
+@media (max-width: 600px) {
+  .wordmark img {
+    display: none;
+  }
+  .wordmark {
+    font-size: 21px;
+  }
+  .cta a:first-child {
+    padding: 12px 17px;
+  }
+  .citypage article {
+    background: linear-gradient(transparent, #06101c99 25%, #06101c 60%);
+  }
+}

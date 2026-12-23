@@ -395,7 +395,14 @@ test("My Earth keeps a favorite and shares the selected local sky without overwr
   await earth.getByRole("button", { name: /Share sky/ }).click();
   const studio = page.getByRole("dialog", { name: "Share sky" });
   await expect(studio.getByRole("combobox")).toHaveValue("Seoul");
+  await studio.getByRole("button", { name: "8 sec clip" }).click();
+  const guides = studio.getByRole("button", { name: /safe areas/ });
+  await expect(guides).toHaveAttribute("aria-pressed", "true");
+  await guides.click();
+  await expect(guides).toHaveAttribute("aria-pressed", "false");
+  await expect(studio.getByRole("img")).toHaveAttribute("height", "1920");
   await studio.getByRole("button", { name: "Square" }).click();
+  await expect(guides).toHaveCount(0);
   await expect(studio.getByRole("img")).toHaveAttribute("height", "1080");
   await expect(studio.getByRole("button", { name: /Save image/ })).toBeEnabled();
   await expect(studio.getByRole("link", { name: /Preview shared link/ })).toHaveAttribute("href", /Seoul/);
@@ -558,7 +565,8 @@ test("Live shortcuts keep city preferences and restore focus on a phone", async 
   const terrains: string[] = [];
   page.on("request", (r) => {
     const path = new URL(r.url()).pathname;
-    if (path.startsWith("/earth/terrain") && path.endsWith(".webp")) terrains.push(path);
+    if ((path.startsWith("/earth/terrain") || path.startsWith("/earth/lights")) && path.endsWith(".webp"))
+      terrains.push(path);
   });
   const live = await open(page, true);
   const links = live.getByRole("navigation", { name: "Explore more" });
@@ -566,6 +574,8 @@ test("Live shortcuts keep city preferences and restore focus on a phone", async 
   await expect(city).toBeVisible();
   await expect.poll(() => terrains.includes("/earth/terrain-small.webp")).toBe(true);
   expect(terrains).not.toContain("/earth/terrain.webp");
+  await expect.poll(() => terrains.includes("/earth/lights-small.webp")).toBe(true);
+  expect(terrains).not.toContain("/earth/lights.webp");
   await city.click();
   const earth = page.getByRole("region", { name: "My Earth" });
   await earth.getByRole("combobox", { name: "Choose city" }).selectOption("Seoul");
@@ -599,4 +609,31 @@ test("an unavailable browse download leaves the globe and the tour usable", asyn
   await live.getByRole("button", { name: "Step through the tour" }).click();
   await expect(live.getByRole("button", { name: "Next place" })).toBeVisible();
   await expect(page.locator("#globe-view canvas").first()).toBeAttached();
+});
+
+test("city pages open without the renderer and carry a city into calendar reminders", async ({ page }) => {
+  await installFeeds(page, { now: Date.now(), empty: true, presentation: "fresh", opening: "default" });
+  const scripts: string[] = [];
+  page.on("request", (r) => {
+    if (r.resourceType() === "script") scripts.push(r.url());
+  });
+  await page.goto("/city/new-york/");
+  await expect(page.locator("time")).toHaveCount(3);
+  await expect(page.locator("time").first()).toHaveText(/\d:\d\d/);
+  await page.getByText(/Change city/).click();
+  await page.getByRole("link", { name: "London" }).click();
+  await expect(page.getByRole("heading", { name: "London." })).toBeVisible();
+  await expect(page.locator(".illustration canvas")).toBeAttached();
+  expect(scripts.some((url) => /\/a\/(three|Globe|index)-/.test(url))).toBe(false);
+  await page.getByRole("link", { name: /Seven nights/ }).click();
+  await expect(page.getByRole("combobox", { name: "Tonight’s city" })).toHaveValue("London");
+  await page.getByRole("group", { name: "Choose a night" }).getByRole("button").nth(1).click();
+  await page.getByRole("button", { name: /Calendar reminder/ }).click();
+  const dialog = page.getByRole("dialog");
+  const sunrise = dialog.getByRole("button", { name: "Sunrise" });
+  if (await sunrise.count()) await sunrise.click();
+  await expect(dialog).toHaveAccessibleName("Sunrise in London");
+  await dialog.getByRole("button", { name: "60 min" }).click();
+  await expect(dialog).toContainText("60 minutes before");
+  await expect(dialog.getByRole("button", { name: "Download .ics" })).toBeEnabled();
 });

@@ -24,6 +24,10 @@ test("a downloaded summary survives an offline navigation and can be removed ind
   const reader = await context.newPage();
   try {
     await context.setOffline(true);
+    await reader.goto("/");
+    await expect(reader.getByRole("heading", { name: "Saved offline." })).toBeVisible();
+    await reader.getByRole("button", { name: /Add to Home Screen/ }).click();
+    await expect(reader.getByText(/In Safari/)).toBeVisible();
     await reader.goto("/offline/");
     await expect(reader.getByRole("heading", { name: "Saved offline." })).toBeVisible();
     await reader.locator("summary").click();

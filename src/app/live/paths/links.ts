@@ -1,3 +1,4 @@
+import { slug } from "../../../city/slug";
 import type { HistoryView } from "./kept";
 import { skyCities } from "../../tonight/cities";
 import { decodeFragment, encodeFragment, readSnapshot, type Snapshot } from "../snapshot";
@@ -12,8 +13,6 @@ export type Route =
   | { page: "motion" }
   | { page: "tonight"; city?: string; pair?: Pair };
 export const byName = (name: string) => skyCities.find((c) => c.name === name)!;
-const slug = (name: string) =>
-  name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("ø", "o").replaceAll(" ", "-");
 export const pairPath = ({ first, second, at }: Pair) => `/share/pair/${slug(first)}/${slug(second)}/${at}/`;
 export function readPair(path: string): Pair | null {
   const m = /^\/share\/pair\/([a-z-]{1,24})\/([a-z-]{1,24})\/(\d{13})\/?$/.exec(path);
@@ -53,6 +52,8 @@ export function readWeek(path: string, hash: string, now: number): Week | null {
   return { ...info, coverage, quake };
 }
 export function readRoute({ pathname, hash }: Pick<URL, "pathname" | "hash">, now: number): Route | null {
+  const city = skyCities.find((c) => pathname === "/share/tonight/" + slug(c.name) + "/");
+  if (city) return { page: "tonight", city: city.name };
   const pair = readPair(pathname);
   if (pair) return { page: "pair", pair };
   const week = readWeek(pathname, hash, now);

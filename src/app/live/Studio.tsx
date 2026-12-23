@@ -1,3 +1,4 @@
+import { SafeAreas } from "./SafeAreas";
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { skyCities } from "../tonight/cities";
 import { downloadStill } from "../stillDelivery";
@@ -89,6 +90,7 @@ export function Studio({ sky, live }: { sky?: SkyCard; live?: Stop }) {
             </button>
           ))}
         </div>
+        {format !== 1 && <SafeAreas />}
         <p>
           {card.title} · {card.stamp}
           <br />
@@ -204,13 +206,15 @@ function Artwork({ card, format }: { card: Card; format: number }) {
   }
   return (
     <div className="studio-art">
-      <canvas
-        ref={canvas}
-        width={1080}
-        height={format === 1 ? 1080 : 1920}
-        aria-label={card.title + " · " + card.caption}
-        role="img"
-      />
+      <span className="guideframe">
+        <canvas
+          ref={canvas}
+          width={1080}
+          height={format === 1 ? 1080 : 1920}
+          aria-label={card.title + " · " + card.caption}
+          role="img"
+        />
+      </span>
       <div>
         {!ready && message ? (
           <button onClick={() => refresh((n) => n + 1)}>Retry artwork</button>

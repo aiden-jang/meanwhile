@@ -1,3 +1,4 @@
+import { cityPages } from "./tools/city-pages.mjs";
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -7,7 +8,14 @@ import { tongaSharePages } from "./tools/tonga-share-pages.mjs";
 
 export default defineConfig({
   // The preset supplies Preact refresh for the Vite dev server.
-  plugins: [preact(), tailwindcss(), observationDevelopment(), tongaSharePages(), moonfallSharePages()],
+  plugins: [
+    cityPages(),
+    preact(),
+    tailwindcss(),
+    observationDevelopment(),
+    tongaSharePages(),
+    moonfallSharePages(),
+  ],
   // Node test imports need the same React compatibility aliases as the browser build.
   resolve: {
     alias: {
@@ -25,6 +33,7 @@ export default defineConfig({
     },
     // Separate chunks keep the JavaScript budgets attributable to the code that changed.
     rollupOptions: {
+      input: ["index.html", "city.html"],
       output: {
         manualChunks: (id) => {
           // A manual chunk would make these deferred geography modules part of the eager preload.
@@ -37,8 +46,10 @@ export default defineConfig({
             id.endsWith("/src/geo/nightTrail.ts")
           )
             return undefined;
-          // Sky math has its own budget. Solar lighting stays with the world geometry it shades.
-          if (/\/src\/geo\/(stars|moon|planets|eclipse)\.ts$/.test(id)) return "sky";
+          if (/\/src\/geo\/(sun|sphere|nightWindow)\.ts$/.test(id)) return "solar";
+          // Sky math has its own budget. City pages share solar calculations without the world geometry.
+          if (/\/src\/geo\/(stars|moon|planets|eclipse|aprilEclipse|aprilEclipseData)\.ts$/.test(id))
+            return "sky";
           if (id.includes("world-atlas") || id.includes("/src/geo/")) return "land";
           if (id.includes("/node_modules/three/")) return "three";
           // Keep the existing vendor budget name for the React compatibility runtime.

@@ -1,3 +1,4 @@
+import { SafeAreas } from "../SafeAreas";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { reportAnalytics } from "../../../../analytics/browser";
 import { clipType, recordCanvas } from "../../capture/clipRecorder";
@@ -95,12 +96,14 @@ export default function Send({ pair, home, edit }: Props) {
       <Top home={home} label="Edit cities" action={edit} />
       <div className="sendBody">
         <div className="artbox">
-          <canvas
-            aria-label={title + " at the same moment"}
-            ref={canvas}
-            width={mode === 2 ? 1200 : 1080}
-            height={[1080, 1920, 630][mode]}
-          />
+          <span className="guideframe">
+            <canvas
+              aria-label={title + " at the same moment"}
+              ref={canvas}
+              width={mode === 2 ? 1200 : 1080}
+              height={[1080, 1920, 630][mode]}
+            />
+          </span>
         </div>
         <section>
           <small>Share studio</small>
@@ -121,6 +124,7 @@ export default function Send({ pair, home, edit }: Props) {
               </button>
             ))}
           </div>
+          {mode === 1 && <SafeAreas />}
           <div className="sendOptions">
             <button className="primary" disabled={!paint || recording} onClick={image}>
               Save image ↓

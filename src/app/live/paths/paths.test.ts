@@ -2,7 +2,7 @@ import { expect, it } from "vitest";
 import { skyCities } from "../../tonight/cities";
 import { evening } from "../evening";
 import { day } from "../replayWindow";
-import { calendar, sightsTonight } from "./schedule";
+import { calendar, sightsTonight, reminders } from "./schedule";
 import { coverage, featuredQuake, sources, weekStops } from "./history";
 import { byName, pairPath, readPair, readWeek, weekPath, type Week } from "./links";
 import type { Archive } from "../../../sources/archive";
@@ -82,4 +82,23 @@ it("only accepts aggregate feature events without identifying fields", () => {
     expect(isBrowserAnalyticsEvent({ name, city: "Seoul" })).toBe(false);
     expect(isBrowserAnalyticsEvent({ name, at: end })).toBe(false);
   }
+});
+
+it("only offers future local reminders for real events", () => {
+  const at = Date.UTC(2026, 11, 21, 18);
+  const cityEvents = (city: string, now = at) => {
+    const night = evening(byName(city), now);
+    const events = sightsTonight(night, now);
+    return reminders(night, now, events[0], events);
+  };
+  const ny = cityEvents("New York");
+  expect(ny.map((e) => e.body)).toContain("Ursids");
+  expect(ny.map((e) => e.body)).not.toContain("Solar eclipse");
+  const night = evening(byName("New York"), at);
+  const rise = ny.find((e) => e.body === "Sunrise")!;
+  expect(rise.when).toBe(night.end);
+  expect(calendar(night, rise, 30, at)).toContain("SUMMARY:Sunrise in New York");
+  expect(cityEvents("Tromsø").map((e) => e.body)).not.toContain("Sunrise");
+  expect(cityEvents("London").map((e) => e.body)).toContain("Solar eclipse");
+  expect(cityEvents("London", Date.UTC(2027, 7, 3)).map((e) => e.body)).not.toContain("Solar eclipse");
 });

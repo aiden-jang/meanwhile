@@ -57,6 +57,12 @@ function wallTime(clock: (at: number) => number, civil: number) {
   return utc;
 }
 
+export function civilDayBounds(city: SkyCity, now: number) {
+  const clock = civilClock(city.zone);
+  const date = Math.floor(clock(now) / (24 * HOUR)) * 24 * HOUR;
+  return [wallTime(clock, date), wallTime(clock, date + 24 * HOUR)] as const;
+}
+
 export function localNight(city: SkyCity, now: number) {
   const clock = civilClock(city.zone);
   const civilDay = Math.floor(clock(now) / (24 * HOUR)) * 24 * HOUR;

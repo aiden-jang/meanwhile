@@ -68,7 +68,7 @@ export function readDownloads(raw: string | null): Download[] {
 export const downloads = () => readDownloads(stored(downloadKey));
 async function reader() {
   if (!navigator.serviceWorker) throw Error("Offline access is unavailable in this browser.");
-  const reg = await navigator.serviceWorker.register("/offline/reader.js", { scope: "/offline/" });
+  const reg = await navigator.serviceWorker.register("/reader.js", { scope: "/" });
   const worker = reg.installing ?? reg.waiting ?? reg.active;
   if (!worker) throw Error();
   await new Promise<void>((resolve, reject) => {
