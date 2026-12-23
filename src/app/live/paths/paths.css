@@ -878,7 +878,7 @@
     padding-top: min(43dvh, 370px);
   }
   .earth-path .highlights section {
-    padding-top: min(37dvh, 330px);
+    padding-top: clamp(210px, 37dvh, 330px);
   }
   .earth-path .pane .citychoice {
     font-size: clamp(35px, 11vw, 48px);
@@ -914,6 +914,13 @@
   }
   .earth-path .top .wordmark-name {
     display: none;
+  }
+  .earth-path .top .wordmark-symbol {
+    display: block;
+    flex: none;
+  }
+  .earth-path .highlights .top .wordmark {
+    min-width: 44px;
   }
   .earth-path .barTime .primary {
     padding: 0 8px;

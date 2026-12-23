@@ -13,7 +13,6 @@ export type Route =
   | { page: "motion" }
   | { page: "tonight"; city?: string; pair?: Pair };
 export const byName = (name: string) => skyCities.find((c) => c.name === name)!;
-export const tonightPath = (city: string) => "/share/tonight/" + slug(city) + "/";
 export const pairPath = ({ first, second, at }: Pair) => `/share/pair/${slug(first)}/${slug(second)}/${at}/`;
 export function readPair(path: string): Pair | null {
   const m = /^\/share\/pair\/([a-z-]{1,24})\/([a-z-]{1,24})\/(\d{13})\/?$/.exec(path);

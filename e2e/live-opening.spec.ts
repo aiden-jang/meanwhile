@@ -659,3 +659,42 @@ test("shared Seven nights links follow the city without loading the globe", asyn
   await page.getByRole("button", { name: "Compare cities" }).click();
   await expect(page).toHaveURL(/\/share\/pair\/sao-paulo\/seoul\/\d{13}\/$/);
 });
+
+test("a planner link restores the chosen local night and sight and explains expired dates", async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(new Date("2026-12-23T19:15:00Z"));
+  await page.goto("/share/tonight/london/");
+  const date = page.getByRole("button", { name: "Night of 24 Dec" });
+  await date.click();
+  await expect(page).toHaveURL(/london\/#night=2026-12-24$/);
+  const moon = page.getByRole("button", { name: /Moon/ });
+  await moon.click();
+  await expect(page).toHaveURL(/london\/#night=2026-12-24&sight=moon$/);
+  await page.reload();
+  await expect(date).toHaveAttribute("aria-pressed", "true");
+  await expect(moon).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /Calendar reminder/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Moon in London" });
+  await expect(dialog).toContainText("25 Dec 2026");
+  await dialog.getByRole("button", { name: "60 min" }).click();
+  await expect(dialog).toContainText("24 Dec 2026");
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await page.goto("/share/tonight/london/#night=2026-11-01&sight=moon");
+  await expect(page.getByRole("status")).toContainText("outside the current seven nights");
+  await page.getByRole("combobox", { name: "Tonight’s city" }).selectOption("Tokyo");
+  await expect(page).toHaveURL(/\/share\/tonight\/tokyo\/$/);
+  await expect(page.getByRole("status")).toHaveCount(0);
+});
+
+test("the night planner keeps a visible home button on compact phones", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto("/share/tonight/san-francisco/");
+  const back = page.getByRole("button", { name: /back to the Observatory/ });
+  await expect(back).toBeVisible();
+  await expect(back.locator("svg")).toBeVisible();
+  const width = await back.evaluate((node) => node.getBoundingClientRect().width);
+  expect(width).toBeGreaterThanOrEqual(44);
+  await expect(page.getByRole("button", { name: /Compare cities/ })).toBeInViewport();
+  await expect(page.getByRole("group", { name: "Choose a night" })).toBeInViewport();
+});

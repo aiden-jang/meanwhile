@@ -141,6 +141,13 @@ function horizon(c: Pen, w: number, y: number, phone: boolean, city: SkyCity) {
   }
   c.restore();
 }
+// A scrollable planner can be taller than its viewport. Keep the chart above its date.
+export function skyFrame(w: number, h: number, captionTop?: number) {
+  const phone = w <= (captionTop === undefined ? 850 : 760);
+  const base = phone ? Math.min(h * 0.415, (captionTop ?? Infinity) - 24) : h * 0.7;
+  return { phone, base };
+}
+
 export function paintSky(
   node: HTMLCanvasElement,
   city: SkyCity,
@@ -148,21 +155,23 @@ export function paintSky(
   { bodies, target, sun }: SkyReading,
   stars: StarTable,
   trail: SkyLook[],
-  output?: { width: number; height: number; ratio: number },
+  output?:
+    | { width: number; height: number; ratio: number; captionTop?: never }
+    | { captionTop: number; width?: never; height?: never; ratio?: never },
 ) {
   const auroraOn = target.kind === "aurora",
     meteorOn = target.kind === "meteor";
   const w = output?.width ?? node.clientWidth,
     h = output?.height ?? node.clientHeight,
-    phone = w <= 850,
+    { phone, base } = skyFrame(w, h, output?.captionTop),
     ratio = output?.ratio ?? Math.min(1.65, window.devicePixelRatio, 2400 / Math.max(w, h));
+  if (w <= 0 || h <= 0 || base <= 0) return;
   node.width = w * ratio;
   node.height = h * ratio;
   const c = node.getContext("2d");
   if (!c) return;
   c.scale(ratio, ratio);
-  const base = h * (phone ? 0.415 : 0.7),
-    focus = w * (phone ? 0.49 : 0.68),
+  const focus = w * (phone ? 0.49 : 0.68),
     fov = phone ? 105 : 212,
     az = target.azimuth;
   const px = w / fov,

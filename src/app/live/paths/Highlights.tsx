@@ -1,3 +1,5 @@
+import { currentPlan, planDay, type Plan } from "../../../city/plan";
+import { slug } from "../../../city/slug";
 import { watchMinute } from "../../../minuteClock";
 import { useEffect, useRef, useState, useMemo, useLayoutEffect } from "react";
 import { evening, eveningFor, skyReading } from "../evening";
@@ -12,16 +14,17 @@ export function Highlights({
   initial,
   home,
   compare,
-  onCity,
+  initialPlan = currentPlan,
+  onPlan,
 }: {
   initial: string;
   home: () => void;
   compare: (name: string) => void;
-  onCity?: (name: string) => void;
+  initialPlan?: Plan;
+  onPlan?: (name: string, plan: Plan) => void;
 }) {
-  const [chosen, chooseDate] = useState("");
+  const [plan, changePlan] = useState(initialPlan);
   const [name, cityPick] = useState(initial),
-    [selected, pick] = useState(""),
     [modal, open] = useState(false),
     [option, selectEvent] = useState(0),
     [reminder, remind] = useState(30);
@@ -29,24 +32,31 @@ export function Highlights({
     [notice, say] = useState("");
   // Keep the open download dialog pinned to the time the visitor reviewed.
   useEffect(() => (modal ? undefined : watchMinute(refresh)), [modal]);
+  const caption = useRef<HTMLElement>(null);
   const art = useRef<HTMLCanvasElement>(null),
     city = byName(name);
   const first = useMemo(() => evening(city, at), [city, at]);
-  const days = useMemo(
-    () => Array.from({ length: 7 }, (_, i) => new Date(Date.parse(first.day) + 86400000 * i)),
-    [first],
-  );
-  const offset = Math.max(
-    0,
-    days.findIndex((d) => d.toISOString().slice(0, 10) === chosen),
-  );
+  const { days, offset, expired } = useMemo(() => planDay(first.day, plan.day), [first.day, plan.day]);
+  function choose(cityName: string, choice: Plan) {
+    cityPick(cityName);
+    changePlan(choice);
+    say("");
+    onPlan?.(cityName, choice);
+  }
   const night = useMemo(
     () => (offset ? eveningFor(city, at, days[offset].toISOString().slice(0, 10)) : first),
     [city, at, days, offset, first],
   );
   const label = dateLabel(Date.parse(night.day));
   const choices = useMemo(() => sightsTonight(night, at), [night, at]);
-  const row = choices.find((item) => item.body === selected) ?? choices[0],
+  const requested =
+    !expired && plan.sight ? choices.find((item) => slug(item.body) === plan.sight) : undefined;
+  const planNotice = expired
+    ? "That date is outside the current seven nights. Showing the first night."
+    : plan.sight && !requested
+      ? "That sight is no longer available for this night."
+      : "";
+  const row = requested ?? choices[0],
     when = row?.when ?? night.initial;
   const reading = useMemo(() => skyReading(night, when, row?.body ?? "", null, at), [night, when, row, at]);
   const phase = moonPhase(night, when);
@@ -57,8 +67,13 @@ export function Highlights({
     Promise.all([import("../paintSky"), loadStars()])
       .then(([{ paintSky }, stars]) => {
         if (gone) return;
-        observer = new ResizeObserver(() => paintSky(canvas, city, when, reading, stars, []));
+        const text = caption.current!;
+        observer = new ResizeObserver(() => {
+          const captionTop = text.getBoundingClientRect().top - canvas.getBoundingClientRect().top;
+          paintSky(canvas, city, when, reading, stars, [], { captionTop });
+        });
         observer.observe(canvas);
+        observer.observe(text);
       })
       .catch(() => {
         if (!gone) say("Sky artwork unavailable. Local times are still available.");
@@ -106,18 +121,14 @@ export function Highlights({
       <canvas aria-hidden="true" ref={art} />
       <Top home={home} label="Compare cities" action={() => compare(name)} />
       <section>
-        <small>
+        <small ref={caption}>
           Night of {label} ·{" "}
           <Choice
             label="Tonight’s city"
             value={name}
             onPick={(v) => {
-              cityPick(v);
-              onCity?.(v);
-              chooseDate("");
-              pick("");
+              choose(v, currentPlan);
               refresh(Date.now());
-              say("");
             }}
           />
         </small>
@@ -128,11 +139,7 @@ export function Highlights({
               key={d.getTime()}
               aria-pressed={offset === i}
               aria-label={"Night of " + dateLabel(d.getTime())}
-              onClick={() => {
-                chooseDate(d.toISOString().slice(0, 10));
-                pick("");
-                say("");
-              }}
+              onClick={() => choose(name, { day: d.toISOString().slice(0, 10), sight: "" })}
             >
               <span>{d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" })}</span>
               {d.getUTCDate()}
@@ -143,10 +150,7 @@ export function Highlights({
           {choices.map((item) => (
             <button
               key={item.body}
-              onClick={() => {
-                pick(item.body);
-                say("");
-              }}
+              onClick={() => choose(name, { day: night.day, sight: slug(item.body) })}
               aria-pressed={item === row}
             >
               <span>
@@ -178,7 +182,7 @@ export function Highlights({
           </button>
         )}
         <div className="credit">Calculated sky · Weather may affect visibility</div>
-        {notice && <p role="status">{notice}</p>}
+        {(notice || planNotice) && <p role="status">{notice || planNotice}</p>}
       </section>
       {modal && event && (
         <Paper title={event.body + " in " + name} close={() => open(false)}>
