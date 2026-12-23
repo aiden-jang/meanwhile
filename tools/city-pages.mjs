@@ -1,3 +1,4 @@
+import { storyPreviewPage, storyPreviewPlugin } from "./story-preview-pages.mjs";
 import { readFileSync } from "node:fs";
 import { skyCities } from "../src/app/tonight/cities.ts";
 import { slug } from "../src/city/slug.ts";
@@ -62,3 +63,19 @@ export function cityPages() {
 function sitemap() {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${["/", ...skyCities.map(pathFor)].map((p) => `<url><loc>${origin + p}</loc></url>`).join("\n")}</urlset>`;
 }
+
+export const tonightPages = () =>
+  storyPreviewPlugin("tonight-pages", (shell) =>
+    skyCities.map((city) =>
+      storyPreviewPage(shell, {
+        path: "/share/tonight/" + slug(city.name) + "/",
+        title: "Seven nights in " + city.name,
+        description:
+          "Plan a night of skywatching in " +
+          city.name +
+          ". Check local viewing times for the Moon and planets and save a calendar reminder.",
+        image: "/share.png",
+        alt: "A dark globe showing coastlines and tectonic plate boundaries across the western Pacific.",
+      }),
+    ),
+  );

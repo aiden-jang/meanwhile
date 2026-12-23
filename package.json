@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --port 31600",
-    "build": "tsc --noEmit && vite build",
+    "build": "tsc --noEmit && vite build && node tools/check-release.mjs",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview --port 31600",
     "gates": "node tools/check-gates.mjs",

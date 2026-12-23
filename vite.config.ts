@@ -1,4 +1,4 @@
-import { cityPages } from "./tools/city-pages.mjs";
+import { cityPages, tonightPages } from "./tools/city-pages.mjs";
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -10,6 +10,7 @@ export default defineConfig({
   // The preset supplies Preact refresh for the Vite dev server.
   plugins: [
     cityPages(),
+    tonightPages(),
     preact(),
     tailwindcss(),
     observationDevelopment(),

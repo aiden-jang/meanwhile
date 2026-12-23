@@ -24,6 +24,18 @@ publishes the core build that WebKit exercised in the same run.
 Superseded pull request runs are cancelled. Main runs are queued, and deployment has its own
 concurrency group so two successful merges do not publish out of order.
 
+## Release checks
+
+The production build checks the homepage, sitemap, city pages, Seven nights links, app manifest,
+offline reader and their entry assets. Run `node tools/check-release.mjs` to check an existing
+`dist/` directory. City and Seven nights previews are static and use the same city list. Only
+city pages belong in the sitemap alongside the homepage.
+
+After deployment, run `node tools/check-release.mjs --live` from a build of the deployed commit.
+It requests public pages from Meanwhile, compares script and stylesheet references, and checks
+the published asset bytes against the local files. A different build or a missing asset fails
+the check. The command does not register a service worker or send analytics.
+
 ## Hosting and credentials
 
 `wrangler.toml` configures static assets and Worker routes for anonymous analytics,

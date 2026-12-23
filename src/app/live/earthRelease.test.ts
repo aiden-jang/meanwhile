@@ -110,6 +110,20 @@ it("keeps a dated reading independent of its bookmark and excludes personal note
   expect(item.source).toContain("18:00 UTC");
   expect(readDownloads(JSON.stringify([null, { body: 3 }, item]))).toEqual([item]);
   expect(readDownloads("broken")).toEqual([]);
+  expect(
+    readDownloads(
+      JSON.stringify([
+        item,
+        { ...item, title: "Duplicate" },
+        { ...item, id: "" },
+        { ...item, id: "two", title: " " },
+        { ...item, id: "three", body: "x".repeat(8001) },
+      ]),
+    ),
+  ).toEqual([item]);
+  expect(
+    readDownloads(JSON.stringify(Array.from({ length: 81 }, (_, i) => ({ ...item, id: String(i) })))),
+  ).toHaveLength(80);
   const profile = storyReading({
     id: "float",
     position: {},

@@ -1,0 +1,67 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { checkPage } from "./check-release.mjs";
+import { skyCities } from "../src/app/tonight/cities.ts";
+import { slug } from "../src/city/slug.ts";
+import { cityPages, tonightPages } from "./city-pages.mjs";
+import { readFileSync } from "node:fs";
+
+const script = '<script type="module" src="/a/city-012345.js"></script>';
+const builtCity = readFileSync("city.html", "utf8").replace(/<script type="module".*?<\/script>/, script);
+const appShell = "<html><head><title>Home</title>" + script + "</head></html>";
+function pages() {
+  const out = new Map();
+  const bundle = { "city.html": { source: builtCity }, "index.html": { type: "asset", source: appShell } };
+  for (const plugin of [cityPages(), tonightPages()]) {
+    plugin.generateBundle.handler.call(
+      {
+        emitFile(asset) {
+          assert.ok(!out.has(asset.fileName), asset.fileName + " generated twice");
+          out.set(asset.fileName, asset.source);
+        },
+      },
+      {},
+      bundle,
+    );
+  }
+  return out;
+}
+
+test("all built city pages and planner links describe the correct place", () => {
+  const output = pages();
+  assert.ok(skyCities.length > 0);
+  for (const city of skyCities) {
+    for (const prefix of ["/city/", "/share/tonight/"]) {
+      const path = prefix + slug(city.name) + "/";
+      const page = output.get(path.slice(1) + "index.html");
+      assert.ok(page, path);
+      assert.deepEqual(checkPage(path, page, appShell, city), ["/a/city-012345.js"]);
+      assert.equal(page.match(/<title>/g)?.length, 1);
+      assert.equal(page.match(/rel="canonical"/g)?.length, 1);
+      assert.equal(page.match(/property="og:title"/g)?.length, 1);
+    }
+  }
+});
+
+test("the release check rejects substituted shells, stale builds and eager globe dependencies", () => {
+  const output = pages();
+  const city = skyCities.find((c) => c.name === "New York");
+  const path = "/city/new-york/";
+  const page = output.get("city/new-york/index.html");
+  for (const broken of [
+    appShell,
+    page.replace("012345", "old"),
+    page.replace('rel="canonical"', 'rel="alternate"'),
+    page.replace("/share/tonight/new-york/", "/share/tonight/london/"),
+    page.replace("New York", "CITY_NAME"),
+    page.replace("og:description", "og:missing"),
+    page.replace("</head>", '<meta name="robots" content="noindex"></head>'),
+  ])
+    assert.throws(() => checkPage(path, broken, page, city));
+  const heavy = page.replace("/a/city-", "/a/three-");
+  assert.throws(() => checkPage(path, heavy, heavy, city), /loads the globe/);
+  const planner = output.get("share/tonight/new-york/index.html");
+  assert.throws(() =>
+    checkPage("/share/tonight/new-york/", planner.replace("noindex", "index"), planner, city),
+  );
+});

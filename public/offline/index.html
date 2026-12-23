@@ -92,36 +92,71 @@
         parent.append(el);
         return el;
       }
+      function read() {
+        const entries = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(entries)) throw Error();
+        return entries;
+      }
+      function valid(item) {
+        return item && [item.id, item.title, item.source, item.body].every(
+          (s) => typeof s === "string" && s.length <= 8000
+        ) && item.id.trim() && item.title.trim();
+      }
+      async function remove(id, index, control) {
+        control.disabled = true;
+        const write = () => {
+          const next = read().filter((item) => !valid(item) || item.id !== id);
+          localStorage.setItem(key, JSON.stringify(next));
+        };
+        try {
+          if (navigator.locks) await navigator.locks.request("readings-offline-v1", write);
+          else write();
+          render();
+          const remaining = list.querySelectorAll("summary");
+          (remaining[index] ?? remaining[index - 1] ?? document.querySelector("main > a:last-child")).focus();
+          if (remaining.length) statusLine.textContent = "Download removed.";
+        } catch {
+          control.disabled = false;
+          statusLine.textContent = "Unable to remove this download.";
+        }
+      }
       function render() {
+        const opened = new Set([...list.querySelectorAll("details[open]")].map((entry) => entry.dataset.id));
+        const focused = document.activeElement?.closest("details")?.dataset.id;
+        const removing = document.activeElement?.tagName === "BUTTON";
         list.replaceChildren();
         try {
-          const entries = JSON.parse(localStorage.getItem(key) || "[]");
-          if (!Array.isArray(entries)) throw Error();
+          const entries = read();
+          const seen = new Set();
           for (const item of entries.slice(0, 80)) {
-            if (!item || typeof item.title !== "string" || typeof item.body !== "string") continue;
+            if (!valid(item) || seen.has(item.id)) continue;
+            const index = seen.size;
+            seen.add(item.id);
             const entry = line(list, "details", "");
-            line(entry, "summary", item.title);
+            entry.dataset.id = item.id;
+            entry.open = opened.has(item.id);
+            const summary = line(entry, "summary", item.title);
             line(entry, "small", item.source);
             line(entry, "p", item.body);
-            line(entry, "button", "Remove download").onclick = () => {
-              try {
-                const current = JSON.parse(localStorage.getItem(key) || "[]");
-                localStorage.setItem(key, JSON.stringify(current.filter((d) => d.id !== item.id)));
-                render();
-              } catch {
-                statusLine.textContent = "Unable to remove this download.";
-              }
-            };
+            const control = line(entry, "button", "Remove download");
+            control.onclick = () => remove(item.id, index, control);
+            if (focused === item.id) (removing ? control : summary).focus();
           }
-          statusLine.textContent = list.children.length
+          statusLine.textContent = seen.size
             ? ""
-            : "No downloads yet. When online, open Saved and choose a reading to download.";
+            : entries.length
+              ? "No readable downloads. When online, download the readings again."
+              : "No downloads yet. When online, open Saved and choose a reading to download.";
         } catch {
           statusLine.textContent = "Couldn’t read local downloads. Check this browser’s storage settings.";
         }
       }
-      window.addEventListener("storage", render);
-      window.addEventListener("pageshow", render);
+      window.addEventListener("storage", (event) => {
+        if (event.key === null || event.key === key) render();
+      });
+      window.addEventListener("pageshow", (event) => {
+        if (event.persisted) render();
+      });
       render();
     </script>
   </body>

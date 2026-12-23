@@ -52,19 +52,43 @@ export function hazardReading(r: HazardReport): Download {
     body: r.value + "\n" + r.detail,
   };
 }
+function validDownload(item: unknown): item is Download {
+  if (!item || typeof item !== "object") return false;
+  const { id, title, source, body } = item as Download;
+  return (
+    [id, title, source, body].every((s) => typeof s === "string" && s.length <= 8000) &&
+    !!id.trim() &&
+    !!title.trim()
+  );
+}
+
 export function readDownloads(raw: string | null): Download[] {
   try {
     const items: unknown = JSON.parse(raw ?? "[]");
     if (!Array.isArray(items)) return [];
+    const seen = new Set<string>();
     return items
       .slice(0, 80)
-      .filter(
-        (d) => d && [d.id, d.title, d.source, d.body].every((s) => typeof s === "string" && s.length <= 8000),
-      );
+      .filter(validDownload)
+      .filter((item) => {
+        if (seen.has(item.id)) return false;
+        seen.add(item.id);
+        return true;
+      });
   } catch {
     return [];
   }
 }
+
+async function readerPage(response: Response | undefined) {
+  return (
+    response?.ok &&
+    !response.redirected &&
+    /^text\/html(?:;|$)/i.test(response.headers.get("content-type") ?? "") &&
+    (await response.clone().text()).includes("<title>Saved offline · meanwhile.</title>")
+  );
+}
+
 export const downloads = () => readDownloads(stored(downloadKey));
 async function reader() {
   if (!navigator.serviceWorker) throw Error("Offline access is unavailable in this browser.");
@@ -81,13 +105,17 @@ async function reader() {
     worker.addEventListener("statechange", check);
     check();
   });
-  if (!(await caches.match("/offline/", { cacheName: "meanwhile-reader-v1" }))) {
-    const cache = await caches.open("meanwhile-reader-v1");
-    await cache.add("/offline/");
-  }
+  const cache = await caches.open("meanwhile-reader-v1");
+  if (await readerPage(await cache.match("/offline/"))) return;
+  const response = await fetch("/offline/", { cache: "reload" });
+  if (!(await readerPage(response))) throw Error();
+  await cache.put("/offline/", response);
 }
 export async function updateDownload(item: Download, remove: boolean) {
-  if (!remove) await reader();
+  if (!remove) {
+    if (!validDownload(item)) throw Error("Storage unavailable for this reading.");
+    await reader();
+  }
   function write() {
     const next = downloads().filter((d) => d.id !== item.id);
     if (!remove) {
