@@ -1,3 +1,4 @@
+import { reportAnalytics } from "../../../analytics/browser";
 import type { View } from "./EarthView";
 import type { Kept } from "./paths/kept";
 import "./collection.css";
@@ -94,7 +95,10 @@ export function Saved({
                 key={path}
                 id={"live-kept-" + i}
                 {...keptSummary(entry)}
-                show={() => go(entry)}
+                show={() => {
+                  reportAnalytics({ name: "view_reopened" });
+                  go(entry);
+                }}
                 remove={() => {
                   setUndo("shelf");
                   void shelf.remove(path);
@@ -125,6 +129,7 @@ export function Saved({
               }
               show={() => {
                 close();
+                reportAnalytics({ name: "view_reopened" });
                 live.restoreEntry(entry);
               }}
               remove={() => {

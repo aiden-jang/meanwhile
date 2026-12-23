@@ -24,6 +24,14 @@ const ACTIONS = [
   "postcard_created",
   "tour_controls_opened",
   "tour_completed",
+  "shortcut_opened",
+  "suggestion_opened",
+  "briefing_returned",
+  "local_report_opened",
+  "favorite_added",
+  "favorite_removed",
+  "view_saved",
+  "view_reopened",
 ] as const;
 export type Page = (typeof PAGES)[number];
 export type AnalyticsEvent =

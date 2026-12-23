@@ -1,3 +1,4 @@
+import { reportAnalytics } from "../../../analytics/browser";
 import { readKept, keptPath, type Kept } from "./paths/kept";
 import { useEffect, useState } from "react";
 import { PREFIX, store, stored } from "../stored";
@@ -57,7 +58,7 @@ export function useLiveShelf() {
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
   }, []);
-  async function change(path: string, remove = false, index = 0) {
+  async function change(path: string, remove = false, index = 0, restoring = false) {
     function apply() {
       const before = read();
       const found = before.findIndex((item) => item.path === path);
@@ -78,6 +79,7 @@ export function useLiveShelf() {
         setRemoved(null);
       }
       temporary = store(key, JSON.stringify(next.map((item) => item.path))) ? null : next;
+      if (!temporary && !remove && !restoring) reportAnalytics({ name: "view_saved" });
       setItems(next);
       setNotice(temporary ? "Changes last only for this visit. Browser storage is unavailable." : "");
     }
@@ -94,7 +96,7 @@ export function useLiveShelf() {
     notice,
     save: (path: string) => change(path),
     remove: (path: string) => change(path, true),
-    undo: removed ? () => change(removed.item.path, false, removed.index) : null,
+    undo: removed ? () => change(removed.item.path, false, removed.index, true) : null,
   };
 }
 export type LiveShelf = ReturnType<typeof useLiveShelf>;

@@ -20,16 +20,6 @@ export interface DayControls {
   visit: (index: number) => void;
   closeToday: () => void;
 }
-export function TodayEntry({ open }: { open: () => void }) {
-  return (
-    <button type="button" id="today-entry" className="today-entry" onClick={open}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M2 16h20M5 20h14M6 16a6 6 0 0 1 12 0M12 3v3M3.5 7.5l2 2m13 0 2-2" />
-      </svg>
-      Earth today
-    </button>
-  );
-}
 const symbols = {
   ...momentIcons,
   noon: momentIcons.solar,

@@ -21,6 +21,17 @@ account counts; do not present them as retention or exact billing data.
 - Page categories: globe, other.
 - Bare actions: event_opened, source_filter_changed, replay_started, share_created, archive_opened,
   explore_opened, clip_created.
+- Live discovery counts shortcut_opened for the three direct links, suggestion_opened for
+  the suggested activity and local_report_opened for the full city report.
+- favorite_added and favorite_removed count city star changes in My Earth. view_saved counts
+  persisted Live shelf additions, excluding undo and temporary entries. view_reopened counts
+  a request to open a Live shelf item from Saved.
+- briefing_returned counts the first My Earth opening per document with an existing local
+  report time at least 30 minutes old. The time stays on the device. Reloads can qualify
+  again. A visitor who has never opened a report cannot qualify.
+- Other Live actions include pair_opened, pair_compared, highlights_opened, reminder_created,
+  week_opened, week_completed, history_opened, history_selected, postcard_opened,
+  postcard_created, tour_controls_opened and tour_completed.
 - scene_selected: the fixed live/depth/night category, from an explicit scene choice.
 - story_opened, playback_started, story_left_early: a public story catalogue id. Playback counts the
   first explicit Play/Replay action per visit, not autoplay or pauses. Early leaving means under five

@@ -1,14 +1,15 @@
+import { preloadEarthImages } from "../../globe/earthImages";
 import { TourChoices } from "./UpNext";
 import "./visits.css";
 import type { LiveProps } from "./liveProps";
 export type { LiveProps } from "./liveProps";
 import { useEarthPins } from "../elsewhere/places/useEarthPins";
 import type { View } from "./EarthView";
-import { lazy, Suspense, useLayoutEffect, useRef, useState } from "react";
+import { lazy, useLayoutEffect, useRef, useState } from "react";
 import { geographicCoordinates } from "../../globe/orbitReadout";
 import { setSolarOffsetMinutes } from "../../globe/landingSolarClock";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
-import { LiveBrowse } from "./LiveBrowse";
+import { LiveLoad } from "./LiveLoad";
 import { LiveCover } from "./LiveCard";
 import { LiveReading } from "./LiveReading";
 import { KeepLive } from "./KeepLive";
@@ -18,18 +19,26 @@ import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
-import { EarthToday, TodayEntry } from "./EarthToday";
+import { TodayEntry, SpinHint } from "./QuickLinks";
+import "./edition.css";
 import { LightControl, Playback, Picker, ShareIcon } from "./MomentActions";
-import { Studio } from "./Studio";
-import { LocalSky } from "./LocalSky";
+
 import { labels } from "./snapshot";
 
+const DailyRecap = lazy(() => import("./DailyRecap"));
+const LiveBrowse = lazy(() => import("./LiveBrowse").then((m) => ({ default: m.LiveBrowse })));
+const Studio = lazy(() => import("./Studio").then((m) => ({ default: m.Studio })));
 const Paths = lazy(() => import("./paths/Paths"));
 const EarthView = lazy(() => import("./EarthView").then((m) => ({ default: m.EarthView })));
 type Panel = "share" | "pick" | "reading" | "lighting" | "menu" | "stories" | "saved";
 export function LiveLanding(props: LiveProps) {
   const shelf = useLiveShelf();
-  const { favorites } = useEarthPins();
+  const [warming] = useState(() => !props.app.world);
+  useLayoutEffect(() => {
+    if (warming) return preloadEarthImages();
+  }, [warming]);
+  const pins = useEarthPins();
+  const { favorites } = pins;
   const [view, go] = useState<View>(
     () =>
       props.route ??
@@ -41,41 +50,20 @@ export function LiveLanding(props: LiveProps) {
         ? "earth"
         : "home"),
   );
+  const origin = useRef("");
+  const home = () => {
+    if (props.route) props.choose(null);
+    go("home");
+  };
   if (props.today)
     return (
-      <EarthToday
-        actions={
-          <div className="shared-note">
-            {props.frozen && <span>{props.saved ? "Saved" : "Shared"} recap · Original readings</span>}
-            <KeepLive entry={props.today.edition} shelf={shelf} label="Save day" />
-            {props.frozen && (
-              <button type="button" onClick={props.openToday}>
-                Today →
-              </button>
-            )}
-          </div>
-        }
-        {...props.today}
-        world={props.app.world}
-        visit={props.visit}
-        close={props.closeToday}
-      >
-        <LocalSky
-          world={props.app.world}
-          preference={props.app.views.skyCity}
-          forecast={props.app.aurora.localForecast}
-        />
-      </EarthToday>
+      <LiveLoad back={props.closeToday}>
+        <DailyRecap live={props} shelf={shelf} />
+      </LiveLoad>
     );
   if (typeof view === "object" || view === "earth" || view === "replay")
     return (
-      <Suspense
-        fallback={
-          <section className="live-opening">
-            <button onClick={() => go("home")}>Back to Live</button>
-          </section>
-        }
-      >
+      <LiveLoad back={home}>
         {typeof view === "object" ? (
           <Paths
             shelf={shelf}
@@ -87,15 +75,16 @@ export function LiveLanding(props: LiveProps) {
             }}
           />
         ) : (
-          <EarthView live={props} shelf={shelf} go={go} replay={view === "replay"} />
+          <EarthView pins={pins} live={props} shelf={shelf} go={go} replay={view === "replay"} />
         )}
-      </Suspense>
+      </LiveLoad>
     );
   return (
     <LiveView
       {...props}
       shelf={shelf}
       go={go}
+      origin={origin}
       city={favorites[0] ?? props.app.views.skyCity.city}
       initial={view === "home" ? null : view}
     />
@@ -107,6 +96,7 @@ function LiveView(
     city: LiveProps["app"]["views"]["skyCity"]["city"];
     shelf: LiveShelf;
     go: (v: View) => void;
+    origin: { current: string };
     initial: Panel | null;
   },
 ) {
@@ -307,7 +297,15 @@ function LiveView(
           </div>
         )}
       </div>
-      <TourChoices live={props} city={props.city} go={changeView} tour={tour} />
+      {!shared && app.world && <SpinHint manual={tour.manual} idle={mode === "idle"} />}
+      <TourChoices
+        origin={props.origin}
+        blocked={!!panel}
+        live={props}
+        city={props.city}
+        go={changeView}
+        tour={tour}
+      />
       <button type="button" className="live-solar" onClick={() => open("lighting")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="6" />
@@ -359,7 +357,7 @@ function LiveView(
               ×
             </button>
             {panel === "pick" && <Picker choices={choices} current={moment} select={select} />}
-            {panel === "share" && <Studio live={{ moment, index, capture, city: app.views.skyCity.city }} />}
+
             {panel === "reading" && (
               <LiveReading live={props} shelf={props.shelf} index={index} close={close} />
             )}
@@ -373,16 +371,21 @@ function LiveView(
                 )}
               </>
             )}
-            {browse && (
-              <LiveBrowse
-                key={panel}
-                panel={panel}
-                live={props}
-                go={changeView}
-                shelf={props.shelf}
-                open={open}
-                close={close}
-              />
+            {(browse || panel === "share") && (
+              <LiveLoad key={panel} inline>
+                {panel === "share" ? (
+                  <Studio live={{ moment, index, capture, city: app.views.skyCity.city }} />
+                ) : (
+                  <LiveBrowse
+                    panel={panel}
+                    live={props}
+                    go={changeView}
+                    shelf={props.shelf}
+                    open={open}
+                    close={close}
+                  />
+                )}
+              </LiveLoad>
             )}
           </div>
         </dialog>

@@ -547,3 +547,52 @@ test("a daylight comparison reopens with the same divider and one globe", async 
     "18:42 UTC",
   );
 });
+
+test("Live shortcuts keep city preferences and restore focus on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const terrains: string[] = [];
+  page.on("request", (r) => {
+    const path = new URL(r.url()).pathname;
+    if (path.startsWith("/earth/terrain") && path.endsWith(".webp")) terrains.push(path);
+  });
+  const live = await open(page, true);
+  const links = live.getByRole("navigation", { name: "Explore more" });
+  const city = links.getByRole("button", { name: "My Earth" });
+  await expect(city).toBeVisible();
+  await expect.poll(() => terrains.includes("/earth/terrain-small.webp")).toBe(true);
+  expect(terrains).not.toContain("/earth/terrain.webp");
+  await city.click();
+  const earth = page.getByRole("region", { name: "My Earth" });
+  await earth.getByRole("combobox", { name: "Choose city" }).selectOption("Seoul");
+  const star = earth.getByRole("button", { name: "Favorite Seoul" });
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await earth.getByRole("button", { name: "Live", exact: true }).click();
+  await expect(city).toBeFocused();
+  await expect(live.getByText("Up next in Seoul")).toBeVisible();
+  await links.getByRole("button", { name: "Seven nights" }).click();
+  await expect(page.getByRole("combobox", { name: "Tonight’s city" })).toHaveValue("Seoul");
+  await page.keyboard.press("Escape");
+  await links.getByRole("button", { name: "Time machine" }).click();
+  await expect(page.getByRole("slider", { name: "Historical sunlight" })).toBeVisible();
+  await page.reload();
+  await expect(star).toHaveAttribute("aria-pressed", "true");
+  await star.click();
+  await expect(star).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(city).toBeVisible();
+});
+
+test("an unavailable browse download leaves the globe and the tour usable", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.route(/\/a\/LiveBrowse-[\w-]+\.js(?:\?|$)/, (r) => r.abort());
+  const live = await open(page, true);
+  await live.getByRole("button", { name: "More options" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("alert")).toContainText("couldn’t load");
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await live.getByRole("button", { name: "Step through the tour" }).click();
+  await expect(live.getByRole("button", { name: "Next place" })).toBeVisible();
+  await expect(page.locator("#globe-view canvas").first()).toBeAttached();
+});

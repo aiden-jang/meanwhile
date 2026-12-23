@@ -5,8 +5,7 @@ import { skyCities } from "../tonight/cities";
 import { day, daylightChange, nearby } from "./replayWindow";
 import type { LiveProps } from "./liveProps";
 
-const clock = (c: SkyCity, t: number) =>
-  new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.zone });
+import { lastLight, localClock as clock } from "./briefing";
 export function DailyBrief({
   live,
   city,
@@ -104,8 +103,8 @@ function Update({
   const result = useMemo(() => {
     const report = from && !snapshot.archive ? nearby(store, city, from, now)[0] : null;
     if (report) return report.value + " · " + clock(city, report.at!);
-    const light = daylightChange(city, from || now);
-    if (light.at && (!from || light.at <= now)) return light.event + " at " + clock(city, light.at);
+    const light = from ? lastLight(city, from, now) : daylightChange(city, now);
+    if (light?.at) return light.event + " at " + clock(city, light.at);
     if (!from) return sunElevation(city.lon, city.lat, now) > 0 ? "Polar day" : "Polar night";
     return partial ? "Partial coverage" : "No quake reports";
   }, [city, from, now, snapshot, store, partial]);

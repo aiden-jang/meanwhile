@@ -1,11 +1,13 @@
 import { DailyBrief } from "./DailyBrief";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { skyCities } from "../tonight/cities";
-import { useEarthPins } from "../elsewhere/places/useEarthPins";
+import type { useEarthPins } from "../elsewhere/places/useEarthPins";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { useStoredNumber } from "../useStored";
 import { sunElevation } from "../../geo/sun";
 import { Shot } from "./LiveCard";
+import { cityStory, localClock } from "./briefing";
+import { reportAnalytics } from "../../../analytics/browser";
 import { day, daylightChange, nearby } from "./replayWindow";
 import { EarthPin, Sheet } from "./EarthControls";
 import { type EarthProps } from "./EarthView";
@@ -13,9 +15,10 @@ import { editionDate, utc } from "./moment";
 import { Studio } from "./Studio";
 import { evening, skyReading } from "./evening";
 
-export function MyEarth({ live, go }: EarthProps) {
+let countedReturn = false;
+export function MyEarth({ live, go, pins }: EarthProps & { pins: ReturnType<typeof useEarthPins> }) {
   const { app, snapshot, store } = live;
-  const { favorites, toggle, selected, temporary } = useEarthPins();
+  const { favorites, toggle, selected, temporary } = pins;
   const nav = useStoryNavigation();
   const now = app.discoveries.now;
   const [city, pick] = useState(() => favorites[0] ?? app.views.skyCity.city);
@@ -34,9 +37,24 @@ export function MyEarth({ live, go }: EarthProps) {
     [store, snapshot, city, from, now],
   );
   const change = useMemo(() => daylightChange(city, now), [city, now]);
+  const latest = nearbyReports[0];
+  const story = useMemo(
+    () => cityStory(city, previous, now, latest, change),
+    [city, previous, now, latest, change],
+  );
+  const [returning] = useState(() => last > 0 && now - last >= 30 * 60000);
+  useEffect(() => {
+    if (!countedReturn && returning) {
+      countedReturn = true;
+      reportAnalytics({ name: "briefing_returned" });
+    }
+  }, [returning]);
+  function favorite() {
+    const removing = selected(city.name);
+    toggle(city.name);
+    reportAnalytics({ name: removing ? "favorite_removed" : "favorite_added" });
+  }
   const night = useMemo(() => evening(city, now), [city, now]);
-  const clock = (c: typeof city) =>
-    new Date(now).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: c.zone });
   const places = [
     ...new Set([
       ...favorites,
@@ -47,6 +65,7 @@ export function MyEarth({ live, go }: EarthProps) {
 
   const open = () => {
     save(now);
+    reportAnalytics({ name: "local_report_opened" });
     show("detail");
   };
   const close = () => show(null);
@@ -63,7 +82,7 @@ export function MyEarth({ live, go }: EarthProps) {
     );
   return (
     <>
-      <EarthPin live={live} aim={city} at={now} label={clock(city)} open={open} />
+      <EarthPin live={live} aim={city} at={now} label={localClock(city, now)} open={open} />
       <div className="live-feature">
         <div className="live-when">
           Daily briefing{" "}
@@ -73,11 +92,26 @@ export function MyEarth({ live, go }: EarthProps) {
               month: "short",
               timeZone: city.zone,
             })}{" "}
-            · {clock(city)}
+            · {localClock(city, now)}
           </span>
         </div>
-        <h2 data-length={city.name.length > 10 ? "long" : "short"}>{city.name}.</h2>
-        <p>{change.description}</p>
+        <div className="cityHeading">
+          <h2 data-length={city.name.length > 10 ? "long" : "short"}>{city.name}.</h2>
+          <button
+            type="button"
+            className="pinCity"
+            aria-label={"Favorite " + city.name}
+            aria-pressed={selected(city.name)}
+            title={selected(city.name) ? "Remove from favorites" : "Add to favorites"}
+            onClick={favorite}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2l3.1 6.5 7.1 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-1Z" />
+            </svg>
+          </button>
+        </div>
+        {temporary && !panel && <small role="status">Changes last until this tab reloads.</small>}
+        <p>{story}</p>
         <DailyBrief
           live={live}
           city={city}
@@ -151,7 +185,7 @@ export function MyEarth({ live, go }: EarthProps) {
           ) : (
             !nearbyReports.length && <p>No nearby reports in this window.</p>
           )}
-          <button className="live-take" onClick={() => toggle(city.name)}>
+          <button className="live-take" onClick={favorite}>
             {selected(city.name) ? "★ Remove from favorites" : "☆ Add to favorites"}
           </button>
           {temporary && <p role="status">Changes last until this tab reloads.</p>}

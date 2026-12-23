@@ -48,3 +48,33 @@ it("an offline rejection or blocked transport never interrupts an action", async
   });
   expect(() => reportAnalytics({ name: "page_view", page: PAGES[0]! })).not.toThrow();
 });
+
+it("sends only action names for discovery and returning visits", () => {
+  for (const name of [
+    "shortcut_opened",
+    "suggestion_opened",
+    "briefing_returned",
+    "local_report_opened",
+    "favorite_added",
+    "favorite_removed",
+    "view_saved",
+    "view_reopened",
+  ] as const) {
+    vi.mocked(fetch).mockClear();
+    reportAnalytics({ name });
+    expect(fetch).toHaveBeenCalledWith(
+      "/api/analytics",
+      expect.objectContaining({ body: JSON.stringify({ name }) }),
+    );
+    for (const detail of [
+      { city: "Seoul" },
+      { lat: 23 },
+      { url: "/share/history/" },
+      { last: 123 },
+      { id: "device" },
+    ]) {
+      reportAnalytics({ name, ...detail });
+    }
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});

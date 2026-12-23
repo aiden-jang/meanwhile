@@ -5,12 +5,15 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
-Open **More options → Live** for **My Earth**. Choose a city, then open its local update
-to favorite it, check daylight, see recent nearby earthquake reports or open radar and wind.
-With favorites, a fresh visit starts on My Earth. Its daily briefing shows local clocks and recent
-changes for your places, covering up to 24 hours since your last local report. A partial feed is
-flagged separately. **Live** suggests a recap, quake replay or night sky based on the city’s
-daylight and available reports. Switch to **Tour stops** to jump to a place.
+Drag the globe to turn it, select the glowing pin for its source, or play the three-stop tour.
+The drag hint disappears after you move the globe. Below the Live suggestion, open **My Earth**,
+**Seven nights** or **Time machine** in one tap. **Tour stops** brings back all three places.
+
+In **My Earth**, choose a city and tap the star beside its name to favorite it on this device.
+With favorites, your next visit starts here. The briefing highlights a nearby earthquake or the
+most recent sunrise or sunset, with local clocks for your places. It looks back up to 24 hours
+since your last report or story visit. Open the local report for agency coverage, radar and wind.
+**Live** suggests a recap, quake replay or night sky based on daylight and available reports.
 
 Open **More options → Across time** for these views.
 

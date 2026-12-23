@@ -1,3 +1,5 @@
+import { QuickLinks, type LinkState } from "./QuickLinks";
+import { reportAnalytics } from "../../../analytics/browser";
 import type { useLiveTour } from "./useLiveTour";
 import { useMemo, useState } from "react";
 import type { SkyCity } from "../../geo/tonight";
@@ -11,7 +13,9 @@ function UpNext({
   city,
   go,
   stops,
-}: {
+  origin,
+  blocked,
+}: LinkState & {
   live: LiveProps;
   city: SkyCity;
   go: (view: View) => void;
@@ -39,9 +43,10 @@ function UpNext({
       </div>
       <button
         className="prompt"
-        onClick={() =>
-          quake ? go("replay") : today ? live.openToday() : go({ page: "tonight", city: city.name })
-        }
+        onClick={() => {
+          reportAnalytics({ name: "suggestion_opened" });
+          return quake ? go("replay") : today ? live.openToday() : go({ page: "tonight", city: city.name });
+        }}
       >
         <StoryThumbnail id={quake ? "fault" : today ? "epic" : "meteors"} />
         <span>
@@ -52,6 +57,7 @@ function UpNext({
         </span>
         <em aria-hidden="true">↗</em>
       </button>
+      <QuickLinks go={go} city={city.name} origin={origin} blocked={blocked} />
     </div>
   );
 }
@@ -61,7 +67,9 @@ export function TourChoices({
   city,
   go,
   tour,
-}: {
+  origin,
+  blocked,
+}: LinkState & {
   live: LiveProps;
   city: SkyCity;
   go: (view: View) => void;
@@ -74,7 +82,16 @@ export function TourChoices({
     finished = mode === "finished";
   return (
     <>
-      {suggest && <UpNext live={live} city={city} go={go} stops={() => showStops(true)} />}
+      {suggest && (
+        <UpNext
+          origin={origin}
+          blocked={blocked}
+          live={live}
+          city={city}
+          go={go}
+          stops={() => showStops(true)}
+        />
+      )}
       <div className="live-places" hidden={finished || suggest} ref={tour.meter}>
         <p>
           At the same moment{" "}

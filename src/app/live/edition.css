@@ -473,7 +473,10 @@
 .day-story .day-issue {
   overflow-wrap: anywhere;
 }
-@media (max-width: 380px) {
+@media (max-width: 415px) {
+  .live-opening .today-entry {
+    white-space: nowrap;
+  }
   .live-opening .live-head nav:has(.today-entry) {
     gap: 7px;
     font-size: 13px;
@@ -481,6 +484,8 @@
   .live-head:has(.today-entry) .wordmark-symbol {
     display: none;
   }
+}
+@media (max-width: 380px) {
   .day-steps {
     gap: 10px;
   }

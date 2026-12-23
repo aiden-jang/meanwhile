@@ -4,17 +4,25 @@ import { useStoryNavigation } from "../journeys/StoryNavigation";
 
 import type { LiveProps } from "./LiveLanding";
 import type { LiveShelf } from "./useLiveShelf";
+import type { useEarthPins } from "../elsewhere/places/useEarthPins";
 import { MyEarth } from "./MyEarth";
 import { Replay } from "./Replay";
 import "./earth-view.css";
 
 export type View = import("./paths/links").Route | "home" | "earth" | "replay" | "stories" | "menu" | "saved";
 export type EarthProps = { live: LiveProps; go: (view: View) => void };
-export function EarthView({ live, go, replay, shelf }: EarthProps & { replay: boolean; shelf: LiveShelf }) {
+export function EarthView({
+  live,
+  go,
+  replay,
+  shelf,
+  pins,
+}: EarthProps & { pins: ReturnType<typeof useEarthPins>; replay: boolean; shelf: LiveShelf }) {
   const nav = useStoryNavigation();
   const home = () => go("home");
   const heading = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
+    heading.current?.closest(".zones")?.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => {
@@ -48,7 +56,7 @@ export function EarthView({ live, go, replay, shelf }: EarthProps & { replay: bo
           </button>
         </nav>
       </header>
-      {replay ? <Replay live={live} go={go} shelf={shelf} /> : <MyEarth live={live} go={go} />}
+      {replay ? <Replay live={live} go={go} shelf={shelf} /> : <MyEarth pins={pins} live={live} go={go} />}
     </section>
   );
 }

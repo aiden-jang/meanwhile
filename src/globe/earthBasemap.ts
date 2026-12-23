@@ -1,3 +1,4 @@
+import { earthImages } from "./earthImages";
 import {
   RepeatWrapping,
   TextureLoader,
@@ -208,10 +209,9 @@ export function createEarthBasemap(
       const exploring = mode === null || liveLayerView(mode ?? null) !== null;
       cinematic.value = visible && !view?.cutaway && (view?.landing || exploring) ? 1 : 0;
       if (visible && !failed && !terrain.value) {
-        terrain.value = load(
-          matchMedia("(max-width: 760px)").matches ? "/earth/terrain-small.webp" : "/earth/terrain.webp",
-        );
-        lights.value = load("/earth/lights.webp");
+        const images = earthImages();
+        terrain.value = load(images.terrain);
+        lights.value = load(images.lights);
       }
       const hasRelief = relief.set(view?.cutaway?.descent ? (view.cutaway.sweepKm ?? 0) : undefined);
       const enabled = visible && loaded === 2;

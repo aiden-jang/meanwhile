@@ -23,6 +23,11 @@ The share studio composites the synchronous globe capture or calculated sky onto
 weekly recap query the existing USGS and EMSC archive readers. A new date cancels pending
 requests. The weekly window ends at the start of the current UTC day. The two-city clock
 uses one UTC minute, and the on-demand postcard studio renders illustrated horizons locally.
+Live shortcuts restore keyboard focus when returning to the opening screen. The recap, browse
+drawer and share studio load on demand. A failed download leaves a way back to Live.
+The opening scene requests its terrain size and night lights while the renderer downloads,
+unless the browser has enabled data saving. My Earth and Live share the current favorites.
+The briefing uses the latest nearby report or the last solar transition within the visit window.
 Seven nights evaluates the selected civil evening in the city’s time zone. Calendar events
 use UTC with a local description. The Live shelf validates old and new entries on read.
 Daylight comparison clips two passes of the existing renderer at the divider, restoring

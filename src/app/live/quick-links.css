@@ -1,0 +1,134 @@
+.live-opening .cue {
+  margin-top: clamp(8px, 3vh, 36px);
+}
+.portals {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #c0e2ff38;
+  color: #e2eaf0;
+  padding-top: 4px;
+  font-size: clamp(13px, 1.17vw, 17px);
+}
+.portals button,
+.turnHint,
+.cityHeading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.portals svg,
+.turnHint svg,
+.pinCity svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: var(--peach);
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.turnHint {
+  position: absolute;
+  right: calc(var(--edge) + 278px);
+  bottom: 9%;
+  height: 44px;
+  font-size: 14px;
+  color: #d2e1ee;
+  text-shadow: 0 1px 4px #000;
+}
+.cityHeading {
+  justify-content: space-between;
+  gap: 6px;
+}
+.pinCity {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.pinCity svg {
+  width: 28px;
+  height: 28px;
+  stroke-width: 1.45;
+}
+.pinCity[aria-pressed="true"] svg {
+  fill: var(--peach);
+}
+.earth-view .live-feature > p {
+  max-width: 40ch;
+  text-wrap: pretty;
+}
+@media (max-width: 1020px) {
+  .turnHint {
+    right: calc(var(--edge) + 262px);
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
+  .live-opening .cue {
+    margin-top: auto;
+    padding-top: 9px;
+    width: 100%;
+  }
+  .turnHint {
+    right: auto;
+    left: var(--edge);
+    bottom: auto;
+    top: calc(var(--live-globe) - 24px);
+    font-size: 12px;
+    gap: 5px;
+  }
+  .portals button {
+    gap: 5px;
+  }
+  .portals svg,
+  .turnHint svg {
+    width: 16px;
+    height: 16px;
+  }
+  .frame[data-landing][data-live-opening]:has(.portals) {
+    --live-globe: max(205px, min(98vw, calc(100dvh - 466px)));
+  }
+  .pinCity svg {
+    width: 25px;
+    height: 25px;
+  }
+}
+@media (max-width: 365px) {
+  .portals svg,
+  .turnHint svg {
+    display: none;
+  }
+  .portals {
+    font-size: 12px;
+  }
+}
+@media (max-width: 335px), (orientation: landscape) and (max-height: 570px) {
+  .turnHint {
+    display: none;
+  }
+}
+
+.cityHeading h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.turnHint {
+  pointer-events: none;
+}
+@media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
+  .live-opening .cue .prompt {
+    min-height: 70px;
+  }
+}
+@media (min-width: 601px) and (max-width: 850px) and (orientation: landscape) {
+  .portals {
+    font-size: 12px;
+  }
+  .portals svg,
+  .turnHint {
+    display: none;
+  }
+}
