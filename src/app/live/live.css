@@ -424,6 +424,12 @@
     --landing-sky-bleed: 0;
     top: 34px;
   }
+  .frame[data-live-opening][data-landing]:has(.globe-unavailable):has(.live-solar) {
+    --live-globe: clamp(270px, 44dvh, 400px);
+  }
+  .frame[data-live-opening][data-landing]:has(.live-solar) .globe-unavailable {
+    inset-block: 30px 58px;
+  }
   .live-head {
     height: 62px;
   }

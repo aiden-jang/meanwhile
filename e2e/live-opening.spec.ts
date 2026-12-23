@@ -191,6 +191,10 @@ test("an interrupted globe download recovers on explicit retry", async ({ page }
   await expect(page.getByText("The globe couldn’t load.")).toBeVisible();
   await expect(retry).toBeInViewport({ ratio: 1 });
   await expect(page.locator("#globe-view canvas")).toHaveCount(0);
+  const original = page.viewportSize()!;
+  await page.setViewportSize({ width: 320, height: 568 });
+  await retry.click({ trial: true, timeout: 5000 });
+  await page.setViewportSize(original);
   offline = false;
   await retry.click();
   await expect(page.locator("#globe-view canvas")).toBeVisible();
