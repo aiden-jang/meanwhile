@@ -1,5 +1,5 @@
 import { DEG } from "./sphere";
-import { sunElevation } from "./sun";
+import { solarHour, sunElevation } from "./sun";
 
 export interface SkyCity {
   name: string;
@@ -63,34 +63,65 @@ export function civilDayBounds(city: SkyCity, now: number) {
   return [wallTime(clock, date), wallTime(clock, date + 24 * HOUR)] as const;
 }
 
+export function daylightAt(city: SkyCity, at: number) {
+  return sunElevation(city.lon, city.lat, at) >= SUN_EDGE;
+}
+
+// Keep the first millisecond on the new side of the horizon for replay.
+// Only labels and minute-based plans use the nearest minute.
+export function* solarChanges(city: SkyCity, start: number, end: number) {
+  let lit = daylightAt(city, start);
+  for (let from = start; from < end;) {
+    const to = Math.min(from + 300_000, end);
+    const next = daylightAt(city, to);
+    if (next !== lit) {
+      let lo = from,
+        hi = to;
+      while (hi - lo > 1) {
+        const mid = Math.floor((lo + hi) / 2);
+        if (daylightAt(city, mid) === lit) lo = mid;
+        else hi = mid;
+      }
+      yield {
+        event: lit ? ("Sunset" as const) : ("Sunrise" as const),
+        at: hi,
+        displayAt: Math.round(hi / 60_000) * 60_000,
+      };
+      lit = next;
+    }
+    from = to;
+  }
+}
+
+export function currentNight(city: SkyCity, now: number) {
+  // Reykjavík can have the previous evening's sunset just after midnight.
+  const yesterday = civilDayBounds(city, now)[0] - 1;
+  const previous = localNight(city, yesterday);
+  return now < previous.end
+    ? { night: previous, date: yesterday }
+    : { night: localNight(city, now), date: now };
+}
+
+export function solarNoon(city: SkyCity, near: number) {
+  let noon = near;
+  for (let i = 0; i < 3; i++) noon += (12 - solarHour(city.lon, noon)) * HOUR;
+  return Math.round(noon);
+}
+
 export function localNight(city: SkyCity, now: number) {
   const clock = civilClock(city.zone);
   const civilDay = Math.floor(clock(now) / (24 * HOUR)) * 24 * HOUR;
-  const noon = wallTime(clock, civilDay + 12 * HOUR);
-  const nextNoon = wallTime(clock, civilDay + 36 * HOUR);
-  const altitude = (at: number) => sunElevation(city.lon, city.lat, at);
+  // The last day before polar night can end before civil noon.
+  const noon = solarNoon(city, wallTime(clock, civilDay + 12 * HOUR));
+  const nextNoon = solarNoon(city, wallTime(clock, civilDay + 36 * HOUR));
   let sunset: number | null = null;
   let sunrise: number | null = null;
-  let previous = altitude(noon);
-  const step = 5 * 60_000;
-  for (let at = noon + step; at <= nextNoon; at += step) {
-    const next = altitude(at);
-    if (previous >= SUN_EDGE !== next >= SUN_EDGE) {
-      let lo = at - step;
-      let hi = at;
-      while (hi - lo > 1_000) {
-        const mid = (lo + hi) / 2;
-        if (altitude(mid) >= SUN_EDGE === previous >= SUN_EDGE) lo = mid;
-        else hi = mid;
-      }
-      const crossing = Math.round((lo + hi) / 120_000) * 60_000;
-      if (next < previous) sunset ??= crossing;
-      else if (sunset !== null) {
-        sunrise = crossing;
-        break;
-      }
+  for (const change of solarChanges(city, noon, nextNoon)) {
+    if (change.event === "Sunset") sunset ??= change.displayAt;
+    else {
+      sunrise = change.displayAt;
+      break;
     }
-    previous = next;
   }
   const start = sunset ?? wallTime(clock, civilDay + 18 * HOUR);
   const end = sunrise ?? wallTime(clock, civilDay + 30 * HOUR);

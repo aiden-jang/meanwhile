@@ -5,7 +5,8 @@ import { ShareMoment } from "../observations/StorySession";
 import { skyPosition, skyStoryMoment, type SkyPosition } from "./skyMoment";
 import { ExperienceEnding } from "../journeys/ExperienceEnding";
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { aimAt, localNight, moonsetBetween, skyBodies, type TonightView } from "../../geo/tonight";
+import { currentNight } from "../../geo/nightWindow";
+import { aimAt, moonsetBetween, skyBodies, type TonightView } from "../../geo/tonight";
 import type { TonightPresentation } from "../../globe/scenePresentation";
 import { skyOpening } from "./skyOpening";
 import { nightfallPosition, skyLight } from "./nightfall";
@@ -85,8 +86,7 @@ export function TonightSky({
   const entries = navigation?.library.saved;
   const night = useMemo(() => {
     const at = initial?.at ?? openedAt;
-    const candidate = localNight(city, initial?.nightStart ?? at);
-    return at < candidate.start && initial ? localNight(city, at - 12 * 3_600_000) : candidate;
+    return currentNight(city, initial?.nightStart ?? at).night;
   }, [city, openedAt, initial]);
   const format = useMemo(() => skyTimeFormats(city.zone), [city.zone]);
   const opening = useMemo(() => skyOpening(city, night, initial), [city, night, initial]);

@@ -1,3 +1,4 @@
+import { watchMinute } from "../minuteClock";
 import "./page.css";
 import { skyCities } from "../app/tonight/cities";
 import { landscape, lightHour } from "../app/live/paths/landscape";
@@ -22,14 +23,21 @@ document.addEventListener("keydown", (e) => {
 document.addEventListener("click", (e) => {
   if (!menu.contains(e.target as Node)) menu.open = false;
 });
-function update() {
-  const now = Date.now(),
-    { sunrise, noon, sunset, minutes } = sunlight(city, now);
+let day: ReturnType<typeof sunlight> | undefined;
+function update(now: number) {
+  if (!day || now < day.start || now >= day.end) day = sunlight(city, now);
+  const { sunrise, noon, sunset, minutes, changes } = day;
   const times = [sunrise, noon, sunset];
   const label = (t: number) => clock.format(Math.round(t / 60000) * 60000);
   document.querySelector("small")!.textContent = date.format(now) + " · " + clock.format(now);
-  const next = [sunrise, sunset].filter((t): t is number => t !== null && t > now).sort((a, b) => a - b)[0];
-  const event = next ? (next === sunrise ? "Sunrise" : "Sunset") + " at " + label(next) + ". " : "";
+  const next = changes.find((change) => change.at > now);
+  const sunsets = changes.filter((change) => change.event === "Sunset");
+  const event =
+    sunsets.length === 2
+      ? "Sunsets at " + label(sunsets[0].at) + " and " + label(sunsets[1].at) + ". "
+      : next
+        ? next.event + " at " + label(next.at) + ". "
+        : "";
   const duration = (n: number, unit: string) => n + " " + unit + (n === 1 ? "" : "s");
   document.querySelector("p")!.textContent =
     event +
@@ -46,10 +54,8 @@ function update() {
   });
   document.querySelector<HTMLElement>(".strip")!.hidden = false;
 }
-async function illustrate() {
-  const now = Date.now(),
-    hour = lightHour(city, now);
-  const layer = document.querySelector(".illustration")!;
+async function illustrate(now: number) {
+  const hour = lightHour(city, now);
   if (city.name === "New York" || city.name === "Tokyo") {
     const { skyline } = await import("../app/elsewhere/city/skyline");
     const img = new Image();
@@ -63,21 +69,29 @@ async function illustrate() {
         ),
       );
     await img.decode();
-    layer.replaceChildren(img);
-  } else {
-    const canvas = document.createElement("canvas");
-    landscape(canvas, city, now, hour);
-    layer.replaceChildren(canvas);
+    return img;
   }
+  return backdrop(now);
 }
-function refresh() {
-  update();
-  void illustrate().catch(() => {});
+function backdrop(now: number) {
+  const canvas = document.createElement("canvas");
+  landscape(canvas, city, now, lightHour(city, now));
+  return canvas;
 }
-refresh();
-setInterval(() => {
-  if (!document.hidden) refresh();
-}, 60000);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) refresh();
+
+const layer = document.querySelector(".illustration")!;
+let frame: number | undefined;
+watchMinute((now) => {
+  update(now);
+  const bucket = Math.floor(now / 300_000);
+  if (frame === bucket) return;
+  frame = bucket;
+  void illustrate(now)
+    .catch(() => backdrop(now))
+    .then((art) => {
+      if (frame === bucket) layer.replaceChildren(art);
+    })
+    .catch(() => {
+      if (frame === bucket) frame = undefined;
+    });
 });

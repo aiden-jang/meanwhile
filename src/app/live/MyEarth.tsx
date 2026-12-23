@@ -150,11 +150,11 @@ export function MyEarth({ live, go, pins }: EarthProps & { pins: ReturnType<type
               : ""}
             .
           </p>
-          {change.at && (
+          {change.displayAt && (
             <Shot
               id="earth-light"
               art="sun"
-              title={night.clock(change.at)}
+              title={night.clock(change.displayAt)}
               detail={change.event + " · Local time"}
               show={() => show("sky")}
             />

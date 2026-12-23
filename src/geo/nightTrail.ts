@@ -1,6 +1,7 @@
+import { currentNight } from "./nightWindow";
 import { moonPosition, moonRadii } from "./moon";
 import { planetPositions } from "./planets";
-import { horizontal, localNight, type SkyCity, type SkyLook } from "./tonight";
+import { horizontal, type SkyCity, type SkyLook } from "./tonight";
 
 export type SkyTrailPoint = SkyLook & { at: number };
 
@@ -9,8 +10,7 @@ const moonNights = new WeakMap<SkyCity, { start: number; end: number; points: Sk
 export function moonNight(city: SkyCity, start: number) {
   const cached = moonNights.get(city);
   if (cached?.start === start) return cached;
-  const civilNight = localNight(city, start);
-  const { end } = civilNight.start === start ? civilNight : localNight(city, start - 12 * 3_600_000);
+  const { end } = currentNight(city, start).night;
   const night = { start, end, points: timedNightTrail(city, "Moon", start, end) };
   moonNights.set(city, night);
   return night;

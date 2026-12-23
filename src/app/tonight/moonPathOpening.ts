@@ -1,3 +1,4 @@
+import { currentNight } from "../../geo/nightWindow";
 import { moonNight } from "../../geo/nightTrail";
 import { aimAt, localNight, openingSky, skyBodies, type SkyCity } from "../../geo/tonight";
 import type { SkyPosition } from "./skyMoment";
@@ -6,8 +7,7 @@ const MINUTE = 60_000;
 const HALF_DAY = 12 * 60 * MINUTE;
 
 export function moonPathOpening(city: SkyCity, now: number): SkyPosition {
-  const previous = localNight(city, now - HALF_DAY);
-  const opening = now >= previous.start && now < previous.end ? previous : localNight(city, now);
+  const { night: opening } = currentNight(city, now);
   let night = opening;
   const minute = Math.ceil(now / MINUTE) * MINUTE;
   for (let day = 0; day < 32; day++) {

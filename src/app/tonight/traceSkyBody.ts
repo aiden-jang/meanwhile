@@ -1,10 +1,11 @@
-import { aimAt, localNight, type TonightView } from "../../geo/tonight";
+import { aimAt, type TonightView } from "../../geo/tonight";
+import { currentNight } from "../../geo/nightWindow";
 import { nightTrail } from "../../geo/nightTrail";
 
 export function traceSkyBody(
   view: TonightView,
   body: TonightView["bodies"][number],
-  night = localNight(view.city, view.nightStart ?? view.at),
+  night = currentNight(view.city, view.nightStart ?? view.at).night,
 ): TonightView {
   const points =
     view.targetName === body.name && view.nightTrail

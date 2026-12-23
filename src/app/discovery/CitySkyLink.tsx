@@ -1,6 +1,7 @@
 import { useMemo } from "react";
+import { currentNight } from "../../geo/nightWindow";
 import { nightTrail } from "../../geo/nightTrail";
-import { aimAt, bearingLabel, localNight, skyBodies, type SkyCity, type SkyLook } from "../../geo/tonight";
+import { aimAt, bearingLabel, skyBodies, type SkyCity, type SkyLook } from "../../geo/tonight";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { cityNightOpening } from "../tonight/nightfall";
 import "./city-sky-link.css";
@@ -27,7 +28,7 @@ export function CitySkyLink({ city, now }: { city: SkyCity; now: number }) {
       minute: "2-digit",
     }).format(position.at);
     if (!body || !position.nightStart) return { position, time };
-    const { end } = localNight(city, position.nightStart);
+    const { end } = currentNight(city, position.nightStart).night;
     const points = nightTrail(city, body.name, position.nightStart, end).map((p) =>
       projected(p, body.azimuth),
     );

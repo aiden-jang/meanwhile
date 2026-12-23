@@ -54,7 +54,11 @@ function Pane({
         <svg viewBox="0 0 26 26" width="23" fill="none" stroke="currentColor" strokeWidth="1.7">
           <path d="M1 18h24M5 22h16M7 18a6 6 0 0 1 12 0M13 3v4M3 8l3 3M23 8l-3 3" />
         </svg>
-        {next.event ? next.event + " at " + timeLabel(next.at, city.zone) : day ? "Polar day" : "Polar night"}
+        {next.event
+          ? next.event + " at " + timeLabel(next.displayAt, city.zone)
+          : day
+            ? "Polar day"
+            : "Polar night"}
       </div>
     </section>
   );

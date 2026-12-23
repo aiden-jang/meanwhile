@@ -42,3 +42,13 @@ it("only features a local quake after the visit within the rolling day", () => {
   expect(cityStory(ny, now - 3 * day, now, { at: now - day, value })).not.toContain(value);
   expect(cityStory(ny, 0, now, { at: now - hour, value })).not.toContain(value);
 });
+
+it("rounds the displayed time without moving a sunrise across the replay cursor", () => {
+  const from = Date.UTC(2026, 0, 8, 12);
+  const rise = daylightChange(ny, from);
+  expect(rise.displayAt).toBe(Date.UTC(2026, 0, 8, 12, 20));
+  expect(rise.at).toBeLessThan(rise.displayAt!);
+  expect(lastLight(ny, from, rise.at! - 1)).toBeNull();
+  expect(lastLight(ny, from, rise.at!)).toMatchObject({ event: "Sunrise", at: rise.at });
+  expect(cityStory(ny, from, rise.at!)).toContain("Sunrise was at 7:20 AM.");
+});

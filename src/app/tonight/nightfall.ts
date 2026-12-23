@@ -1,11 +1,10 @@
 import { distanceKm } from "../../geo/sphere";
 import { subsolarPoint, sunElevation } from "../../geo/sun";
-import { horizontal, localNight, type SkyCity } from "../../geo/nightWindow";
+import { horizontal, localNight, currentNight, civilDayBounds, type SkyCity } from "../../geo/nightWindow";
 import { skyCities } from "./cities";
 import { openingSky } from "../../geo/tonight";
 import type { SkyPosition } from "./skyMoment";
 
-const DAY = 86_400_000;
 const TEN_MINUTES = 600_000;
 
 export function nightfallPosition(at: number, anchor: { lon: number; lat: number }): SkyPosition {
@@ -20,7 +19,9 @@ export function nightfallPosition(at: number, anchor: { lon: number; lat: number
   });
   cities.sort((a, b) => Number(b.evening) - Number(a.evening) || a.score - b.score);
   for (const { city } of cities) {
-    const nights = [localNight(city, at - DAY), localNight(city, at)].filter((night) => night.sunset);
+    const nights = [localNight(city, civilDayBounds(city, at)[0] - 1), localNight(city, at)].filter(
+      (night) => night.sunset,
+    );
     nights.sort((a, b) => Math.abs(a.start - at) - Math.abs(b.start - at));
     const sunset = nights[0]?.start;
     if (sunset !== undefined) {
@@ -36,8 +37,7 @@ export function nightfallPosition(at: number, anchor: { lon: number; lat: number
 }
 
 export function cityNightOpening(city: SkyCity, now: number): SkyPosition {
-  const previous = localNight(city, now - DAY);
-  const night = now >= previous.start && now < previous.end ? previous : localNight(city, now);
+  const { night } = currentNight(city, now);
   const at = Math.max(night.start, Math.floor(now / 60_000) * 60_000);
   const { look, targetName } = openingSky(city, at, at);
   return {

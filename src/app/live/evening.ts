@@ -1,13 +1,7 @@
+import { currentNight } from "../../geo/nightWindow";
 import { moonPosition, moonRadii } from "../../geo/moon";
 import { sunElevation } from "../../geo/sun";
-import {
-  horizontal,
-  localNight,
-  localNightOn,
-  skyBodies,
-  type SkyCity,
-  type SkyLook,
-} from "../../geo/tonight";
+import { horizontal, localNightOn, skyBodies, type SkyCity, type SkyLook } from "../../geo/tonight";
 import { auroraAt, type Aurora } from "../../sources/aurora";
 import { currentForecast } from "../../sources/auroraRoute";
 import { meteorCalendar } from "../tonight/meteorCalendar";
@@ -32,13 +26,8 @@ function moonrise(city: SkyCity, start: number, end: number) {
   return null;
 }
 export function evening(city: SkyCity, now: number) {
-  const yesterday = now - 86400000;
-  const prior = localNight(city, yesterday);
-  // In Reykjavík the evening's sunset can fall just after midnight.
-  const continuing = now >= prior.start && now < prior.end;
-  const night = continuing ? prior : localNight(city, now);
-
-  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: city.zone }).format(continuing ? yesterday : now);
+  const { night, date } = currentNight(city, now);
+  const day = new Intl.DateTimeFormat("sv-SE", { timeZone: city.zone }).format(date);
   return eveningFor(city, now, day, night);
 }
 export function eveningFor(city: SkyCity, now: number, day: string, night = localNightOn(city, day)) {

@@ -3,7 +3,7 @@ import type { Reading, SourceId } from "../../data/types";
 import type { FeedSnapshot } from "../feed";
 import { distanceKm } from "../../geo/sphere";
 import type { SkyCity } from "../../geo/tonight";
-import { sunElevation } from "../../geo/sun";
+import { daylightAt, solarChanges } from "../../geo/nightWindow";
 import { reportForQuake } from "../visitor/hazardReport";
 
 export const day = 86400000;
@@ -70,23 +70,12 @@ export function nearby(store: Pick<Store, "forEach">, city: SkyCity, from: numbe
   return list.sort((a, b) => b.at! - a.at!).slice(0, 3);
 }
 export function daylightChange(city: SkyCity, now: number) {
-  const altitude = (at: number) => sunElevation(city.lon, city.lat, at);
-  const lit = altitude(now) >= -0.833;
-  for (let at = now + 600000; at <= now + day; at += 600000) {
-    if (altitude(at) >= -0.833 === lit) continue;
-    let lo = at - 600000,
-      hi = at;
-    while (hi - lo > 1000) {
-      const mid = (lo + hi) / 2;
-      if (altitude(mid) >= -0.833 === lit) lo = mid;
-      else hi = mid;
-    }
-    const minutes = Math.ceil((hi - now) / 60000);
+  for (const change of solarChanges(city, now, now + day)) {
+    const minutes = Math.ceil((change.at - now) / 60000);
     return {
-      event: lit ? "Sunset" : "Sunrise",
-      at: hi,
+      ...change,
       description:
-        (lit ? "Sunset" : "Sunrise") +
+        change.event +
         " in " +
         (minutes >= 60 ? Math.floor(minutes / 60) + "h " : "") +
         (minutes % 60) +
@@ -96,7 +85,8 @@ export function daylightChange(city: SkyCity, now: number) {
   return {
     event: null,
     at: null,
-    description: lit
+    displayAt: null,
+    description: daylightAt(city, now)
       ? "The Sun stays above the horizon for the next 24 hours."
       : "The Sun stays below the horizon for the next 24 hours.",
   };

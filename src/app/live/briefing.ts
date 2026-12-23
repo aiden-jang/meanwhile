@@ -36,7 +36,7 @@ export function cityStory(
   if (previous && quake?.at && quake.at > since && quake.at <= now)
     return "Nearby earthquake at " + stamp(quake.at) + " · " + quake.value + ". " + light.description;
   const recent = lastLight(city, previous, now);
-  return recent?.at
-    ? recent.event + " was at " + stamp(recent.at) + ". " + light.description
+  return recent?.displayAt
+    ? recent.event + " was at " + stamp(recent.displayAt) + ". " + light.description
     : light.description;
 }

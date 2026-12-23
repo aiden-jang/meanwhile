@@ -1,11 +1,13 @@
+import { slug } from "../../../city/slug";
 import { greatestEclipse, localEclipse } from "../../../geo/eclipse2027";
 import { skyBodies } from "../../../geo/tonight";
 import { skyReading, type Evening } from "../evening";
 type EventTime = { when: number; body: string; alt: number; meteor: boolean };
 export function sightsTonight(night: Evening, now: number) {
   const rows = new Map<string, EventTime>();
-  const from = Math.max(night.start, Math.ceil((now + 600000) / 60000) * 60000);
-  for (let t = from; t < night.end; t += 900000) {
+  // A minute tick can retire a sight, but should not shift the entire observation grid.
+  for (let t = night.start; t < night.end; t += 900000) {
+    if (t < now + 600000) continue;
     const r = skyReading(night, t, "", null, now);
     if (r.sun >= -6) continue;
     for (const b of r.sights) {
@@ -66,13 +68,7 @@ export function calendar(night: Evening, event: Reminder, minutes: number, now: 
     "VERSION:2.0",
     "PRODID:-//Meanwhile//Tonight//EN",
     "BEGIN:VEVENT",
-    "UID:" +
-      when +
-      "-" +
-      city.zone.replaceAll("/", "-") +
-      "-" +
-      body.replaceAll(" ", "-") +
-      "@meanwhile.aidenjang.com",
+    "UID:" + when + "-" + slug(city.name) + "-" + body.replaceAll(" ", "-") + "@meanwhile.aidenjang.com",
     "DTSTAMP:" + stamp(now),
     "DTSTART:" + stamp(when),
     "DTEND:" + stamp(when + 1800000),

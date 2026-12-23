@@ -23,10 +23,10 @@ function UpNext({
 }) {
   const now = live.app.discoveries.now;
   const light = useMemo(() => daylightChange(city, now), [now, city]);
-  const next = light.at
+  const next = light.displayAt
     ? light.event +
       " at " +
-      new Date(light.at).toLocaleTimeString("en-US", {
+      new Date(light.displayAt).toLocaleTimeString("en-US", {
         timeZone: city.zone,
         hour: "numeric",
         minute: "2-digit",

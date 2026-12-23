@@ -1,3 +1,4 @@
+import { cityNightOpening } from "../../tonight/nightfall";
 import { expect, it } from "vitest";
 import { skyCities } from "../../tonight/cities";
 import { evening } from "../evening";
@@ -101,4 +102,34 @@ it("only offers future local reminders for real events", () => {
   expect(cityEvents("Tromsø").map((e) => e.body)).not.toContain("Sunrise");
   expect(cityEvents("London").map((e) => e.body)).toContain("Solar eclipse");
   expect(cityEvents("London", Date.UTC(2027, 7, 3)).map((e) => e.body)).not.toContain("Solar eclipse");
+});
+
+it("keeps a sunset after midnight with the preceding evening through sunrise", () => {
+  const city = byName("Reykjavík"),
+    at = Date.UTC(2026, 5, 22, 0, 1);
+  const night = evening(city, at);
+  expect(night.day).toBe("2026-06-21");
+  expect(night.start).toBe(Date.UTC(2026, 5, 22, 0, 4));
+  expect(cityNightOpening(city, at).nightStart).toBe(night.start);
+  expect(evening(city, night.end - 1).day).toBe(night.day);
+  expect(evening(city, night.end).day).toBe("2026-06-22");
+});
+
+it("keeps future sights fixed between ticks and disambiguates calendar events in a shared time zone", () => {
+  const city = byName("Los Angeles");
+  const night = evening(city, Date.UTC(2026, 11, 31, 20));
+  const now = night.start + 3600000;
+  const sights = sightsTonight(night, now);
+  expect(sights.length).toBeGreaterThan(0);
+  expect(sightsTonight(night, now + 60000)).toEqual(sights);
+  const sameTime = { when: Date.UTC(2027, 0, 1, 7, 10), body: "Moon" };
+  const key = (name: string, minutes: number) =>
+    calendar(evening(byName(name), now), sameTime, minutes, now).match(/^UID:.+$/m)?.[0];
+  expect(key(city.name, 30)).toBeTruthy();
+  expect(key(city.name, 30)).toEqual(key(city.name, 60));
+  expect(key(city.name, 30)).not.toEqual(key("San Francisco", 30));
+  const entry = calendar(night, sameTime, 30, now);
+  expect(entry).toContain("DTSTART:20270101T071000Z");
+  expect(entry).toContain("DTEND:20270101T074000Z");
+  expect(entry).toContain("TRIGGER:-PT30M");
 });

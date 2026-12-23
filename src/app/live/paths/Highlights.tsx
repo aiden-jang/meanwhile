@@ -1,4 +1,5 @@
-import { useRef, useState, useMemo, useLayoutEffect } from "react";
+import { watchMinute } from "../../../minuteClock";
+import { useEffect, useRef, useState, useMemo, useLayoutEffect } from "react";
 import { evening, eveningFor, skyReading } from "../evening";
 import { loadStars } from "../../../geo/stars";
 import { downloadStill } from "../../stillDelivery";
@@ -16,14 +17,16 @@ export function Highlights({
   home: () => void;
   compare: (name: string) => void;
 }) {
-  const [offset, chooseDate] = useState(0);
+  const [chosen, chooseDate] = useState("");
   const [name, cityPick] = useState(initial),
-    [selected, pick] = useState(0),
+    [selected, pick] = useState(""),
     [modal, open] = useState(false),
     [option, selectEvent] = useState(0),
     [reminder, remind] = useState(30);
   const [at, refresh] = useState(Date.now),
     [notice, say] = useState("");
+  // Keep the open download dialog pinned to the time the visitor reviewed.
+  useEffect(() => (modal ? undefined : watchMinute(refresh)), [modal]);
   const art = useRef<HTMLCanvasElement>(null),
     city = byName(name);
   const first = useMemo(() => evening(city, at), [city, at]);
@@ -31,13 +34,17 @@ export function Highlights({
     () => Array.from({ length: 7 }, (_, i) => new Date(Date.parse(first.day) + 86400000 * i)),
     [first],
   );
+  const offset = Math.max(
+    0,
+    days.findIndex((d) => d.toISOString().slice(0, 10) === chosen),
+  );
   const night = useMemo(
     () => (offset ? eveningFor(city, at, days[offset].toISOString().slice(0, 10)) : first),
     [city, at, days, offset, first],
   );
   const label = dateLabel(Date.parse(night.day));
   const choices = useMemo(() => sightsTonight(night, at), [night, at]);
-  const row = choices[selected] ?? choices[0],
+  const row = choices.find((item) => item.body === selected) ?? choices[0],
     when = row?.when ?? night.initial;
   const reading = useMemo(() => skyReading(night, when, row?.body ?? "", null, at), [night, when, row, at]);
   const phase = moonPhase(night, when);
@@ -64,11 +71,17 @@ export function Highlights({
   const time = event?.when ?? 0;
   const leads = [5, 10, 30, 60].filter((m) => time - at > m * 60000);
   const lead = leads.includes(reminder) ? reminder : leads[0];
+  const calendarDay = (t: number) =>
+    new Date(t).toLocaleDateString("en-GB", {
+      timeZone: city.zone,
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
   function save() {
     const now = Date.now();
     if (!lead || now >= time - lead * 60000) {
       open(false);
-      chooseDate(0);
       refresh(now);
       say("That reminder time has passed. Choose an updated time.");
       return;
@@ -98,7 +111,8 @@ export function Highlights({
             value={name}
             onPick={(v) => {
               cityPick(v);
-              pick(0);
+              chooseDate("");
+              pick("");
               refresh(Date.now());
               say("");
             }}
@@ -112,8 +126,8 @@ export function Highlights({
               aria-pressed={offset === i}
               aria-label={"Night of " + dateLabel(d.getTime())}
               onClick={() => {
-                chooseDate(i);
-                pick(0);
+                chooseDate(d.toISOString().slice(0, 10));
+                pick("");
                 say("");
               }}
             >
@@ -123,11 +137,11 @@ export function Highlights({
           ))}
         </div>
         <div className="events">
-          {choices.map((item, i) => (
+          {choices.map((item) => (
             <button
               key={item.body}
               onClick={() => {
-                pick(i);
+                pick(item.body);
                 say("");
               }}
               aria-pressed={item === row}
@@ -175,7 +189,7 @@ export function Highlights({
             </div>
           )}
           <p>
-            {dateLabel(time, city.zone)} · {night.clock(time)} local time
+            {calendarDay(time)} · {night.clock(time)} local time
             <br />
             {reminderDetail(night, event, at)}
           </p>
@@ -187,8 +201,8 @@ export function Highlights({
             ))}
           </div>
           <p>
-            Reminder at {night.clock(time - lead * 60000)} on {dateLabel(time - lead * 60000, city.zone)} in{" "}
-            {name}, {lead} minutes before.
+            Reminder at {night.clock(time - lead * 60000)} on {calendarDay(time - lead * 60000)} in {name},{" "}
+            {lead} minutes before.
           </p>
           <button className="primary" onClick={save}>
             Download .ics

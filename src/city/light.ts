@@ -1,34 +1,24 @@
-import { civilDayBounds, type SkyCity } from "../geo/nightWindow";
-import { solarHour, sunElevation } from "../geo/sun";
+import { civilDayBounds, daylightAt, solarChanges, solarNoon, type SkyCity } from "../geo/nightWindow";
 
 export function sunlight(city: SkyCity, now: number) {
   const [start, end] = civilDayBounds(city, now);
-  const lit = (t: number) => sunElevation(city.lon, city.lat, t) >= -0.833;
-  let noon = (start + end) / 2;
-  for (let i = 0; i < 3; i++) noon += (12 - solarHour(city.lon, noon)) * 3600000;
+  const noon = solarNoon(city, (start + end) / 2);
   let sunrise: number | null = null,
     sunset: number | null = null;
-  let light = lit(start),
+  let light = daylightAt(city, start),
     since = start,
     length = 0;
-  for (let t = start + 60000; t <= end; t += 60000) {
-    if (lit(t) === light) continue;
-    let lo = t - 60000,
-      hi = t;
-    while (hi - lo > 1000) {
-      const mid = (lo + hi) / 2;
-      if (lit(mid) === light) lo = mid;
-      else hi = mid;
-    }
+  const changes = [...solarChanges(city, start, end)];
+  for (const { at } of changes) {
     if (light) {
-      sunset = hi;
-      length += hi - since;
+      sunset = at;
+      length += at - since;
     } else {
-      sunrise = hi;
-      since = hi;
+      sunrise = at;
+      since = at;
     }
     light = !light;
   }
   if (light) length += end - since;
-  return { sunrise, noon, sunset, minutes: Math.round(length / 60000) };
+  return { start, end, changes, sunrise, noon, sunset, minutes: Math.round(length / 60000) };
 }

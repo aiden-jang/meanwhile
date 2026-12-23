@@ -52,7 +52,8 @@ export function readWeek(path: string, hash: string, now: number): Week | null {
   return { ...info, coverage, quake };
 }
 export function readRoute({ pathname, hash }: Pick<URL, "pathname" | "hash">, now: number): Route | null {
-  const city = skyCities.find((c) => pathname === "/share/tonight/" + slug(c.name) + "/");
+  const tonight = /^\/share\/tonight\/([a-z-]{1,24})\/?$/.exec(pathname);
+  const city = tonight && skyCities.find((c) => slug(c.name) === tonight[1]);
   if (city) return { page: "tonight", city: city.name };
   const pair = readPair(pathname);
   if (pair) return { page: "pair", pair };

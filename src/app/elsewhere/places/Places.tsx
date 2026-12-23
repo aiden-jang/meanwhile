@@ -1,3 +1,4 @@
+import { watchMinute } from "../../../minuteClock";
 import { useEffect, useMemo, useState, type CSSProperties } from "react";
 import { coverStyle } from "../../film/Artwork";
 import { useEarthPins } from "./useEarthPins";
@@ -42,23 +43,7 @@ function Backdrop({ art, hour }: Pick<Moment, "art" | "hour">) {
 
 function useMinute(paused: boolean) {
   const [time, setTime] = useState(Date.now);
-  useEffect(() => {
-    if (paused) return;
-    let timer: number;
-    function refresh() {
-      clearTimeout(timer);
-      if (document.hidden) return;
-      const now = Date.now();
-      setTime(now);
-      timer = window.setTimeout(refresh, 60_000 - (now % 60_000));
-    }
-    refresh();
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearTimeout(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [paused]);
+  useEffect(() => (paused ? undefined : watchMinute(setTime)), [paused]);
   return time;
 }
 

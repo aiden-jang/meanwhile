@@ -104,7 +104,7 @@ function Update({
     const report = from && !snapshot.archive ? nearby(store, city, from, now)[0] : null;
     if (report) return report.value + " · " + clock(city, report.at!);
     const light = from ? lastLight(city, from, now) : daylightChange(city, now);
-    if (light?.at) return light.event + " at " + clock(city, light.at);
+    if (light?.displayAt) return light.event + " at " + clock(city, light.displayAt);
     if (!from) return sunElevation(city.lon, city.lat, now) > 0 ? "Polar day" : "Polar night";
     return partial ? "Partial coverage" : "No quake reports";
   }, [city, from, now, snapshot, store, partial]);
