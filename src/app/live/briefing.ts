@@ -8,10 +8,16 @@ export function localClock(city: SkyCity, t: number) {
 
 export function lastLight(city: SkyCity, from: number, now: number) {
   if (!from || from >= now) return null;
-  const first = daylightChange(city, Math.max(from, now - day));
-  if (!first.at || first.at > now) return null;
-  const next = daylightChange(city, first.at);
-  return next.at && next.at <= now ? next : first;
+  // Consecutive sunrises or sunsets can be less than 24 hours apart.
+  let latest = null;
+  let cursor = Math.max(from, now - day);
+  while (cursor < now) {
+    const change = daylightChange(city, cursor);
+    if (!change.at || change.at <= cursor || change.at > now) break;
+    latest = change;
+    cursor = change.at;
+  }
+  return latest;
 }
 
 export function cityStory(

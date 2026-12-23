@@ -12,6 +12,15 @@ it("covers the most recent transition even when both sunset and sunrise have pas
   expect(cityStory(ny, now - day, now)).toMatch(/^Sunrise was at .*AM\. Sunset in /);
   expect(cityStory(ny, 0, now)).toBe(daylightChange(ny, now).description);
 });
+it.each([
+  ["2026-03-18T11:03:00Z", "Sunrise"],
+  ["2026-09-22T22:53:30Z", "Sunset"],
+])("keeps the latest of three daylight changes in 24 hours at %s", (time, event) => {
+  const at = Date.parse(time);
+  const latest = lastLight(ny, at - day, at);
+  expect(latest?.event).toBe(event);
+  expect(latest?.at).toBeGreaterThan(at - 60000);
+});
 it("dates an evening on the previous local day after midnight", () => {
   const afterMidnight = Date.UTC(2026, 11, 22, 6);
   expect(cityStory(ny, afterMidnight - 12 * hour, afterMidnight)).toMatch(
