@@ -49,11 +49,11 @@ export function checkPage(path, html, expected, city) {
         html.includes('href="/share/tonight/' + slug(city.name) + '/"'),
         path + " missing Seven nights link",
       );
-      assert.ok(
-        !files.some((name) => /^\/a\/(?:three|land|Globe|index)-/.test(name)),
-        path + " loads the globe",
-      );
     }
+    assert.ok(
+      !files.some((name) => /^\/a\/(?:three|land|Globe|index)-.*\.js$/.test(name)),
+      path + " loads the globe",
+    );
   }
   if (path.startsWith("/share/tonight/")) assert.match(html, /noindex/, path);
   else assert.doesNotMatch(html, /noindex/, path);
@@ -92,7 +92,11 @@ async function verify(remote) {
   ]);
   await batches(pages, async ([path, city]) => {
     const files = checkPage(path, await text(path), (await local(path)).toString(), city);
-    if (path.startsWith("/share/")) assert.deepEqual(files, app, path + " missing the app entry");
+    if (path.startsWith("/share/"))
+      assert.ok(
+        files.some((name) => name.startsWith("/a/planner-") && name.endsWith(".js")),
+        path + " missing the planner entry",
+      );
     for (const file of files) assets.add(file);
   });
   const offline = await text("/offline/");

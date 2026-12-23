@@ -637,3 +637,25 @@ test("city pages open without the renderer and carry a city into calendar remind
   await expect(dialog).toContainText("60 minutes before");
   await expect(dialog.getByRole("button", { name: "Download .ics" })).toBeEnabled();
 });
+
+test("shared Seven nights links follow the city without loading the globe", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("request", (request) => {
+    if (request.resourceType() === "script") scripts.push(request.url());
+  });
+  await page.goto("/share/tonight/london/");
+  const city = page.getByRole("combobox", { name: "Tonight’s city" });
+  await expect(city).toHaveValue("London");
+  await city.selectOption({ label: "São Paulo" });
+  await expect(page).toHaveURL(/\/share\/tonight\/sao-paulo\/$/);
+  await expect(page).toHaveTitle(/Seven nights in São Paulo/);
+  await page.reload();
+  await expect(city).toHaveValue("São Paulo");
+  await expect(page.getByRole("group", { name: "Choose a night" }).getByRole("button")).toHaveCount(7);
+  await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
+  await expect(page.locator("canvas").first()).toBeVisible();
+  expect(scripts.some((url) => /\/a\/planner-/.test(url))).toBe(true);
+  expect(scripts.filter((url) => /\/a\/(?:three|land|Globe|index)-/.test(url))).toEqual([]);
+  await page.getByRole("button", { name: "Compare cities" }).click();
+  await expect(page).toHaveURL(/\/share\/pair\/sao-paulo\/seoul\/\d{13}\/$/);
+});

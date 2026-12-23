@@ -33,12 +33,15 @@ use UTC with a local description. The Live shelf validates old and new entries o
 Daylight comparison clips two passes of the existing renderer at the divider, restoring
 the camera’s lighting and scissor bounds before returning to Live. Feature counts use the existing privacy-aware transport.
 
-The city entry uses `src/city/page.ts` and the solar clock without starting the renderer or feeds.
-`tools/city-pages.mjs` emits a direct page per city and the sitemap. Seven nights resolves
-`/share/tonight/{city}/` against the same catalogue. Phones use smaller terrain and night lights.
+The city and Seven nights entries use `src/city/page.ts` and `src/city/planner.tsx` without starting
+the globe or live feeds. `tools/city-pages.mjs` generates both pages per city and the sitemap.
+Each `/share/tonight/{city}/` page uses the same Highlights component as Live and keeps the URL
+in sync when the visitor changes cities. Compare opens the two-city route with a UTC minute.
+All daylight views use `src/geo/nightWindow.ts` for solar crossings. Replay uses the crossing
+instant while displays and calendars use the nearest minute. Phones use smaller terrain and night lights.
 
 A download or standalone launch registers `public/reader.js`. The worker caches only the
-reader at `/offline/` and falls back to it when a navigation to `/` fails offline. It ignores
+reader at `/offline/` and falls back to it on network or server failure at `/`. It ignores
 query strings, API requests, assets and other paths. The old reader script still works at its
 original scope. Up to 80 dated summaries live in local storage, separately from bookmarks.
 

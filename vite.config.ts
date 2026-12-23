@@ -1,4 +1,4 @@
-import { cityPages, tonightPages } from "./tools/city-pages.mjs";
+import { cityPages } from "./tools/city-pages.mjs";
 import { defineConfig } from "vite";
 import preact from "@preact/preset-vite";
 import tailwindcss from "@tailwindcss/vite";
@@ -10,7 +10,6 @@ export default defineConfig({
   // The preset supplies Preact refresh for the Vite dev server.
   plugins: [
     cityPages(),
-    tonightPages(),
     preact(),
     tailwindcss(),
     observationDevelopment(),
@@ -34,7 +33,7 @@ export default defineConfig({
     },
     // Separate chunks keep the JavaScript budgets attributable to the code that changed.
     rollupOptions: {
-      input: ["index.html", "city.html"],
+      input: ["index.html", "city.html", "planner.html"],
       output: {
         manualChunks: (id) => {
           // A manual chunk would make these deferred geography modules part of the eager preload.
@@ -44,10 +43,12 @@ export default defineConfig({
             id.includes("stars.json") ||
             id.includes("figures.json") ||
             id.endsWith("/src/geo/tonight.ts") ||
+            id.endsWith("/src/geo/eclipse2027.ts") ||
             id.endsWith("/src/geo/nightTrail.ts")
           )
             return undefined;
           if (/\/src\/geo\/(sun|sphere|nightWindow)\.ts$/.test(id)) return "solar";
+          if (id.endsWith("/src/index.css")) return "theme";
           // Sky math has its own budget. City pages share solar calculations without the world geometry.
           if (/\/src\/geo\/(stars|moon|planets|eclipse|aprilEclipse|aprilEclipseData)\.ts$/.test(id))
             return "sky";

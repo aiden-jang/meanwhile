@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./motion.css";
+@import "./app/pacific/serif.css";
 @import "./observatory.css";
 @import "./app/aperture.css";
 @import "./app/landing-view.css";

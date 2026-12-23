@@ -8,7 +8,7 @@ test("generates unique city addresses, local links and an indexable sitemap", ()
   cityPages().generateBundle.handler.call(
     { emitFile: ({ fileName, source }) => pages.set(fileName, source) },
     {},
-    { "city.html": { source: shell } },
+    { "city.html": { source: shell }, "planner.html": { source: readFileSync("planner.html", "utf8") } },
   );
   const cities = [...pages.keys()].filter((n) => n.startsWith("city/"));
   assert.equal(cities.length, 23);
@@ -17,6 +17,11 @@ test("generates unique city addresses, local links and an indexable sitemap", ()
     const url = "/" + file.replace("index.html", "");
     assert.ok(html.includes('rel="canonical" href="https://meanwhile.aidenjang.com' + url + '"'));
     assert.ok(html.includes('href="' + url.replace("/city/", "/share/tonight/") + '"'));
+    const plan = pages.get(file.replace("city/", "share/tonight/"));
+    assert.match(plan, /src="\/src\/city\/planner.tsx"/);
+    assert.match(plan, /noindex, follow/);
+    assert.doesNotMatch(plan, /\/src\/main.tsx/);
+    assert.doesNotMatch(pages.get("sitemap.xml"), /share\/tonight/);
     assert.ok(pages.get("sitemap.xml").includes(url + "</loc>"));
     assert.doesNotMatch(html, /CITY_|noindex/);
   }

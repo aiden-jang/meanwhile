@@ -90,7 +90,7 @@
   font-weight: 510;
 }
 .earth-path h1,
-.earth-path h2,
+.earth-path .paper h2,
 .earth-path .citychoice,
 .earth-path .paneCopy b,
 .earth-path .chapters strong {
@@ -337,7 +337,7 @@
 .earth-path .events button[aria-pressed="true"] {
   color: var(--hint);
 }
-.earth-path h3 {
+.earth-path .sightTitle {
   font-size: 24px;
   line-height: 1.3;
   font-weight: 490;
@@ -717,7 +717,7 @@
     min-height: 45px;
   }
   .earth-path .events button b,
-  .earth-path h3 {
+  .earth-path .sightTitle {
     font-size: 19px;
   }
   .earth-path .events button span {
@@ -728,7 +728,7 @@
     min-height: 44px;
     margin-bottom: 10px;
   }
-  .earth-path .highlights h3 {
+  .earth-path .highlights .sightTitle {
     margin: 12px 0 4px;
   }
   .earth-path .sendBody section {

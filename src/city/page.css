@@ -1,10 +1,6 @@
 @import "@fontsource-variable/geist/wght.css";
 @import "@fontsource-variable/geist-mono/wght.css";
-@font-face {
-  font-family: "Instrument Serif";
-  src: url("../app/pacific/instrument-serif.woff2") format("woff2");
-  font-display: swap;
-}
+@import "../app/pacific/serif.css";
 * {
   box-sizing: border-box;
 }

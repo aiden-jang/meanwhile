@@ -12,10 +12,12 @@ export function Highlights({
   initial,
   home,
   compare,
+  onCity,
 }: {
   initial: string;
   home: () => void;
   compare: (name: string) => void;
+  onCity?: (name: string) => void;
 }) {
   const [chosen, chooseDate] = useState("");
   const [name, cityPick] = useState(initial),
@@ -111,6 +113,7 @@ export function Highlights({
             value={name}
             onPick={(v) => {
               cityPick(v);
+              onCity?.(v);
               chooseDate("");
               pick("");
               refresh(Date.now());
@@ -158,7 +161,7 @@ export function Highlights({
           ))}
         </div>
         <div aria-live="polite">
-          <h3>{row ? reading.title : "No more highlights for this night."}</h3>
+          <h2 className="sightTitle">{row ? reading.title : "No more highlights for this night."}</h2>
           <p>
             {phase} · {row ? reading.copy : "No upcoming sights meet the darkness and elevation criteria."}
           </p>
