@@ -17,6 +17,25 @@ export function replaceViewLocation(url: string): void {
   window.dispatchEvent(new Event(VIEW_LOCATION_CHANGE));
 }
 
+// A temporary view can borrow the address bar until a browser navigation takes it back.
+export function temporaryViewLocation() {
+  const previous = location.href;
+  const release = holdReadingLocation();
+  let current: string | null = previous;
+  return {
+    show(path: string) {
+      if (current !== location.href || current === new URL(path, current).href) return;
+      replaceViewLocation(path);
+      current = location.href;
+    },
+    close() {
+      release();
+      if (current === location.href && current !== previous) replaceViewLocation(previous);
+      current = null;
+    },
+  };
+}
+
 export function subscribeViewLocation(onChange: () => void): () => void {
   window.addEventListener(VIEW_LOCATION_CHANGE, onChange);
   window.addEventListener("hashchange", onChange);

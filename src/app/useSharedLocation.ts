@@ -87,7 +87,7 @@ export function useSharedLocation({
     const write = (): void => {
       if (readingLocationHeld() || window.location.hash !== lastWritten.current) return;
       if (featured === "shared") return;
-      if (/^\/share\/(live|day)\//.test(window.location.pathname)) {
+      if (/^\/share\/(live|day|pair|week|tonight)\//.test(window.location.pathname)) {
         replaceViewLocation("/");
         lastWritten.current = window.location.hash;
       }

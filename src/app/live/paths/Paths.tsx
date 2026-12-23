@@ -5,6 +5,8 @@ import type { EarthProps } from "../EarthView";
 import { useEarthPins } from "../../elsewhere/places/useEarthPins";
 import { reportAnalytics } from "../../../../analytics/browser";
 import { Compare } from "./Compare";
+import { planPath } from "../../../city/plan";
+import { temporaryViewLocation } from "../../viewLocation";
 import { Highlights } from "./Highlights";
 import { Archive, Recap } from "./ArchiveViews";
 import { Motion } from "./Motion";
@@ -21,6 +23,13 @@ export default function Paths({ live, go, route, shelf }: EarthProps & { route: 
   const { favorites } = useEarthPins();
   const [now] = useState(() => Math.floor(Date.now() / 60000) * 60000);
   const root = useRef<HTMLElement>(null);
+  const address = useRef<ReturnType<typeof temporaryViewLocation> | null>(null);
+  useLayoutEffect(() => {
+    return () => {
+      address.current?.close();
+      address.current = null;
+    };
+  }, [route.page]);
   const home = () => go("home");
   const first = (route.page === "pair" && route.city) || favorites[0]?.name || live.app.views.skyCity.name;
   const second = favorites.find((c) => c.name !== first)?.name ?? (first === "Seoul" ? "New York" : "Seoul");
@@ -55,6 +64,10 @@ export default function Paths({ live, go, route, shelf }: EarthProps & { route: 
         {route.page === "tonight" && (
           <Highlights
             initial={route.pair?.first ?? route.city ?? live.app.views.skyCity.name}
+            onPlan={(city, plan) => {
+              address.current ??= temporaryViewLocation();
+              address.current.show(planPath(city, plan));
+            }}
             home={home}
             compare={(city) => {
               const pair = route.pair;

@@ -468,7 +468,11 @@ test("two cities share an instant across the studio, a link and a reload", async
   await expect(page.locator("#globe-view canvas").first()).toBeAttached();
   await page.getByRole("button", { name: "Tonight", exact: true }).click();
   await expect(page.getByRole("combobox", { name: "Tonight’s city" })).toHaveValue("Tokyo");
+  await expect(page).toHaveURL("/");
+  await page.getByRole("group", { name: "Choose a night" }).getByRole("button").nth(1).click();
+  await expect(page).toHaveURL(/\/share\/tonight\/tokyo\/#night=\d{4}-\d{2}-\d{2}$/);
   await page.getByRole("button", { name: "Compare cities" }).click();
+  await expect(page).toHaveURL("/");
   await expect(second).toHaveValue("São Paulo");
   await expect(clock).toHaveAttribute("aria-valuetext", "00:00 UTC");
 });
@@ -492,6 +496,12 @@ test("the time machine keeps its clock independent from a shared week", async ({
   expect(link).toMatch(/\/share\/week\/\d{4}-\d{2}-\d{2}\/1\/#v1=/);
   await page.goto(link!);
   await expect(current).toHaveText(stop!);
+  await expect(page).toHaveURL(link!);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("region", { name: "Meanwhile Live" })).toBeVisible();
+  await expect(page).toHaveURL("/");
+  await page.reload();
+  await expect(page.getByRole("region", { name: "Meanwhile Live" })).toBeVisible();
 });
 
 test("tour controls step on keys and swipe without a second globe", async ({ page }) => {
@@ -587,7 +597,10 @@ test("Live shortcuts keep city preferences and restore focus on a phone", async 
   await expect(live.getByText("Up next in Seoul")).toBeVisible();
   await links.getByRole("button", { name: "Seven nights" }).click();
   await expect(page.getByRole("combobox", { name: "Tonight’s city" })).toHaveValue("Seoul");
+  await page.getByRole("group", { name: "Choose a night" }).getByRole("button").nth(1).click();
+  await expect(page).toHaveURL(/\/share\/tonight\/seoul\/#night=/);
   await page.keyboard.press("Escape");
+  await expect(page).toHaveURL("/");
   await links.getByRole("button", { name: "Time machine" }).click();
   await expect(page.getByRole("slider", { name: "Historical sunlight" })).toBeVisible();
   await page.reload();

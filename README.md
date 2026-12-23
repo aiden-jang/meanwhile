@@ -12,7 +12,7 @@ The drag hint disappears after you move the globe. Below the Live suggestion, op
 Open [New York](https://meanwhile.aidenjang.com/city/new-york/) or
 [Tokyo](https://meanwhile.aidenjang.com/city/tokyo/) for sunrise, solar noon, sunset and daylight
 without loading the globe. **Change city** lists all 23 cities. Open [Seven nights](https://meanwhile.aidenjang.com/share/tonight/new-york/)
-from a city page to plan in local time. Choose a date and a sight, then copy the address to share
+from a city page or Live to plan in local time. Choose a date and a sight, then copy the address to share
 that plan. A link outside the current seven nights opens the first night with a notice.
 A dash means the Sun does not cross that horizon on the local date.
 

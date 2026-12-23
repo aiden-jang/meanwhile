@@ -38,7 +38,8 @@ the globe or live feeds. `tools/city-pages.mjs` generates both pages per city an
 Each `/share/tonight/{city}/` page uses the same Highlights component as Live and keeps the URL
 in sync when the visitor changes cities. An optional fragment identifies the chosen local evening
 and sight. The planner checks them against the current seven nights and recalculates visibility
-on the recipient’s device. Compare opens the two-city route with a UTC minute.
+on the recipient’s device. Choosing a night or sight inside Live publishes the same planner link
+until the visitor leaves the planner. Compare opens the two-city route with a UTC minute.
 All daylight views use `src/geo/nightWindow.ts` for solar crossings. Replay uses the crossing
 instant while displays and calendars use the nearest minute. Phones use smaller terrain and night lights.
 
