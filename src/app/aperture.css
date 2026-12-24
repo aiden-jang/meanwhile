@@ -49,6 +49,12 @@
   height: 100%;
   align-self: stretch;
 }
+.frame[data-landing] .observatory-sidebar:has(.story-unavailable) {
+  z-index: 5;
+}
+.frame[data-landing] .story-unavailable .observatory-actions {
+  pointer-events: auto;
+}
 .frame[data-landing] .observatory-story {
   grid-column: 1;
   align-self: start;

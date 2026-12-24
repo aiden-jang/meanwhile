@@ -1,3 +1,4 @@
+import { gzipSync } from "node:zlib";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
@@ -24,6 +25,60 @@ async function live(path) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+const deferred = /^\/a\/(?:three|land|landWorker|Globe|Observatory|ExplorerPanels)-[\w-]+\.js$/;
+
+function staticFiles(manifest, entry) {
+  const files = new Set();
+  function visit(key) {
+    const chunk = manifest[key];
+    assert.ok(chunk?.file, "Missing build entry " + key);
+    const script = "/" + chunk.file;
+    if (files.has(script)) return;
+    files.add(script);
+    for (const css of chunk.css ?? []) files.add("/" + css);
+    for (const dependency of chunk.imports ?? []) visit(dependency);
+  }
+  visit(entry);
+  return files;
+}
+
+export async function checkStartup(manifest, read) {
+  const sizes = new Map();
+  const workers = new Set();
+  const home = staticFiles(manifest, "index.html");
+  for (const entry of ["index.html", "city.html", "planner.html"]) {
+    for (const file of staticFiles(manifest, entry)) {
+      assert.ok(!deferred.test(file), entry + " imports " + file + " at startup");
+    }
+  }
+  async function measure(name, files, limit) {
+    let total = 0;
+    for (const file of files) {
+      if (!sizes.has(file)) {
+        const body = await read(file);
+        if (home.has(file) && file.endsWith(".js")) {
+          // Vite references worker URLs inside the importing script, outside the module graph.
+          for (const [worker] of body.toString().matchAll(/\ba\/landWorker-[\w-]+\.js\b/g))
+            workers.add("/" + worker);
+        }
+        sizes.set(file, gzipSync(body).length);
+      }
+      total += sizes.get(file);
+    }
+    assert.ok(total <= limit * 1024, name + " grew to " + total + " bytes gzip, limit " + limit + " KiB");
+    return total;
+  }
+
+  const opening = await measure("Live", home, 270);
+  assert.equal(workers.size, 1, "Expected one land worker in the opening scripts");
+  const assets = new Set([...home, ...staticFiles(manifest, "src/globe/Globe.tsx"), ...workers]);
+  const rendered = await measure("Live with globe", assets, 530);
+  for (const entry of ["src/geo/land.ts", "src/app/Observatory.tsx", "src/app/ExplorerPanels.ts"]) {
+    for (const file of staticFiles(manifest, entry)) assets.add(file);
+  }
+  return { assets, opening, rendered };
+}
+
 export function checkPage(path, html, expected, city) {
   const url = origin + path;
   assert.ok(
@@ -41,6 +96,7 @@ export function checkPage(path, html, expected, city) {
     path + " has no scripts",
   );
   assert.deepEqual(files, references(expected), path + " is loading a different build");
+  for (const file of files) assert.ok(!deferred.test(file), path + " loads the globe or panels eagerly");
   if (city) {
     assert.ok(html.match(/<title>([^<]+)<\/title>/)?.[1].includes(city.name), path + " missing city name");
     assert.ok(html.includes('property="og:description"'), path + " missing social description");
@@ -83,6 +139,10 @@ async function verify(remote) {
     "/earth/lights-small.webp",
     "/earth/terrain-small.webp",
   ]);
+  const chunks = JSON.parse(await readFile("dist/.vite/manifest.json", "utf8"));
+  const { assets: startup, opening, rendered } = await checkStartup(chunks, local);
+  for (const file of startup) assets.add(file);
+  console.log("Live gzip bytes:", opening, "at opening,", rendered, "with globe and land worker");
   const shell = await local("/");
   const app = checkPage("/", await text("/"), shell.toString());
   for (const file of app) assets.add(file);

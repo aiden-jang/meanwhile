@@ -29,12 +29,22 @@ export function StoryDock({
     const element = dock.current;
     const zones = element?.closest<HTMLElement>(".zones");
     if (!element || !zones) return;
-    const measure = () => zones.style.setProperty("--story-dock-height", `${element.offsetHeight}px`);
-    const resize = new ResizeObserver(measure);
+    let frame = 0;
+    const measure = () => {
+      const height = `${element.offsetHeight}px`;
+      if (zones.style.getPropertyValue("--story-dock-height") !== height)
+        zones.style.setProperty("--story-dock-height", height);
+    };
+    // Changing the parent layout inside resize delivery can resize the observed dock again in WebKit.
+    const resize = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     resize.observe(element);
     measure();
     return () => {
       resize.disconnect();
+      cancelAnimationFrame(frame);
       zones.style.removeProperty("--story-dock-height");
     };
   }, [target]);

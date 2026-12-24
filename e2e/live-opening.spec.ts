@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { installFeeds } from "./feeds";
 
+const explorerModule = /\/a\/ExplorerPanels-[\w-]+\.js(?:\?|$)/;
 const observatoryModule = /\/a\/Observatory-[\w-]+\.js(?:\?|$)/;
 const globeModule = /\/a\/Globe-[\w-]+\.js(?:\?|$)/;
 
@@ -777,6 +778,53 @@ test("a failed observatory download leaves a way back to Live on the same globe"
   const unavailable = page.getByRole("region", { name: "Story unavailable" });
   await expect(unavailable).toBeFocused();
   await unavailable.getByRole("button", { name: /Back to/ }).click();
+  await expect(live).toBeVisible();
+  expect(await globe!.evaluate((node) => node.isConnected)).toBe(true);
+});
+
+test("opening Explore waits for the story search and keeps the panel for the next visit", async ({
+  page,
+}) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let requests = 0;
+  await page.route(explorerModule, async (route) => {
+    requests++;
+    await gate;
+    await route.continue();
+  });
+  const live = await open(page);
+  const stories = live.getByRole("button", { name: "Stories", exact: true });
+  const search = page.locator("#story-search-input");
+  try {
+    await stories.click();
+    expect(requests).toBe(0);
+    await page.getByRole("button", { name: "All stories", exact: true }).click();
+    await expect(page.getByText("Opening Explore…")).toBeVisible();
+    await expect.poll(() => requests).toBeGreaterThan(0);
+  } finally {
+    release();
+  }
+  await expect(search).toBeFocused();
+  const mounted = await page.locator("#explorer-stories-tab").elementHandle();
+  const downloads = requests;
+  await page.getByRole("button", { name: /back to the Observatory/ }).click();
+  await stories.click();
+  await page.getByRole("button", { name: "All stories", exact: true }).click();
+  await expect(search).toBeFocused();
+  expect(await mounted!.evaluate((node) => node.isConnected)).toBe(true);
+  expect(requests).toBe(downloads);
+});
+
+test("a blocked Explore panel can return home without replacing the globe", async ({ page }) => {
+  await page.route(explorerModule, (route) => route.abort());
+  const live = await open(page);
+  const globe = await page.locator("#globe-view canvas").first().elementHandle();
+  await live.getByRole("button", { name: "Explore", exact: true }).click();
+  const unavailable = page.getByRole("region", { name: "Explore unavailable" });
+  await unavailable.getByRole("button", { name: "Back to home" }).click();
   await expect(live).toBeVisible();
   expect(await globe!.evaluate((node) => node.isConnected)).toBe(true);
 });

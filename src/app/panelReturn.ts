@@ -54,3 +54,36 @@ export function restorePanel(saved: PanelReturn) {
   }
   panel.scrollTo(0, saved.scroll);
 }
+
+// A loading panel may not contain the intended control or be tall enough for the saved scroll.
+export function afterPanelLoad(target: string, restore: () => void) {
+  const rail = target === "chrome-rail";
+  const pending = rail
+    ? "#chrome-rail [data-explorer-loading]"
+    : "[data-observatory-loading], .replay-region .story-loading";
+  const stage = rail || target === "observatory-intro" ? document.querySelector(".zones") : null;
+  if (!stage?.querySelector(pending)) {
+    restore();
+    return;
+  }
+  const input = new AbortController();
+  let frame = 0;
+  const changes = new MutationObserver(() => {
+    if (stage.querySelector(pending)) return;
+    changes.disconnect();
+    frame = requestAnimationFrame(() => {
+      cancel();
+      if (stage.querySelector(rail ? "#chrome-rail:not([hidden]) .explorer-tabs" : "#observatory-intro"))
+        restore();
+    });
+  });
+  const cancel = () => {
+    cancelAnimationFrame(frame);
+    changes.disconnect();
+    input.abort();
+  };
+  changes.observe(stage, { childList: true, subtree: true });
+  for (const event of ["pointerdown", "wheel", "keydown", "popstate"])
+    window.addEventListener(event, cancel, { capture: true, passive: true, signal: input.signal });
+  return cancel;
+}

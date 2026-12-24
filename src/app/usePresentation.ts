@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { store } from "./stored";
+import { afterPanelLoad } from "./panelReturn";
 import type { Presentation } from "./useObservatory";
 
 export function usePresentation(initial: () => Presentation, clearViews: () => void, before: () => void) {
@@ -26,10 +27,13 @@ export function usePresentation(initial: () => Presentation, clearViews: () => v
   );
   useEffect(() => {
     if (presentation !== "explore" || !focusExplorer.current) return;
-    const intended = document.getElementById(focusExplorer.current);
+    const id = focusExplorer.current;
     focusExplorer.current = null;
-    const target = intended?.getClientRects().length ? intended : document.getElementById("show-top-bar");
-    target?.focus({ preventScroll: true });
+    return afterPanelLoad("chrome-rail", () => {
+      const intended = document.getElementById(id);
+      const target = intended?.getClientRects().length ? intended : document.getElementById("show-top-bar");
+      target?.focus({ preventScroll: true });
+    });
   }, [presentation]);
   const enterExplore = useCallback(() => changePresentation("explore", false), [changePresentation]);
   const enterObserve = useCallback(() => changePresentation("observe", false), [changePresentation]);

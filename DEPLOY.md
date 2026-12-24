@@ -31,6 +31,10 @@ offline reader and their entry assets. Run `node tools/check-release.mjs` to che
 `dist/` directory. City and Seven nights previews are static and use the same city list. Only
 city pages belong in the sitemap alongside the homepage.
 
+The check follows static imports in the local Vite manifest to measure compressed scripts and
+stylesheets. The Live total with the globe includes the land worker and counts shared files once.
+The asset check also covers the fallback mesh builder, the full observatory and Explore panels.
+
 After deployment, run `node tools/check-release.mjs --live` from a build of the deployed commit.
 It requests public pages from Meanwhile, compares script and stylesheet references, and checks
 the published asset bytes against the local files. A different build or a missing asset fails

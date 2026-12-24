@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkPage } from "./check-release.mjs";
+import { randomBytes } from "node:crypto";
+import { gzipSync } from "node:zlib";
+import { checkPage, checkStartup } from "./check-release.mjs";
 import { skyCities } from "../src/app/tonight/cities.ts";
 import { slug } from "../src/city/slug.ts";
 import { cityPages } from "./city-pages.mjs";
@@ -72,4 +74,67 @@ test("the release check rejects substituted shells, stale builds and eager globe
   assert.throws(() =>
     checkPage("/share/tonight/new-york/", planner.replace("noindex", "index"), planner, city),
   );
+});
+
+function startup() {
+  return {
+    "index.html": { file: "a/index-main.js", imports: ["shared"], dynamicImports: ["src/globe/Globe.tsx"] },
+    "city.html": { file: "a/city-main.js", imports: ["shared"] },
+    "planner.html": { file: "a/planner-main.js" },
+    shared: { file: "a/shared-util.js", css: ["a/common.css"] },
+    "src/globe/Globe.tsx": { file: "a/Globe-main.js", imports: ["shared", "renderer"] },
+    renderer: { file: "a/three-vendor.js" },
+    "src/geo/land.ts": { file: "a/land-fallback.js" },
+    "src/app/Observatory.tsx": { file: "a/Observatory-main.js", css: ["a/stories.css"] },
+    "src/app/ExplorerPanels.ts": { file: "a/ExplorerPanels-main.js" },
+  };
+}
+
+const scriptBody = 'new Worker("/a/landWorker-hash.js")';
+const built = (path) => (path === "/a/index-main.js" ? scriptBody : "content");
+
+test("startup counts shared scripts and styles once and checks deferred assets", async () => {
+  const { assets, opening, rendered } = await checkStartup(startup(), built);
+  const scriptSize = gzipSync(scriptBody).length;
+  const fileSize = gzipSync("content").length;
+  assert.equal(opening, scriptSize + 2 * fileSize);
+  assert.equal(rendered, scriptSize + 5 * fileSize);
+  assert.deepEqual(
+    assets,
+    new Set([
+      "/a/index-main.js",
+      "/a/common.css",
+      "/a/shared-util.js",
+      "/a/Globe-main.js",
+      "/a/three-vendor.js",
+      "/a/landWorker-hash.js",
+      "/a/land-fallback.js",
+      "/a/Observatory-main.js",
+      "/a/stories.css",
+      "/a/ExplorerPanels-main.js",
+    ]),
+  );
+});
+
+test("startup rejects eager imports, missing dependencies and missing worker references", async () => {
+  const eager = startup();
+  eager.shared.imports = ["renderer"];
+  await assert.rejects(checkStartup(eager, built), /index.html imports .*three-vendor/);
+  const planner = startup();
+  planner["planner.html"].imports = ["src/app/Observatory.tsx"];
+  await assert.rejects(checkStartup(planner, built), /planner.html imports .*Observatory/);
+  const broken = startup();
+  delete broken.renderer;
+  await assert.rejects(checkStartup(broken, built), /Missing build entry renderer/);
+  await assert.rejects(
+    checkStartup(startup(), () => ""),
+    /Expected one land worker/,
+  );
+});
+
+test("startup includes shared styles and worker code in the compressed limits", async () => {
+  const large = randomBytes(700 * 1024);
+  const enlarge = (file) => (path) => (path === file ? large : built(path));
+  await assert.rejects(checkStartup(startup(), enlarge("/a/common.css")), /Live grew/);
+  await assert.rejects(checkStartup(startup(), enlarge("/a/landWorker-hash.js")), /Live with globe grew/);
 });

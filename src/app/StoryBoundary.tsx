@@ -1,6 +1,7 @@
 import { Component, type ReactNode } from "react";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { searchStories } from "./storyIndex";
+import "./experience.css";
 
 export function StoryBoundary({
   children,

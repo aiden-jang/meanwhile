@@ -1,31 +1,5 @@
 import { useEffect, useState } from "react";
-import { restorePanel, type PanelReturn } from "./panelReturn";
-
-function waitForReplayReading(saved: PanelReturn, restore: () => void) {
-  if (saved.scrollTarget !== "observatory-intro") return;
-  const stage = document.querySelector(".zones:has(.replay-region .story-loading)");
-  if (!stage) return;
-  const input = new AbortController();
-  let paint = 0;
-  const contents = new MutationObserver(() => {
-    if (stage.querySelector(".replay-region .story-loading")) return;
-    contents.disconnect();
-    paint = requestAnimationFrame(() => {
-      cancel();
-      if (stage.querySelector(".replay-region #observatory-intro")) restore();
-    });
-  });
-  const cancel = () => {
-    cancelAnimationFrame(paint);
-    contents.disconnect();
-    input.abort();
-  };
-  // The loading panel can be shorter than the saved offset. Wait for its real readings to mount.
-  contents.observe(stage, { subtree: true, childList: true });
-  for (const event of ["pointerdown", "wheel", "keydown", "popstate"])
-    window.addEventListener(event, cancel, { capture: true, passive: true, signal: input.signal });
-  return cancel;
-}
+import { afterPanelLoad, restorePanel, type PanelReturn } from "./panelReturn";
 
 export function usePanelReturn() {
   const [restoration] = useState(() => {
@@ -41,14 +15,9 @@ export function usePanelReturn() {
       cancel,
       restore(saved: PanelReturn) {
         cancel();
-        frame = requestAnimationFrame(() => {
+        const restore = () => {
           const align = restorePanel(saved);
           if (!align) {
-            const waiting = waitForReplayReading(saved, () => restorePanel(saved));
-            if (waiting) {
-              stopObserving = waiting;
-              return;
-            }
             const anchor = document.getElementById(saved.focus);
             if (!anchor) return;
             const pin =
@@ -100,7 +69,10 @@ export function usePanelReturn() {
           const results = target?.closest(".story-results");
           if (!target || !results) return;
           // The Continue caption can wrap a frame later. Hold the row until the visitor takes over.
-          const resize = new ResizeObserver(align);
+          const resize = new ResizeObserver(() => {
+            cancelAnimationFrame(frame);
+            frame = requestAnimationFrame(align);
+          });
           resize.observe(results);
           const input = new AbortController();
           stopObserving = () => {
@@ -111,6 +83,10 @@ export function usePanelReturn() {
             window.addEventListener(event, cancel, { capture: true, passive: true, signal: input.signal });
           }
           target.addEventListener("blur", cancel, { signal: input.signal });
+        };
+        frame = requestAnimationFrame(() => {
+          const stop = afterPanelLoad(saved.scrollTarget, restore);
+          if (stop) stopObserving = stop;
         });
       },
     };

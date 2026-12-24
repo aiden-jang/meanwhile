@@ -1,4 +1,8 @@
-import { lazy } from "react";
+import { lazy, type ComponentProps } from "react";
+import { createViewBundle } from "./useViewBundle";
+import { StoryLoading } from "./StoryLoading";
+import type { FloatDivePanel } from "./float/FloatDivePanel";
+
 export const SunWatch = lazy(() => import("./sun/SunWatch").then(({ SunWatch }) => ({ default: SunWatch })));
 
 const loadSky = () => import("./tonight/TonightSky").then(({ TonightSky }) => ({ default: TonightSky }));
@@ -34,9 +38,14 @@ export function storyReaderIntent(story: string) {
   return story === "sky" || story === "meteors" || story === "moonfall" ? skyIntent : undefined;
 }
 
-export const FloatDive = lazy(() =>
-  import("./float/FloatDivePanel").then(({ FloatDivePanel }) => ({ default: FloatDivePanel })),
-);
+const useFloatBundle = createViewBundle(() => import("./float/FloatDivePanel"));
+
+export function FloatDive(props: ComponentProps<typeof FloatDivePanel>) {
+  const bundle = useFloatBundle();
+  if (bundle?.error) throw bundle.error;
+  if (!bundle?.view) return <StoryLoading>Opening Float Dive…</StoryLoading>;
+  return <bundle.view.FloatDivePanel {...props} />;
+}
 
 export function SunLoading(): JSX.Element {
   return (

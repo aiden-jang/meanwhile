@@ -31,7 +31,6 @@ import "./measurement-sound.css";
 import "./moonfall/moonfall.css";
 import { ObservationDeckShell } from "./observations/ObservationEntry";
 import { LandingStories, ObservatoryEntryActions } from "./ObservatoryEntryActions";
-import { StoryLoading } from "./StoryLoading";
 import { StoryDockProvider } from "./observations/StoryDock";
 import { useAfterDarkSky } from "./tonight/useAfterDarkSky";
 import { auroraJourney } from "./journeys/auroraJourney";
@@ -227,17 +226,15 @@ function ObservatoryContent({
             role={tonight.active || radar.active ? "group" : undefined}
           >
             {floatDive.active ? (
-              <Suspense fallback={<StoryLoading>Opening Float Dive…</StoryLoading>}>
-                <FloatDive
-                  view={floatDive.view}
-                  fromExplore={floatFromExplore}
-                  resume={floatDive.entry}
-                  returnLabel={navigationContext?.returnLabel}
-                  onView={floatDive.update}
-                  projection={observations}
-                  onClose={closeView(() => observations.returnTo("open-featured-float", floatDive.close))}
-                />
-              </Suspense>
+              <FloatDive
+                view={floatDive.view}
+                fromExplore={floatFromExplore}
+                resume={floatDive.entry}
+                returnLabel={navigationContext?.returnLabel}
+                onView={floatDive.update}
+                projection={observations}
+                onClose={closeView(() => observations.returnTo("open-featured-float", floatDive.close))}
+              />
             ) : radar.active ? (
               <StormRadar
                 key={JSON.stringify(radar.entry)}

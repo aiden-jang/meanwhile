@@ -494,6 +494,7 @@ export async function revealSceneEntry(page: Page, name: SceneName) {
 }
 
 export async function selectScene(page: Page, name: SceneName) {
+  await waitForPanel(page);
   const stage = { Earth: "live", "Below the Surface": "depth", "After Dark": "night" }[name];
   if (await page.locator(`main:not([data-landing]) .observatory-stage[data-stage="${stage}"]`).isVisible())
     await page
@@ -502,8 +503,14 @@ export async function selectScene(page: Page, name: SceneName) {
   else await (await revealSceneEntry(page, name)).click();
 }
 
+async function waitForPanel(page: Page) {
+  await expect(page.locator("main.frame")).toBeVisible();
+  await expect(page.locator("[data-observatory-loading], [data-explorer-loading]")).toHaveCount(0);
+}
+
 /** Reach the catalogue through real navigation; secondary tools are opt-in. */
 export async function openStories(page: Page, expand: "catalogue" | "all" | "search" = "catalogue") {
+  await waitForPanel(page);
   const tab = page.getByRole("tab", { name: "Stories", exact: true });
   const exploring = await tab.isVisible();
   if (exploring && (await tab.getAttribute("aria-selected")) !== "true") await tab.click();
@@ -539,12 +546,14 @@ export async function startJourney(page: Page, id: string) {
 }
 
 export async function revealStoryTools(page: Page) {
+  await waitForPanel(page);
   const browse = page.getByRole("button", { name: /^(All|Browse) stories$/ });
   const scenes = page.getByRole("group", { name: "Explore by subject", exact: true });
   if ((await browse.isVisible()) || (await scenes.isVisible())) await openStories(page, "all");
 }
 
 export async function openLayer(page: Page, name = "Earthquakes") {
+  await waitForPanel(page);
   const tab = page.getByRole("tab", { name: "Layers", exact: true });
   const layers = page.locator("#explorer-fold[aria-expanded=false]");
   if (await layers.isVisible()) await layers.click();

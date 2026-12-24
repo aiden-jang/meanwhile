@@ -30,7 +30,10 @@ export default defineConfig({
     modulePreload: {
       resolveDependencies: (_entry, dependencies) =>
         dependencies.filter(
-          (dependency) => !/^a\/(?:RuptureStage|Globe|Observatory)-[^/]+\.js$/.test(dependency),
+          (dependency) =>
+            !/^a\/(?:RuptureStage|Globe|Observatory|ExplorerPanels|FloatDivePanel)-[^/]+\.js$/.test(
+              dependency,
+            ),
         ),
     },
     // Separate chunks keep the JavaScript budgets attributable to the code that changed.

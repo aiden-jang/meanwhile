@@ -1,4 +1,3 @@
-import { EarthquakeDiscovery } from "./app/EarthquakeDiscovery";
 import { storyById } from "./app/storyIndex";
 import { FijiLocator } from "./app/FijiDescent";
 import { useFijiDescent } from "./app/useFijiDescent";
@@ -6,23 +5,18 @@ import { usePacificDescent } from "./app/pacific/usePacificDescent";
 import { useWorldLayout } from "./app/useWorldLayout";
 import { closeDetail } from "./app/closeDetail";
 import { useWorldSelection } from "./app/useWorldSelection";
-import { CityWeatherReading } from "./app/tonight/CityWeatherReading";
-import { ExplorerFold, ExplorerSidebar } from "./app/ExplorerSidebar";
+import { ExplorerFold } from "./app/ExplorerFold";
+import { ExplorerStatus, useExplorerPanels } from "./app/useExplorerPanels";
 import { StoryNavigation } from "./app/journeys/StoryNavigation";
 import { layerFieldVisit } from "./app/field/layerFieldVisit";
-import { LayerWindow } from "./app/LayerWindow";
-import { EarthquakeOptions } from "./app/EarthquakeOptions";
-import { EarthquakeRail } from "./app/EarthquakeRail";
 import { usePlaceInspection } from "./app/discovery/usePlaceInspection";
 import { explorerEntrances, useExplorerView } from "./app/useExplorerView";
 import { useExplorerHistory } from "./app/useExplorerHistory";
 import { storySelection } from "./app/continuity/storySelection";
 import { explorerReadings } from "./app/explorerReadings";
-import { MapLayers } from "./app/MapLayers";
 import { observatoryBackdrop } from "./app/storyBackdrop";
 import { useMapLayers } from "./app/useMapLayers";
 import { hasLegendMarks, visibleHazards } from "./app/layerVisibility";
-import { SourceFilter } from "./app/SourceFilter";
 import { observatoryCaption } from "./app/observatoryCaption";
 import { useSharedLocation } from "./app/useSharedLocation";
 import { explorerCamera, flyToEvent, useGlobeCamera } from "./app/useGlobeCamera";
@@ -53,7 +47,6 @@ import { eclipseClock } from "./app/eclipseReplay";
 import { EclipseReplayControls } from "./app/EclipseReplayControls";
 import { useEclipsePlayback } from "./app/useEclipsePlayback";
 import { useTimelinePlayback } from "./app/useTimelinePlayback";
-import { ArchiveControls } from "./app/ArchiveControls";
 import { useArchive } from "./app/useArchive";
 import { cloneElement, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { LazyGlobe as Globe } from "./globe/LazyGlobe";
@@ -70,7 +63,6 @@ import { depthBands } from "./data/depth";
 import { findSubject, isReportLayer, MarkCard } from "./app/MarkCard";
 import { outsideWindowNote } from "./app/hazards";
 import { useHazardSummary, useHazardWindow } from "./app/useHazardSummary";
-import { SizeChart } from "./app/Sizes";
 import { useNewsSound } from "./app/useNewsSound";
 import { lunarEclipse, solarEclipse } from "./geo/eclipse";
 import { closestTo, localZone, viewerPlace } from "./app/viewer";
@@ -78,7 +70,6 @@ import { boundarySegments } from "./geo/boundaryDistance";
 import { boundarySummary, cachedBoundaryDistance } from "./app/boundarySummary";
 import { useExploreKeys } from "./app/useExploreKeys";
 import { ExploreSheet } from "./app/ExploreSheet";
-import { ExploreNotices } from "./app/ViewNotices";
 import { useLiveStorm } from "./app/storm/useLiveStorm";
 import { useEarthquakeAnalysis } from "./app/useEarthquakeAnalysis";
 import { feedStatus } from "./app/feedStatus";
@@ -86,11 +77,8 @@ import { useHazardLayers } from "./app/useHazardLayers";
 import { useQuakeSelection } from "./app/useQuakeSelection";
 import { useHazardSelection } from "./app/useHazardSelection";
 import { DetailPanel } from "./app/DetailPanel";
-import { MagnitudeFilter } from "./app/MagnitudeFilter";
-import { Timeline } from "./app/Timeline";
 import { clamp as clampScrub, dragTo, fractionOf, LIVE, nudge, togglePlay, type Scrub } from "./app/scrub";
 import { Resizer } from "./app/Resizer";
-import { CrossSection } from "./app/CrossSection";
 import { buildSection, type SectionHinge, type SectionLine } from "./app/section";
 import { BUCKETS } from "./app/histogram";
 import type { InitialEntry } from "./app/live/useOpening";
@@ -603,8 +591,9 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
   const headShown = observatory.observing || headOpen || chromeFloats;
 
   const feeds = feedStatus(snapshot.statuses, answered, { ...snapshot.checked, ...checked }, mapLayers.feeds);
-  const marksFilter = (
-    <MagnitudeFilter
+  const { panels, failed } = useExplorerPanels(!observatory.observing);
+  const marksFilter = panels && (
+    <panels.MagnitudeFilter
       ramp={ramp}
       value={filters.minMagnitude}
       onChange={(v) => setFilters((f) => ({ ...f, minMagnitude: v }))}
@@ -640,11 +629,12 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
       onSlab={setSlabOn}
       slabCount={slabData.length}
     >
-      <SourceFilter sources={filters.sources} toggleSource={toggleSource} />
-    </MagnitudeFilter>
+      <panels.SourceFilter sources={filters.sources} toggleSource={toggleSource} />
+    </panels.MagnitudeFilter>
   );
 
   const marksKey =
+    marksFilter &&
     !observatory.observing &&
     hasLegendMarks(mapLayers.visible.earthquakes, onGlobe) &&
     !section &&
@@ -659,9 +649,9 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
     setScrub(LIVE);
     if (feed.setWindow(windowMs)) setPendingRev(snapshot.revision);
   };
-  const timeline = (
+  const timeline = panels && (
     <div data-activity>
-      <Timeline
+      <panels.Timeline
         {...{ bars, onSelect: selectQuake }}
         archived={archived}
         ramp={ramp}
@@ -687,13 +677,13 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
           <summary className="disclose text-[11px] text-faint hover:text-dim">
             Earthquakes by magnitude
           </summary>
-          <SizeChart sizes={sizes} />
+          <panels.SizeChart sizes={sizes} />
         </details>
-      </Timeline>
+      </panels.Timeline>
     </div>
   );
-  const archiveControls = (
-    <ArchiveControls
+  const archiveControls = panels && (
+    <panels.ArchiveControls
       archive={snapshot.archive}
       state={archiveState}
       openStory={observatory.openRecordedStory}
@@ -922,136 +912,145 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
             className="zone-rail rail border-hairline p-5 max-md:border-b md:border-r"
             hidden={!railShown}
           >
-            <ExplorerSidebar
-              context={observatoryProps}
-              fold={railShown ? fold : null}
-              notices={
-                <ExploreNotices
-                  {...{ archived, loadedDay, archiveBusy, staleCursor, snapshot, archiveHazards, answered }}
-                  silent={feeds.silent}
-                  cursor={view.at}
-                  missingQuake={pinned ? null : missingShared}
-                  missingMark={markId === shared.mark && !markSubject && !storm ? markId : null}
-                />
-              }
-            >
-              {archived && mapLayers.inspector !== "earthquakes" && archiveControls}
-              {explorerView.city && (
-                <CityWeatherReading
-                  visit={explorerView.city}
-                  controls={mapLayers}
-                  change={explorerView.changeCityLayer}
-                  back={entrances.backToSky}
-                />
-              )}
-              <MapLayers
-                {...{ storm, feeds, markId, flat }}
-                reportReading={inlineMark && reading}
-                recorded={{
-                  volcanoes,
-                  cyclones,
-                  recordedCyclone,
-                  onOpen: selectRecorded,
-                  allowed: view.at === null && followEnabled,
-                }}
-                recordedStorm={recorded?.kind === "cyclone"}
-                onCloseStorm={closeStorm}
-                cityWeather={!!explorerView.city}
-                places={{
-                  ready: observatory.ready,
-                  feed,
-                  filters: explorerView.nearby ? filters : mapLayers.globeFilters,
-                  at: view.at ?? now,
-                  now,
-                  revision: snapshot.revision,
-                  hazards,
-                  feeds,
-                }}
-                place={{
-                  ...place,
-                  cutaway: nearbyOrigin,
-                  backToCutaway: entrances.back,
-                  inContext: entrances.hasReadingContext(place.point),
-                  allLayers: entrances.allLayers,
-                  reading: nearbyOrigin && pinned && !inspection.run ? quakeDetail : null,
-                  closeReading: readings.closeQuake,
-                }}
-                readCamera={readCamera.current}
-                field={layerFieldVisit(explorerView, mapLayers.inspect, observatory.checkpoint)}
-                panelVisible={railShown && layerPane}
-                onQuake={selectQuake}
-                controls={{ ...mapLayers, change: readings.changeLayer }}
-                aurora={onGlobe.aurora}
-                archived={archived || archiveBusy}
-                retryHazard={retry}
-                onHazard={selectMark}
-                canDismiss={
-                  !query && !sectionLine && scrub.at === null && !selected && !markId && tourAt === null
-                }
-                window={
-                  <LayerWindow
-                    hours={hours}
-                    onChange={changeWindow}
-                    held={view.at !== null}
-                    onLive={() => setScrub(LIVE)}
+            {panels ? (
+              <panels.ExplorerSidebar
+                context={observatoryProps}
+                fold={railShown ? fold : null}
+                notices={
+                  <panels.ExploreNotices
+                    {...{ archived, loadedDay, archiveBusy, staleCursor, snapshot, archiveHazards, answered }}
+                    silent={feeds.silent}
+                    cursor={view.at}
+                    missingQuake={pinned ? null : missingShared}
+                    missingMark={markId === shared.mark && !markSubject && !storm ? markId : null}
                   />
                 }
               >
-                {(nearby) => (
-                  <EarthquakeRail
-                    nearby={nearby}
-                    {...{
-                      analysis,
-                      snapshot,
-                      archiveControls,
-                      flat,
-                      now,
-                      ramp,
-                      view,
-                      viewClock,
-                      timeline,
-                      regionalResults,
-                      query,
-                      setQuery,
-                      pick,
-                      quiet,
-                      near,
-                    }}
-                    archive={archiveState}
-                    archiveInspector={mapLayers.inspector === "earthquakes"}
-                    enabled={mapLayers.enabled.earthquakes}
-                    replayAt={replay?.at ?? null}
-                    count={headline}
-                    windowMs={filters.windowMs}
-                    discovery={<EarthquakeDiscovery context={observatoryProps} />}
-                    options={
-                      <EarthquakeOptions ramp={ramp} setRamp={setRamp} sound={sound} setSound={setSound} />
-                    }
-                    filters={marksFilter}
-                    list={{
-                      ...{ selected, announceAbove, onNews },
-                      onSelect: (key) => selectQuake(key, "recent"),
-                      onOpenDetails: openRecentDetails,
-                      onAnnounceAboveChange: setAnnounceAbove,
-                      onClearFilters: () => {
-                        setFilters((current) => ({
-                          ...current,
-                          minMagnitude: DEFAULT_FILTERS.minMagnitude,
-                          sources: new Set(DEFAULT_FILTERS.sources),
-                        }));
-                        document.getElementById("mag")?.focus();
-                      },
-                    }}
-                    hereLabel={here?.label ?? null}
-                    onLargest={(quake) => {
-                      setSelected(quake.key);
-                      flyToEvent(flyTo.current, quake.primary, 1.9);
-                      setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
-                    }}
+                {archived && mapLayers.inspector !== "earthquakes" && archiveControls}
+                {explorerView.city && (
+                  <panels.CityWeatherReading
+                    visit={explorerView.city}
+                    controls={mapLayers}
+                    change={explorerView.changeCityLayer}
+                    back={entrances.backToSky}
                   />
                 )}
-              </MapLayers>
-            </ExplorerSidebar>
+                <panels.MapLayers
+                  {...{ storm, feeds, markId, flat }}
+                  reportReading={inlineMark && reading}
+                  recorded={{
+                    volcanoes,
+                    cyclones,
+                    recordedCyclone,
+                    onOpen: selectRecorded,
+                    allowed: view.at === null && followEnabled,
+                  }}
+                  recordedStorm={recorded?.kind === "cyclone"}
+                  onCloseStorm={closeStorm}
+                  cityWeather={!!explorerView.city}
+                  places={{
+                    ready: observatory.ready,
+                    feed,
+                    filters: explorerView.nearby ? filters : mapLayers.globeFilters,
+                    at: view.at ?? now,
+                    now,
+                    revision: snapshot.revision,
+                    hazards,
+                    feeds,
+                  }}
+                  place={{
+                    ...place,
+                    cutaway: nearbyOrigin,
+                    backToCutaway: entrances.back,
+                    inContext: entrances.hasReadingContext(place.point),
+                    allLayers: entrances.allLayers,
+                    reading: nearbyOrigin && pinned && !inspection.run ? quakeDetail : null,
+                    closeReading: readings.closeQuake,
+                  }}
+                  readCamera={readCamera.current}
+                  field={layerFieldVisit(explorerView, mapLayers.inspect, observatory.checkpoint)}
+                  panelVisible={railShown && layerPane}
+                  onQuake={selectQuake}
+                  controls={{ ...mapLayers, change: readings.changeLayer }}
+                  aurora={onGlobe.aurora}
+                  archived={archived || archiveBusy}
+                  retryHazard={retry}
+                  onHazard={selectMark}
+                  canDismiss={
+                    !query && !sectionLine && scrub.at === null && !selected && !markId && tourAt === null
+                  }
+                  window={
+                    <panels.LayerWindow
+                      hours={hours}
+                      onChange={changeWindow}
+                      held={view.at !== null}
+                      onLive={() => setScrub(LIVE)}
+                    />
+                  }
+                >
+                  {(nearby) => (
+                    <panels.EarthquakeRail
+                      nearby={nearby}
+                      {...{
+                        analysis,
+                        snapshot,
+                        archiveControls,
+                        flat,
+                        now,
+                        ramp,
+                        view,
+                        viewClock,
+                        timeline,
+                        regionalResults,
+                        query,
+                        setQuery,
+                        pick,
+                        quiet,
+                        near,
+                      }}
+                      archive={archiveState}
+                      archiveInspector={mapLayers.inspector === "earthquakes"}
+                      enabled={mapLayers.enabled.earthquakes}
+                      replayAt={replay?.at ?? null}
+                      count={headline}
+                      windowMs={filters.windowMs}
+                      discovery={<panels.EarthquakeDiscovery context={observatoryProps} />}
+                      options={
+                        <panels.EarthquakeOptions
+                          ramp={ramp}
+                          setRamp={setRamp}
+                          sound={sound}
+                          setSound={setSound}
+                        />
+                      }
+                      filters={marksFilter}
+                      list={{
+                        ...{ selected, announceAbove, onNews },
+                        onSelect: (key) => selectQuake(key, "recent"),
+                        onOpenDetails: openRecentDetails,
+                        onAnnounceAboveChange: setAnnounceAbove,
+                        onClearFilters: () => {
+                          setFilters((current) => ({
+                            ...current,
+                            minMagnitude: DEFAULT_FILTERS.minMagnitude,
+                            sources: new Set(DEFAULT_FILTERS.sources),
+                          }));
+                          document.getElementById("mag")?.focus();
+                        },
+                      }}
+                      hereLabel={here?.label ?? null}
+                      onLargest={(quake) => {
+                        setSelected(quake.key);
+                        flyToEvent(flyTo.current, quake.primary, 1.9);
+                        setScrub(clampScrub({ at: quake.primary.time, playing: false }, span));
+                      }}
+                    />
+                  )}
+                </panels.MapLayers>
+              </panels.ExplorerSidebar>
+            ) : railShown ? (
+              <ExplorerStatus failed={failed} onHome={returnHome} />
+            ) : null}
           </aside>
           {!observatory.observing && !railShown && fold}
           <Resizer
@@ -1138,8 +1137,8 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
               <EclipseReplayControls playback={chase} />
               <WaveReplayControls replay={inspection} />
               <SequenceReplayControls replay={inspection} />
-              {section && !observatory.observing && !chase.frame && !inspection.run ? (
-                <CrossSection
+              {panels && section && !observatory.observing && !chase.frame && !inspection.run ? (
+                <panels.CrossSection
                   data={section}
                   hinge={sectionLine?.hinge}
                   inset={Boolean(markSubject || quakeOverlay)}

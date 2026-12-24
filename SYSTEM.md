@@ -26,7 +26,9 @@ uses one UTC minute, and the on-demand postcard studio renders illustrated horiz
 Live shortcuts restore keyboard focus when returning to the opening screen. The recap, browse
 drawer and share studio load on demand. A failed download leaves a way back to Live.
 Live loads the full observatory on first use. Its loading and recovery controls stay in the
-opening bundle. The land worker runs alongside the globe download. A browser that blocks or
+opening bundle. Explore requests its panels on entry and keeps them mounted for return visits.
+Keyboard and history navigation wait for the panel to load unless the visitor moves on.
+The land worker runs alongside the globe download. A browser that blocks or
 cannot finish the worker uses the same mesh builder on the main thread.
 The opening scene requests its terrain size and night lights while the renderer downloads,
 unless the browser has enabled data saving. My Earth and Live share the current favorites.
@@ -112,6 +114,7 @@ accounts and the rail distinguishes raw readings from distinct events.
 | `src/app/float/`, `src/sources/argo.ts`, and `src/globe/floatPresentation.ts` | Argo catalogue and profile validation, sample playback, and the shared globe’s float sequence |
 | `src/app/observations/`, `src/sources/observations/`, and `src/globe/observationLayer.ts` | Optional observations and replays, provider readers, shared playback, and projected data layers |
 | `src/app/radar/`, `src/sources/{radar,rainviewer}.ts`, and `src/globe/radarSurface.ts` | Storm Radar controls, international/US catalogues, and globe overlay |
+| `src/app/ExplorerPanels.ts`, `src/app/ExplorerFold.tsx`, `src/app/useExplorerPanels.tsx`, `src/app/useViewBundle.ts` | First-use panel downloads, failure handling and persistent fold controls |
 | `src/app/{ExplorerSidebar,MapLayers,LayerCatalogue,LayerSources,LayerReadout,WeatherLayer}.tsx`, `useMapLayers.ts`, and `weatherLayers.ts` | Layer/story navigation, independent inspectors, weather clocks, feed health and scene composition |
 | `src/app/LazyObservatory.tsx`, `src/app/Observatory.tsx` | On-demand intro, scene choices, captured-story narration and tour controls |
 | `src/app/GlobeHeader.tsx` | Shared masthead, capture, source status and explorer tools |
