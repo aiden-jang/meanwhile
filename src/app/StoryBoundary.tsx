@@ -1,7 +1,16 @@
-import { Component, type ReactNode } from "react";
+import { Component, createContext, useContext, useLayoutEffect, type ReactNode } from "react";
 import { useStoryNavigation } from "./journeys/StoryNavigation";
 import { searchStories } from "./storyIndex";
 import "./experience.css";
+
+const DownloadError = createContext<((error: Error) => void) | null>(null);
+
+export function useStoryDownloadError(error: Error | undefined) {
+  const report = useContext(DownloadError);
+  useLayoutEffect(() => {
+    if (error) report?.(error);
+  }, [error, report]);
+}
 
 export function StoryBoundary({
   children,
@@ -66,8 +75,17 @@ class StoryFallback extends Component<
     return { failed: true };
   }
 
-  componentDidCatch(error: Error) {
+  recover = (error: Error) => {
     if (this.props.story && this.props.allowReload) recoverStoryDownload(error, this.props.story.id);
+  };
+
+  fail = (error: Error) => {
+    this.setState({ failed: true });
+    this.recover(error);
+  };
+
+  componentDidCatch(error: Error) {
+    this.recover(error);
   }
 
   componentDidUpdate(previous: Readonly<StoryFallback["props"]>) {
@@ -75,7 +93,8 @@ class StoryFallback extends Component<
   }
 
   render() {
-    if (!this.state.failed) return this.props.children;
+    if (!this.state.failed)
+      return <DownloadError.Provider value={this.fail}>{this.props.children}</DownloadError.Provider>;
     return (
       <div className="observatory-sidebar">
         <section

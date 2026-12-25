@@ -2250,7 +2250,10 @@ test("a first visit saves no preference the visitor never chose", async ({ page 
    */
   await installFeeds(page, { presentation: "fresh", opening: "default", radar: "default" });
   await page.goto("/");
-  await waitForData(page);
+  const live = page.getByRole("region", { name: "Meanwhile Live" });
+  await expect(live.getByRole("button", { name: "View report" })).toBeVisible();
+  await expect(page.locator("#globe-view canvas").first()).toBeVisible();
+  await expect(page.locator("#explorer-stories-tab")).toHaveCount(0);
 
   const saved = await page.evaluate(() =>
     Object.keys(localStorage).filter(

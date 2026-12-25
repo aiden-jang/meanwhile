@@ -1,6 +1,7 @@
 import { lazy, type ComponentProps } from "react";
 import { createViewBundle } from "./useViewBundle";
 import { StoryLoading } from "./StoryLoading";
+import { useStoryDownloadError } from "./StoryBoundary";
 import type { FloatDivePanel } from "./float/FloatDivePanel";
 
 export const SunWatch = lazy(() => import("./sun/SunWatch").then(({ SunWatch }) => ({ default: SunWatch })));
@@ -42,7 +43,7 @@ const useFloatBundle = createViewBundle(() => import("./float/FloatDivePanel"));
 
 export function FloatDive(props: ComponentProps<typeof FloatDivePanel>) {
   const bundle = useFloatBundle();
-  if (bundle?.error) throw bundle.error;
+  useStoryDownloadError(bundle?.error);
   if (!bundle?.view) return <StoryLoading>Opening Float Dive…</StoryLoading>;
   return <bundle.view.FloatDivePanel {...props} />;
 }

@@ -1,5 +1,5 @@
 import type { ObservatoryProps } from "./observatoryProps";
-import { StoryBoundary } from "./StoryBoundary";
+import { StoryBoundary, useStoryDownloadError } from "./StoryBoundary";
 import { StoryLoading } from "./StoryLoading";
 import { createViewBundle } from "./useViewBundle";
 export type { ObservatoryProps } from "./observatoryProps";
@@ -8,7 +8,7 @@ const useObservatoryBundle = createViewBundle(() => import("./Observatory"));
 
 function ObservatoryView(props: ObservatoryProps) {
   const bundle = useObservatoryBundle();
-  if (bundle?.error) throw bundle.error;
+  useStoryDownloadError(bundle?.error);
   if (!bundle?.view)
     return (
       <div className="observatory-sidebar" data-observatory-loading="">

@@ -26,7 +26,8 @@ uses one UTC minute, and the on-demand postcard studio renders illustrated horiz
 Live shortcuts restore keyboard focus when returning to the opening screen. The recap, browse
 drawer and share studio load on demand. A failed download leaves a way back to Live.
 Live loads the full observatory on first use. Its loading and recovery controls stay in the
-opening bundle. Explore requests its panels on entry and keeps them mounted for return visits.
+opening bundle. The full Observatory and Explore load the shared panels on first use. The
+panels stay mounted so radar and saved weather layers can run while the rail is hidden.
 Keyboard and history navigation wait for the panel to load unless the visitor moves on.
 The land worker runs alongside the globe download. A browser that blocks or
 cannot finish the worker uses the same mesh builder on the main thread.

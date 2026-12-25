@@ -591,7 +591,7 @@ export function App({ entry }: { entry: InitialEntry | null }): JSX.Element {
   const headShown = observatory.observing || headOpen || chromeFloats;
 
   const feeds = feedStatus(snapshot.statuses, answered, { ...snapshot.checked, ...checked }, mapLayers.feeds);
-  const { panels, failed } = useExplorerPanels(!observatory.observing);
+  const { panels, failed } = useExplorerPanels(!opening.active);
   const marksFilter = panels && (
     <panels.MagnitudeFilter
       ramp={ramp}
