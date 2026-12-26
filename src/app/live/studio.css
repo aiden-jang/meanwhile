@@ -8,14 +8,21 @@
 }
 .share-studio {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   gap: 32px;
   --peach: #ff996b;
 }
 .share-studio h2 {
   font-size: clamp(36px, 4.4vw, 56px);
-  margin: 8px 0 20px;
+  margin: 8px 0 12px;
+  padding-right: 24px;
+}
+.share-studio .studio-info {
+  margin: 0 0 16px;
+  color: var(--color-dim);
+  font-size: 14px;
+  line-height: 1.55;
 }
 .share-studio select {
   background: #081523;
@@ -28,11 +35,41 @@
   font-size: 16px;
 }
 .share-studio .live-filter button {
-  padding: 0 13px;
+  padding: 0;
   min-height: 44px;
+  border: 0;
+  color: var(--color-dim);
+  border-radius: 0;
+  background: transparent;
 }
-.share-studio .live-filter button[aria-pressed="true"]:hover,
-.share-studio .live-take:hover {
+.share-studio .studio-subject {
+  border-bottom: 1px solid var(--color-hairline);
+  gap: 22px;
+}
+.share-studio .studio-subject button:is([aria-pressed="true"], :hover) {
+  color: var(--color-ink);
+  background: transparent;
+  box-shadow: 0 2px var(--peach);
+}
+.share-studio .studio-format {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: 1fr 1fr 1.22fr;
+  background: var(--color-void);
+  border-radius: 6px;
+  padding: 4px;
+}
+.studio-format button svg {
+  width: 16px;
+  height: 16px;
+}
+.share-studio .studio-format button:is([aria-pressed="true"], :hover) {
+  background: var(--color-raised);
+  color: var(--color-ink);
+  box-shadow: inset 0 0 0 1px var(--color-hairline);
+  border-radius: 4px;
+}
+.share-studio .live-take:is(:hover, :focus-visible) {
   background: #ffcfad;
   color: #071523;
 }
@@ -61,6 +98,12 @@
 .studio-art button {
   min-height: 44px;
 }
+@media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
+  .moment-panel:has(.share-studio) {
+    width: 100%;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
 @media (max-width: 740px) {
   .share-studio {
     display: block;
@@ -74,21 +117,20 @@
   }
   .share-studio .live-filter {
     margin: 8px 0;
-    gap: 5px;
   }
   .share-studio .live-filter button {
     font-size: 14px;
-    padding: 0 11px;
+    gap: 5px;
   }
-  .share-studio p {
+  .share-studio .studio-info {
     font-size: 13px;
-    margin: 12px 0;
+    margin: 0 0 8px;
   }
   .studio-art .guideframe {
     max-width: calc(100% - 88px);
   }
   .studio-art canvas {
-    max-height: 36dvh;
+    max-height: clamp(145px, 100dvh - 484px, 32dvh);
   }
   .moment-panel:has(.share-studio) > div {
     padding: 18px;

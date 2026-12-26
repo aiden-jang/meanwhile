@@ -63,8 +63,9 @@
   justify-content: space-between;
   gap: 8px;
   font:
-    600 40px/0.99 "Alumni Sans",
-    var(--font-sans);
+    400 36px/1.04 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .saved-flash-name span {
   font: 18px var(--font-sans);

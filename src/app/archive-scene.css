@@ -117,8 +117,9 @@
 .recorded-chapter h3 {
   color: var(--color-ink);
   font:
-    600 clamp(40px, 4.8vw, 68px) / 0.95 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(40px, 4.8vw, 68px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }

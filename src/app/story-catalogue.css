@@ -44,10 +44,10 @@
 }
 .catalogue-picks-heading h3 {
   margin: 0;
-  font-size: 15px;
-  letter-spacing: -0.024em;
-  font-weight: 540;
-  color: #bed0da;
+  font: 450 11px/1.6 var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-dim);
 }
 #explorer-stories .catalogue-more > h3 {
   margin: 0;
@@ -66,9 +66,6 @@
   font-size: 13px;
   color: var(--color-dim);
   cursor: pointer;
-}
-.catalogue-picks-heading button {
-  color: #c6d6dd;
 }
 .catalogue-pick {
   position: relative;
@@ -97,18 +94,14 @@
   gap: 4px;
 }
 .catalogue-pick > span > button {
-  letter-spacing: -0.012em;
+  letter-spacing: -0.025em;
   text-align: start;
   color: var(--color-ink);
   cursor: inherit;
-
-  font:
-    400 28px/1.06 "Instrument Serif",
-    Georgia,
-    serif;
+  font: 510 20px/1.2 var(--font-sans);
 }
 .catalogue-pick small {
-  color: #b6cbd5;
+  color: var(--color-dim);
   font-size: 13px;
   line-height: 1.38;
   text-wrap: pretty;
@@ -121,7 +114,7 @@
 .catalogue-moon-path button::after {
   position: absolute;
   inset: 0;
-  border-radius: 8px;
+  border-radius: 4px;
   content: "";
 }
 .catalogue-pick > span > button:focus-visible,
@@ -142,7 +135,7 @@
   min-height: clamp(160px, 30cqh, 235px);
   padding: 18px;
   margin-block: 2px 14px;
-  border-radius: 9px;
+  border-radius: 4px;
   overflow: hidden;
   background: var(--color-deck);
 }
@@ -159,10 +152,10 @@
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(0deg, #031320f2, transparent 85%), linear-gradient(86deg, #04172485, transparent);
+    linear-gradient(0deg, #080d13f2, transparent 85%), linear-gradient(86deg, #080d1385, transparent);
 }
 .catalogue-origin {
-  color: #d4efec;
+  color: var(--color-ink);
   font: 12px/1.35 var(--font-mono);
   letter-spacing: 0;
 }
@@ -187,7 +180,7 @@
   height: 20px;
   padding: 12px;
   color: var(--color-void);
-  background: #d5f0ef;
+  background: var(--color-ink);
   border-radius: 50%;
 }
 .catalogue-moon-path {
@@ -268,11 +261,11 @@
 }
 
 .catalogue-pick:not([data-pick="float"]) {
-  border-bottom: 1px solid #b8d7dd1a;
+  border-bottom: 1px solid var(--color-hairline);
 }
 @media (max-width: 599px) {
   .catalogue-pick:not([data-pick="float"]) > span > button {
-    font-size: 25px;
+    font-size: 18px;
   }
   .catalogue-pick:not([data-pick="float"]) {
     padding-block: 8px;

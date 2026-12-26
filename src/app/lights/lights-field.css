@@ -47,8 +47,9 @@
 .lights-field-title h2,
 .lights-field-observation h3 {
   font:
-    550 clamp(52px, 5.65vw, 87px)/0.91 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(46px, 5.1vw, 76px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.028em;
   margin: 0;
 }

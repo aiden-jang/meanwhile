@@ -30,14 +30,14 @@
   width: 100%;
   min-height: 67px;
   text-align: left;
-  border-radius: 7px;
+  border-radius: 3px;
 }
 
 .journey-shelf-art {
   position: relative;
   overflow: hidden;
   height: 67px;
-  border-radius: 7px;
+  border-radius: 3px;
   background: var(--color-deck);
 }
 
@@ -61,17 +61,17 @@
 
 .journey-shelf-title strong {
   color: var(--color-ink);
-  font-family: "Alumni Sans", var(--font-sans);
-  font-size: clamp(22px, 2.2vw, 28px);
-  font-weight: 620;
-  line-height: 0.95;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(22px, 2.1vw, 27px);
+  font-weight: 400;
+  line-height: 1.06;
 }
 
 .journey-shelf-title small,
 .journey-shelf-status,
 .journey-shelf-start small {
   color: var(--color-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -86,7 +86,7 @@
   list-style: none;
   padding: 0;
   color: var(--color-dim);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -101,7 +101,7 @@
 }
 
 .journey-shelf-stops li span {
-  font-variant-numeric: tabular-nums;
+  font: 11px var(--font-mono);
   color: var(--color-ink);
 }
 
@@ -113,7 +113,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 7px 12px;
-  border-radius: 7px;
+  border-radius: 3px;
   background: var(--color-deck);
   color: var(--color-ink);
   font-size: 13px;
@@ -150,8 +150,12 @@
   text-align: left;
 }
 
-.journey-shelf-all button strong,
 .journey-shelf-all button[aria-pressed="true"] {
+  border-inline-start: 2px solid #ff9869;
+  background: var(--color-deck);
+}
+
+.journey-shelf-all button strong {
   color: var(--color-ink);
 }
 
@@ -190,7 +194,7 @@
 
 .journey-route-preview text {
   fill: currentColor;
-  font-size: 11px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
 }
 

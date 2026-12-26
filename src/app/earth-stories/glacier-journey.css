@@ -26,8 +26,9 @@
 .glacier-comparison h3 {
   margin: 0;
   font:
-    600 25px/1.05 "Alumni Sans",
-    var(--font-sans);
+    400 25px/1.02 "Instrument Serif",
+    Georgia,
+    serif;
 }
 
 .glacier-reading-heading span {

@@ -62,8 +62,9 @@
 }
 [data-entry-scene] .observatory-intro :is(.tonight-heading, .radar-heading, .observation-heading) h2 {
   font:
-    600 clamp(29px, 4vw, 54px)/0.97 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(29px, 4vw, 54px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.018em;
 }
 [data-entry-scene] .entry-scrub {

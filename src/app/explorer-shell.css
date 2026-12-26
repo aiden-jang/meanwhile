@@ -25,19 +25,18 @@
     Georgia,
     serif;
   letter-spacing: -0.025em;
-  color: #92a6ac;
+  color: var(--color-faint);
   cursor: pointer;
 }
 .explorer-tab-options button[aria-selected="true"] {
-  color: #faf9f2;
+  color: var(--color-ink);
 }
 .explorer-tab-options button[aria-selected="true"]::after {
   content: "";
   position: absolute;
   inset: auto 1px 1px;
   height: 2px;
-  border-radius: 2px;
-  background: #cee9eb;
+  background: var(--explore-accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   .explorer-tab-options button {
@@ -111,7 +110,7 @@
   min-height: 44px;
   padding-inline: 38px 12px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   background: transparent;
   font-size: 16px;
   color: var(--color-ink);
@@ -149,7 +148,7 @@
   min-height: 44px;
   padding-inline: 6px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--color-deck);
   color: var(--color-dim);
   font-size: var(--text-control);

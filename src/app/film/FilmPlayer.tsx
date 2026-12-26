@@ -35,6 +35,7 @@ export function FilmPlayer({
         </button>
       ) : (
         <div className="film-timeline">
+          {time && <span className="film-clock">{time}</span>}
           <div className="film-stops">
             {steps.map((chapter, i) => (
               <button
@@ -46,7 +47,6 @@ export function FilmPlayer({
                 {chapter}
               </button>
             ))}
-            <span>{time}</span>
           </div>
           <div
             className="film-track"
@@ -55,6 +55,9 @@ export function FilmPlayer({
                 "linear-gradient(90deg,var(--film-accent) " + 100 * p + "%,#ffffff50 " + 100 * p + "%)",
             }}
           >
+            {steps.map((step) => (
+              <i key={step} aria-hidden="true" />
+            ))}
             <input
               aria-label="Scene progress"
               aria-valuetext={steps[active] + " " + time}

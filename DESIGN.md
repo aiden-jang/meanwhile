@@ -2,7 +2,7 @@
 name: meanwhile.
 description: Aperture, a planet-first observation deck for real Earth, ocean and sky readings.
 colors:
-  void: "#091219"
+  void: "#080d13"
   sphere: "#102730"
   land: "#2d4b53"
   coast: "#555663"
@@ -10,19 +10,19 @@ colors:
   star: "#c8d2e2"
   moon: "#b8b4ae"
   eclipsed: "#6e4b3c"
-  deck: "#111f26"
-  raised: "#1a2d35"
-  ink: "#edf3f3"
-  dim: "#a4b6bc"
-  faint: "#8da3ab"
+  deck: "#101720"
+  raised: "#1a2531"
+  ink: "#f5f5ef"
+  dim: "#b7c2ce"
+  faint: "#9aaab9"
   feed-available: "#92c4a8"
   feed-unavailable: "#dcb3ab"
-  hairline: "rgb(148 163 184 / 0.14)"
+  hairline: "rgb(166 185 202 / 0.18)"
   rim: "#7896be"
 typography:
   display:
     fontFamily: '"Instrument Serif", Georgia, serif'
-    fontSize: "min(10vw, 16dvh, 152px)"
+    fontSize: "min(8.3vw, 14dvh, 124px)"
     fontWeight: 400
     lineHeight: 0.99
     letterSpacing: "-0.033em"
@@ -33,11 +33,11 @@ typography:
     lineHeight: 1
     letterSpacing: "-0.028em"
   story-display:
-    fontFamily: '"Alumni Sans", "Geist Variable", ui-sans-serif, system-ui, sans-serif'
+    fontFamily: '"Instrument Serif", Georgia, serif'
     fontSize: "clamp(38px, 3.5vw, 54px)"
-    fontWeight: 600
-    lineHeight: 0.98
-    letterSpacing: "-0.02em"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: "-0.028em"
   interface:
     fontFamily: '"Geist Variable", ui-sans-serif, system-ui, sans-serif'
   reading:
@@ -83,10 +83,10 @@ typography:
     fontSize: "40px"
 rounded:
   field: "2px"
-  projection: "6px"
-  control: "7px"
-  card: "9px"
-  explorer-sheet: "9px"
+  projection: "4px"
+  control: "4px"
+  card: "4px"
+  explorer-sheet: "12px"
   observatory-sheet: "20px"
 spacing:
   compact: "8px"
@@ -118,16 +118,16 @@ components:
     rounded: "8px"
     padding: "3px 6px"
   story-category-selected:
-    textColor: "#d0edef"
+    textColor: "#f7d6c1"
   story-hero:
     typography: "{typography.story-heading}"
-    rounded: "12px"
+    rounded: "{rounded.card}"
   story-row:
     typography: "{typography.story-row}"
   story-search:
-    backgroundColor: "#0b171e70"
+    backgroundColor: "{colors.void}"
     textColor: "{colors.ink}"
-    rounded: "8px"
+    rounded: "{rounded.control}"
     padding: "0 12px 0 38px"
   projection-current:
     backgroundColor: "{colors.raised}"
@@ -150,7 +150,7 @@ components:
 
 **Creative North Star: "Aperture"**
 
-Aperture is a dark observation deck with the planet as its observation surface. Deep teal
+Aperture is a dark observation deck with the planet as its observation surface. Graphite
 space and pale ink frame the large serif invitation. The Pacific waterline introduces the
 featured story while neutral controls leave the scientific colors distinct.
 
@@ -161,8 +161,8 @@ is finite and interruptible, and the interface settles once an interaction compl
 **Key Characteristics:**
 
 - One shared globe and map across the invitation, exploration and cinematic stories.
-- Geist for the interface, Instrument Serif for the invitation and Pacific feature and [Alumni Sans](src/assets/fonts/OFL.txt) for selected story headings.
-- Deep teal surfaces, pale ink and neutral controls with distinct scientific color encodings.
+- Geist for the interface, Instrument Serif for the invitation and Pacific feature and [Alumni Sans](src/assets/fonts/OFL.txt) for compact chart figures.
+- Graphite surfaces, pale ink and neutral controls with distinct scientific color encodings.
 - Story imagery paired with legible titles, with complete discovery and return paths.
 - A stable lower-left author credit and continuous, reversible world framing.
 
@@ -171,7 +171,7 @@ is finite and interruptible, and the interface settles once an interaction compl
 
 ## Colors
 
-Aperture uses deep teal and pale ink for the interface, with the established scientific
+Aperture uses graphite and pale ink for the interface, with the established scientific
 neutral geography and source-owned ramps kept distinct.
 
 ### Neutral
@@ -186,16 +186,16 @@ The renderer varies rim intensity with the scene.
 
 | Token             | Role                                            |
 | ----------------- | ----------------------------------------------- |
-| Void              | Deep teal page, landing and open canvas ground  |
+| Void              | Graphite page, landing and open canvas ground  |
 | Sphere            | Globe surface                                   |
 | Land              | Geographic land                                 |
 | Coast / plate     | Geographic boundaries                           |
-| Deck / raised     | Blue-green reading panels and selected controls |
+| Deck / raised     | Graphite panels and selected controls |
 | Ink / dim / faint | Primary, secondary and supporting text          |
 | Hairline          | Quiet separators and control edges              |
 
 A muted 2px focus ring remains visible. Buttons and input controls use an inset ring, and light
-primary buttons use a dark ring. Keep the dark teal ground
+primary buttons use a dark ring. Keep the graphite ground
 distinct from pure black. Star, moon and eclipsed tokens describe scientific legend swatches;
 they do not become interface accents.
 The atmospheric rim follows the globe silhouette in `src/globe/surfaceLayers.ts`.
@@ -235,9 +235,8 @@ viewer action and must identify what it measures.
 
 ## Typography
 
-The interface uses self-hosted Geist Variable. Instrument Serif connects the invitation and
-Pacific feature to the descent. Condensed Alumni Sans identifies
-selected story and player headings. Geist Mono Variable keeps coordinates, identifiers,
+The interface uses self-hosted Geist Variable. Instrument Serif connects Live, Explore,
+Cinema and story titles. Condensed Alumni Sans keeps large measurements legible in tight charts. Geist Mono Variable keeps coordinates, identifiers,
 timestamps and magnitudes easy to compare.
 
 ### Hierarchy
@@ -245,8 +244,8 @@ timestamps and magnitudes easy to compare.
 - **Display:** The frontmatter's display role belongs to “Look closer.” on the full landing view.
   The heading stays on one line. Its size follows both viewport dimensions to leave room for
   the latest activity and story controls.
-- **Story display:** Alumni Sans uses the story-display role in observation, Tonight’s Sky,
-  radar and Float Dive player headings. Other reading and scene headings retain their established type.
+- The story-display role sets observation, Tonight’s Sky, radar and Float Dive headings.
+  Keep short action labels and playback controls in Geist.
 - **Featured story title:** Through the Pacific uses the pacific-feature role over the water image.
   Topic features use Instrument Serif above the source. Float Dive leads the catalogue in the same typeface,
   followed by full-width Moonfall and Kīlauea rows.
@@ -286,7 +285,7 @@ phones. The first visible frame uses the overview lens and fits the whole planet
 On large and short landscape screens, the same starfield extends behind the invitation while the
 globe keeps its own right-hand framing at every zoom level.
 
-On the landing screen and in Explore, a midnight background (#040910) frames the terrain and city lights.
+On the landing screen and in Explore, a midnight background (#080d13) frames the terrain and city lights.
 The atmospheric edge brightens toward the sun. The camera eases into position once without
 changing the saved zoom. Reduced motion opens directly on the settled frame.
 
@@ -415,23 +414,31 @@ open rows and restrained corners organize the controls; there is no card-shadow 
 translucent header, detail and rail treatments use restrained blur where they overlay the canvas.
 Focus rings and selection brackets are interaction signals, not ambient glows.
 
-**The Quiet Chrome Rule.** Use tonal separation, neutral rules and brightness for hierarchy. Reserve hue for scientific encodings and the bounded globe atmosphere.
+Use tonal separation and thin rules for hierarchy. Warm orange marks the main playback
+action in Live and Cinema. Explore uses a quieter peach for selections, keeping scientific
+color scales distinct from navigation.
 
 ## Shapes
 
-The circle of the globe is the dominant silhouette. The Pacific and Float Dive feature images
-use 12px corners. The catalogue search field uses 10px corners. Projection controls use the projection
-radius, ordinary controls and recommendation thumbnails use the control radius, and the projection
-pair uses the card radius. Phone recommendations use open ruled rows. Explore and Observatory sheets
-use their separate rounded upper-corner roles. Cards remain open reading groups rather than
-floating tiles. Active categories use a small filled shape; selected scene diagrams use a quiet
-underline. Preserve neutral corner brackets around selected observations.
+Keep the globe and circular play controls visually distinct. The Pacific and Float Dive
+feature images, catalogue search field and projection controls use a 4px radius. Sheets
+use larger upper corners to mark the draggable edge. Hairlines separate individual reports,
+and an underline identifies the active category. Preserve the quiet corner brackets around
+selected observations.
 
 ## Components
 
+### Live, sharing and sources
+
+The moment icon matches the reading in the switcher. The source drawer pairs each reading
+with its coordinates, UTC timestamp and device time. Keep status and retry actions beside
+their feed. The Share studio leads with the subject and preview. Tabs change the subject,
+while a separate group chooses the export format. Phone layouts use a full-width sheet,
+so the preview and controls stay on the same center line.
+
 ### Buttons, fields and reading controls
 
-Buttons and toggles have flat raised fills, neutral borders, 7px corners and
+Buttons and toggles have flat raised fills, neutral borders, 4px corners and
 brightness-based selection. Press feedback can move 1px. Phone hit areas are at
 least 44px. Labels and accessible descriptions explain layer switches; icon-only
 controls need meaningful names.
@@ -931,7 +938,7 @@ timeline timing stay intact. Reduced motion restores full configured resolution.
 ### Do:
 
 - **Do** keep the real globe as the shared observation surface and preserve geographic camera control.
-- **Do** use Geist for controls, Instrument Serif for the invitation and Pacific feature, Alumni Sans for selected player headings and tabular figures for updating numbers.
+- **Do** use Geist for controls, Instrument Serif for the invitation and Pacific feature, Alumni Sans for compact chart figures and tabular figures for updating numbers.
 - **Do** use the three scene diagrams in the story browser and in Explore’s category strip.
 - **Do** separate recorded feature imagery from its source text and preserve capture provenance.
 - **Do** keep View all, Saved & recent and From today’s feeds discoverable, with unavailable reasons visible.

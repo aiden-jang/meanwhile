@@ -9,7 +9,7 @@ body {
     16px/1.4 "Geist Variable",
     sans-serif;
   margin: 0;
-  background: #06101c;
+  background: #080d13;
 }
 a {
   color: inherit;
@@ -23,12 +23,12 @@ p {
 .citypage {
   position: relative;
   min-height: 100dvh;
-  background: #06101c;
-  color: #faf6ec;
+  background: #080d13;
+  color: #f5f5ef;
   display: flex;
   align-items: center;
   isolation: isolate;
-  padding: 105px 6vw;
+  padding: 105px 5.1vw;
 }
 .citypage .illustration {
   position: absolute;
@@ -50,15 +50,15 @@ p {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #06101c 28%, #06101cd9 40%, #06101c00 78%),
-    linear-gradient(#06101c70, transparent 25%, transparent 70%, #06101cdf);
+    linear-gradient(90deg, #080d13 28%, #080d13d9 40%, #080d1300 78%),
+    linear-gradient(#080d1370, transparent 25%, transparent 70%, #080d13df);
 }
 .citypage header,
 .citypage footer {
   position: absolute;
   top: 25px;
-  left: 6vw;
-  right: 6vw;
+  left: 5.1vw;
+  right: 5.1vw;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -71,21 +71,27 @@ p {
   top: auto;
   bottom: 25px;
   font-size: 14px;
-  color: #d7e0eb;
+  color: #acbac9;
+  border-top: 1px solid #c8d9ef35;
+  padding-top: 18px;
+  font:
+    12px "Geist Mono Variable",
+    monospace;
 }
 .citypage article {
-  width: min(475px, 100%);
+  width: min(460px, 45vw);
   max-width: 100%;
 }
 .citypage small {
   font:
     14px "Geist Mono Variable",
     monospace;
-  color: #ffbd96;
+  color: #ff9869;
 }
 .citypage h1 {
   font: 400 clamp(90px, 10.8vw, 138px)/1 "Instrument Serif";
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
+  word-spacing: 0.045em;
   width: max(100%, min(50vw, 600px));
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -94,17 +100,42 @@ p {
 .citypage p {
   color: #d3dfeb;
   max-width: 38ch;
-  font-size: 20px;
+  font-size: clamp(16px, 1.4vw, 20px);
   line-height: 1.55;
   text-wrap: pretty;
 }
 .strip:not([hidden]) {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto auto auto;
   justify-content: space-between;
-  margin: 32px 0;
-  border-block: 1px solid #8fa9c04f;
-  padding: 19px 0;
-  font-size: 21px;
+  margin: clamp(24px, 4.3dvh, 42px) 0;
+  font-size: clamp(16px, 1.55vw, 22px);
+  font-variant-numeric: tabular-nums;
+}
+.daylight {
+  --sunlit: #ff9869;
+  --shade: #405066;
+  grid-column: 1/-1;
+  height: 4px;
+  margin: 0 0 20px;
+  position: relative;
+}
+.daylight:before {
+  content: "";
+  position: absolute;
+  inset: -6px 0 auto;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, #b5c3d457 0 1px, transparent 1px var(--hour-width));
+}
+.daylight i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f5f5ef;
+  box-shadow: 0 0 0 2px #080d13;
 }
 .strip span {
   display: block;
@@ -114,15 +145,16 @@ p {
 }
 .cta {
   display: flex;
-  gap: 26px;
+  gap: 18px;
+  flex-wrap: wrap;
   align-items: center;
 }
 .cta a:first-child {
-  background: #fff6e8;
-  color: #06101c;
-  border-radius: 40px;
+  background: #ff9869;
+  color: #080d13;
+  border-radius: 5px;
   font-weight: 550;
-  padding: 14px 25px;
+  padding: 12px 20px;
 }
 @media (max-width: 600px) {
   .citypage {
@@ -135,7 +167,7 @@ p {
     height: 50vh;
   }
   .citypage:before {
-    background: linear-gradient(#06101c80, transparent 18%, #06101c30 29%, #06101c 49%);
+    background: linear-gradient(#080d1380, transparent 18%, #080d1330 29%, #080d13 49%);
   }
   .citypage header {
     top: 10px;
@@ -151,10 +183,8 @@ p {
   .citypage p {
     font-size: 17px;
   }
-  .strip {
-    font-size: 17px;
-    margin: 23px 0;
-    padding: 15px 0;
+  .strip:not([hidden]) {
+    margin: 28px 0 22px;
   }
   .strip span {
     font-size: 12px;
@@ -162,11 +192,12 @@ p {
   .cta {
     flex-wrap: wrap;
     font-size: 15px;
-    gap: 18px;
+    gap: 12px;
   }
   .citypage footer {
     font-size: 11px;
-    gap: 20px;
+    padding-top: 12px;
+    gap: 12px;
     left: 5vw;
     right: 5vw;
   }
@@ -176,6 +207,10 @@ p {
   letter-spacing: -0.06em;
   gap: 8px;
   font-size: 24px;
+}
+.citypage :focus-visible {
+  outline: 2px solid #ff9869;
+  outline-offset: 2px;
 }
 header {
   z-index: 1;
@@ -192,13 +227,13 @@ nav {
   position: absolute;
   right: 0;
   width: min(300px, 88vw);
-  background: #0d2034;
+  background: #101720;
   border: 1px solid #395068;
   box-shadow: 0 15px 45px #0008;
   max-height: 70dvh;
   overflow: auto;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: 5px;
 }
 nav a {
   display: flex;
@@ -206,25 +241,26 @@ nav a {
 }
 nav a:hover,
 nav a[aria-current] {
-  background: #203349;
-  color: #ffbd96;
-  border-radius: 7px;
+  background: #192431;
+  color: #ff9869;
+  border-radius: 3px;
 }
 .cta a:hover,
 summary:hover {
   text-decoration: underline;
 }
 @media (max-width: 600px) {
-  .wordmark img {
-    display: none;
+  .wordmark svg {
+    width: 24px;
   }
   .wordmark {
     font-size: 21px;
   }
   .cta a:first-child {
-    padding: 12px 17px;
+    padding: 12px 14px;
   }
   .citypage article {
-    background: linear-gradient(transparent, #06101c99 25%, #06101c 60%);
+    width: 100%;
+    background: linear-gradient(transparent, #080d1399 25%, #080d13 60%);
   }
 }

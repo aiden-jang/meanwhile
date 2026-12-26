@@ -170,8 +170,9 @@
   max-width: 20ch;
   color: var(--color-ink);
   font:
-    550 clamp(32px, 3.3vw, 44px)/1.04 "Alumni Sans",
-    sans-serif;
+    400 clamp(32px, 3.3vw, 44px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   text-wrap: balance;
 }
 .field-event-meta {

@@ -11,8 +11,9 @@
 }
 .sf-coast h2 {
   font:
-    600 clamp(35px, 3.7vw, 53px)/1 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(35px, 3.7vw, 53px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   margin: 0;
 }
 .sf-coast button {

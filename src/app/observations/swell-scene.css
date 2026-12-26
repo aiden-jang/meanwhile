@@ -28,8 +28,9 @@
 }
 .swell-scene .swell-site-name {
   font:
-    600 32px/1 "Alumni Sans",
-    var(--font-sans);
+    400 32px/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   stroke-width: 4px;
 }
 .swell-scene .swell-heading {

@@ -53,9 +53,9 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
-  background: #09131c;
+  background: var(--color-void);
   cursor: auto;
 }
 #explorer-stories .featured-story-art {
@@ -78,7 +78,7 @@
   display: grid;
   gap: 5px;
   padding: 36px 18px 10px;
-  background: linear-gradient(transparent, #09131cc9 58%, #09131c);
+  background: linear-gradient(transparent, #080d13c9 58%, var(--color-void));
 }
 #explorer-stories .featured-caption strong {
   font:
@@ -89,7 +89,7 @@
 }
 #explorer-stories .featured-caption small {
   font-size: 13px;
-  color: #c2d3df;
+  color: var(--color-dim);
 }
 #explorer-stories .featured-story > span {
   padding: 0 15px 12px;

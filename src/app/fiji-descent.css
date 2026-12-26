@@ -141,7 +141,7 @@
   background: #06151c45;
   border: 1px solid var(--cinema-line);
   font-size: clamp(12px, 1.18vw, 17px);
-  border-radius: 30px;
+  border-radius: 4px;
   min-height: clamp(44px, 5.78dvh, 52px);
   padding: 0 clamp(12px, 1.74vw, 25px);
   white-space: nowrap;

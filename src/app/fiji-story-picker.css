@@ -24,9 +24,9 @@
   color: var(--cinema-gold);
 }
 #fiji-stories {
-  border-radius: 20px;
-  background: #0d202e;
-  box-shadow: 0 20px 60px #01050977;
+  border-radius: 6px;
+  background: var(--color-deck);
+  box-shadow: 0 12px 36px #01050966;
 }
 @media (max-width: 900px) {
   .fiji-descent .cinema-bar .cinema-home {
@@ -51,7 +51,7 @@
     margin-right: 0;
   }
   #fiji-stories {
-    border-radius: 20px 20px 0 0;
+    border-radius: 8px 8px 0 0;
   }
 }
 
@@ -62,9 +62,9 @@
   margin: 0 auto;
   width: fit-content;
   padding: 10px 16px;
-  border-radius: 12px;
+  border-radius: 4px;
   color: #edf3f3;
-  background: #0d202e;
+  background: var(--color-deck);
   text-align: center;
   font-size: 13px;
 }

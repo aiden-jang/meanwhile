@@ -286,19 +286,11 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
       )}
       {panel === "menu" && (
         <>
-          <Shot
-            id="go-live"
-            title="Live"
-            detail="My Earth and Earth today"
-            art="epic"
-            show={() => go("earth")}
-          />
-          {!live.snapshot.archive && line("Play 24 hours", () => go("replay"))}
+          <Shot id="go-live" title="Live" detail="My Earth and Earth today" show={() => go("earth")} />
           <Shot
             id="go-explore"
             title="Explore"
             detail="Layers, time and depth"
-            art="radar"
             show={() => {
               close();
               nav.explore(document.getElementById("live-more")!);
@@ -308,20 +300,19 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
             id="go-stories"
             title="Stories"
             detail="Daily picks and the catalog"
-            art="float"
             show={() => open("stories")}
           />
           <Shot
             id="go-cinema"
             title="Cinema"
             detail="Films and ambient scenes"
-            art="aurora"
             show={() => {
               close();
               pushFilm("aurora", "live-more");
             }}
           />
           <h3>Across time</h3>
+          {!live.snapshot.archive && line("Play 24 hours", () => go("replay"))}
           {line("Compare cities", () => go({ page: "pair" }))}
           {line("Tonight’s highlights", () => go({ page: "tonight" }))}
           {line("Earth this week", () => go({ page: "week" }))}
@@ -344,6 +335,7 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
             preference={app.views.skyCity}
             forecast={app.aurora.localForecast}
           />
+          <h3>Observatory</h3>
           {line("Earth · Live layers", () => {
             close();
             nav.openEntrance("live");

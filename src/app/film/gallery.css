@@ -1,7 +1,7 @@
 [data-film="discover"] .film-plate {
   inset: -64% 0 auto;
   width: 100%;
-  opacity: 0.72;
+  opacity: 0.45;
   mask-image: none;
 }
 [data-film="discover"] .film-shade {
@@ -14,7 +14,7 @@
   width: 90%;
 }
 [data-film="discover"] .film-intro h2 {
-  font-size: 136px;
+  font-size: 120px;
   line-height: 0.98;
   margin: 13px 0;
 }
@@ -26,7 +26,7 @@
   position: absolute;
   inset: 45% 5% 8%;
   display: grid;
-  gap: 7px;
+  gap: 16px;
   grid-template-columns: 2.2fr repeat(4, 1fr);
 }
 .film-covers button {
@@ -104,7 +104,7 @@
   inset: 276px 22px 28px;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1.35fr 1fr 1fr;
-  gap: 5px;
+  gap: 9px;
 }
 
 .is-phone .film-cover {
@@ -151,8 +151,7 @@
 .film-layer {
   position: absolute;
   inset: 0;
-  background: #030b16e8;
-  backdrop-filter: blur(14px);
+  background: #080d13f7;
   z-index: 3;
   display: grid;
   place-items: center;
@@ -171,7 +170,7 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: linear-gradient(#030b16 85%, transparent);
+  background: linear-gradient(#080d13 85%, transparent);
   padding: 24px 0;
 }
 .film-index-head h2,
@@ -193,11 +192,11 @@
   position: relative;
   aspect-ratio: 1.32;
   border: 1px solid #ffffff26;
-  border-radius: 12px;
-  background: #0a1422;
+  border-radius: 3px;
+  background: #101720;
 }
 .film-grid button:is([aria-current="true"], :hover) {
-  border-color: var(--film-accent);
+  border-color: #ff9869;
 }
 .film-mini {
   position: absolute;
@@ -226,9 +225,8 @@
 .film-grid small,
 .film-notes small {
   color: #fff;
-  font: 500 12px var(--font-mono);
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
+  font: 450 12px var(--font-mono);
+  letter-spacing: 0.02em;
   text-shadow: 0 1px 5px black;
 }
 .film-notes {
@@ -268,13 +266,13 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .film-covers button,
-  .film-grid button {
-    transition: transform 0.22s;
+  .film-cover,
+  .film-mini {
+    transition: scale 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
   }
-  .film-covers button:hover,
-  .film-grid button:hover {
-    transform: translateY(-4px);
+  .film-covers button:is(:hover, :focus-visible) .film-cover,
+  .film-grid button:is(:hover, :focus-visible) .film-mini {
+    scale: 1.035;
   }
 }
 .film-grid small {

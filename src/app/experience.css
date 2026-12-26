@@ -100,7 +100,7 @@
   > .observatory-actions
   button {
   min-height: 44px;
-  padding: 6px 0;
+  padding-block: 6px;
   border-color: transparent;
   text-align: left;
 }

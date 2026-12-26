@@ -21,8 +21,9 @@
 }
 .drift-scene .drift-location {
   font:
-    600 32px/1 "Alumni Sans",
-    var(--font-sans);
+    400 32px/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   fill: #f2f7ec;
   stroke-width: 4px;
 }

@@ -16,7 +16,7 @@
 
 @theme {
   /* Chrome stays below the chroma ceiling; brighter text keeps small readouts legible. */
-  --color-void: #091219;
+  --color-void: #080d13;
   /* Read by the cross-section's swatches, and kept equal to `NEUTRAL` in `scene.ts` on purpose: those
      are the colours the globe draws on the colourblind ramp, so the swatch matches the line exactly
      there and as closely as the chroma ceiling allows on the default one. */
@@ -28,13 +28,13 @@
   --color-moon: #b8b4ae;
   /* The moon legend uses lower chroma than the shader to stay within the UI color budget. */
   --color-eclipsed: #6e4b3c;
-  --color-deck: #111f26;
-  --color-raised: #1a2d35;
-  --color-hairline: rgb(148 163 184 / 0.14);
-  --color-ink: #edf3f3;
-  --color-dim: #a4b6bc;
+  --color-deck: #101720;
+  --color-raised: #1a2531;
+  --color-hairline: rgb(166 185 202 / 0.18);
+  --color-ink: #f5f5ef;
+  --color-dim: #b7c2ce;
   /* Secondary text must remain readable against the deck, including small timestamps. */
-  --color-faint: #8da3ab;
+  --color-faint: #9aaab9;
   --color-feed-available: #92c4a8;
   --color-feed-unavailable: #dcb3ab;
 

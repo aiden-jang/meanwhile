@@ -47,7 +47,7 @@ function Pane({
         <Choice label={index ? "Second city" : "First city"} value={name} onPick={onPick} except={other} />
         <strong>{timeLabel(time, city.zone)}</strong>
         <span>
-          {dateLabel(time, city.zone)} &nbsp; · &nbsp; {tag}
+          {dateLabel(time, city.zone)} · {tag}
         </span>
       </div>
       <div className="sun-change">
@@ -127,7 +127,17 @@ export function Compare({
           <Pane key={i} index={i} name={name} time={t} onPick={(v) => pick(i, v)} other={pair[1 - i]} />
         ))}
         <button className="swap" aria-label="Swap cities" onClick={() => update([pair[1], pair[0]])}>
-          ⇄
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+            strokeWidth="1.6"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path d="M3 8h17l-4-4M21 16H4l4 4" />
+          </svg>
         </button>
       </div>
       <div className="barTime">
@@ -149,6 +159,7 @@ export function Compare({
             type="range"
             min="0"
             max="1439"
+            style={{ backgroundSize: (min / 1439) * 100 + "% 2px, 100% 2px, 100% 8px" }}
             aria-label="Shared clock"
             aria-valuetext={utc(t)}
             value={min}

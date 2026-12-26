@@ -125,25 +125,33 @@ export function Archive({
       <section>
         <small>Archive / UTC</small>
         <h1>Time machine.</h1>
-        <input
-          className="date"
-          type="date"
-          aria-label="Choose a date"
-          value={date}
-          min="1900-01-01"
-          max={max}
-          onChange={(e) => pick(e.currentTarget.value)}
-        />
+        <div className="archiveDate">
+          <input
+            className="date"
+            type="date"
+            aria-label="Choose a date"
+            value={date}
+            min="1900-01-01"
+            max={max}
+            onChange={(e) => pick(e.currentTarget.value)}
+          />
+          <button className="edge" onClick={() => showCompare(true)}>
+            Then vs. now →
+          </button>
+        </div>
         <div className="histories">
           {dates.map((a) => (
-            <button key={a.day} onClick={() => pick(a.day)} aria-pressed={a === item}>
-              {a.day.slice(0, 4)} · {a.title}
+            <button
+              key={a.day}
+              onClick={() => pick(a.day)}
+              aria-pressed={a === item}
+              aria-label={a.day.slice(0, 4) + " · " + a.title}
+            >
+              <span>{a.day.slice(0, 4)}</span>
+              {a.title}
             </button>
           ))}
         </div>
-        <button className="edge" onClick={() => showCompare(true)}>
-          Then vs. now →
-        </button>
         <button className="story" onClick={() => open(true)}>
           {item && <StoryThumbnail id={item.art} />}
           <span>
@@ -165,6 +173,7 @@ export function Archive({
           type="range"
           min="0"
           max="1439"
+          style={{ backgroundSize: (min / 1439) * 100 + "% 2px, 100% 2px, 100% 8px" }}
           value={min}
           aria-label="Historical sunlight"
           aria-valuetext={utc(time)}

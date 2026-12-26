@@ -52,8 +52,9 @@
 .tonga-evidence h2 {
   margin-block: 12px 8px;
   font:
-    500 42px/1 "Alumni Sans",
-    var(--font-sans);
+    400 40px/1.02 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .tonga-evidence .tonga-recipient-title {
   font-size: 36px;

@@ -20,8 +20,9 @@
 .tonga-explore-reading h2 {
   margin: 0;
   font:
-    550 clamp(48px, 6vw, 88px)/0.91 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(44px, 5.2vw, 76px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.028em;
   text-wrap: balance;
 }

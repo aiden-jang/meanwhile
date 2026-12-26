@@ -11,8 +11,9 @@
 .map-layers[data-field-radar] .layer-inspector-return h2 {
   color: var(--color-ink);
   font:
-    580 clamp(40px, 3.4vw, 55px)/0.94 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(40px, 3.4vw, 55px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.035em;
 }
 .map-layers[data-field-radar] .layer-inspector-return .reading-back {

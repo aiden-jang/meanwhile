@@ -177,8 +177,9 @@
 }
 .passage-reading h2 {
   font:
-    600 clamp(56px, 6.1vw, 100px)/0.93 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(50px, 5.5vw, 86px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.036em;
   color: var(--paper);
   margin: 0;

@@ -77,8 +77,9 @@ body:has(.arrival-theatre) .creator-credit {
 }
 .arrival-theatre-title h2 {
   font:
-    540 clamp(58px, 6.6vw, 96px)/0.9 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(52px, 5.7vw, 80px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   margin: 0 0 8px;
   letter-spacing: -0.035em;
 }

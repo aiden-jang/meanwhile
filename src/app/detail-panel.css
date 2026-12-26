@@ -10,8 +10,9 @@
   margin: 0;
   color: var(--color-ink);
   font:
-    550 clamp(34px, 3vw, 44px)/1.08 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(34px, 3vw, 44px)/1.05 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.03em;
 }
 
@@ -19,6 +20,7 @@
   min-width: 44px;
   justify-content: center;
   padding-inline: 8px;
+  margin-inline: 0;
   color: var(--color-dim);
   font-size: var(--text-caption);
   cursor: pointer;

@@ -74,8 +74,9 @@
 .plate-place {
   fill: #fcf1d6;
   font:
-    600 35px/1 "Alumni Sans",
-    var(--font-sans);
+    400 35px/1.03 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .plate-age {
   fill: #ffe5b3;

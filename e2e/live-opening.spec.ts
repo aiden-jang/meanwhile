@@ -112,6 +112,28 @@ test("a quiet phone visit offers manual steps, solar time and the complete obser
   await expect(page.locator("#story-search-input")).toBeVisible();
 });
 
+test("reading and export controls fit a compact phone and retain the selected place", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  const live = await open(page, true);
+  await live.getByRole("button", { name: "How we know" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.locator("dt")).toHaveText(["Reading", "Position", "UTC", "Your time"]);
+  await expect(dialog.locator("dd").nth(1)).toContainText("40.7° N");
+  await page.keyboard.press("Escape");
+  await live.getByRole("button", { name: "Share this moment" }).click();
+  await expect(dialog.getByRole("heading", { name: "New York" })).toBeVisible();
+  const formats = dialog.getByRole("group", { name: "Export format" });
+  await formats.getByRole("button", { name: "Square" }).click();
+  await expect(formats.getByRole("button", { name: "Square" })).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog.getByRole("img")).toHaveAttribute("height", "1080");
+  const bounds = await dialog.boundingBox();
+  expect(bounds!.x + bounds!.width / 2).toBeCloseTo(180, 0);
+  expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  await page.keyboard.press("Escape");
+  await expect(live.getByRole("button", { name: "Share this moment" })).toBeFocused();
+});
+
 test("a recipient opens the same stop, reloads and returns to Live", async ({ page }) => {
   const live = await open(page);
   const time = await live.locator(".live-when time").getAttribute("datetime");

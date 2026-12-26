@@ -1,3 +1,4 @@
+import { WordmarkSymbol } from "../Wordmark";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { savedVisitKey } from "../visitor/library";
@@ -90,13 +91,8 @@ export function StoryBar({ title, info, infoId, back, children, ...action }: Bar
       <div className="cinema-home">
         {back ?? <button type="button" aria-label="Browse stories" onClick={() => navigation?.browse()} />}
         <span aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 28 28">
-            <path fill="currentColor" d="M17.2 2.9A7.3 7.3 0 0 0 25 14 11.5 11.5 0 1 1 17.2 2.9Z" />
-            <circle cx="21.4" cy="6.5" r="2.4" fill="#ffbd95" />
-          </svg>
-          <b>
-            meanwhile<span>.</span>
-          </b>
+          <WordmarkSymbol className="cinema-symbol" />
+          <b>meanwhile.</b>
         </span>
       </div>
       <span className="cinema-crumb">{title}</span>

@@ -49,24 +49,35 @@ export function LiveReading({
     <>
       <small className="live-kicker">{point.source}</small>
       <h2 id="live-title">{point.name}.</h2>
-      <div className="live-facts">
-        <b>{point.tag}</b>
-        <span>
-          {geographicCoordinates(point)}
-          <br />
-          {editionDate(moment.at)} · {at.toISOString().slice(11, 19)} UTC
-        </span>
-      </div>
-      <p>
-        {at.toLocaleString("en-US", {
-          month: "short",
-          day: "numeric",
-          hour: "numeric",
-          minute: "2-digit",
-          timeZoneName: "short",
-        })}{" "}
-        on this device. {point.note}
-      </p>
+      <dl className="live-facts">
+        <div>
+          <dt>Reading</dt>
+          <dd>{point.tag}</dd>
+        </div>
+        <div>
+          <dt>Position</dt>
+          <dd>{geographicCoordinates(point)}</dd>
+        </div>
+        <div>
+          <dt>UTC</dt>
+          <dd>
+            {editionDate(moment.at)} · {at.toISOString().slice(11, 19)}
+          </dd>
+        </div>
+        <div>
+          <dt>Your time</dt>
+          <dd>
+            {at.toLocaleString("en-US", {
+              month: "short",
+              day: "numeric",
+              hour: "numeric",
+              minute: "2-digit",
+              timeZoneName: "short",
+            })}
+          </dd>
+        </div>
+      </dl>
+      <p>{point.note}</p>
       {shared && (
         <p>This {saved ? "saved" : "shared"} snapshot hasn’t been verified against the latest feed.</p>
       )}
@@ -84,10 +95,7 @@ export function LiveReading({
         </button>
       )}
       <h3>Live sources</h3>
-      <p>
-        All three places share one instant. Solar positions are calculated. Feed checks below use your local
-        time.
-      </p>
+      <p>Feed checks use your local time. Solar positions are calculated.</p>
       {app.reports.archived ? (
         <p>Live updates are paused during archive playback.</p>
       ) : (
@@ -95,7 +103,7 @@ export function LiveReading({
           const { id } = row;
           if (id === "wind" || id === "lightning" || id === "radar") return null;
           return (
-            <div key={id}>
+            <div key={id} className="feed-reading">
               <div className="live-line">
                 <a href={feedSourceLinks[id]} target="_blank" rel="noreferrer">
                   {row.label} ↗
@@ -108,7 +116,7 @@ export function LiveReading({
                   className="live-retry"
                   onClick={() => (id === "usgs" || id === "emsc" ? live.retryQuake(id) : live.retry(id))}
                 >
-                  Retry {row.label} ↻
+                  Retry<span className="sr-only"> {row.label}</span> ↻
                 </button>
               )}
             </div>

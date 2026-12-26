@@ -58,7 +58,7 @@
   padding-inline: 16px;
   background: var(--pacific-cue);
   color: #172026;
-  border-radius: 40px;
+  border-radius: 4px;
   font-weight: 550;
 }
 .pacific-surface:hover {
@@ -83,9 +83,9 @@
   grid-template-rows: auto auto minmax(200px, 1fr) auto;
   gap: 12px;
   padding: 20px clamp(16px, 2vw, 29px) 13px;
-  background: linear-gradient(140deg, #113344f5, #081d2afc);
-  border: 1px solid #d2f7ff49;
-  border-radius: 22px;
+  background: #101720fa;
+  border: 1px solid var(--cinema-line);
+  border-radius: 6px;
   box-shadow: 0 22px 60px #0004;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -226,7 +226,7 @@
     width: 100%;
     max-height: calc(100dvh - var(--pacific-dock) - var(--pacific-top) - 58px);
     padding: 10px var(--pacific-gutter) 4px;
-    border-radius: 27px 27px 0 0;
+    border-radius: 8px 8px 0 0;
     border-bottom: none;
     background: linear-gradient(155deg, #113344f5, #081d2afc 80%);
   }

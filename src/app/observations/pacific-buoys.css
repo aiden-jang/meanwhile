@@ -44,8 +44,8 @@
 }
 .dart-title h2,
 .dart-readout h3 {
-  font-family: "Alumni Sans", var(--font-sans);
-  font-weight: 550;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
   margin: 0;
   line-height: 0.92;
 }

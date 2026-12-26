@@ -29,9 +29,9 @@
 
 .zones:has(.fixed-journey[data-aurora-step]) .observatory-story h2 {
   max-width: 16ch;
-  font-family: "Alumni Sans", var(--font-sans);
-  font-weight: 600;
-  line-height: 0.94;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.02;
 }
 
 .aurora-journey-reading div {

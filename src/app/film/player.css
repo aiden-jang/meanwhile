@@ -9,9 +9,9 @@
   gap: 30px;
 }
 .film-root .film-toggle {
-  height: max(65px, var(--film-hit));
-  width: max(65px, var(--film-hit));
-  background: #d8efed;
+  height: max(56px, var(--film-hit));
+  width: max(56px, var(--film-hit));
+  background: #ff9869;
   color: #101a22;
   border: none;
 }
@@ -20,28 +20,36 @@
   height: auto;
 }
 .film-root .film-toggle:hover {
-  background: white;
+  background: #ffbe9e;
 }
 .film-timeline {
   min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 30px;
+  align-items: center;
 }
 .film-stops {
   display: flex;
   align-items: center;
-  gap: 38px;
-  font: 470 max(17px, calc(var(--film-hit) * 0.27)) var(--font-sans);
+  justify-content: space-between;
+  gap: 12px;
+  font: 470 max(16px, calc(var(--film-hit) * 0.27)) var(--font-sans);
   letter-spacing: -0.01em;
   color: #f8f6efe0;
 }
-.film-stops span {
-  margin-left: auto;
-  font: 550 max(15px, calc(var(--film-hit) * 0.25)) var(--font-mono);
+.film-clock {
+  grid-area: 1 / 2 / 3;
+  min-width: 5ch;
+  text-align: right;
+  white-space: nowrap;
+  font: 450 max(15px, calc(var(--film-hit) * 0.25)) var(--font-mono);
   color: #f1f5ef;
   letter-spacing: 0.02em;
 }
 .film-stops button {
   position: relative;
-  color: #f6f6f3cc;
+  color: #c5d0dc;
   min-height: max(44px, var(--film-hit));
 }
 .film-stage:not(.is-phone) .film-stops button {
@@ -50,7 +58,8 @@
 .film-stops button[aria-pressed="true"] {
   color: var(--film-accent);
   text-decoration: underline;
-  text-underline-offset: 0.4em;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.34em;
 }
 .film-stops button:hover {
   color: white;
@@ -58,18 +67,17 @@
 .film-track {
   height: max(44px, var(--film-hit));
   position: relative;
-  background-size: 100% 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-size: 100% 2px;
   background-repeat: no-repeat;
   background-position: center;
 }
-.film-track::after {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto;
-  transform: translateY(-50%);
-  height: max(7px, calc(var(--film-hit) * 0.16));
-  background: repeating-linear-gradient(90deg, #ffffff77 0 1px, transparent 1px 4.167%);
-  opacity: 0.3;
+.film-track i {
+  height: max(10px, calc(var(--film-hit) * 0.19));
+  width: 1px;
+  background: #f5f5efa6;
 }
 .film-track input {
   appearance: none;
@@ -85,19 +93,19 @@
 }
 .film-track input::-webkit-slider-thumb {
   appearance: none;
-  background: #e9f8f2;
-  width: 17px;
-  height: 17px;
+  background: #f5f5ef;
+  width: 14px;
+  height: 14px;
   border: 0;
   border-radius: 50%;
   box-shadow: 0 0 0 2px #142532;
   box-sizing: border-box;
 }
 .film-track input::-moz-range-thumb {
-  background: #e9f8f2;
+  background: #f5f5ef;
   border-radius: 50%;
-  width: 17px;
-  height: 17px;
+  width: 14px;
+  height: 14px;
   border: 0;
   box-shadow: 0 0 0 2px #142532;
   box-sizing: border-box;
@@ -120,8 +128,21 @@
   line-height: 1;
   gap: 13px;
 }
-.is-phone .film-stops span {
+.film-timeline:not(:has(.film-clock)),
+.is-phone .film-timeline {
+  grid-template-columns: minmax(0, 1fr);
+}
+.is-phone .film-clock {
+  grid-area: auto;
+  position: absolute;
+  left: 0;
+  bottom: 0.9em;
+  width: max(46px, var(--film-hit));
+  text-align: center;
   font-size: 12px;
+}
+.is-phone .film-player:has(.film-clock) .film-toggle {
+  margin-bottom: 1.25em;
 }
 @media (max-height: 760px), (max-width: 360px) {
   .film-stage:not([data-film="ambient"]) .film-player {
@@ -141,18 +162,6 @@
   .is-phone .film-stops button {
     min-width: var(--film-hit);
   }
-  .is-phone .film-stops span {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: max(46px, var(--film-hit));
-    text-align: center;
-    font-size: 0.85em;
-    white-space: nowrap;
-  }
-  .is-phone .film-toggle {
-    margin-bottom: 1em;
-  }
 }
 [data-film="ambient"] .film-player {
   bottom: clamp(12px, calc(159px - var(--film-hit)), 49px);
@@ -163,11 +172,11 @@
   gap: 14px;
 }
 .film-root .film-pill {
-  border: 1px solid #ffffff55;
-  border-radius: 40px;
-  padding: 14px 26px;
-  background: #ffffff12;
-  font-size: 19px;
+  border: 1px solid #ffffff38;
+  border-radius: 4px;
+  padding: 12px 19px;
+  background: #101720c9;
+  font-size: 16px;
   gap: 12px;
   color: #fff;
   min-height: max(44px, var(--film-hit));

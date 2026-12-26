@@ -21,9 +21,9 @@
 }
 #chrome-rail .story-search input {
   padding-inline-start: 38px;
-  border-radius: 8px;
-  background: #0b171e70;
-  border-color: #bdd8df26;
+  border-radius: 4px;
+  background: var(--color-void);
+  border-color: var(--color-hairline);
 }
 #explorer-stories .story-search > svg {
   left: 12px;
@@ -36,8 +36,8 @@
   min-height: 44px;
   padding-inline: 12px;
   border: 1px solid transparent;
-  border-radius: 8px;
-  background: #a4cbe31a;
+  border-radius: 4px;
+  background: var(--color-raised);
   color: var(--color-ink);
   font-size: 13px;
   font-weight: 520;
@@ -56,7 +56,7 @@
   gap: 8px;
   min-height: 44px;
   padding-inline: 6px;
-  border-radius: 6px;
+  border-radius: 4px;
   color: var(--color-ink);
   font-size: var(--text-control);
   text-align: left;
@@ -109,7 +109,7 @@
     min-height: 44px;
     padding-inline: 8px;
     border: 1px solid var(--color-hairline);
-    border-radius: 6px;
+    border-radius: 4px;
     color: var(--color-ink);
     font-size: 12px;
   }
@@ -139,7 +139,7 @@
   color: var(--color-ink);
 }
 .story-category button[aria-pressed="true"] {
-  color: #d0edef;
+  color: var(--explore-accent);
   font-weight: 600;
 }
 .story-category button[aria-pressed="true"]::after {
@@ -180,7 +180,7 @@
   width: 44px;
   padding: 0;
   margin: 0;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 .story-row-preview .story-preview-action span {
   display: none;
@@ -211,17 +211,17 @@
   justify-content: center;
   gap: 10px;
   padding-inline: 15px;
-  border-radius: 7px;
-  background: #d6eef0;
-  color: #0b2127;
+  border-radius: 4px;
+  background: var(--color-ink);
+  color: var(--color-void);
   font: 560 14px var(--font-sans);
   text-decoration: none;
 }
 #explorer-stories .featured-story-actions .story-preview-action {
-  color: #d6e4ed;
+  color: var(--color-dim);
 }
 #chrome-rail .featured-story-actions .featured-story-link:focus-visible {
-  outline-color: #0b2127;
+  outline-color: var(--color-void);
   outline-offset: -4px;
 }
 #explorer-stories .featured-story-actions .featured-story-link:hover:not(:disabled) {

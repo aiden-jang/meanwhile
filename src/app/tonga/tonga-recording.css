@@ -1,5 +1,9 @@
 @import "./tonga-record-dock.css";
 
+.tonga-recording:focus {
+  outline: none;
+}
+
 .frame:has(.tonga-recording[data-track="infrared"]) .zone-canvas {
   visibility: hidden;
 }
@@ -316,13 +320,13 @@
     display: flex;
     position: absolute;
     inset: auto var(--record-right) calc(var(--record-floor) + 40px) auto;
-    border-radius: 24px;
+    border-radius: 4px;
     padding: 0;
     margin: 0;
   }
   .frame .tonga-recording .story-projection button {
     padding: 0 8px;
-    border-radius: 22px;
+    border-radius: 3px;
     font-size: 12px;
   }
   .frame .tonga-recording .cinema-title {

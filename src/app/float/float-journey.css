@@ -14,8 +14,8 @@
   display: none;
 }
 .observatory-intro[data-float-stage="locate"] .float-heading h2 {
-  font-size: clamp(64px, 7vw, 96px);
-  max-width: 7ch;
+  font-size: clamp(54px, 5.6vw, 80px);
+  max-width: 9ch;
   text-wrap: balance;
 }
 .float-discovery p {
@@ -25,7 +25,7 @@
 }
 .float-discovery .float-location {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
 }
 .float-begin {
   display: flex;
@@ -35,12 +35,13 @@
   min-height: 48px;
   padding: 12px 16px;
   color: var(--color-void);
-  background: var(--color-ink);
-  border-radius: 5px;
+  background: #ff9869;
+  font-weight: 550;
+  border-radius: 4px;
   cursor: pointer;
 }
 .float-begin:hover {
-  background: var(--color-dim);
+  background: #ffbe9e;
 }
 .observatory-intro[data-float-stage="locate"] .float-summary,
 .observatory-intro[data-float-stage="notice"] .float-summary {
@@ -128,7 +129,7 @@
   }
   .observatory-intro[data-float-stage="locate"] .float-heading h2 {
     max-width: none;
-    font-size: clamp(40px, 12vw, 56px);
+    font-size: clamp(32px, 9vw, 46px);
   }
   .frame[data-presentation="observe"] .zones[data-float-stage="notice"][data-float-inspecting="false"] {
     grid-template-areas: "canvas";

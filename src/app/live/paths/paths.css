@@ -1,13 +1,13 @@
 .earth-path {
-  --paper: #fff7ed;
-  --hint: #ffc799;
-  --fine: #c1d1e4;
-  --pad: 5vw;
+  --paper: #f5f5ef;
+  --hint: #ff9869;
+  --fine: #b7c4d2;
+  --pad: 5.1vw;
   position: relative;
   pointer-events: auto;
   min-height: 100dvh;
   color: var(--paper);
-  font: 400 18px/1.35 var(--font-sans);
+  font: 400 16px/1.42 var(--font-sans);
   letter-spacing: -0.025em;
 }
 .earth-path :is(button, input, select) {
@@ -24,7 +24,7 @@
 }
 .earth-path :focus-visible,
 .earth-path .citychoice:focus-within {
-  outline: 3px solid #ffc19a;
+  outline: 2px solid var(--hint);
   outline-offset: 4px;
 }
 .earth-path .top,
@@ -46,7 +46,7 @@
   top: 0;
   left: 0;
   width: 100%;
-  height: 96px;
+  height: clamp(72px, 10dvh, 96px);
   padding: 0 var(--pad);
   justify-content: space-between;
   z-index: 4;
@@ -56,23 +56,24 @@
   letter-spacing: -0.065em;
 }
 .earth-path .wordmark-name {
-  font-size: 25px;
+  font-size: 24px;
 }
 .earth-path .primary,
 .earth-path .edge {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 40px;
-  padding: 0 24px;
-  min-height: 54px;
+  gap: 9px;
+  border-radius: 5px;
+  padding: 0 20px;
+  min-height: 48px;
   white-space: nowrap;
   font-weight: 540;
-  font-size: 18px;
+  font-size: 16px;
 }
 .earth-path .primary,
 .earth-path .format button[aria-pressed="true"] {
-  background: var(--paper);
+  background: var(--hint);
   color: #08131e;
 }
 .earth-path .primary:hover {
@@ -80,14 +81,13 @@
   color: #071524;
 }
 .earth-path .edge {
-  background: #09162aa8;
-  border: 1px solid #c7e4ff5c;
-  min-height: 48px;
-  font-size: 16px;
+  padding: 0;
+  min-height: 44px;
+  font-size: 15px;
 }
 .earth-path .textAction {
-  font-size: 17px;
-  font-weight: 510;
+  font-size: 15px;
+  font-weight: 500;
 }
 .earth-path h1,
 .earth-path .paper h2,
@@ -97,7 +97,8 @@
   font:
     400 112px/0.94 "Instrument Serif",
     serif;
-  letter-spacing: -0.042em;
+  letter-spacing: -0.03em;
+  word-spacing: 0.035em;
   text-wrap: balance;
 }
 .earth-path h1 {
@@ -109,18 +110,18 @@
 .earth-path .chapters span,
 .earth-path .paneCopy > span,
 .earth-path .sun-change {
-  font: 400 16px/1.4 var(--font-mono);
+  font: 400 13px/1.4 var(--font-mono);
   letter-spacing: -0.025em;
   color: var(--hint);
 }
 .earth-path p {
-  font-size: 23px;
-  line-height: 1.4;
-  color: #cfdded;
+  font-size: clamp(16px, 1.45vw, 20px);
+  line-height: 1.45;
+  color: #c5cbd1;
   max-width: 34ch;
 }
 .earth-path .credit {
-  font-size: 14px;
+  font: 13px/1.5 var(--font-sans);
   color: var(--fine);
   margin-top: 24px;
 }
@@ -141,7 +142,7 @@
 }
 .earth-path option {
   color: white;
-  background: #0a1729;
+  background: #101720;
   font: 16px var(--font-sans);
 }
 .earth-path .duet,
@@ -183,11 +184,11 @@
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    #030c1dda 0%,
-    #06132887 33%,
-    transparent 55%,
+    #080d13e0 0%,
+    #080d1399 36%,
+    transparent 60%,
     transparent 74%,
-    #040b18c7 100%
+    #080d13ef 100%
   );
 }
 .earth-path .paneCopy {
@@ -203,13 +204,15 @@
   display: block;
 }
 .earth-path .paneCopy strong {
-  font-size: 39px;
+  font-size: clamp(26px, 2.6vw, 42px);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.045em;
   font-weight: 470;
   margin: 10px 0 2px;
 }
 .earth-path .paneCopy > span {
-  color: #fff4e1;
+  color: #e0e6ee;
+  text-shadow: 0 1px 4px #060b12;
 }
 .earth-path .sun-change {
   position: absolute;
@@ -221,11 +224,13 @@
 .earth-path .swap {
   position: absolute;
   left: 50%;
-  top: 54%;
+  top: 50%;
   transform: translate(-50%, -50%);
-  height: 57px;
-  width: 57px;
-  background: #0c1a2df5;
+  display: grid;
+  place-items: center;
+  height: 48px;
+  width: 48px;
+  background: #101720;
   border-radius: 50%;
   border: 1px solid #e0edff70;
   font-size: 26px;
@@ -236,7 +241,8 @@
   inset: auto 0 0;
   padding: 0 var(--pad);
   height: 100px;
-  background: #071221;
+  background: #080d13;
+  border-top: 1px solid #c0d6ee33;
   gap: 34px;
 }
 .earth-path .track {
@@ -254,8 +260,37 @@
 .earth-path .track input {
   display: block;
   width: 100%;
-  accent-color: var(--hint);
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  cursor: ew-resize;
+  background:
+    linear-gradient(var(--hint), var(--hint)) left center no-repeat,
+    linear-gradient(#566879, #566879) left center no-repeat,
+    repeating-linear-gradient(90deg, #a5b6c966 0 1px, transparent 1px calc(100% / 24)) left center no-repeat;
   touch-action: pan-y;
+}
+.earth-path .track input::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--hint);
+  box-shadow: 0 0 0 3px #080d13b3;
+}
+.earth-path .track input::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--paper);
+  border-radius: 50%;
+  background: var(--hint);
+  box-shadow: 0 0 0 3px #080d13b3;
+}
+@media (forced-colors: active) {
+  .earth-path .track input {
+    appearance: auto;
+  }
 }
 .earth-path .format {
   flex-wrap: wrap;
@@ -264,16 +299,16 @@
 }
 .earth-path .format button,
 .earth-path .histories button {
-  font-size: 16px;
-  padding: 0 19px;
+  font-size: 15px;
+  padding: 0 14px;
   border: 1px solid #9fc2f055;
-  border-radius: 34px;
+  border-radius: 4px;
 }
 .earth-path .send {
-  background: radial-gradient(ellipse at 23% 50%, #233957, #0e1a2c 45%, #050c15 83%);
+  background: #080d13;
 }
 .earth-path .highlights {
-  background: #050e1b;
+  background: #080d13;
 }
 .earth-path .highlights canvas {
   object-fit: fill;
@@ -283,7 +318,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(90deg, #041021ef 2%, #041021a8 32%, transparent 62%);
+  background: linear-gradient(90deg, #080d13 1%, #080d13e0 28%, transparent 63%);
 }
 .earth-path .highlights section,
 .earth-path .geo section {
@@ -293,7 +328,8 @@
   margin-left: var(--pad);
 }
 .earth-path .highlights section {
-  padding: 100px 0 22px;
+  padding: max(88px, 12dvh) 0 26px;
+  width: clamp(386px, 39vw, 590px);
 }
 .earth-path .highlights .citychoice {
   font: inherit;
@@ -304,35 +340,43 @@
   width: 14px;
 }
 .earth-path .highlights h1 {
-  font-size: min(7vw, 88px);
-  margin: 3px 0 15px;
+  font-size: clamp(62px, 6.9vw, 100px);
+  margin: 10px 0 26px;
 }
 .earth-path .events {
-  width: 92%;
-  margin-bottom: 25px;
+  width: 100%;
+  margin-bottom: 24px;
 }
 .earth-path .events button {
   width: 100%;
   display: grid;
-  grid-template-columns: 166px auto 24px;
+  grid-template-columns: 38% auto 22px;
   text-align: left;
   align-items: center;
-  border-top: 1px solid #ffffff42;
+  border-top: 1px solid #c6dbf132;
   padding: 10px 0;
 }
 .earth-path .events button:last-child {
-  border-bottom: 1px solid #ffffff42;
+  border-bottom: 1px solid #c6dbf132;
 }
 .earth-path .events button span {
-  font: 15px var(--font-mono);
+  font: 13px var(--font-mono);
 }
 .earth-path .events button b {
-  font-size: 23px;
-  font-weight: 420;
+  font-size: 19px;
+  font-weight: 470;
 }
 .earth-path .events em {
-  font-style: normal;
-  text-align: right;
+  justify-self: end;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid #ccd8e277;
+}
+.earth-path .events button[aria-pressed="true"] em {
+  border: 1px solid var(--hint);
+  background: var(--hint);
+  box-shadow: inset 0 0 0 2px #080d13;
 }
 .earth-path .events button[aria-pressed="true"] {
   color: var(--hint);
@@ -345,9 +389,9 @@
   letter-spacing: -0.035em;
 }
 .earth-path .highlights section p {
-  font-size: 18px;
+  font-size: 16px;
   max-width: 42ch;
-  min-height: 55px;
+  min-height: 38px;
   margin-bottom: 15px;
 }
 .earth-path .paper {
@@ -358,8 +402,8 @@
   width: 520px;
   margin: auto;
   padding: 34px;
-  border-radius: 22px;
-  background: #101f33;
+  border-radius: 6px;
+  background: #101720;
   color: var(--paper);
   border: 1px solid #99bbdd50;
 }
@@ -375,11 +419,11 @@
   width: 44px;
 }
 .earth-path .paper h2 {
-  font-size: 60px;
+  font-size: 52px;
   margin: 18px 0 26px;
 }
 .earth-path .paper p {
-  font-size: 18px;
+  font-size: 16px;
   margin: 15px 0 21px;
 }
 .earth-path .paper .entry {
@@ -417,7 +461,7 @@
   text-align: left;
   position: relative;
   border-top: 2px solid #c1d1e44d;
-  background: linear-gradient(180deg, #0611209e, transparent);
+  background: #080d1380;
   padding: 17px 0 0;
   min-width: 0;
 }
@@ -455,29 +499,46 @@
   border-top: 1px solid #aaccdd44;
 }
 .earth-path .date {
-  background: #102339b0;
-  border-radius: 11px;
+  background: #101720;
+  color-scheme: dark;
+  border-radius: 4px;
   border: 1px solid #a8cae05c;
-  font-size: 24px;
-  padding: 8px 17px;
-  min-height: 57px;
-  width: 90%;
+  font-size: 17px;
+  padding: 7px 13px;
+  min-height: 46px;
+  min-width: 0;
+  flex: 1;
   font-family: var(--font-mono);
-  color: #ffddbe;
+  color: var(--paper);
+}
+.earth-path .archiveDate {
+  display: flex;
+  align-items: center;
+  gap: 24px;
 }
 .earth-path .histories {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 15px 0 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 22px 0 28px;
 }
 .earth-path .histories button {
-  padding: 0 15px;
+  text-align: left;
   font-size: 15px;
+  border: 0;
+  border-top: 1px solid #c8dbef45;
+  padding: 12px 0;
+  border-radius: 0;
+}
+.earth-path .histories span {
+  display: block;
+  color: var(--fine);
+  font: 13px var(--font-mono);
+  margin-bottom: 4px;
 }
 .earth-path .histories button[aria-pressed="true"] {
-  background: #fff3e7;
-  color: #101b26;
+  border-color: var(--hint);
+  color: var(--hint);
 }
 .earth-path .archive .story {
   display: flex;
@@ -489,7 +550,7 @@
   width: 90px;
   height: 72px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: 3px;
 }
 .earth-path .story b,
 .earth-path .story span {
@@ -520,7 +581,7 @@
 .earth-path .swipe:active {
   cursor: grabbing;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 850px) and (orientation: portrait) {
   .earth-path {
     font-size: 15px;
     --pad: 19px;
@@ -549,6 +610,7 @@
     min-height: 44px;
   }
   .earth-path .edge {
+    padding: 0;
     font-size: 13px;
   }
   .earth-path .panes {
@@ -658,20 +720,23 @@
   .earth-path .archive h1 {
     font-size: 55px;
   }
+  .earth-path .archiveDate {
+    gap: 12px;
+  }
   .earth-path .date {
-    font-size: 17px;
+    font-size: 15px;
     width: 100%;
     min-height: 46px;
     padding: 4px 10px;
   }
   .earth-path .histories button {
     font-size: 12px;
-    padding: 0 9px;
-    min-height: 38px;
+    padding: 9px 0;
+    min-height: 44px;
   }
   .earth-path .histories {
-    margin: 11px 0 18px;
-    gap: 6px;
+    margin: 16px 0;
+    gap: 8px;
   }
   .earth-path .story img {
     width: 72px;
@@ -695,7 +760,7 @@
     height: 320px;
   }
   .earth-path .highlights:before {
-    background: linear-gradient(0deg, #061325 40%, transparent 62%);
+    background: linear-gradient(to bottom, transparent 22%, #080d1300 27%, #080d13 43%);
   }
   .earth-path .highlights section {
     padding: 344px 0 18px;
@@ -769,8 +834,28 @@
   outline: none;
 }
 .earth-path .duet {
-  background: #081527;
+  background: #080d13;
   min-height: max(100dvh, 560px);
+}
+@media (min-width: 851px), (min-width: 761px) and (orientation: landscape) {
+  .frame[data-live-opening][data-landing]:has(.earth-path .geo:not(.lightCompare)) .zone-canvas {
+    top: 4dvh;
+    height: 79dvh;
+  }
+  .earth-path .geo {
+    background:
+      linear-gradient(90deg, #080d13de, transparent 46%),
+      linear-gradient(to top, #080d13 14%, transparent 24%);
+  }
+}
+@media (max-width: 760px), (max-width: 850px) and (orientation: portrait) {
+  .frame[data-landing][data-live-opening]:has(.earth-path .geo) {
+    --live-globe: clamp(205px, min(92vw, 100dvh - 440px), 500px);
+  }
+  .frame[data-landing][data-live-opening]:has(.earth-path .geo) .zone-canvas {
+    top: 34px;
+    --landing-sky-bleed: 0;
+  }
 }
 .earth-path .geo {
   pointer-events: none;
@@ -786,10 +871,10 @@
 }
 .earth-path .geo .live-pin,
 .earth-path .geo .live-return {
-  background: #0a192f99;
+  background: #080d13b3;
 }
 .earth-path .geo .live-pin {
-  color: #ffcaab;
+  color: var(--hint);
 }
 .earth-path .geo .live-return {
   z-index: 3;
@@ -799,7 +884,7 @@
   overflow-wrap: anywhere;
 }
 .earth-path .geo h1 {
-  font-size: clamp(62px, 8vw, 121px);
+  font-size: clamp(62px, 7vw, 112px);
   overflow-wrap: anywhere;
 }
 .earth-path .geo .row {
@@ -856,7 +941,7 @@
 .earth-path .pane[data-long] .citychoice {
   font-size: clamp(36px, 5vw, 65px);
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 850px) and (orientation: portrait) {
   .earth-path .sendBody {
     display: block;
     padding: 76px var(--pad) 28px;
@@ -871,11 +956,12 @@
     font-size: clamp(18px, 5.4vw, 24px);
   }
   .earth-path .geo {
-    padding-top: min(47dvh, 398px);
+    padding-top: calc(var(--live-globe) + 50px);
     padding-bottom: 160px;
   }
   .earth-path .archive {
-    padding-top: min(43dvh, 370px);
+    padding-top: calc(var(--live-globe) + 50px);
+    padding-bottom: 108px;
   }
   .earth-path .highlights section {
     padding-top: clamp(210px, 37dvh, 330px);
@@ -930,22 +1016,22 @@
 .earth-path .nightWeek {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  width: 92%;
+  width: 100%;
   gap: 4px;
-  margin-bottom: 16px;
+  margin-bottom: 0;
 }
 .earth-path .nightWeek button {
-  font-size: 21px;
-  padding: 7px 0;
-  border-radius: 10px;
+  font-size: 20px;
+  padding: 8px 0;
+  border-bottom: 2px solid transparent;
 }
 .earth-path .nightWeek span {
   display: block;
   font-size: 13px;
 }
 .earth-path .nightWeek button[aria-pressed="true"] {
-  color: #0a1a25;
-  background: var(--hint);
+  color: var(--hint);
+  border-bottom-color: var(--hint);
 }
 .earth-path .events button .tomorrow {
   font: inherit;
@@ -953,10 +1039,10 @@
   font-size: 0.86em;
   letter-spacing: 0;
 }
-@media (max-width: 760px) {
+@media (max-width: 760px), (max-width: 850px) and (orientation: portrait) {
   .earth-path .nightWeek {
     width: 100%;
-    margin-bottom: 11px;
+    margin-bottom: 0;
   }
   .earth-path .nightWeek button {
     padding: 4px 0;
@@ -964,7 +1050,7 @@
   }
   .earth-path .highlights h1 {
     font-size: 50px;
-    margin: 0 0 8px;
+    margin: 5px 0 12px;
   }
   .earth-path .highlights section p {
     min-height: 25px;
@@ -985,9 +1071,9 @@
   width: 90%;
   font-size: 15px;
   padding: 12px;
-  background: #0c1929;
+  background: #101720;
   text-align: center;
-  border-radius: 12px;
+  border-radius: 4px;
 }
 @media (max-width: 600px) {
   .earth-path .top .saveView {
@@ -996,7 +1082,10 @@
   .earth-path .top:has(.saveView) .wordmark-name {
     display: none;
   }
-  .earth-path .top:has(.saveView) .edge {
-    padding: 0 9px;
+  .earth-path .top:has(.saveView) .wordmark {
+    min-width: 44px;
+  }
+  .earth-path .top:has(.saveView) .wordmark-symbol {
+    display: block;
   }
 }

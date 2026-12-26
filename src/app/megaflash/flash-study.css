@@ -52,8 +52,9 @@
 }
 .flash-study-title h2 {
   font:
-    540 clamp(65px, 7.5vw, 100px)/0.87 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(56px, 6.5vw, 88px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.033em;
   margin: 0;
 }

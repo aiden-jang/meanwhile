@@ -1,3 +1,4 @@
+import { WordmarkSymbol } from "../Wordmark";
 import { useLayoutEffect, useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { Artwork, coverStyle, sky } from "./Artwork";
@@ -158,7 +159,7 @@ export default function Theatre({ id, panel, setPanel, exit }: Props) {
     stage.current!.inert = !!overlay;
     const target = overlay
       ? root.current?.querySelector<HTMLElement>(".film-index-head button,.film-notes button:not(:disabled)")
-      : (activeTrigger.current ?? root.current?.querySelector<HTMLElement>(".film-home"));
+      : (activeTrigger.current ?? stage.current);
     target?.focus({ preventScroll: true });
   }, [overlay]);
   function changeScene(direction: number) {
@@ -210,13 +211,14 @@ export default function Theatre({ id, panel, setPanel, exit }: Props) {
         data-film={id}
         ref={stage}
         role="group"
+        tabIndex={-1}
         aria-label={film.title}
       >
         {!quiet && (
           <header className="film-bar">
             <button type="button" aria-label="Close Cinema" className="film-home" onClick={() => exit()}>
               <span aria-hidden="true">‹</span>
-              <i />
+              <WordmarkSymbol className="film-symbol" />
               meanwhile.
             </button>
             <span className="film-series">{group}</span>
@@ -227,7 +229,12 @@ export default function Theatre({ id, panel, setPanel, exit }: Props) {
               onClick={(event) => open("index", event.currentTarget)}
             >
               <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true">
-                <path d="M1 1h6v6H1zm8 0h6v6H9zM1 9h6v6H1zm8 0h6v6H9z" />
+                <path
+                  d="M1 1h5v5H1zm9 0h5v5h-5zM1 10h5v5H1zm9 0h5v5h-5z"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                />
               </svg>
               {num(index)} / {cinemaIds.length}
             </button>

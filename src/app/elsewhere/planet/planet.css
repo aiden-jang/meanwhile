@@ -1,7 +1,7 @@
 .orbit-room {
   position: absolute;
   inset: 0;
-  color: #f8f6f1;
+  color: var(--color-ink);
   line-height: 1.28;
   isolation: isolate;
 }
@@ -81,13 +81,13 @@
   background: #fff2;
 }
 .orbit-room .orbit-hide {
-  border-radius: 100px;
-  color: #031027;
+  border-radius: 4px;
+  color: var(--color-void);
   padding: 0 27px;
   min-height: max(58px, var(--film-hit));
   font-size: 20px;
   white-space: nowrap;
-  background: #ffd096;
+  background: #f7d6c1;
 }
 .orbit-room .orbit-hide:hover {
   background: white;

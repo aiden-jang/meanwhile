@@ -20,7 +20,7 @@ function globeCard({ moment, index, capture }: Stop): Card {
     title: point.name,
     stamp: editionDate(at) + " · " + utc(at),
     source: point.source,
-    caption: point.tag + " · " + labels[snapshot.kind],
+    caption: point.tag,
     url: readLiveLink(new URL(url), Date.now()) ? url : "",
     capture,
   };
@@ -61,11 +61,18 @@ export function Studio({ sky, live }: { sky?: SkyCard; live?: Stop }) {
       <Artwork key={card.url + format} card={card} format={format} />
       <div>
         <small className="live-kicker">Share studio</small>
-        <h2 id="live-title">Send a moment.</h2>
+        <h2 id="live-title">{card.title}</h2>
+        <p className="studio-info">
+          {card.stamp}
+          <br />
+          {card.caption} · {card.source}
+        </p>
         {live && (
-          <div className="live-filter">
+          <div className="live-filter studio-subject" role="group" aria-label="Postcard subject">
             <button aria-pressed={!skyMode} onClick={() => choose(false)}>
-              {labels[live.moment.snapshot.kind]}
+              {live.moment.snapshot.kind === "solar" || live.index !== 0
+                ? "Globe"
+                : labels[live.moment.snapshot.kind]}
             </button>
             <button aria-pressed={skyMode} onClick={() => choose(true)}>
               Sky postcard
@@ -83,19 +90,23 @@ export function Studio({ sky, live }: { sky?: SkyCard; live?: Stop }) {
             ))}
           </select>
         )}
-        <div className="live-filter">
+        <div className="live-filter studio-format" role="group" aria-label="Export format">
           {["9∶16", "Square", "8 sec clip"].map((text, i) => (
             <button key={text} onClick={() => change(i)} aria-pressed={i === format}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {i === 0 ? (
+                  <rect x="6" y="2" width="12" height="20" rx="1" />
+                ) : i === 1 ? (
+                  <rect x="3" y="3" width="18" height="18" rx="1" />
+                ) : (
+                  <path d="M3 5h18v14H3zM10 9l5 3-5 3z" />
+                )}
+              </svg>
               {text}
             </button>
           ))}
         </div>
         {format !== 1 && <SafeAreas />}
-        <p>
-          {card.title} · {card.stamp}
-          <br />
-          {card.caption} · {card.source}
-        </p>
         {card.url ? (
           <ShareActions
             key={card.url}

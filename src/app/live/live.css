@@ -138,7 +138,19 @@
 .live-when span {
   color: var(--peach);
 }
+.live-when .reading-symbol {
+  width: 1.25em;
+  height: 1.25em;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.65;
+}
 .live-home .live-when span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font: 500 14px var(--font-sans);
   padding-right: 14px;
   border-right: 1px solid #ffffff40;
@@ -489,7 +501,7 @@
     --live-globe: max(205px, min(100vw, calc(100dvh - 393px)));
   }
   .frame[data-landing][data-live-opening]:has(.live-home) {
-    --live-globe: max(205px, min(98vw, calc(100dvh - 497px)));
+    --live-globe: max(180px, min(98vw, calc(100dvh - 497px)));
   }
   .frame[data-live-opening][data-landing] .zone-canvas {
     --landing-sky-bleed: 0;

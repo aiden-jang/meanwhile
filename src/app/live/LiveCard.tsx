@@ -10,7 +10,7 @@ export function Shot({
   remove,
 }: {
   id: string;
-  art: string;
+  art?: string;
   title: string;
   detail: string;
   show: () => void;
@@ -19,10 +19,11 @@ export function Shot({
   return (
     <div className="live-shot">
       <button type="button" id={id} onClick={show}>
-        {art === "day" ? <img src="/share/earth-today.png" alt="" /> : <StoryThumbnail id={art} />}
+        {art === "day" ? <img src="/share/earth-today.png" alt="" /> : art && <StoryThumbnail id={art} />}
         <span>
-          <small>{detail}</small>
+          {art && <small>{detail}</small>}
           <b>{title}</b>
+          {!art && <small>{detail}</small>}
         </span>
         <em aria-hidden="true">↗</em>
       </button>

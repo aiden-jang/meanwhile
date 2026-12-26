@@ -21,7 +21,7 @@ import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
 import { TodayEntry, SpinHint, QuickLinks } from "./QuickLinks";
 import "./edition.css";
-import { LightControl, Playback, Picker, ShareIcon } from "./MomentActions";
+import { LightControl, Playback, Picker, ShareIcon, momentIcons } from "./MomentActions";
 
 import { labels } from "./snapshot";
 
@@ -107,10 +107,8 @@ function LiveView(
   const [panel, setPanel] = useState<Panel | null>(() => props.drawerReturn.current?.panel ?? props.initial);
   const [offset, setOffset] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
-  const iso = new Date(moment.at).toISOString();
-  const coordinates = geographicCoordinates(point);
-  const day = editionDate(moment.at);
-  function open(next: Panel) {
+  function open(next: Panel, trigger?: HTMLButtonElement) {
+    trigger?.focus({ preventScroll: true });
     hold();
     tour.pause();
     setPanel(next);
@@ -139,7 +137,14 @@ function LiveView(
     props.go(view);
   }
   const actions = panel === "pick" || panel === "share";
-  const label = shared ? (props.saved ? "Saved moment" : "Shared moment") : labels[moment.snapshot.kind];
+  const label = (
+    <>
+      <svg viewBox="0 0 24 24" className="reading-symbol" aria-hidden="true">
+        <path d={momentIcons[moment.snapshot.kind]} />
+      </svg>
+      {shared ? (props.saved ? "Saved moment" : "Shared moment") : labels[moment.snapshot.kind]}
+    </>
+  );
   const finished = mode === "finished";
   const related = { solar: "sky", quake: "float", aurora: "north", storm: "radar" }[moment.snapshot.kind];
   const browse = panel === "menu" || panel === "stories" || panel === "saved";
@@ -170,7 +175,7 @@ function LiveView(
             </svg>
             Explore
           </button>
-          <button type="button" id="live-stories" onClick={() => open("stories")}>
+          <button type="button" id="live-stories" onClick={(e) => open("stories", e.currentTarget)}>
             Stories
           </button>
           <button
@@ -178,7 +183,7 @@ function LiveView(
             id="live-more"
             className="live-menu"
             aria-label="More options"
-            onClick={() => open("menu")}
+            onClick={(e) => open("menu", e.currentTarget)}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M3 8h18M3 16h18" />
@@ -192,7 +197,7 @@ function LiveView(
         hidden
         className="live-pin"
         aria-label={"View reading for " + point.name}
-        onClick={() => open("reading")}
+        onClick={(e) => open("reading", e.currentTarget)}
       >
         <i />
         <span>{point.tag}</span>
@@ -235,7 +240,7 @@ function LiveView(
               <button
                 type="button"
                 className="moment-switch"
-                onClick={() => open("pick")}
+                onClick={(e) => open("pick", e.currentTarget)}
                 aria-haspopup="dialog"
               >
                 {label}
@@ -247,8 +252,8 @@ function LiveView(
               label
             )}
           </span>
-          <time dateTime={iso}>
-            {day} · {utc(moment.at)}
+          <time dateTime={new Date(moment.at).toISOString()}>
+            {editionDate(moment.at)} · {utc(moment.at)}
           </time>
         </div>
         <article aria-live="polite" aria-atomic="true">
@@ -263,7 +268,7 @@ function LiveView(
               <Playback playing={false} />
               {reduced ? "Step through the tour" : "Play Meanwhile Live"}
             </button>
-            <button type="button" onClick={() => open("reading")}>
+            <button type="button" onClick={(e) => open("reading", e.currentTarget)}>
               {index === 0 && moment.snapshot.kind !== "solar" ? "View report" : "How we know"}{" "}
               <span aria-hidden="true">↗</span>
             </button>
@@ -300,7 +305,7 @@ function LiveView(
       </div>
       {!shared && app.world && <SpinHint manual={tour.manual} idle={mode === "idle"} />}
       <TourChoices live={props} city={props.city} go={changeView} tour={tour} />
-      <button type="button" className="live-solar" onClick={() => open("lighting")}>
+      <button type="button" className="live-solar" onClick={(e) => open("lighting", e.currentTarget)}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="6" />
           <path d="M12 6a6 6 0 0 1 0 12Z" fill="currentColor" />
@@ -313,7 +318,7 @@ function LiveView(
         className="moment-share"
         aria-label="Share this moment"
         aria-haspopup="dialog"
-        onClick={() => open("share")}
+        onClick={(e) => open("share", e.currentTarget)}
       >
         <ShareIcon />
         Share
@@ -327,14 +332,14 @@ function LiveView(
         {!shared && mode === "idle" && (
           <QuickLinks go={changeView} city={props.city.name} origin={props.origin} blocked={!!panel} />
         )}
-        <span className="live-location">{coordinates}</span>
+        <span className="live-location">{geographicCoordinates(point)}</span>
         <span>
           By{" "}
           <a href="https://www.aidenjang.com" target="_blank" rel="noreferrer">
             Aiden Jang
           </a>
         </span>
-        <button type="button" onClick={() => open("reading")}>
+        <button type="button" onClick={(e) => open("reading", e.currentTarget)}>
           Sources & time ↗
         </button>
       </footer>

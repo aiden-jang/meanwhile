@@ -254,15 +254,17 @@ export function TongaRecording({
   onJourney: () => void;
 }) {
   useObservatoryEscape(panel.onClose);
-  const back = useRef<HTMLButtonElement>(null);
+  const recording = useRef<HTMLElement>(null);
   useLayoutEffect(() => {
-    back.current?.focus({ preventScroll: true });
+    recording.current?.focus({ preventScroll: true });
   }, []);
   const minute = Math.floor(playback.minute);
   const landscape = useMedia("(max-height:620px) and (min-width:600px)");
   const projection = <StoryProjection map={panel.map} onMap={panel.onMap} />;
   return (
     <section
+      ref={recording}
+      tabIndex={-1}
       className="replay-region tonga-recording"
       data-track={station ? "pressure" : "infrared"}
       aria-label="Tonga’s shockwave"
@@ -274,7 +276,7 @@ export function TongaRecording({
       >
         <StoryBar
           title="Tonga’s shockwave"
-          back={<button ref={back} type="button" aria-label={panel.closeLabel} onClick={panel.onClose} />}
+          back={<button type="button" aria-label={panel.closeLabel} onClick={panel.onClose} />}
           info={
             <>
               <p>

@@ -34,9 +34,9 @@
   gap: 16px;
   min-height: 54px;
   padding: 0 24px;
-  border-radius: 50px;
+  border-radius: 4px;
   color: #112128;
-  background: var(--cinema-paper);
+  background: var(--cinema-gold);
   font-size: 17px;
   font-weight: 550;
   position: absolute;

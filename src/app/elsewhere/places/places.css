@@ -1,8 +1,8 @@
 .places-scene {
   position: absolute;
   inset: 0;
-  background: #050c16;
-  color: #f8f6f1;
+  background: var(--color-void);
+  color: var(--color-ink);
   isolation: isolate;
   line-height: 1.28;
 }
@@ -32,7 +32,7 @@
 }
 .places-copy p {
   margin: 0;
-  color: #e0e4ec;
+  color: var(--color-dim);
   line-height: 1.42;
   font-size: 23px;
   max-width: 455px;
@@ -54,8 +54,8 @@
   background: #fff2;
 }
 .places-copy .places-save {
-  border-radius: 100px;
-  color: #031027;
+  border-radius: 4px;
+  color: var(--color-void);
   padding-inline: 27px;
   min-height: max(58px, var(--film-hit));
   font-size: 20px;
@@ -115,7 +115,7 @@
   gap: 17px;
   text-align: left;
   padding: 14px;
-  border-radius: 19px;
+  border-radius: 4px;
   border: 1px solid #ffffff35;
   background: #0a1623d9;
   position: relative;
@@ -132,14 +132,14 @@
   width: 98px;
   height: 80px;
   overflow: hidden;
-  border-radius: 10px;
+  border-radius: 4px;
   position: relative;
   flex: none;
 }
 .places-choice small {
   display: block;
   font: 400 14px/1.5 var(--font-mono);
-  color: #b7c7d5;
+  color: var(--color-dim);
   margin-top: 5px;
 }
 .places-pin {
@@ -148,7 +148,7 @@
   margin-right: 15px;
 }
 .places-geo {
-  color: #b3c4d7;
+  color: var(--color-dim);
   font: 16px var(--font-mono);
   letter-spacing: 0.03em;
   margin-top: 19px;
@@ -247,14 +247,14 @@
   flex-direction: column;
   gap: 9px;
   font-size: 14px;
-  border-radius: 13px;
+  border-radius: 4px;
   padding: 5px 5px 11px;
   text-align: center;
 }
 .is-phone .places-preview {
   width: 100%;
   height: 77px;
-  border-radius: 9px;
+  border-radius: 4px;
 }
 .is-phone .places-pin {
   position: absolute;
@@ -303,7 +303,7 @@
   display: block;
   margin-top: 7px;
   font-size: 0.86em;
-  color: #e0e4ec;
+  color: var(--color-dim);
 }
 .film-stage[inert] .places-scene .city-art * {
   animation-play-state: paused !important;

@@ -22,10 +22,11 @@
 }
 .film-root button:focus-visible,
 .film-root input:focus-visible {
-  outline: 3px solid var(--film-accent);
+  outline: 2px solid #ff9869;
   outline-offset: 3px;
 }
 .film-stage {
+  outline: none;
   position: absolute;
   top: 50%;
   left: 50%;
@@ -143,15 +144,15 @@
 }
 .film-bar {
   position: absolute;
-  inset: 38px 65px auto;
+  inset: 25px 5% auto;
   display: flex;
   align-items: center;
   text-shadow: 0 1px 8px #010612;
   z-index: 2;
 }
 .film-home {
-  font: 520 26px/1 var(--font-sans);
-  gap: 12px;
+  font: 620 24px/1 var(--font-sans);
+  gap: 7px;
   letter-spacing: -0.064em;
   min-height: var(--film-hit);
 }
@@ -159,21 +160,17 @@
   font: 300 38px/1 var(--font-sans);
   margin-top: -5px;
 }
-.film-home i {
-  width: 27px;
-  height: 27px;
-  background: radial-gradient(circle at 68% 30%, #0a1624 48%, #f8f8ef 51%, var(--film-accent) 77%);
-  border: 1px solid #fff5;
-  border-radius: 50%;
+.film-symbol {
+  width: 30px;
+  height: 30px;
 }
 .film-series,
 .film-counter,
 .film-place,
 .film-source {
-  font: 450 15px var(--font-mono);
-  letter-spacing: 0.055em;
-  color: #d6e2ed;
-  text-transform: uppercase;
+  font: 450 15px var(--font-sans);
+  letter-spacing: -0.015em;
+  color: #d3dce5;
 }
 .film-series {
   margin-left: 24px;
@@ -181,7 +178,8 @@
   border-left: 1px solid #fff4;
 }
 .film-counter {
-  gap: 14px;
+  font: 450 14px var(--font-mono);
+  gap: 12px;
   margin-left: auto;
   padding-inline: 15px 21px;
   min-height: var(--film-hit);
@@ -190,9 +188,8 @@
   width: max(52px, var(--film-hit));
   height: max(52px, var(--film-hit));
   border-radius: 50%;
-  border: 1px solid #ffffff66;
+  border: 0;
   background: transparent;
-  backdrop-filter: blur(10px);
   flex-shrink: 0;
 }
 .film-circle:hover,
@@ -206,7 +203,7 @@
   font-size: 19px;
   gap: 7px;
 }
-.is-phone .film-home i {
+.is-phone .film-symbol {
   width: 18px;
   height: 18px;
 }
@@ -232,7 +229,7 @@
 .film-intro {
   position: absolute;
   left: 5%;
-  top: 49%;
+  top: 46%;
   transform: translateY(-50%);
   width: 50%;
   pointer-events: none;
@@ -241,29 +238,24 @@
   display: flex;
   align-items: center;
   color: var(--film-accent);
-  font-size: 16px;
-  gap: 12px;
-  letter-spacing: 0.085em;
+  font: 450 15px var(--font-mono);
+  letter-spacing: 0.01em;
   line-height: 1.5;
 }
-.film-place::before {
-  content: "";
-  width: 42px;
-  height: 1px;
-  background: currentColor;
-}
+
 .film-intro h2 {
   font:
-    400 153px/0.96 "Instrument Serif",
+    400 137px/0.94 "Instrument Serif",
     Georgia,
     serif;
-  letter-spacing: -0.032em;
+  letter-spacing: -0.029em;
+  word-spacing: 0.04em;
   margin: 25px 0 29px;
   white-space: pre;
 }
 .film-intro p {
   max-width: 435px;
-  font: 390 22px/1.42 var(--font-sans);
+  font: 400 20px/1.48 var(--font-sans);
   letter-spacing: -0.015em;
   margin: 0;
   color: #dbe4e9;
@@ -281,11 +273,9 @@
   font-size: var(--film-caption-size);
   gap: 9px;
 }
-.is-phone .film-place::before {
-  width: 17px;
-}
+
 .is-phone .film-intro h2 {
-  font-size: 78px;
+  font-size: 69px;
   margin: 15px 0 17px;
 }
 .is-phone .film-intro p {
@@ -303,9 +293,7 @@
   color: #d9ebff;
   text-shadow: 0 2px 3px #000;
 }
-.film-latitude::before {
-  display: none;
-}
+
 .film-root .film-wake {
   position: absolute;
   inset: -100%;
@@ -347,15 +335,15 @@
   right: 5%;
   min-height: var(--film-hit);
   font-size: max(15px, calc(var(--film-hit) * 0.22));
-  letter-spacing: 0.06em;
-  color: #d6e2ed;
+  letter-spacing: -0.012em;
+  color: #c8d4df;
 }
 .is-phone .film-source {
   bottom: auto;
   top: max(71px, calc(var(--film-hit) + 22px));
   right: 25px;
-  font-size: max(11px, calc(var(--film-hit) * 0.22));
-  color: #e9f3ff;
+  font-size: max(13px, calc(var(--film-hit) * 0.26));
+  color: #f5f5ef;
   text-shadow: 0 1px 5px #000;
 }
 .film-root .film-source:hover,
@@ -413,7 +401,7 @@
     letter-spacing: 0.06em;
   }
   .film-counter svg,
-  .film-home i {
+  .film-symbol {
     width: max(24px, calc(var(--film-hit) * 0.35));
     height: max(24px, calc(var(--film-hit) * 0.35));
   }
@@ -453,33 +441,31 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .film-art {
-    animation: film-light 950ms ease-out;
+    animation: film-light 640ms ease-out;
   }
   .film-intro .film-place {
-    animation: film-arrive 530ms ease-out 260ms backwards;
+    animation: film-arrive 400ms ease-out 90ms backwards;
   }
   .film-intro h2 {
-    animation: film-arrive 920ms cubic-bezier(0.2, 0.66, 0.18, 1) 350ms backwards;
+    animation: film-arrive 600ms cubic-bezier(0.2, 0.66, 0.18, 1) 150ms backwards;
   }
-  .film-intro p,
-  .film-player,
-  .film-source {
-    animation: film-arrive 670ms cubic-bezier(0.2, 0.66, 0.18, 1) 620ms backwards;
+  .film-intro p {
+    animation: film-arrive 450ms cubic-bezier(0.2, 0.66, 0.18, 1) 220ms backwards;
   }
   .film-covers button {
-    animation: film-arrive 710ms cubic-bezier(0.2, 0.66, 0.18, 1) 470ms backwards;
+    animation: film-arrive 510ms cubic-bezier(0.2, 0.66, 0.18, 1) 180ms backwards;
   }
   .film-covers button:nth-child(2) {
-    animation-delay: 530ms;
+    animation-delay: 220ms;
   }
   .film-covers button:nth-child(3) {
-    animation-delay: 590ms;
+    animation-delay: 260ms;
   }
   .film-covers button:nth-child(4) {
-    animation-delay: 650ms;
+    animation-delay: 300ms;
   }
   .film-covers button:nth-child(5) {
-    animation-delay: 710ms;
+    animation-delay: 340ms;
   }
   .film-stage :is(button, .film-player):focus-within {
     animation-delay: -3s;
@@ -488,7 +474,7 @@
 @keyframes film-arrive {
   from {
     opacity: 0;
-    translate: 0 14px;
+    translate: 0 8px;
   }
 }
 @keyframes film-light {

@@ -114,8 +114,9 @@
 }
 .float-explore-reading h2 {
   font:
-    550 clamp(50px, 6.5vw, 94px)/0.91 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(45px, 5.8vw, 82px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.027em;
 }
 .float-explore-description {

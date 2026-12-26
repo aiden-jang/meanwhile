@@ -60,8 +60,9 @@
 .luxor-title h2 {
   margin: 7px 0;
   font:
-    550 clamp(66px, 7vw, 116px)/0.85 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(56px, 6vw, 94px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.035em;
 }
 .luxor-title .luxor-subtitle {

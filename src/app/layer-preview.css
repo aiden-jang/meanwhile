@@ -6,14 +6,14 @@
   display: block;
   width: 100%;
   height: auto;
-  color: #8da2b7;
+  color: var(--color-faint);
   border-radius: 2px;
   background: transparent;
 }
 
 .layer-row:has(> .layer-visibility[aria-pressed="true"]) .layer-preview,
 .layer-inspect:focus-visible ~ .field-layer-icon .layer-preview {
-  color: #d0edef;
+  color: var(--color-ink);
 }
 
 .layer-preview + [data-healthy] {

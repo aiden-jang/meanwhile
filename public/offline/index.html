@@ -9,10 +9,10 @@
     <style>
       :root {
         font:
-          17px/1.55 system-ui,
+          16px/1.55 system-ui,
           sans-serif;
-        background: #05101d;
-        color: #fff7ee;
+        background: #080d13;
+        color: #f5f5ef;
         color-scheme: dark;
       }
       body {
@@ -26,16 +26,29 @@
           normal clamp(3.5rem, 10vw, 6.5rem)/1 Georgia,
           serif;
         letter-spacing: -0.055em;
-        margin: 2rem 0 0.5rem;
+        margin: 10dvh 0 1rem;
       }
       small,
       a,
       button {
-        color: #ffc193;
+        color: #ff9869;
       }
       p {
-        color: #c4d6ea;
+        color: #b6c3d0;
         white-space: pre-line;
+      }
+      main > p {
+        max-width: 47ch;
+        margin: 1rem 0 2rem;
+      }
+      small {
+        font:
+          13px/1.5 ui-monospace,
+          monospace;
+      }
+      :focus-visible {
+        outline: 2px solid #ff9869;
+        outline-offset: 4px;
       }
       details {
         border-top: 1px solid #aac8db47;
@@ -53,16 +66,48 @@
         font-size: 1rem;
         min-height: 44px;
       }
-          main > a:first-child {color:#fff;font:600 24px system-ui;letter-spacing:-.06em;text-decoration:none}
-      aside {border-top:1px solid #aac8db47;padding:.75rem 0}
-      aside p {font-size:.9rem;margin:0 0 .5rem}
-      main > a:last-child {display:inline-block;padding:12px 0}
-      @media (display-mode:standalone){aside {display:none}}
+      main > a:first-child {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #f5f5ef;
+        font: 600 24px system-ui;
+        letter-spacing: -0.06em;
+        text-decoration: none;
+      }
+      aside {
+        border-top: 1px solid #aac8db47;
+        padding: 0.75rem 0;
+      }
+      aside p {
+        font-size: 0.9rem;
+        margin: 0 0 0.5rem;
+      }
+      main > a:last-child {
+        display: block;
+        padding: 16px 0;
+        border-top: 1px solid #aac8db47;
+        text-decoration: none;
+        font-weight: 500;
+      }
+      @media (display-mode: standalone) {
+        aside {
+          display: none;
+        }
+      }
     </style>
   </head>
   <body>
     <main>
-      <a href="/">meanwhile.</a>
+      <a href="/"
+        ><svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+          <g transform="rotate(-28 16 16)" fill="none" stroke="currentColor" stroke-width="1.65">
+            <circle cx="16" cy="16" r="13" />
+            <ellipse cx="16" cy="16" rx="6.5" ry="13" />
+            <path d="M3 16h26M5.5 8.5q10.5 4 21 0M5.5 23.5q10.5-4 21 0" />
+          </g></svg
+        >meanwhile.</a
+      >
       <h1>Saved offline.</h1>
       <p>Original readings on this device. These copies don’t update with live reports.</p>
       <aside>
@@ -98,9 +143,14 @@
         return entries;
       }
       function valid(item) {
-        return item && [item.id, item.title, item.source, item.body].every(
-          (s) => typeof s === "string" && s.length <= 8000
-        ) && item.id.trim() && item.title.trim();
+        return (
+          item &&
+          [item.id, item.title, item.source, item.body].every(
+            (s) => typeof s === "string" && s.length <= 8000,
+          ) &&
+          item.id.trim() &&
+          item.title.trim()
+        );
       }
       async function remove(id, index, control) {
         control.disabled = true;

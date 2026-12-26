@@ -90,7 +90,7 @@
   left: var(--cinema-gutter);
   bottom: 15%;
   padding: 14px 18px;
-  border-radius: 16px;
+  border-radius: 4px;
   color: var(--color-ink);
   background: #08111aeb;
 }

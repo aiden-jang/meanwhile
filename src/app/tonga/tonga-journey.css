@@ -9,10 +9,10 @@
 }
 .tonga-narrative h3,
 .tonga-world-title {
-  font-family: "Alumni Sans", var(--font-sans);
-  font-size: clamp(48px, 6vw, 86px);
-  font-weight: 500;
-  line-height: 0.94;
+  font-family: "Instrument Serif", Georgia, serif;
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1.02;
   letter-spacing: -0.025em;
   text-wrap: balance;
 }

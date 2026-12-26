@@ -2,8 +2,8 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-  background: #050c16;
-  color: #f8f6f1;
+  background: var(--color-void);
+  color: var(--color-ink);
   line-height: 1.28;
 }
 .soundscape-art {
@@ -62,7 +62,7 @@
   margin: 17px 0 23px;
 }
 .soundscape p {
-  color: #e0e4ec;
+  color: var(--color-dim);
   margin: 0;
   line-height: 1.42;
   font-size: 23px;
@@ -83,7 +83,7 @@
 }
 .soundscape-choices button {
   padding: 13px 23px;
-  border-radius: 99px;
+  border-radius: 4px;
   border: 1px solid #acd5f154;
   background: #07122691;
   font-size: 19px;

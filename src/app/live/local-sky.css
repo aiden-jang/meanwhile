@@ -1,6 +1,6 @@
 .local-sky {
   --edge: 5.1vw;
-  --peach: #ffbd96;
+  --peach: #ff9869;
   position: fixed;
   inset: 0;
   margin: 0;
@@ -10,8 +10,8 @@
   max-height: none;
   max-width: none;
   border: none;
-  background: #040b15;
-  color: #fff8ed;
+  background: #080d13;
+  color: #f5f5ef;
   overflow: auto;
   overscroll-behavior: contain;
   pointer-events: auto;
@@ -72,12 +72,7 @@
 .night .live-head {
   z-index: 2;
 }
-.night .live-head .back {
-  border: 1px solid #c4d7f34a;
-  border-radius: 40px;
-  padding: 0 19px 0 14px;
-  background: #0a172977;
-}
+
 .sky-copy {
   position: absolute;
   left: var(--edge);
@@ -106,8 +101,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #ffd1a0;
-  box-shadow: 0 0 11px 2px #fc884f9c;
+  background: var(--peach);
 }
 .sky-date span {
   color: #aab9ca;
@@ -117,7 +111,7 @@
     400 0/1.02 "Instrument Serif",
     serif;
   letter-spacing: -0.047em;
-  color: #fff7e7;
+  color: #f5f5ef;
   margin: 14px 0 27px;
 }
 .sky-copy label {
@@ -151,7 +145,7 @@
   font-weight: 500;
   letter-spacing: -0.04em;
   margin-bottom: 8px;
-  color: #fff8ee;
+  color: #f5f5ef;
 }
 .sky-caption p {
   font-size: 19px;
@@ -164,27 +158,24 @@
   display: flex;
   align-items: center;
   margin-top: 23px;
-  gap: 9px;
+  gap: 24px;
 }
 .sky-sights button {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 21px;
-  border: 1px solid #d7e6ff59;
-  background: #071423ad;
-  border-radius: 60px;
+  padding: 0;
+  border-bottom: 1px solid #d7e6ff59;
+  color: #c2ced8;
   font-weight: 500;
   font-size: 16px;
 }
 .sky-sights button[aria-pressed="true"] {
-  color: #07121e;
-  background: #fff6e7;
-  border-color: transparent;
+  color: var(--peach);
+  border-color: currentColor;
 }
-.sky-sights button[aria-pressed="true"]:hover {
-  background: var(--peach);
-  color: #07121e;
+.sky-sights button:hover {
+  color: #f5f5ef;
 }
 .sky-rail {
   position: absolute;
@@ -247,11 +238,10 @@
   left: var(--sky-position);
   width: 16px;
   height: 16px;
-  border: 3px solid #ffbc8d;
+  border: 3px solid var(--peach);
   border-radius: 50%;
   background: #fff9e8;
   transform: translateX(-50%);
-  box-shadow: 0 0 16px #ffae7baa;
 }
 .sky-timeline:focus-within i {
   outline: 2px solid white;
@@ -297,7 +287,6 @@
     width: 18px;
   }
   .night .live-head .back {
-    padding: 0 13px;
     font-size: 13px;
     gap: 6px;
   }
@@ -327,16 +316,14 @@
     line-height: 1.36;
   }
   .sky-sights {
-    gap: 6px;
+    gap: 15px;
     margin-top: 15px;
   }
   .sky-sights button {
     font-size: 14px;
-    padding: 0 14px;
   }
   .sky-sights:has(button:nth-child(5)) button {
     font-size: 12px;
-    padding: 0 8px;
   }
   .sky-rail {
     bottom: 1.8%;
@@ -423,7 +410,6 @@
   }
   .night .sky-sights button {
     font-size: 12px;
-    padding: 0 9px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

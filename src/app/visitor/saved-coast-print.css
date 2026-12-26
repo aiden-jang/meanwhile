@@ -27,8 +27,9 @@
 }
 .saved-coast-print strong {
   font:
-    600 34px/1 "Alumni Sans",
-    var(--font-sans);
+    400 34px/1.03 "Instrument Serif",
+    Georgia,
+    serif;
 }
 .coast-print-section {
   display: block;

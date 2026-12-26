@@ -1,7 +1,7 @@
 .film-post-intro {
   position: absolute;
   top: 50%;
-  left: 6.3%;
+  left: 5%;
   width: 38%;
   transform: translateY(-50%);
   color: #fffaf1;
@@ -11,19 +11,11 @@
   align-items: center;
   gap: 12px;
   color: var(--film-accent);
-  font: 500 16px/1.5 var(--font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
-.film-post-place::before {
-  content: "";
-  width: 29px;
-  height: 1px;
-  background: currentColor;
+  font: 450 15px/1.5 var(--font-mono);
 }
 .film-post-intro h2 {
   font:
-    400 104px/0.9 "Instrument Serif",
+    400 98px/0.97 "Instrument Serif",
     Georgia,
     serif;
   letter-spacing: -0.032em;
@@ -33,7 +25,7 @@
   max-width: 440px;
   margin: 0;
   color: #e4ecf0de;
-  font: 400 23px/1.5 var(--font-sans);
+  font: 400 20px/1.5 var(--font-sans);
   letter-spacing: -0.015em;
   text-wrap: pretty;
 }
@@ -51,7 +43,7 @@
   min-height: 0;
   border-radius: 5px;
   outline: 1px solid #fff3;
-  box-shadow: 0 18px 100px #0312158c;
+  box-shadow: 0 12px 42px #03081270;
 }
 .film-post-formats {
   display: flex;
@@ -78,11 +70,11 @@
   align-items: center;
   justify-content: center;
   border: 1px solid #ffffff55;
-  border-radius: 40px;
+  border-radius: 4px;
   padding: 14px 27px;
   font: 500 19px/1.4 var(--font-sans);
   gap: 12px;
-  background: var(--film-accent);
+  background: #ff9869;
   color: #051120;
 }
 .film-post-save:enabled:hover {

@@ -160,7 +160,7 @@ export function Highlights({
                 )}
               </span>
               <b>{item.body}</b>
-              <em aria-hidden="true">{item === row ? "●" : "○"}</em>
+              <em aria-hidden="true" />
             </button>
           ))}
         </div>
@@ -178,7 +178,19 @@ export function Highlights({
               open(true);
             }}
           >
-            ＋ Calendar reminder
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              stroke="currentColor"
+              fill="none"
+              strokeWidth="1.6"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="16" rx="2" />
+              <path d="M7 2v6M17 2v6M3 10h18M9 15h6M12 12v6" />
+            </svg>
+            Calendar reminder
           </button>
         )}
         <div className="credit">Calculated sky · Weather may affect visibility</div>

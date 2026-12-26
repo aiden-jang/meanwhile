@@ -4,6 +4,7 @@ import { RadarCanvasCredit } from "./CanvasFooter";
 import type { useMapLayers } from "./useMapLayers";
 import type { WeatherLayerId } from "./weatherLayers";
 import { mapLayerNames, type MapLayer } from "./layerVisibility";
+import "./layer-readout.css";
 
 export function LayerReadout({
   controls,

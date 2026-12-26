@@ -26,7 +26,7 @@ document.addEventListener("click", (e) => {
 let day: ReturnType<typeof sunlight> | undefined;
 function update(now: number) {
   if (!day || now < day.start || now >= day.end) day = sunlight(city, now);
-  const { sunrise, noon, sunset, minutes, changes } = day;
+  const { sunrise, noon, sunset, minutes, changes, start, end } = day;
   const times = [sunrise, noon, sunset];
   const label = (t: number) => clock.format(Math.round(t / 60000) * 60000);
   document.querySelector("small")!.textContent = date.format(now) + " · " + clock.format(now);
@@ -52,6 +52,22 @@ function update(now: number) {
     if (t !== null) el.dateTime = new Date(t).toISOString();
     else el.removeAttribute("datetime");
   });
+  const bar = document.querySelector<HTMLElement>(".daylight")!;
+  const position = (t: number) => ((t - start) * 100) / (end - start) + "%";
+  bar.style.setProperty("--hour-width", (3600000 * 100) / (end - start) + "%");
+  bar.querySelector("i")!.style.left = position(now);
+  const edges = [start, ...changes.map((change) => change.at), end];
+  const startsLit = changes.length ? changes[0].event === "Sunset" : minutes > 0;
+  const bands = edges.slice(1).map((t, i) => {
+    const color = (i % 2 === 0) === startsLit ? "var(--sunlit)" : "var(--shade)";
+    return color + " " + position(edges[i]) + " " + position(t);
+  });
+  bar.style.background =
+    bands.length === 1
+      ? startsLit
+        ? "var(--sunlit)"
+        : "var(--shade)"
+      : "linear-gradient(to right, " + bands.join(", ") + ")";
   document.querySelector<HTMLElement>(".strip")!.hidden = false;
 }
 async function illustrate(now: number) {

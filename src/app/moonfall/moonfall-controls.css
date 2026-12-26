@@ -12,9 +12,9 @@
   right: 0;
   width: max-content;
   max-width: min(180px, 52vw);
-  border-radius: 12px;
+  border-radius: 4px;
   color: white;
-  background: #081b29;
+  background: #101720;
 }
 
 .moonfall-cinema .cinema-mark .visit-save span:not(:empty) {
@@ -64,9 +64,9 @@
   margin-left: clamp(-190px, 90px - 31vw, 0px);
   padding: 10px 15px;
   border: 1px solid var(--cinema-line);
-  border-radius: 12px;
+  border-radius: 4px;
   color: white;
-  background: #081b29;
+  background: #101720;
   font-size: 14px;
 }
 
@@ -136,7 +136,7 @@
   overflow-y: auto;
   padding: 8px 18px;
   border: 1px solid var(--cinema-line);
-  border-radius: 18px;
+  border-radius: 4px;
   color: var(--cinema-paper);
   background: #08111afa;
   pointer-events: auto;

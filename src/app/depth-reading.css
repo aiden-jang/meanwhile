@@ -68,8 +68,9 @@
 
 .cutaway-reports h2 {
   font:
-    600 clamp(32px, 4vw, 52px) / 1 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(32px, 4vw, 52px)/1.03 "Instrument Serif",
+    Georgia,
+    serif;
 }
 
 .cutaway-reports p,

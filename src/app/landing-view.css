@@ -2,11 +2,7 @@
   --shore: clamp(32px, 4.55vw, 80px);
   --opening-width: min(36.2vw, 554px);
   --opening-gap: clamp(12px, 2.55dvh, 26px);
-  --paper: #fcf8ef;
-  --color-void: #040910;
-  --color-ink: #eff3f5;
-  --color-dim: #a8b6c7;
-  --color-hairline: #b5ccda2b;
+  --paper: var(--color-ink);
   background: var(--color-void);
 }
 .frame[data-landing] .zone-canvas {
@@ -14,9 +10,7 @@
   inset: var(--head-h) 0 100px;
 }
 .frame[data-landing] .globe-scene {
-  background:
-    radial-gradient(ellipse 49% 88% at 51% 78%, #102941 0%, #0a192a 38%, transparent 83%),
-    radial-gradient(ellipse at top left, #0b1520, transparent 57%), #03060c;
+  background: radial-gradient(ellipse 50% 90% at 68% 55%, #182838, transparent 82%), var(--color-void);
 }
 
 .frame[data-landing] .zone-canvas canvas[data-engine]:not([data-basemap]) {
@@ -46,7 +40,7 @@
 }
 
 .frame[data-landing] .observatory-sidebar::before {
-  background: linear-gradient(90deg, #05091361, transparent 48%);
+  background: linear-gradient(90deg, var(--color-void), #080d13f0 25%, transparent 47%);
 }
 .frame[data-landing] .observatory-intro {
   grid-template-columns: minmax(0, var(--opening-width)) 1fr;
@@ -62,7 +56,7 @@
 .frame[data-landing] .observatory-story h2 {
   color: var(--paper);
   font:
-    400 min(10vw, 16dvh, 152px)/0.99 "Instrument Serif",
+    400 min(8.3vw, 14dvh, 124px)/0.99 "Instrument Serif",
     Georgia,
     serif;
   white-space: nowrap;
@@ -76,7 +70,7 @@
   font: 400 clamp(14px, 1.25vw, 18px)/1.36 var(--font-sans);
   max-width: 39ch;
   text-wrap: pretty;
-  color: #c9d6e1;
+  color: var(--color-dim);
   letter-spacing: -0.018em;
 }
 .landing-activity:empty {
@@ -153,7 +147,7 @@
   display: grid;
   grid-template-columns: 1fr 1.48fr 1fr;
   gap: 0;
-  padding-block: clamp(7px, 1.55dvh, 14px) 0;
+  padding-block: clamp(6px, 1.2dvh, 11px);
   border-top: 1px solid var(--color-hairline);
 }
 .frame[data-landing] .observatory-scenes button {
@@ -168,7 +162,7 @@
 .frame[data-landing] .observatory-scenes .scene-symbol {
   width: clamp(23px, 2.4vw, 29px);
   height: auto;
-  color: #c6dde7;
+  color: #f7d6c1;
   stroke-width: 1.25;
 }
 .frame[data-landing] .observatory-scenes .scene-label {
@@ -187,7 +181,7 @@
   margin: 0;
 }
 .frame[data-landing] #browse-stories {
-  color: #e8f9f8;
+  color: var(--color-ink);
   background: transparent;
   padding-inline: 10px 0;
   font-weight: 490;
@@ -203,11 +197,11 @@
   border-radius: 4px;
 }
 .frame[data-landing] .landing-story .story-thumbnail {
-  object-position: 50% 32%;
+  object-position: 50% 38%;
 }
 .frame[data-landing] .landing-story::before {
   background:
-    linear-gradient(0deg, #001122e8, transparent 80%), linear-gradient(85deg, #0213286b, transparent);
+    linear-gradient(0deg, #050b13ee, transparent 85%), linear-gradient(85deg, #070d166b, transparent);
 }
 .frame[data-landing] .landing-story-text button {
   font-size: clamp(27px, 3vw, 43px);
@@ -239,11 +233,10 @@
   }
   .frame[data-landing] .observatory-stage .stage-readout:has(.landing-solar-bar) {
     padding: 0 14px 10px;
-    border-radius: 12px;
-    background: linear-gradient(#050e18e8, #040a13f5);
-    box-shadow:
-      0 0 0 1px #bedfff29,
-      0 6px 28px #0002;
+    border-bottom: 1px solid var(--color-hairline);
+    border-radius: 0;
+    background: var(--color-void);
+    box-shadow: none;
   }
   .frame[data-landing] .stage-readout > .layer-readout {
     width: 100%;
@@ -277,13 +270,13 @@
   grid-template-columns: auto minmax(0, 1fr) 68px auto;
 }
 .landing-solar-bar label svg {
-  color: #f4d3a0;
+  color: #f7d6c1;
 }
 .frame[data-landing] .landing-solar-position {
   margin-inline: auto;
   letter-spacing: 0.02em;
   margin-top: -3px;
-  color: #afc4d3;
+  color: var(--color-dim);
 }
 .frame[data-landing] #landing-solar-now {
   min-height: 44px;
@@ -293,7 +286,7 @@
   border: none;
   background: transparent;
   font-size: 12px;
-  color: #ffe0af;
+  color: #f7d6c1;
   font-weight: 520;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -371,10 +364,10 @@
     inset: calc(100% - 3px) 0 auto;
     width: min(100%, 490px);
     margin-inline: auto;
-    padding: 0 10px;
-    border-radius: 9px;
-    background: #0b1522;
-    box-shadow: 0 0 0 1px #c1def128;
+    padding: 0;
+    border-block: 1px solid var(--color-hairline);
+    background: var(--color-void);
+    box-shadow: none;
   }
   .frame[data-landing] .landing-solar-position {
     display: none;
@@ -689,16 +682,6 @@
   color: #c2d6df;
 }
 @media (min-width: 1150px) and (min-height: 730px) {
-  .frame[data-landing] .observatory-story h2 {
-    font-size: min(10.6vw, 16.4dvh, 155px);
-    letter-spacing: -0.042em;
-  }
-  .frame[data-landing] .observatory-stage .stage-readout:has(.landing-solar-bar) {
-    box-shadow: none;
-    border-radius: 0;
-    background: linear-gradient(transparent, #050e189e 24%, #040a13b5);
-    border-bottom: 1px solid #bbd7db2e;
-  }
   .frame[data-landing] .landing-story {
     min-height: clamp(142px, 18vh, 205px);
   }

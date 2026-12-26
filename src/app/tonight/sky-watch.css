@@ -3,19 +3,19 @@
   --sky-floor: calc(32px + env(safe-area-inset-bottom));
   --sky-dock: calc(var(--sky-floor) + 130px);
   --sky-disc: min(18vw, 28.7dvh);
-  background: #061020;
+  background: #080d13;
 }
 .zones:has(.sky-watch) .zone-canvas {
   bottom: 13%;
   --landing-sky-bleed: 28;
-  background: radial-gradient(ellipse at 61% 89%, #334460, #101b30 46%, #060e1e 74%);
+  background: radial-gradient(ellipse at 61% 89%, #334460, #101b30 46%, #080d13 74%);
 }
 .zones:has(.sky-watch) [data-stage="tonight"]::before {
   content: "";
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, #060f21df, transparent 55%), linear-gradient(transparent 52%, #061020 87%);
+    linear-gradient(90deg, #080d13df, transparent 55%), linear-gradient(transparent 52%, #080d13 87%);
 }
 .zones:has(.sky-watch) .moon-scrub::before,
 .zones:has(.sky-watch) :is(.stage-corners, .tonight-labels > span:not([data-target])) {
@@ -103,12 +103,12 @@
   align-items: center;
   gap: 12px;
   width: auto;
-  min-height: 54px;
-  padding-inline: 24px;
+  min-height: 48px;
+  padding-inline: 20px;
   border: 0;
-  border-radius: 32px;
+  border-radius: 5px;
   background: var(--cinema-paper);
-  color: #091723;
+  color: #080d13;
 }
 .sky-watch #open-moonfall::after {
   content: "";
@@ -125,7 +125,7 @@
     );
 }
 .sky-watch #open-moonfall strong {
-  font: 550 17px/1.2 var(--font-sans);
+  font: 550 16px/1.2 var(--font-sans);
 }
 .sky-watch #open-moonfall:hover {
   background: var(--cinema-gold);
@@ -133,20 +133,21 @@
 .zones:has(.sky-watch) [data-stage="tonight"] .story-projection {
   inset: var(--cinema-top) calc(var(--cinema-gutter) + var(--cinema-tools) * 2 + 12px) auto auto;
   border: 1px solid var(--cinema-line);
-  border-radius: 32px;
+  border-radius: 5px;
   gap: 0;
   padding: 0 1px;
-  background: #06162588;
+  background: #101720cc;
 }
 .zones:has(.sky-watch) .story-projection button {
   border: 0;
-  border-radius: 24px;
+  border-radius: 5px;
   background: none;
   padding-inline: 14px;
   color: #dce5f3;
 }
 .zones:has(.sky-watch) .story-projection button[aria-pressed="true"] {
   color: var(--cinema-gold);
+  box-shadow: inset 0 -2px currentColor;
 }
 .zones:has(.sky-watch) .story-projection button:hover {
   background: #ffffff24;
@@ -246,9 +247,9 @@
   display: flex;
   order: -1;
   transform: none;
-  border-radius: 28px;
+  border-radius: 5px;
   padding: 3px;
-  background: #081425;
+  background: #101720;
   border: 1px solid var(--cinema-line);
 }
 .zones:has(.sky-watch) .tonight-compass[data-open-compass] {
@@ -336,18 +337,14 @@
 }
 .sky-clock .tonight-scrub::-webkit-slider-thumb {
   margin-top: -7px;
-  border: 2px solid #fff2db;
+  border: 2px solid var(--cinema-paper);
   background: var(--cinema-gold);
-  box-shadow:
-    0 0 0 6px #ffd89d38,
-    0 0 0 10px #fff1da0d;
+  box-shadow: 0 0 0 4px #080d13aa;
 }
 .sky-clock .tonight-scrub::-moz-range-thumb {
-  border: 2px solid #fff2db;
+  border: 2px solid var(--cinema-paper);
   background: var(--cinema-gold);
-  box-shadow:
-    0 0 0 6px #ffd89d38,
-    0 0 0 10px #fff1da0d;
+  box-shadow: 0 0 0 4px #080d13aa;
 }
 @media (max-width: 700px) and (orientation: portrait) {
   .zones:has(.sky-watch) {
@@ -359,7 +356,7 @@
     --landing-sky-bleed: 0;
   }
   .zones:has(.sky-watch) [data-stage="tonight"]::before {
-    background: linear-gradient(#00081e8f, transparent 44%, #061020 87%);
+    background: linear-gradient(#080d138f, transparent 44%, #080d13 87%);
   }
   .sky-watch .cinema-hero {
     top: calc(78px + env(safe-area-inset-top));

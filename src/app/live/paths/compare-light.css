@@ -1,23 +1,22 @@
 .earth-path .lightCompare h1 {
-  font-size: clamp(64px, 7.8vw, 106px);
+  font-size: clamp(56px, 6.2vw, 94px);
   max-width: none;
 }
 .pickDate {
   margin: 35px 0 20px;
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 18px;
 }
 .earth-path .pickDate button {
-  border-radius: 32px;
-  border: 1px solid #a5b7d34a;
+  border-bottom: 1px solid #a5b7d34a;
   color: var(--fine);
-  padding: 7px 14px;
+  padding: 7px 0;
   font-size: 16px;
 }
 .earth-path .pickDate button[aria-pressed="true"] {
-  background: var(--hint);
-  color: #0b1423;
+  color: var(--hint);
+  border-color: currentColor;
 }
 .earth-path .lightNote {
   font-size: 15px;
@@ -109,7 +108,7 @@
   }
   .earth-path .pickDate button {
     font-size: 13px;
-    padding: 5px 10px;
+    padding: 5px 0;
   }
   .pickDate {
     margin: 16px 0;

@@ -22,8 +22,9 @@
 }
 .rain-coast-scene .rain-city-name {
   font:
-    600 34px/1 "Alumni Sans",
-    var(--font-sans);
+    400 34px/1.03 "Instrument Serif",
+    Georgia,
+    serif;
   stroke-width: 4px;
 }
 .rain-coast-scene .rain-cell-rate {

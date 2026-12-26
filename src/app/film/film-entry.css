@@ -25,13 +25,17 @@
 #watch-browse,
 #watch-archive {
   width: 100%;
-  background: linear-gradient(105deg, #0b1b29, #132f36);
+  background: var(--color-deck);
   border: 1px solid var(--color-hairline);
-  border-radius: 12px;
+  border-radius: 4px;
   padding: 6px 12px;
   margin: 6px 0;
   text-align: left;
   justify-content: flex-start;
+}
+#watch-browse:hover,
+#watch-archive:hover {
+  background: var(--color-raised);
 }
 #watch-browse::after,
 #watch-archive::after {

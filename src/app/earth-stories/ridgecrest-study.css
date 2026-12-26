@@ -72,8 +72,9 @@
 .ridge-title h2 {
   margin: 1px 0 10px -4px;
   font:
-    540 clamp(76px, 7.8vw, 132px)/0.9 "Alumni Sans",
-    var(--font-sans);
+    400 clamp(66px, 6.7vw, 108px)/1.02 "Instrument Serif",
+    Georgia,
+    serif;
   letter-spacing: -0.043em;
 }
 .ridge-title p {
