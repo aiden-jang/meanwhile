@@ -1,8 +1,8 @@
 .frame[data-landing][data-live-opening] {
   --edge: 5.1vw;
-  --peach: #ffbd96;
+  --peach: #ff996b;
   --live-globe: 100dvh;
-  background: radial-gradient(ellipse 65% 80% at 76% 50%, #14283c, #081524 54%, #040a13 82%);
+  background: #060b11;
 }
 .frame[data-live-opening] :is(#chrome-head, .creator-credit, [data-orbit-readout]) {
   display: none;
@@ -20,6 +20,12 @@
   width: 100%;
   --landing-sky-bleed: 40;
   background: transparent;
+}
+@media (min-width: 851px), (min-width: 601px) and (orientation: landscape) {
+  .frame[data-live-opening][data-landing]:has(.live-home, .earth-view, .edition) .zone-canvas {
+    top: 5dvh;
+    height: 82dvh;
+  }
 }
 .frame[data-live-opening][data-landing] .globe-scene {
   mask-image: none;
@@ -81,7 +87,7 @@
   justify-content: space-between;
 }
 .live-head {
-  height: clamp(64px, 11dvh, 100px);
+  height: clamp(64px, 10dvh, 96px);
   top: 0;
 }
 .live-head .wordmark {
@@ -89,7 +95,11 @@
   gap: 7px;
 }
 .live-head nav {
-  gap: clamp(18px, 2.4vw, 36px);
+  gap: clamp(18px, 2.8vw, 46px);
+  font-size: 15px;
+}
+.live-head .live-explore svg {
+  display: none;
 }
 .live-head nav button,
 .live-solar {
@@ -104,7 +114,11 @@
   stroke-width: 1.55;
   stroke-linecap: round;
 }
-.live-menu,
+.live-head .live-menu {
+  width: 44px;
+  justify-content: center;
+  margin-right: -11px;
+}
 .live-player button {
   width: 46px;
   height: 46px;
@@ -114,43 +128,49 @@
 }
 .live-feature,
 .live-places {
-  width: min(41vw, 620px);
+  width: min(37vw, 620px);
 }
 .live-when {
   gap: 12px;
   font: 13px var(--font-mono);
-  color: #cddeee;
-}
-.live-when::before {
-  content: "";
-  background: var(--peach);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  box-shadow: 0 0 13px #ffac71;
+  color: #abb7c4;
 }
 .live-when span {
   color: var(--peach);
-  border-left: 1px solid #ffffff40;
-  padding-left: 12px;
+}
+.live-home .live-when span {
+  font: 500 14px var(--font-sans);
+  padding-right: 14px;
+  border-right: 1px solid #ffffff40;
 }
 .live-feature h2,
 .live-panel h2 {
   font:
-    400 min(8.7vw, 13.8dvh, 142px)/0.94 "Instrument Serif",
+    400 min(9.8vw, 15dvh, 158px)/0.97 "Instrument Serif",
     Georgia,
     serif;
-  color: #fff9ed;
+  color: #faf8f2;
   letter-spacing: -0.038em;
   margin: clamp(14px, 2.7dvh, 26px) 0;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
 .live-feature h2[data-length="long"] {
-  font-size: min(5.9vw, 11dvh, 94px);
+  font-size: min(7.2vw, 11.5dvh, 118px);
+}
+.live-home .live-feature {
+  margin-block: auto;
 }
 .live-feature h2 {
-  white-space: pre-line;
+  margin-left: -0.035em;
+  word-spacing: 0.045em;
+  letter-spacing: -0.03em;
+}
+.live-home .live-feature p {
+  max-width: 35ch;
+  text-wrap: balance;
+  color: #c5cbd1;
+  font-size: clamp(16px, 1.32vw, 20px);
 }
 .live-feature p,
 .live-panel p {
@@ -171,22 +191,33 @@
   color: var(--peach);
   margin-left: 4px;
 }
-#live-start,
-#live-toggle {
-  gap: 9px;
-  justify-content: center;
-  color: #09121e;
-  background: #f8f4e9;
-  border-radius: 32px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
 #live-start {
-  height: clamp(46px, 6.2dvh, 56px);
-  padding: 0 24px 0 19px;
+  gap: 14px;
+  letter-spacing: -0.02em;
+  font-weight: 550;
 }
-:is(#live-start, #live-toggle):hover {
-  background: #ffdabf;
+#live-start svg,
+#live-toggle {
+  flex-shrink: 0;
+  border-radius: 50%;
+  color: #101113;
+  background: var(--peach);
+}
+#live-start svg {
+  width: 52px;
+  height: 52px;
+  padding: 15px;
+}
+#live-start:hover svg,
+#live-toggle:hover {
+  background: #ffbd99;
+}
+.live-home .live-actions button + button {
+  color: #c5cbd1;
+  font-weight: 430;
+}
+.live-home .live-actions button + button:hover {
+  color: var(--peach);
 }
 .live-player {
   gap: 12px;
@@ -268,19 +299,60 @@
   margin-left: auto;
   font: 13px var(--font-mono);
 }
+.live-home footer {
+  border-top: 1px solid #d3deec38;
+  min-height: clamp(60px, 8.5dvh, 86px);
+  bottom: 0;
+  justify-content: flex-end;
+  color: #adb6c0;
+}
+.live-location {
+  color: #acb8c6;
+  font: 12px var(--font-mono);
+  margin-right: clamp(8px, 2vw, 38px);
+}
+@media (max-width: 1020px) {
+  .live-location {
+    display: none;
+  }
+  .live-home .live-actions {
+    gap: 16px;
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  #live-start {
+    gap: 9px;
+  }
+  #live-start svg {
+    width: 44px;
+    height: 44px;
+    padding: 13px;
+  }
+}
+.live-home {
+  padding-bottom: max(76px, 10.5dvh);
+}
+.live-home,
+.earth-view,
+.edition {
+  background:
+    linear-gradient(90deg, #060b11 2%, #060b11de 24%, transparent 43%),
+    linear-gradient(0deg, #060b11 13%, transparent 19%, transparent 91%, #060b11 96%);
+}
 .live-solar,
 .live-return {
   position: absolute;
   right: var(--edge);
-  bottom: 9%;
+  bottom: max(74px, 10dvh);
   font-size: 15px;
-  background: #061021c7;
-  padding: 0 14px;
-  border-radius: 25px;
+  text-shadow: 0 1px 4px #000;
 }
 .live-return {
   right: 24%;
-  bottom: 20%;
+  bottom: 24%;
+  background: #060b11eb;
+  padding: 0 14px;
+  border-radius: 4px;
   border: 1px solid #bfd8ff66;
 }
 .live-pin {
@@ -290,22 +362,18 @@
   transform: translate(-50%, -50%);
   border-radius: 50%;
   color: var(--peach);
-  background: #ff965e14;
-  box-shadow:
-    0 0 0 1px #ffb28480,
-    0 0 30px #ff784c48;
+  background: #070c135c;
+  border: 1px solid #ffac8380;
 }
 .live-pin i {
   display: block;
   margin: auto;
   border-radius: 50%;
-  height: 11px;
-  width: 11px;
-  background: #fff6dd;
-  box-shadow:
-    0 0 6px #fff,
-    0 0 9px 4px #ff8c4c,
-    0 0 30px 10px #ff62325c;
+  height: 14px;
+  width: 14px;
+  background: var(--peach);
+  border: 2px solid #fff7ee;
+  box-shadow: 0 1px 8px #0009;
 }
 .live-pin::before {
   content: "";
@@ -324,7 +392,7 @@
     }
     to {
       opacity: 0;
-      transform: scale(2.1);
+      transform: scale(1.65);
     }
   }
 }
@@ -334,11 +402,11 @@
   top: 50%;
   transform: translateY(-50%);
   width: max-content;
-  background: #061021e0;
-  color: white;
-  padding: 8px 12px;
-  border-radius: 6px;
-  font-size: 14px;
+  color: #fff;
+  background: #070c13eb;
+  padding: 7px 10px;
+  border-radius: 2px;
+  font: 13px var(--font-mono);
 }
 .live-pin span::before {
   content: "";
@@ -361,9 +429,9 @@
   margin: auto;
   padding: 0;
   color: #f6f5ef;
-  background: #0b1726f5;
+  background: #10161e;
   border: 1px solid #b6ccff47;
-  border-radius: 19px;
+  border-radius: 6px;
   width: min(430px, 92vw);
   max-height: 88dvh;
   overflow: auto;
@@ -420,6 +488,9 @@
     --edge: clamp(14px, 5vw, 35px);
     --live-globe: max(205px, min(100vw, calc(100dvh - 393px)));
   }
+  .frame[data-landing][data-live-opening]:has(.live-home) {
+    --live-globe: max(205px, min(98vw, calc(100dvh - 497px)));
+  }
   .frame[data-live-opening][data-landing] .zone-canvas {
     --landing-sky-bleed: 0;
     top: 34px;
@@ -440,15 +511,27 @@
   .live-head nav button:not(.live-menu) svg {
     display: none;
   }
-  .live-menu {
-    width: 44px;
-    border: none;
-    justify-content: end;
-  }
   .live-opening {
     justify-content: start;
     padding-top: calc(var(--live-globe) + 34px);
     padding-bottom: calc(58px + env(safe-area-inset-bottom));
+  }
+  .live-home,
+  .earth-view,
+  .edition {
+    background: linear-gradient(
+      to bottom,
+      #060b11 28px,
+      transparent 70px,
+      transparent var(--live-globe),
+      #060b11 calc(var(--live-globe) + 34px)
+    );
+  }
+  .live-home {
+    padding-top: calc(var(--live-globe) + 65px);
+  }
+  .live-home:has(.portals) {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom));
   }
   .live-feature,
   .live-places {
@@ -458,18 +541,20 @@
     font-size: clamp(10px, 2.9vw, 13px);
     gap: 8px;
   }
+  .live-home .live-when span {
+    font-size: 12px;
+    padding-right: 9px;
+  }
   .live-feature h2,
   .live-feature h2[data-length="long"] {
-    font-size: min(14.6vw, 7.3dvh, 72px);
+    font-size: min(17vw, 8.5dvh, 88px);
     line-height: 1.04;
-    margin: 12px 0;
+    margin: 10px 0;
   }
   .live-feature h2[data-length="long"] {
-    font-size: min(11vw, 54px);
+    font-size: min(13.5vw, 68px);
   }
-  .live-feature h2 {
-    white-space: normal;
-  }
+  .live-home .live-feature p,
   .live-feature p {
     font-size: 16px;
     line-height: 1.4;
@@ -478,13 +563,8 @@
   .live-actions,
   .live-player {
     font-size: 14px;
-    margin-top: 18px;
+    margin-top: 15px;
     gap: 16px;
-  }
-  #live-start {
-    padding: 0 16px 0 12px;
-    height: 48px;
-    gap: 6px;
   }
   .live-actions button:last-child {
     white-space: nowrap;
@@ -519,15 +599,19 @@
   }
   .live-solar,
   .live-return {
-    top: calc(var(--live-globe) - 24px);
+    top: calc(var(--live-globe) + 9px);
     bottom: auto;
     font-size: 12px;
     gap: 5px;
-    padding: 0 10px;
   }
   .live-return {
+    top: calc(var(--live-globe) - 24px);
+    padding: 0 10px;
     left: var(--edge);
     right: auto;
+  }
+  .live-home .live-return {
+    top: calc(var(--live-globe) + 9px);
   }
   .live-solar svg {
     width: 16px;
@@ -545,6 +629,12 @@
   .live-opening footer span:last-child {
     display: none;
   }
+  .live-home footer {
+    flex-wrap: wrap;
+    gap: 0;
+    min-height: 0;
+    bottom: env(safe-area-inset-bottom);
+  }
   .live-panel[data-panel="lighting"] {
     margin: auto auto 4dvh;
   }
@@ -553,9 +643,10 @@
   .live-places {
     padding-top: 15px;
   }
+  .live-home .live-actions,
   .live-actions,
   .live-player {
-    gap: 8px;
+    gap: 10px;
     font-size: 13px;
     margin-top: 12px;
   }
@@ -565,16 +656,32 @@
   .live-feature h2 {
     margin: 9px 0;
   }
-  #live-start {
-    padding: 0 12px;
+  .live-home .live-feature p {
+    font-size: 14px;
   }
 }
-@media (orientation: landscape) and (max-height: 570px) {
+@media (orientation: landscape) and (min-width: 601px) and (max-height: 570px) {
   .live-opening {
-    padding: 60px var(--edge) 47px;
+    padding: 54px var(--edge) 48px;
   }
   .live-head {
     height: 54px;
+  }
+  .frame[data-live-opening][data-landing]:has(.live-home) .zone-canvas {
+    top: 9dvh;
+    height: 70dvh;
+  }
+  .live-home footer {
+    min-height: 44px;
+    gap: 14px;
+    font-size: 12px;
+  }
+  .live-home .live-feature p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .live-home .live-actions {
+    margin-top: 8px;
   }
   .live-feature,
   .live-places {
@@ -602,13 +709,36 @@
     font-size: clamp(30px, 6.5vw, 49px);
     margin: 8px 0;
   }
-  .live-feature h2 {
-    white-space: normal;
-  }
   .live-opening footer {
     bottom: 0;
   }
   .live-solar {
-    bottom: 14%;
+    bottom: 48px;
+  }
+}
+
+@media (max-width: 355px) {
+  .live-home .live-actions {
+    font-size: 12px;
+    gap: 8px;
+  }
+  #live-start {
+    gap: 6px;
+  }
+  .live-home .live-when {
+    flex-wrap: wrap;
+  }
+}
+@media (min-width: 601px) and (max-width: 850px) and (orientation: landscape) {
+  .live-feature,
+  .live-places {
+    width: 45vw;
+  }
+  .live-player {
+    flex-wrap: wrap;
+  }
+  .live-head nav {
+    gap: 16px;
+    font-size: 14px;
   }
 }

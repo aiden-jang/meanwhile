@@ -11,7 +11,7 @@
   grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: 32px;
-  --peach: #ffbd96;
+  --peach: #ff996b;
 }
 .share-studio h2 {
   font-size: clamp(36px, 4.4vw, 56px);
@@ -24,7 +24,7 @@
   border: 1px solid #8fabbc88;
   min-height: 44px;
   padding: 0 12px;
-  border-radius: 10px;
+  border-radius: 4px;
   font-size: 16px;
 }
 .share-studio .live-filter button {
@@ -43,7 +43,7 @@
   max-width: 100%;
   height: auto;
   max-height: min(65dvh, 560px);
-  border-radius: 10px;
+  border-radius: 4px;
   border: 1px solid #b8daff22;
 }
 .studio-art > div {

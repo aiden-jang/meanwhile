@@ -1,14 +1,10 @@
-.live-opening .cue {
-  margin-top: clamp(8px, 3vh, 36px);
-}
 .portals {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-top: 1px solid #c0e2ff38;
-  color: #e2eaf0;
-  padding-top: 4px;
-  font-size: clamp(13px, 1.17vw, 17px);
+  color: #e2e6eb;
+  margin-right: auto;
+  gap: clamp(20px, 3vw, 50px);
+  font-size: 15px;
 }
 .portals button,
 .turnHint,
@@ -23,15 +19,15 @@
   width: 19px;
   height: 19px;
   fill: none;
-  stroke: var(--peach);
+  stroke: currentColor;
   stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .turnHint {
   position: absolute;
-  right: calc(var(--edge) + 278px);
-  bottom: 9%;
+  right: calc(var(--edge) + 255px);
+  bottom: max(74px, 10dvh);
   height: 44px;
   font-size: 14px;
   color: #d2e1ee;
@@ -49,6 +45,7 @@
   border-radius: 50%;
 }
 .pinCity svg {
+  color: var(--peach);
   width: 28px;
   height: 28px;
   stroke-width: 1.45;
@@ -67,16 +64,17 @@
   }
 }
 @media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
-  .live-opening .cue {
-    margin-top: auto;
-    padding-top: 9px;
-    width: 100%;
+  .portals {
+    flex-basis: 100%;
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 13px;
   }
   .turnHint {
     right: auto;
     left: var(--edge);
     bottom: auto;
-    top: calc(var(--live-globe) - 24px);
+    top: calc(var(--live-globe) + 9px);
     font-size: 12px;
     gap: 5px;
   }
@@ -87,9 +85,6 @@
   .turnHint svg {
     width: 16px;
     height: 16px;
-  }
-  .frame[data-landing][data-live-opening]:has(.portals) {
-    --live-globe: max(205px, min(98vw, calc(100dvh - 466px)));
   }
   .pinCity svg {
     width: 25px;
@@ -118,14 +113,10 @@
 .turnHint {
   pointer-events: none;
 }
-@media (max-width: 850px) and (orientation: portrait), (max-width: 600px) {
-  .live-opening .cue .prompt {
-    min-height: 70px;
-  }
-}
 @media (min-width: 601px) and (max-width: 850px) and (orientation: landscape) {
   .portals {
     font-size: 12px;
+    gap: 12px;
   }
   .portals svg,
   .turnHint {

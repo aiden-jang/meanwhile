@@ -9,9 +9,11 @@ export function Wordmark({ onHome }: { onHome: () => void }): JSX.Element {
       className="wordmark"
     >
       <svg className="wordmark-symbol" width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-        <path d="M19.5 4.9A11.6 11.6 0 1 0 26.7 19a12.3 12.3 0 0 1-7.2-14.1Z" fill="currentColor" />
-        <path d="M3 23.8c4.5 1.9 16.8-4.3 23.2-11.4" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="26.7" cy="7" r="2.2" fill="currentColor" />
+        <g transform="rotate(-28 16 16)" fill="none" stroke="currentColor" strokeWidth="1.65">
+          <circle cx="16" cy="16" r="13" />
+          <ellipse cx="16" cy="16" rx="6.5" ry="13" />
+          <path d="M3 16h26M5.5 8.5q10.5 4 21 0M5.5 23.5q10.5-4 21 0" />
+        </g>
       </svg>
       <span className="wordmark-name">meanwhile.</span>
     </button>

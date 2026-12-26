@@ -1,9 +1,8 @@
-import { QuickLinks, type LinkState } from "./QuickLinks";
+import { SolarTrace } from "./SolarTrace";
 import { reportAnalytics } from "../../../analytics/browser";
 import type { useLiveTour } from "./useLiveTour";
 import { useMemo, useState } from "react";
 import type { SkyCity } from "../../geo/tonight";
-import { StoryThumbnail } from "../StoryThumbnail";
 import type { View } from "./EarthView";
 import { daylightChange } from "./replayWindow";
 import type { LiveProps } from "./liveProps";
@@ -13,9 +12,7 @@ function UpNext({
   city,
   go,
   stops,
-  origin,
-  blocked,
-}: LinkState & {
+}: {
   live: LiveProps;
   city: SkyCity;
   go: (view: View) => void;
@@ -39,7 +36,9 @@ function UpNext({
     <div className="cue">
       <div className="cueHeader">
         <span>Up next in {city.name}</span>
-        <button onClick={stops}>Tour stops ⇄</button>
+        <button onClick={stops}>
+          Tour stops <span aria-hidden="true">→</span>
+        </button>
       </div>
       <button
         className="prompt"
@@ -48,16 +47,13 @@ function UpNext({
           return quake ? go("replay") : today ? live.openToday() : go({ page: "tonight", city: city.name });
         }}
       >
-        <StoryThumbnail id={quake ? "fault" : today ? "epic" : "meteors"} />
+        <SolarTrace city={city} now={now} />
         <span>
           <strong>{quake ? "Earth in motion" : today ? "Today’s recap" : "Tonight’s sky"}</strong>
-          <small>
-            {next} · {quake ? "Replay 24 hours" : today ? "Watch the daily recap" : "See the next 7 nights"}
-          </small>
+          <small>{next}</small>
         </span>
         <em aria-hidden="true">↗</em>
       </button>
-      <QuickLinks go={go} city={city.name} origin={origin} blocked={blocked} />
     </div>
   );
 }
@@ -67,9 +63,7 @@ export function TourChoices({
   city,
   go,
   tour,
-  origin,
-  blocked,
-}: LinkState & {
+}: {
   live: LiveProps;
   city: SkyCity;
   go: (view: View) => void;
@@ -82,22 +76,13 @@ export function TourChoices({
     finished = mode === "finished";
   return (
     <>
-      {suggest && (
-        <UpNext
-          origin={origin}
-          blocked={blocked}
-          live={live}
-          city={city}
-          go={go}
-          stops={() => showStops(true)}
-        />
-      )}
+      {suggest && <UpNext live={live} city={city} go={go} stops={() => showStops(true)} />}
       <div className="live-places" hidden={finished || suggest} ref={tour.meter}>
         <p>
           At the same moment{" "}
           {mode === "idle" && !shared && (
             <button className="cueBack" onClick={() => showStops(false)}>
-              Up next ⇄
+              ← Up next
             </button>
           )}
         </p>

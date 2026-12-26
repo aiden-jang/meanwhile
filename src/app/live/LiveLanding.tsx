@@ -19,7 +19,7 @@ import { Wordmark } from "../Wordmark";
 import { useLiveTour } from "./useLiveTour";
 import { utc, editionDate, type LiveMoment } from "./moment";
 import "./live.css";
-import { TodayEntry, SpinHint } from "./QuickLinks";
+import { TodayEntry, SpinHint, QuickLinks } from "./QuickLinks";
 import "./edition.css";
 import { LightControl, Playback, Picker, ShareIcon } from "./MomentActions";
 
@@ -148,7 +148,12 @@ function LiveView(
   }, [finished]);
 
   return (
-    <section className="live-opening" id="observatory-intro" tabIndex={-1} aria-label="Meanwhile Live">
+    <section
+      className="live-opening live-home"
+      id="observatory-intro"
+      tabIndex={-1}
+      aria-label="Meanwhile Live"
+    >
       <header className="live-head">
         <Wordmark onHome={tour.exit} />
         <nav aria-label="Observatory">
@@ -166,10 +171,6 @@ function LiveView(
             Explore
           </button>
           <button type="button" id="live-stories" onClick={() => open("stories")}>
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="16" rx="2" />
-              <path d="M9 4v16M9 12h12" />
-            </svg>
             Stories
           </button>
           <button
@@ -229,9 +230,6 @@ function LiveView(
       )}
       <div className="live-feature" hidden={finished}>
         <div className="live-when">
-          <time dateTime={iso}>
-            {day} · {utc(moment.at)}
-          </time>
           <span>
             {choices.length > 1 || shared || choices[0]?.snapshot.kind !== moment.snapshot.kind ? (
               <button
@@ -249,10 +247,13 @@ function LiveView(
               label
             )}
           </span>
+          <time dateTime={iso}>
+            {day} · {utc(moment.at)}
+          </time>
         </div>
         <article aria-live="polite" aria-atomic="true">
-          <h2 aria-label={point.name + "."} data-length={point.name.length > 14 ? "long" : "short"}>
-            {point.name.replace(" ", "\n")}.
+          <h2 aria-label={point.name + "."} data-length={point.name.length > 12 ? "long" : "short"}>
+            {point.name}.
           </h2>
           <p>{point.description}</p>
         </article>
@@ -298,14 +299,7 @@ function LiveView(
         )}
       </div>
       {!shared && app.world && <SpinHint manual={tour.manual} idle={mode === "idle"} />}
-      <TourChoices
-        origin={props.origin}
-        blocked={!!panel}
-        live={props}
-        city={props.city}
-        go={changeView}
-        tour={tour}
-      />
+      <TourChoices live={props} city={props.city} go={changeView} tour={tour} />
       <button type="button" className="live-solar" onClick={() => open("lighting")}>
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <circle cx="12" cy="12" r="6" />
@@ -330,6 +324,10 @@ function LiveView(
         </button>
       )}
       <footer>
+        {!shared && mode === "idle" && (
+          <QuickLinks go={changeView} city={props.city.name} origin={props.origin} blocked={!!panel} />
+        )}
+        <span className="live-location">{coordinates}</span>
         <span>
           By{" "}
           <a href="https://www.aidenjang.com" target="_blank" rel="noreferrer">
@@ -339,7 +337,6 @@ function LiveView(
         <button type="button" onClick={() => open("reading")}>
           Sources & time ↗
         </button>
-        <span>{coordinates}</span>
       </footer>
       {panel && (
         <dialog

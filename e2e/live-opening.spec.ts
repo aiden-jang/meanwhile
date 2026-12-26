@@ -344,6 +344,9 @@ test("Live search keeps its filters and position when a preview closes", async (
   await live.getByRole("button", { name: "Stories", exact: true }).click();
   const dialog = page.getByRole("dialog");
   const input = dialog.getByRole("searchbox");
+  await dialog.getByRole("button", { name: "By topic" }).click();
+  await expect(input).toBeFocused();
+  await expect(dialog.getByRole("button", { name: "Ocean", exact: true })).toBeVisible();
   await input.fill("underwater");
   await dialog.getByRole("button", { name: "Ocean", exact: true }).click();
   const float = dialog.getByRole("button", { name: /Float Dive/ });
@@ -540,6 +543,7 @@ test("the next suggestion keeps tour stops reachable and offers seven local nigh
   const live = await open(page, true);
   await live.getByRole("button", { name: /Tour stops/ }).click();
   await expect(live.getByRole("button", { name: /Solar noon/ })).toBeVisible();
+  await expect(live.getByRole("navigation", { name: "Explore more" })).toBeInViewport();
   await live.getByRole("button", { name: /Up next/ }).click();
   await expect(live.getByRole("button", { name: /Tour stops/ })).toBeVisible();
   await live.getByRole("button", { name: "More options" }).click();

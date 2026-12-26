@@ -52,9 +52,9 @@ function city(name: string, lon: number, lat: number, timeZone: string, at: numb
     lat,
     clock,
     tag: clock,
-    description: `At ${clock} in ${name}, the Sun was ${position}. It was ${phase} here.`,
+    description: `At ${clock} local time, the Sun was ${position}.`,
     source: "Solar position · Calculated",
-    note: `The Sun was ${position} at ${clock} local time. The city lights are from a static atlas.`,
+    note: `The Sun was ${position} at ${clock} local time (${phase}). The city lights are from a static atlas.`,
   };
 }
 

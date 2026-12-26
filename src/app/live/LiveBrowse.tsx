@@ -66,6 +66,7 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
   const picks = panel === "stories" && !query && topic === "All" && tab >= 0;
   const scroll = useRef(initial?.scroll ?? 0);
   const focus = useRef(initial?.focus ?? "");
+  const input = useRef<HTMLInputElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const detail = chosen && nav.unavailable(chosen.id);
   useLayoutEffect(() => {
@@ -79,6 +80,10 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
     });
     return () => cancelAnimationFrame(frame);
   }, [chosen, panel, drawerReturn]);
+  function openSearch() {
+    pick(-1);
+    input.current?.focus();
+  }
   function remember(id: string) {
     focus.current = id;
     scroll.current = title.current?.closest("dialog")?.scrollTop ?? 0;
@@ -97,7 +102,7 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
       </button>
     );
   }
-  const heading = panel === "stories" ? "Stories" : panel === "saved" ? "Saved" : "Explore";
+  const heading = panel === "stories" ? "Stories" : panel === "saved" ? "Saved" : "Menu";
   const cue =
     panel === "stories"
       ? "Earth, ocean & sky"
@@ -158,22 +163,35 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
     <>
       <small className="live-kicker">{picks ? editionDate(app.discoveries.now, true) + " · UTC" : cue}</small>
       <h2 id="live-title" tabIndex={-1} ref={title}>
-        {picks ? "Discover" : heading}.
+        {picks ? "Discover" : heading}
       </h2>
       {panel === "stories" && (
         <>
+          <div className="live-search">
+            <button type="button" aria-label="Search all stories" onClick={openSearch}>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="m15 15 6 6" />
+              </svg>
+            </button>
+            <input
+              ref={input}
+              type="search"
+              value={query}
+              onInput={(e) => {
+                pick(-1);
+                search(e.currentTarget.value);
+              }}
+              placeholder="Find a story, place or topic"
+              aria-label="Find a story, place or topic"
+            />
+          </div>
           {picks && (
             <Discovery
               now={app.discoveries.now}
               history={library.recent.map((v) => v.id)}
               tab={tab}
-              pick={(n) => {
-                pick(n);
-                if (n === -1)
-                  requestAnimationFrame(() =>
-                    document.querySelector<HTMLInputElement>(".live-search input")?.focus(),
-                  );
-              }}
+              pick={(n) => (n === -1 ? openSearch() : pick(n))}
               preview={(id, story) => {
                 remember(id);
                 select(story);
@@ -192,37 +210,23 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
               ← Discover
             </button>
           )}
-          <label className="live-search">
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-              <circle cx="10" cy="10" r="7" />
-              <path d="m15 15 6 6" />
-            </svg>
-            <input
-              type="search"
-              value={query}
-              onInput={(e) => {
-                pick(-1);
-                search(e.currentTarget.value);
-              }}
-              placeholder="Find a story, place or topic"
-              aria-label="Find a story, place or topic"
-            />
-          </label>
-          <div className="live-filter">
-            {["All", "Earth", "Ocean", "Sky"].map((k) => (
-              <button
-                key={k}
-                type="button"
-                aria-pressed={topic === k}
-                onClick={() => {
-                  pick(-1);
-                  filter(k);
-                }}
-              >
-                {k}
-              </button>
-            ))}
-          </div>
+          {!picks && (
+            <div className="live-filter">
+              {["All", "Earth", "Ocean", "Sky"].map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  aria-pressed={topic === k}
+                  onClick={() => {
+                    pick(-1);
+                    filter(k);
+                  }}
+                >
+                  {k}
+                </button>
+              ))}
+            </div>
+          )}
           {[...places, ...layers].map((target) => (
             <div key={target.kind + target.name}>
               {line(

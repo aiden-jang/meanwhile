@@ -1,14 +1,15 @@
 .live-drawer {
   position: fixed;
-  margin: auto 0 auto var(--edge);
-  width: min(520px, 90vw);
-  max-height: 92dvh;
-  background: #0c1929fa;
-  color: #fff9ee;
-  font: 400 17px/1.45 var(--font-sans);
-  border-radius: 22px;
-  border: 1px solid #e7f2ff33;
-  box-shadow: 0 22px 60px #0005;
+  inset: 0 auto 0 0;
+  margin: 0;
+  width: clamp(470px, 41vw, 620px);
+  height: 100dvh;
+  max-height: none;
+  background: #0d131b;
+  color: #f6f5ef;
+  font: 400 16px/1.45 var(--font-sans);
+  border: none;
+  border-right: 1px solid #e7f2ff29;
   padding: 0;
   overscroll-behavior: contain;
   scrollbar-width: thin;
@@ -16,20 +17,22 @@
   overflow-wrap: anywhere;
 }
 .live-drawer::backdrop {
-  background: linear-gradient(90deg, #030912ee, transparent 85%);
+  background: linear-gradient(90deg, #060b11, #060b1126 85%);
 }
 .live-drawer > div {
-  padding: 30px 34px;
+  padding: clamp(32px, 3.6vw, 64px);
+}
+.live-home:has(.live-drawer[open]) > :not(dialog, .live-pin) {
+  opacity: 0;
 }
 .live-drawer .live-close {
   position: absolute;
-  right: 16px;
-  top: 16px;
+  right: 20px;
+  top: 22px;
   width: 44px;
   height: 44px;
   font-size: 27px;
-  border-radius: 50%;
-  background: #ffffff0d;
+  font-weight: 300;
   line-height: 1;
 }
 .live-drawer h2,
@@ -38,13 +41,13 @@
     400 68px/1.03 "Instrument Serif",
     serif;
   letter-spacing: -0.042em;
-  margin: 8px 0 22px;
+  margin: 8px 0 18px;
   outline: none;
 }
 .live-drawer p,
 .live-legal {
   line-height: 1.5;
-  color: #c4d6ea;
+  color: #c2cbd5;
   margin: 14px 0 20px;
 }
 .live-legal {
@@ -62,8 +65,8 @@
 .live-drawer small,
 .live-kicker,
 .live-finale small {
-  font: 13px/1.4 var(--font-mono);
-  color: #ffc193;
+  font: 12px/1.4 var(--font-mono);
+  color: var(--peach);
   display: block;
 }
 .live-kicker {
@@ -72,16 +75,21 @@
 .live-search {
   display: flex;
   align-items: center;
-  gap: 10px;
+  margin: 0 0 12px;
   min-height: 48px;
-  padding: 0 16px;
+  padding: 0 14px 0 0;
   background: #040d1999;
   border: 1px solid #d8e5ff52;
-  border-radius: 12px;
+  border-radius: 4px;
+}
+.live-search button {
+  display: grid;
+  place-items: center;
+  width: 44px;
 }
 .live-search svg {
   fill: none;
-  stroke: #b5cbe1;
+  stroke: currentColor;
   stroke-width: 1.8;
 }
 .live-search input {
@@ -118,7 +126,7 @@
 .live-drawer button[aria-pressed]:not(.live-filter button) {
   font-size: 15px;
   border: 1px solid #d2e3ff44;
-  border-radius: 30px;
+  border-radius: 5px;
   padding: 0 18px;
   font-weight: 520;
 }
@@ -126,13 +134,29 @@
 .live-take,
 .live-drawer[data-panel="reading"] button[aria-pressed] {
   color: #081521;
-  background: #fff6e8;
+  background: var(--peach);
 }
 .live-opening .live-take:hover,
 .live-filter button[aria-pressed="true"]:hover,
 .live-drawer[data-panel="reading"] button[aria-pressed]:hover {
   color: #111;
   background: #ffcdac;
+}
+.live-drawer .live-filter {
+  gap: clamp(16px, 2vw, 32px);
+  border-bottom: 1px solid #e7f2ff29;
+  margin: 0 0 20px;
+}
+.live-drawer .live-filter button {
+  border: none;
+  border-radius: 0;
+  color: #b3bdc8;
+  padding: 0;
+}
+.live-drawer .live-filter button:is([aria-pressed="true"], :hover) {
+  color: #fff;
+  background: transparent;
+  box-shadow: 0 2px var(--peach);
 }
 .live-line,
 .live-shot,
@@ -162,19 +186,20 @@
   object-fit: cover;
   width: 110px;
   height: 68px;
-  border-radius: 8px;
-  background: #183452;
+  border-radius: 3px;
+  background: #101c2c;
   flex-shrink: 0;
 }
 .live-shot b,
 .live-cover b {
   font-weight: 500;
   letter-spacing: -0.03em;
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1.23;
 }
 .live-shot small {
   font-size: 12px;
+  color: #a7b6c5;
   margin-bottom: 5px;
 }
 .live-shot em,
@@ -186,7 +211,7 @@
   font-weight: 400;
 }
 .live-line em {
-  color: #ffc193;
+  color: #b8cce3;
   font-size: 14px;
   text-align: right;
 }
@@ -198,16 +223,16 @@
 .live-still img,
 .live-cover {
   display: block;
-  border-radius: 14px;
+  border-radius: 4px;
   width: 100%;
   object-fit: cover;
 }
 .live-still img {
   height: 209px;
 }
-.live-cover {
+.live-opening .live-cover {
   position: relative;
-  min-height: 130px;
+  min-height: clamp(126px, 18dvh, 180px);
   text-align: left;
   padding: 20px 22px;
   overflow: hidden;
@@ -225,12 +250,15 @@
 }
 .live-cover::after {
   content: "";
-  background: linear-gradient(90deg, #07101eef, #07101e55);
+  background: linear-gradient(90deg, #030810ef, #07101e22);
   z-index: -1;
 }
 .live-cover b {
-  font-size: 28px;
-  margin-top: 9px;
+  font:
+    400 42px/1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  margin-top: 6px;
 }
 .live-shot + .live-take,
 .live-retry,
@@ -252,7 +280,7 @@
 }
 .live-retry,
 .sky-actions > button {
-  color: #ffbd96;
+  color: var(--peach);
 }
 .live-finale {
   width: min(41vw, 600px);
@@ -306,12 +334,20 @@
 }
 @media (max-width: 850px) {
   .live-drawer {
-    margin: auto 0 0;
+    inset: auto 0 0;
+    margin: 0;
+    height: auto;
+    border-right: none;
+    border-top: 1px solid #e7f2ff29;
     max-width: none;
     max-height: 84dvh;
     width: 100%;
-    border-radius: 24px 24px 0 0;
+    border-radius: 12px 12px 0 0;
     font-size: 15px;
+  }
+  .live-drawer .live-close {
+    top: 10px;
+    right: 10px;
   }
   .live-drawer > div {
     padding: 24px 20px max(22px, env(safe-area-inset-bottom));
@@ -345,8 +381,11 @@
   .live-shot small {
     font-size: 11px;
   }
-  .live-cover {
-    min-height: 107px;
+  .live-opening .live-cover {
+    min-height: 118px;
+  }
+  .live-cover b {
+    font-size: 34px;
   }
   .live-finale {
     width: 100%;

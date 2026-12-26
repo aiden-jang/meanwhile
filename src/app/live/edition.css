@@ -1,16 +1,10 @@
-.live-opening .today-entry {
-  color: var(--peach);
-}
 .edition .live-head nav button {
   display: flex;
   align-items: center;
   gap: 9px;
 }
 .edition .live-head nav .day-back {
-  background: #081425cf;
-  border: 1px solid #a4c7e74a;
-  border-radius: 42px;
-  padding: 0 18px 0 12px;
+  padding-left: 12px;
 }
 .edition button {
   display: flex;
@@ -34,21 +28,20 @@
   width: 7px;
   height: 7px;
   border-radius: 100%;
-  background: #ffcaa1;
-  box-shadow: 0 0 10px 2px #ff894b99;
+  background: var(--peach);
 }
 .day-issue em {
   height: 16px;
   border-left: 1px solid #b8c6ee54;
 }
 .edition-page {
-  width: min(40vw, 610px);
+  width: min(37vw, 610px);
 }
 .edition-page h2 {
   font:
     400 min(9.4vw, 15dvh, 151px)/0.98 "Instrument Serif",
     serif;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.033em;
   color: #fff8ed;
   white-space: pre-line;
   margin: 2.4dvh 0 3.8dvh;
@@ -69,7 +62,7 @@
   letter-spacing: -0.015em;
 }
 .edition button:is(.start-day, .day-round) {
-  background: #fff8ec;
+  background: var(--peach);
   color: #071321;
   border-radius: 50px;
   justify-content: center;
@@ -80,7 +73,8 @@
   background: #ffceb0;
 }
 .edition button.start-day {
-  padding: 0 28px 0 21px;
+  padding: 0 22px 0 18px;
+  border-radius: 5px;
   font-size: 17px;
 }
 .day-list {
@@ -136,11 +130,10 @@
 .earth-pin i {
   width: 10px;
   height: 10px;
-  background: #fff5e0;
+  background: var(--peach);
   box-shadow:
-    0 0 6px #ffecdd,
-    0 0 12px 5px #ff9056,
-    0 0 46px 19px #e2693880;
+    0 0 0 2px #fff7ee,
+    0 1px 8px #0009;
   position: relative;
   border-radius: 100%;
 }
@@ -162,7 +155,7 @@
   border-color: #ffbf8bb3;
 }
 .earth-pin span {
-  background: linear-gradient(90deg, #03102250, #031022ad);
+  background: #070c13eb;
   font-size: 16px;
   font-weight: 490;
   position: absolute;
@@ -171,7 +164,7 @@
   letter-spacing: -0.01em;
   line-height: 2;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 .earth-pin span:before {
   position: absolute;
@@ -323,7 +316,7 @@
     display: block;
   }
   .live-opening nav:has(.today-entry) .live-menu {
-    width: 28px;
+    width: 38px;
   }
   .edition {
     padding-top: calc(var(--live-globe) + 43px);
@@ -438,7 +431,7 @@
     gap: 5px;
   }
   .live-opening nav:has(.today-entry) .live-explore {
-    width: 26px;
+    width: 36px;
     justify-content: center;
   }
 }
@@ -481,8 +474,17 @@
     gap: 7px;
     font-size: 13px;
   }
-  .live-head:has(.today-entry) .wordmark-symbol {
-    display: none;
+}
+@media (max-width: 355px) {
+  .live-opening .live-head nav:has(.today-entry) {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .live-opening nav:has(.today-entry) .live-explore {
+    width: 30px;
+  }
+  .live-opening nav:has(.today-entry) .live-menu {
+    width: 32px;
   }
 }
 @media (max-width: 380px) {

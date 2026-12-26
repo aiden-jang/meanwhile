@@ -5,9 +5,10 @@
 An interactive observatory for Earth, ocean, and sky. Track earthquakes as agencies report them,
 follow an Argo float through the North Atlantic, or see the night sky above your city.
 
-Drag the globe to turn it, select the glowing pin for its source, or play the three-stop tour.
-The drag hint disappears after you move the globe. Below the Live suggestion, open **My Earth**,
-**Seven nights** or **Time machine** in one tap. **Tour stops** brings back all three places.
+Drag the globe to turn it, select the orange pin for its source, or play the three-stop tour.
+The drag hint disappears after you move the globe. The curve beside the Live suggestion shows the Sun’s
+height above or below the horizon for the selected city, with the current minute marked in orange.
+**Tour stops** brings back all three places. The bottom bar opens **My Earth**, **Seven nights** or **Time machine**.
 
 Open [New York](https://meanwhile.aidenjang.com/city/new-york/) or
 [Tokyo](https://meanwhile.aidenjang.com/city/tokyo/) for sunrise, solar noon, sunset and daylight
@@ -73,7 +74,7 @@ The opening rotates hourly among qualifying stories, with calculated sunlight in
 Drag the globe to pause. The third stop ends the tour. Replay it, save the stop or open a related story.
 
 **Stories** opens Discover with daily and weekly picks. **For you** uses recent visits on this device.
-Search by place or topic and filter by Earth, Ocean or Sky. **More options**
+Search by place or choose **By topic** to filter by Earth, Ocean or Sky. **More options**
 also lets you continue an unfinished story. Open **Sources & time** for local and UTC timestamps,
 individual feed checks and a retry button when a source fails.
 

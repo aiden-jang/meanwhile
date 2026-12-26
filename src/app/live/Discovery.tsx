@@ -23,6 +23,9 @@ export function Discovery({
             {name}
           </button>
         ))}
+        <button type="button" onClick={() => pick(-1)}>
+          By topic
+        </button>
       </div>
       {tab === 2 && (
         <p>
@@ -47,9 +50,6 @@ export function Discovery({
           show={() => preview("discover-" + story.id, story)}
         />
       ))}
-      <button className="live-line" onClick={() => pick(-1)}>
-        Search all stories <em>↗</em>
-      </button>
     </>
   );
 }

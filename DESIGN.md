@@ -266,6 +266,19 @@ timestamps and magnitudes easy to compare.
 
 ## Layout
 
+### Meanwhile Live
+
+The globe shares the opening with a single reading. Keep its source type and UTC time together above
+the place name. The orange marker, play control and solar trace connect the reading to the planet.
+The trace samples the selected city’s solar elevation every half hour for twelve hours either side
+of the current minute. The horizontal line marks the horizon. It uses the visitor’s selected city
+even when the featured event or tour is elsewhere.
+
+On phones the globe sits above the view controls and reading. Keep the city, night and history
+shortcuts in the footer while switching between the suggestion and the tour stops. Search is at the
+top of Stories, with a single row of filters for the current view. On desktop the drawer replaces the
+reading column while leaving the globe visible.
+
 ### Aperture invitation
 
 The full-viewport landing fits the globe beside a large invitation on desktop and above it on

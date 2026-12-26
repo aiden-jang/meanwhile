@@ -17,12 +17,10 @@
 .edition button.share-day {
   padding: 0 24px 0 20px;
   height: 54px;
-  border-radius: 28px;
-  border: 1px solid #c1d4ea66;
+  border-radius: 5px;
   font-size: 17px;
   font-weight: 500;
   letter-spacing: -0.018em;
-  background: #091728cc;
 }
 .share-day svg,
 .day-list .day-symbol {
@@ -48,7 +46,7 @@
 .edition .day-share {
   width: min(530px, 94vw);
   margin: auto;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #131b26;
   max-height: 94dvh;
 }
@@ -64,7 +62,7 @@
 }
 .day-card {
   background: #202b39;
-  border-radius: 15px;
+  border-radius: 4px;
   overflow: hidden;
 }
 .day-card img {
