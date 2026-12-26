@@ -261,8 +261,8 @@
 }
 
 .shared-story {
-  margin-block: 4px;
-  font-size: var(--text-control);
+  margin: 0;
+  font-size: 13px;
   line-height: 1.55;
 }
 .shared-story p {
@@ -270,13 +270,47 @@
   color: var(--color-dim);
 }
 
-.shared-story-compact summary {
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
+.shared-story-compact,
+.observation-details,
+.frame-comparison,
+.place-comparison,
+.related-stories,
+.replay-sources {
+  & > summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--color-ink);
+  }
+  & > summary::-webkit-details-marker {
+    display: none;
+  }
+  & > summary::before {
+    content: "";
+    flex: none;
+    width: 7px;
+    height: 7px;
+    border-right: 1px solid;
+    border-bottom: 1px solid;
+    transform: rotate(-45deg);
+  }
+  &[open] > summary::before {
+    transform: rotate(45deg);
+  }
+}
+.related-stories > summary {
+  color: inherit;
+}
+.shared-story-compact > summary,
+.replay-sources > summary {
   color: var(--color-dim);
 }
-
+:is(.shared-story-compact, .replay-sources) > summary:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+}
 @media (max-width: 599px) and (max-height: 740px) {
   #explorer-stories .story-search-line:has(.story-journey-toggle) {
     grid-template-columns: auto minmax(0, 1fr) auto;

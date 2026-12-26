@@ -101,9 +101,9 @@
   max-width: 100%;
   padding-inline: 9px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   color: var(--color-ink);
-  background-color: var(--color-deck);
+  background-color: var(--color-void);
   font-size: 0.8125rem;
 }
 
@@ -278,7 +278,7 @@
   }
 
   .frame[data-presentation="observe"] .zones:has([data-meteor-view]) {
-    grid-template-rows: minmax(175px, 1fr) clamp(390px, 51dvh, 460px);
+    grid-template-rows: minmax(175px, 1fr) clamp(390px, 54dvh, 448px);
   }
 }
 
@@ -344,6 +344,30 @@
   background: var(--color-raised);
 }
 
+.observatory-intro:has(.meteor-earth-entry) .tonight-city {
+  display: grid;
+  grid-template-columns: minmax(54px, 20%) minmax(0, 1fr);
+  color: var(--color-dim);
+  font-weight: 450;
+}
+.observatory-intro:has(.meteor-earth-entry) .tonight-city select {
+  width: 100%;
+  font-size: 14px;
+}
+@media (max-width: 899px) {
+  .observatory-intro[data-tonight]:has(.meteor-earth-entry) {
+    gap: 9px;
+  }
+  .story-dock[aria-label="Meteor Nights playback"] {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .story-dock[aria-label="Meteor Nights playback"] .story-playback {
+    min-width: 72px;
+    padding-inline: 8px;
+  }
+}
 .meteor-window-track {
   position: relative;
   height: 3px;

@@ -40,6 +40,16 @@
   pointer-events: none;
 }
 
+@media (min-width: 900px) and (min-height: 550px) {
+  .replay-stage:has(> .story-projection) > .lights-key {
+    position: static;
+    grid-area: 1 / 1;
+    place-self: end end;
+    margin-block-end: 5px;
+    font-size: 11px;
+  }
+}
+
 .lights-key i {
   width: clamp(40px, 8vw, 96px);
   height: 5px;

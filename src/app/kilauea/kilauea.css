@@ -99,6 +99,11 @@
 }
 
 @media (max-width: 899px) {
+  .kilauea-journey #observatory-intro .kilauea-narrative h3 {
+    font-size: clamp(26px, 7.4vw, 35px);
+    line-height: 1.06;
+  }
+
   .kilauea-journey:has(.kilauea-coast-labels) .stage-ident,
   .coast-survey .stage-ident,
   .kilauea-journey:has(.kilauea-divider-handle) .stage-readout {

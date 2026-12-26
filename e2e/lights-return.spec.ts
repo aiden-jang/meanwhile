@@ -36,6 +36,8 @@ test("Lights Return compares NASA recovery periods and returns to the same After
   const period = panel.getByRole("slider", { name: "Night-light period" });
   const compare = panel.getByRole("button", { name: "Compare with before" });
   await expect(compare).toBeDisabled();
+  await expect(period).toBeInViewport({ ratio: 1 });
+  expect(await period.evaluate((slider) => slider.clientWidth)).toBeGreaterThan(200);
   await period.press("ArrowRight");
   await expect(periodTitle).toHaveText("Early aftermath");
   await expect(period).toHaveAttribute("aria-valuetext", /20 Sep – 20 Nov 2017/);

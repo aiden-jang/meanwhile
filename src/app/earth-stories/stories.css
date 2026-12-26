@@ -10,6 +10,37 @@
   color: var(--color-ink);
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+  text-wrap: balance;
+}
+.observation-values > div[data-extended] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  margin-top: 5px;
+  border-top: 1px solid var(--color-hairline);
+  padding-block: 9px 6px;
+}
+.observation-values [data-extended] dt {
+  font-size: 12px;
+}
+.observation-values [data-extended] dd {
+  font-size: 15px;
+  font-weight: 440;
+  line-height: 1.45;
+  text-align: start;
+  text-wrap: pretty;
+}
+@media (max-width: 599px) {
+  .story-dock .story-time:not(:has(.ending-timeline-toggle)) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1px 10px;
+  }
+  .story-time .story-scrub {
+    flex-basis: 100%;
+  }
 }
 .story-time input {
   min-height: 44px;
@@ -42,7 +73,7 @@
   min-height: 44px;
   padding: 6px 10px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
 }
 .story-share span {
   font-size: 11px;
@@ -198,7 +229,7 @@
   min-height: 44px;
   padding-inline: 10px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   color: var(--color-ink);
   cursor: pointer;
 }

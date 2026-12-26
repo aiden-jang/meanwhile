@@ -11,7 +11,7 @@ import { useObservatoryEscape } from "../useObservatoryEscape";
 import type { CameraState } from "../../globe/controls";
 import type { ObservationView } from "./types";
 import type { ReplayId } from "./replays";
-import { ShareMoment } from "./StorySession";
+import { ShareMoment, useStorySession } from "./StorySession";
 import { StoryDockProvider } from "./StoryDock";
 import { StoryProjection } from "./StoryProjection";
 import "../archive-scene.css";
@@ -104,6 +104,8 @@ export function ReplayPanel({
 }): JSX.Element {
   const navigation = useStoryNavigation();
   const active = navigation?.active;
+  const { initial } = useStorySession();
+  const shareAfterReading = deferSharedView || (sharedMoment ?? initial)?.at === undefined;
   const sharedView = navigation?.route?.id !== "water-in-motion" && <SharedStory moment={sharedMoment} />;
   const back = useRef<HTMLButtonElement>(null);
   useLayoutEffect(() => {
@@ -160,10 +162,10 @@ export function ReplayPanel({
             </div>
             {primaryAction}
             <p className="observation-note">{subtitle}</p>
-            {!deferSharedView && sharedView}
+            {!shareAfterReading && sharedView}
             {journeyControls && <ConnectedJourney />}
             {children}
-            {deferSharedView && sharedView}
+            {shareAfterReading && sharedView}
             {sharing && <ShareMoment />}
             {ending && <ExperienceEnding showFinding={finding} showSave={save} />}
             <details className="replay-sources">

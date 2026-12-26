@@ -54,7 +54,7 @@ export interface StormCamera {
   distance: number;
 }
 
-const overview: StormCamera = { lon: -88.2, lat: 27.25, pitch: 9, bank: 0, distance: 0.255 };
+export const overview: StormCamera = { lon: -88.2, lat: 26.55, pitch: 9, bank: 0, distance: 0.42 };
 const entry: StormCamera = { lon: -85.1, lat: 25.0, pitch: 63, bank: -10, distance: 0.54 };
 
 function blend(from: StormCamera, to: StormCamera, t: number): StormCamera {

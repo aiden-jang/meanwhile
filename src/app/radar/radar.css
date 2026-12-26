@@ -28,13 +28,67 @@
   font-weight: 560;
 }
 
+.radar-place[data-region-picker] {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, 65%);
+}
+.radar-place[data-region-picker] :is(h3, label) {
+  grid-area: 1 / 2;
+}
+.radar-place[data-region-picker] h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 10px;
+  border: 1px solid var(--color-hairline);
+  border-radius: 4px;
+  background: var(--color-void);
+}
+.radar-place[data-region-picker] h3::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: 0 3px 3px 0;
+  border: solid currentColor;
+  border-width: 0 1px 1px 0;
+  rotate: 45deg;
+}
+.radar-place[data-region-picker] select {
+  opacity: 0;
+  height: 100%;
+}
+.radar-place[data-region-picker] label {
+  align-self: stretch;
+}
+.radar-place[data-region-picker]:focus-within h3 {
+  outline: 2px solid var(--color-dim);
+}
+[data-storm-radar] .radar-place > :is(label, span):first-child {
+  color: var(--color-dim);
+  font-size: 14px;
+}
+[data-storm-radar] .radar-place select {
+  width: 100%;
+  font-size: 14px;
+  cursor: pointer;
+}
+[data-storm-radar] #radar-source {
+  width: 65%;
+}
+[data-storm-radar] .radar-reading {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0;
+}
 .radar-place select {
   min-height: 44px;
   max-width: 100%;
   padding-inline: 8px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
-  background: var(--color-deck);
+  border-radius: 4px;
+  background: var(--color-void);
   color: var(--color-ink);
   font-size: 0.75rem;
 }
@@ -211,6 +265,17 @@
 }
 
 @media (max-width: 599px), (min-height: 621px) and (max-width: 899px) {
+  .observatory-intro[data-storm-radar] {
+    gap: 10px;
+  }
+  .observatory-intro[data-storm-radar] .radar-heading {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+  }
+  .observatory-intro[data-storm-radar] .radar-heading h2 {
+    font-size: clamp(30px, 8.5vw, 36px);
+  }
   .frame[data-presentation="observe"] .zones:has([data-storm-radar]) {
     grid-template-rows: minmax(175px, 1fr) clamp(390px, 50dvh, 460px);
   }

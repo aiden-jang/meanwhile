@@ -366,21 +366,21 @@ button.flash-pulse {
 
 @media (max-width: 899px) {
   .megaflash-journey #observatory-intro {
-    row-gap: 9px;
+    row-gap: 5px;
   }
 
   .flash-instrument {
-    padding-block-start: 9px;
+    padding-block-start: 6px;
   }
 
   .flash-instrument h3 {
     max-inline-size: none;
-    margin-block-end: 10px;
-    font-size: 36px;
+    margin-block-end: 5px;
+    font-size: clamp(28px, 8vw, 36px);
   }
 
   .flash-stats {
-    margin-block-end: 10px;
+    margin-block-end: 5px;
   }
 
   .flash-chart-bars {
@@ -394,7 +394,7 @@ button.flash-pulse {
   .flash-world-status,
   .flash-scene-key {
     padding: 4px 6px;
-    font-size: 9px;
+    font-size: 10px;
   }
 
   .flash-world-status {

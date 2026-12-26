@@ -2,6 +2,29 @@
   text-wrap: balance;
 }
 
+.storm-journey:not(.storm-track-inspector) .storm-reading h3 {
+  font:
+    400 clamp(28px, 3vw, 42px)/1.04 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin-block-end: 8px;
+}
+
+.storm-journey:not(.storm-track-inspector) .storm-measurements {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 8px;
+  border-block: 1px solid var(--color-hairline);
+  margin-block-end: 6px;
+}
+
+.storm-journey:not(.storm-track-inspector) .storm-measurements strong {
+  font: 500 clamp(19px, 1.7vw, 26px)/1.25 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
 .storm-reading .storm-measurements {
   display: flex;
   flex-wrap: wrap;

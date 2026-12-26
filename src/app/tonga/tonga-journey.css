@@ -236,12 +236,12 @@
 .tonga-signal {
   position: absolute;
   z-index: 2;
-  top: calc(var(--scene-hud-top, 16px) + 106px);
+  top: calc(var(--scene-hud-top, 16px) + 138px);
   right: clamp(14px, 3vw, 44px);
   width: clamp(136px, 19vw, 236px);
   padding: 8px 10px 5px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--color-deck);
   pointer-events: none;
 }
@@ -580,7 +580,7 @@
   letter-spacing: -0.027em;
 }
 .zones[data-tonga-phase="follow"] .tonga-narrative p {
-  color: #c0d1da;
+  color: var(--color-dim);
   line-height: 1.5;
   max-width: 36ch;
   margin-block: 15px;
@@ -588,11 +588,13 @@
 .zones[data-tonga-phase="follow"] .tonga-station .tonga-chart-meta span:last-child {
   font-size: 14px;
   font-weight: 520;
-  color: #dcf4f5;
+  color: var(--color-ink);
 }
 .zones[data-tonga-phase="follow"] .tonga-inspect {
-  border: 1px solid #9ebfb954;
-  color: #d6eeef;
+  border: 1px solid var(--color-hairline);
+  border-radius: 4px;
+  background: var(--color-raised);
+  color: var(--color-ink);
   font-weight: 500;
 }
 .zones[data-tonga-phase="follow"] .archive-scene-console .archive-scene-controls.tonga-chapters button {
@@ -601,14 +603,14 @@
   background: none;
   border-radius: 0;
   padding-inline: 7px;
-  color: #d0dfe6;
+  color: var(--color-dim);
 }
 .zones[data-tonga-phase="follow"]
   .archive-scene-console
   .archive-scene-controls.tonga-chapters
   button[aria-pressed="true"] {
-  border-bottom: 2px solid #def4f7;
-  color: white;
+  border-bottom: 2px solid #f7d6c1;
+  color: var(--color-ink);
 }
 @media (max-width: 899px) {
   .zones[data-tonga-phase="follow"] .tonga-narrative h3 {
@@ -634,6 +636,6 @@
     align-self: start;
   }
   .zones[data-tonga-phase="follow"] .story-dock-host {
-    background: #0b1b24;
+    background: var(--color-deck);
   }
 }

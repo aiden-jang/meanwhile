@@ -28,13 +28,20 @@
   align-items: center;
   min-height: 44px;
   padding: 0 12px;
-  background: rgb(7 19 26/0.88);
+  background: var(--color-deck);
   border-radius: 4px;
   color: inherit;
 }
+@media (forced-colors: none) {
+  .dart-tools > button:focus-visible {
+    outline-color: transparent;
+    text-decoration: underline 2px #f7d6c1;
+    text-underline-offset: 6px;
+  }
+}
 .dart-tools .story-projection {
   position: static;
-  background: rgb(7 19 26/0.9);
+  background: var(--color-deck);
 }
 .dart-title {
   position: absolute;

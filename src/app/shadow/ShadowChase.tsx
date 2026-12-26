@@ -18,7 +18,7 @@ import {
   shadowAt,
   totalityPath,
 } from "./path";
-import { elementsSource, pathSource } from "./pathData";
+import { ShadowSources } from "./ShadowSources";
 import { shadowMotion, useShadowClock } from "./useShadowClock";
 
 import { ShareMoment, useStorySession } from "../observations/StorySession";
@@ -215,7 +215,13 @@ export function ShadowChase({
             <div className="observation-heading">
               <h2 id="shadow-title">Shadow Chase</h2>
               <div className="observatory-actions">
-                <button type="button" onClick={onClose} ref={back} aria-label={closeLabel}>
+                <button
+                  className="reading-back"
+                  type="button"
+                  onClick={onClose}
+                  ref={back}
+                  aria-label={closeLabel}
+                >
                   <span className="observation-back-full">{closeLabel}</span>
                   <span className="observation-back-compact">Back</span>
                 </button>
@@ -224,7 +230,11 @@ export function ShadowChase({
             <p className="observatory-description">
               2 August 2027 · A total solar eclipse crosses from the Atlantic to the Indian Ocean.
             </p>
-            <div className="observatory-actions shadow-actions" role="group" aria-label="Eclipse viewpoint">
+            <div
+              className="observatory-actions shadow-actions shadow-tabs"
+              role="group"
+              aria-label="Eclipse viewpoint"
+            >
               <button type="button" aria-pressed={!local} onClick={() => show("globe")}>
                 Shadow track
               </button>
@@ -238,7 +248,7 @@ export function ShadowChase({
             </div>
             {!local && (
               <div
-                className="observatory-actions shadow-actions"
+                className="observatory-actions shadow-actions shadow-projection"
                 role="group"
                 aria-label="Eclipse projection"
               >
@@ -287,15 +297,21 @@ export function ShadowChase({
                     }}
                   />
                 </StoryDock>
-                <div className="observatory-actions shadow-actions">
+                <div className="observatory-actions shadow-actions shadow-stops">
                   {local ? (
                     <button type="button" onClick={() => clock.seek(circumstances!.peak)}>
                       Peak eclipse
                     </button>
                   ) : (
                     routes.map((stop) => (
-                      <button key={stop.name} type="button" onClick={() => clock.seek(stop.at)}>
+                      <button
+                        key={stop.name}
+                        type="button"
+                        aria-current={at === stop.at ? "step" : undefined}
+                        onClick={() => clock.seek(stop.at)}
+                      >
                         {stop.name}
+                        <time aria-hidden="true">{utc(stop.at)}</time>
                       </button>
                     ))
                   )}
@@ -360,29 +376,7 @@ export function ShadowChase({
                 </div>
               </dl>
             )}
-            <details className="shadow-sources">
-              <summary>Sources &amp; viewing safety</summary>
-              <p className="observation-note">
-                Eclipse Predictions by Fred Espenak, NASA’s GSFC. The globe follows NASA’s two-minute path
-                samples. City estimates use NASA’s Besselian elements at sea level with a geometric horizon.
-                The corona illustration is schematic. Use NASA’s guidance for safe viewing.
-              </p>
-              <div className="shadow-links">
-                <a href={pathSource} target="_blank" rel="noreferrer">
-                  NASA path table
-                </a>
-                <a href={elementsSource} target="_blank" rel="noreferrer">
-                  NASA prediction map
-                </a>
-                <a
-                  href="https://science.nasa.gov/eclipses/future-eclipses/eclipse-2024/safety/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  NASA viewing safety
-                </a>
-              </div>
-            </details>
+            <ShadowSources />
             <ShareMoment />
             <ExperienceEnding />
           </div>

@@ -139,17 +139,3 @@
     background: transparent;
   }
 }
-.replay-sidebar:has([data-observation="deep"]) .observation-transport {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: 12px;
-  align-items: center;
-}
-.replay-sidebar:has([data-observation="deep"]) .observation-transport > span,
-.replay-sidebar:has([data-observation="deep"]) .observation-scrub {
-  grid-column: 1;
-}
-.replay-sidebar:has([data-observation="deep"]) .observation-transport .observatory-actions {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-}

@@ -174,7 +174,7 @@ export function StoryTimeline({
       <div
         data-magnetic-years={yearReading ? "" : undefined}
         data-glacier-trace={data.glacier ? "" : undefined}
-        className="story-milestones"
+        className="story-milestones earth-moments"
         role="group"
         aria-label="Story moments"
       >

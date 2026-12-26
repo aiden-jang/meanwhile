@@ -169,6 +169,16 @@
     padding-inline: 10px;
     font-size: 14px;
   }
+  .story-dock .observation-transport :is(time, .story-dock-readout) {
+    font-size: 12px;
+  }
+}
+@media (max-width: 374px) {
+  .frame .observation-transport button.story-playback {
+    min-width: 76px;
+    padding-inline: 7px;
+    gap: 5px;
+  }
 }
 
 @media (forced-colors: active) {
@@ -253,8 +263,12 @@
     pointer-events: auto;
   }
 
-  .story-dock > :is(.story-dock-time, .story-time, .observation-transport) {
+  .story-dock > :is(.story-dock-time, .story-time) {
     grid-column: 1;
+  }
+
+  .story-dock > .observation-transport {
+    grid-column: 1 / -1;
   }
 
   .story-dock > :is(.story-time, .observation-transport) {
@@ -282,11 +296,13 @@
   }
 
   .replay-sidebar > .observatory-intro {
+    scroll-padding-block: 12px 24px;
     overflow-y: auto;
   }
 
   .story-dock {
-    padding-block: 8px;
+    padding-block: 8px 4px;
+    background: transparent;
   }
 }
 @media (max-width: 599px), (min-height: 621px) and (max-width: 899px) {

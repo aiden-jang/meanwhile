@@ -1,11 +1,15 @@
 import { DEG, EARTH_RADIUS_KM } from "../../geo/sphere";
 import { coastRaster, destination } from "../observations/replayGeometry";
 import type { ObservationPath, ObservationView } from "../observations/types";
-import { coast, FIXES, type stormFrame } from "./stormTrack";
+import { coast, FIXES, overview, type stormFrame } from "./stormTrack";
 
 type Frame = ReturnType<typeof stormFrame>;
 const track = FIXES.map(({ lon, lat }) => ({ lon, lat }));
-export const stormTarget = { lon: -88.2, lat: 27.25, zoom: 2.25 };
+function target(camera: Frame["camera"]) {
+  const { lon, lat, distance } = camera;
+  return { lon, lat, zoom: 2.25 + (0.255 - distance) * 2 };
+}
+export const stormTarget = target(overview);
 export const stormLens = { globe: 2.85, map: 9 };
 export const gulf = coastRaster(
   coast.map((polygon) => polygon.map((ring) => ring.map(([lon, lat]) => ({ lon: lon!, lat: lat! })))),
@@ -62,9 +66,7 @@ export function stormGeography(
     follow: comparing
       ? undefined
       : {
-          lon: camera.lon,
-          lat: camera.lat,
-          zoom: 2.25 + (0.255 - camera.distance) * 2,
+          ...target(camera),
           bank: cinematic ? camera.bank * DEG : 0,
           pitch: cinematic ? camera.pitch * DEG * 0.085 : 0,
         },

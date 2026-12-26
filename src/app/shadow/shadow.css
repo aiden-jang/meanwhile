@@ -53,6 +53,55 @@
   gap: 6px;
 }
 
+.shadow-panel .shadow-tabs {
+  gap: 20px;
+  border-bottom: 1px solid var(--color-hairline);
+}
+.shadow-panel .shadow-tabs button,
+.shadow-panel .shadow-stops button {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+.shadow-panel .shadow-tabs button[aria-pressed="true"] {
+  color: #f7d6c1;
+  box-shadow: 0 2px currentColor;
+}
+.shadow-panel .shadow-projection {
+  justify-self: start;
+  gap: 0;
+  border-radius: 4px;
+  background: var(--color-void);
+}
+.shadow-panel .shadow-projection button {
+  min-width: 74px;
+  border: 0;
+  border-radius: 4px;
+}
+.shadow-panel .shadow-stops:has(time) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+}
+.shadow-panel .shadow-stops button {
+  display: grid;
+  text-align: left;
+  align-content: center;
+  justify-content: start;
+  gap: 1px;
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-ink);
+}
+.shadow-stops time {
+  color: var(--color-dim);
+  font: 12px/1.4 var(--font-mono);
+}
+.shadow-panel .shadow-stops button:is([aria-current], :hover, :focus-visible) {
+  border-color: #f7d6c1;
+  color: #f7d6c1;
+  background: transparent;
+}
 .shadow-summary,
 .shadow-sources {
   border-top: 1px solid var(--color-hairline);
@@ -60,6 +109,19 @@
 }
 
 @media (max-width: 599px), (max-width: 899px) and (min-height: 621px) {
+  #observatory-intro.shadow-panel {
+    gap: 8px;
+  }
+  .shadow-panel .observatory-description {
+    margin-top: 0;
+  }
+  .shadow-panel .observation-heading:has(#shadow-title) {
+    flex-direction: row;
+    align-items: center;
+  }
+  .shadow-panel .observation-heading #shadow-title {
+    font-size: clamp(30px, 9vw, 40px);
+  }
   .replay-region:has(.shadow-panel) .story-dock {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 12px;
@@ -100,7 +162,7 @@
 
 @media (min-width: 900px) and (min-height: 700px) {
   .shadow-panel {
-    padding-block-start: clamp(32px, 13dvh, 116px);
+    padding-block-start: clamp(22px, 4dvh, 40px);
   }
 }
 

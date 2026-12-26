@@ -260,7 +260,7 @@ function ObservatoryContent({
                 {!guidedAurora && (solar || aurora.run || aurora.requested) && (
                   <button
                     type="button"
-                    className="after-dark-return"
+                    className="after-dark-return reading-back"
                     onClick={solar ? closeSun : closeAurora}
                   >
                     {solar && aurora.run && !guidedAurora

@@ -29,9 +29,10 @@
   }
   .observatory-story h2 {
     max-width: 9.5ch;
+    font-family: "Instrument Serif", Georgia, serif;
     font-size: clamp(48px, 4.8vw, 72px);
     line-height: 1;
-    font-weight: 580;
+    font-weight: 400;
     letter-spacing: -0.04em;
     text-wrap: balance;
   }
@@ -439,6 +440,23 @@
 .frame button.reading-back:is(:hover, :focus-visible) {
   background: var(--color-raised);
   color: var(--color-ink);
+}
+
+.replay-sidebar .observatory-actions button.reading-back {
+  color: var(--color-dim);
+  font-weight: 450;
+  background: transparent;
+  gap: 6px;
+}
+.replay-sidebar .observatory-actions button.reading-back:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+}
+@media (forced-colors: none) {
+  .replay-sidebar .observatory-actions button.reading-back:focus-visible {
+    outline-color: transparent;
+    text-decoration: underline 2px #f7d6c1;
+    text-underline-offset: 6px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

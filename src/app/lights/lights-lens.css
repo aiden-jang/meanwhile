@@ -94,7 +94,7 @@
 .recovery-choices button {
   min-height: 44px;
   padding: 4px;
-  border-radius: 6px;
+  border-radius: 4px;
   border: 1px solid var(--recovery-rule);
   color: var(--recovery-soft);
   font-size: 12px;
@@ -103,11 +103,11 @@
 }
 .recovery-choices button:hover {
   color: var(--color-ink);
-  background: #24323b;
+  background: var(--color-raised);
 }
 .recovery-study .recovery-choices button[aria-pressed="true"] {
   color: var(--recovery-ink);
-  background: #2a2420;
+  background: var(--color-raised);
   border-color: #d6b27272;
 }
 .recovery-date {
@@ -123,17 +123,19 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 10px;
-  border-radius: 6px;
+  border-radius: 4px;
   font-size: 13px;
 }
 .recovery-read {
   margin-top: 14px;
-  color: #f8e8ce;
-  background: #32291e;
+  color: var(--color-void);
+  background: var(--color-ink);
 }
-.recovery-read:hover:not(:disabled),
+.recovery-read:hover:not(:disabled) {
+  background: #f7d6c1;
+}
 .recovery-replay:hover {
-  background: #40332b;
+  background: var(--color-raised);
 }
 .recovery-replay {
   color: var(--color-dim);
@@ -157,8 +159,8 @@
   height: auto;
   aspect-ratio: 236/128;
   border: 1px solid var(--recovery-rule);
-  border-radius: 6px;
-  background: #0a1119;
+  border-radius: 4px;
+  background: var(--color-void);
 }
 .recovery-plates figcaption {
   display: grid;

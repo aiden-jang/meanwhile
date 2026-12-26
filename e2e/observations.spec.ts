@@ -223,7 +223,10 @@ test("Million-Mile View changes photographs and restores its catalogue on the sa
   const shot = page.getByRole("img", { name: /NASA EPIC photograph/ });
   await expect(shot).toBeVisible();
   const first = await shot.getAttribute("src");
-  await page.getByRole("slider", { name: "Photograph time" }).press("End");
+  const time = page.getByRole("slider", { name: "Photograph time" });
+  await expect(page.getByRole("combobox", { name: "Image sequence" })).toBeInViewport({ ratio: 1 });
+  await expect(time).toBeInViewport({ ratio: 1 });
+  await time.press("End");
   await expect(shot).not.toHaveAttribute("src", first!);
   await page.getByRole("button", { name: "Back to stories", exact: true }).click();
   await expect(epic).toBeFocused();

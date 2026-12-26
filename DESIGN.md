@@ -549,8 +549,9 @@ marks and the first reading use the same scale. The Tonga timeline keeps both UT
 visible while the current time changes. A comparison divider keeps its own scale and label.
 Through the Pacific uses a warm play control and switches to the icon alone on narrow screens.
 
-Story headings keep the return action above the title and the projection choice nearby; short
-landscape observation panels put Back beside the title to keep playback visible. Moonfall’s
+Observation and recorded replay panels keep Back beside the title and projection controls on the
+scene. A shared link with a time shows that context before the readings. Other shared links put
+their details after the readings. The playback time sits above the scrubber beside Play. Moonfall’s
 playback dock sits over the terrain on roomy desktops and returns to the scrolling control panel
 on smaller screens. Radar prioritizes the selected scan time and playback before optional coverage
 information. Explore presents the UTC time prominently with its date beneath it, and has one source

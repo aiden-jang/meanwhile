@@ -112,7 +112,7 @@ export function MagneticTrail({
           p &&
           active &&
           Math.hypot(active.x - p.x, active.y - p.y) > (compact ? 90 : 115) &&
-          (!axis || Math.hypot(axis.x - p.x, axis.y - p.y) > 35);
+          (!axis || Math.abs(axis.x - p.x) > 112 || Math.abs(axis.y - p.y) > 36);
         place(el, clear ? p : null);
       }
       return rows;

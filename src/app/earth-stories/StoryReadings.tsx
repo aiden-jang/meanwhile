@@ -34,7 +34,7 @@ export function StoryReadings({
       {!north && id !== "fault" && frame.measurements && (
         <dl className="observation-values">
           {frame.measurements.map((m) => (
-            <div key={m.label}>
+            <div key={m.label} data-extended={m.value.length > 22 || undefined}>
               <dt>{m.label}</dt>
               <dd>{m.value}</dd>
             </div>

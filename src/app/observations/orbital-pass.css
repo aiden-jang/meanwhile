@@ -28,3 +28,20 @@
   background: var(--color-ink);
   color: var(--color-void);
 }
+
+@media (max-width: 899px) {
+  .orbital-pass .story-dock {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .orbital-pass .story-dock .story-time {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .orbital-pass .story-time time {
+    font-size: 12px;
+    text-align: left;
+  }
+}

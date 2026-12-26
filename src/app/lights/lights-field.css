@@ -85,10 +85,8 @@
   bottom: 32px;
   left: 13px;
   white-space: nowrap;
-  font:
-    550 18px/1 "Alumni Sans",
-    var(--font-sans);
-  letter-spacing: 0.012em;
+  font: 500 14px/1.25 var(--font-sans);
+  letter-spacing: -0.012em;
   color: var(--night-paper);
 }
 .lights-field-pin::after {
@@ -128,10 +126,10 @@
   gap: 11px;
   min-height: 48px;
   padding: 0 19px;
-  color: #1e1c18;
-  background: #e8d9bb;
-  border: 1px solid #efe2c7;
-  border-radius: 25px;
+  color: var(--color-void);
+  background: var(--color-ink);
+  border: 1px solid transparent;
+  border-radius: 4px;
   font-weight: 580;
   font-size: 14px;
   touch-action: none;
@@ -143,9 +141,9 @@
   opacity: 0.55;
 }
 .lights-field-hold[aria-pressed="true"] {
-  background: #201e1b;
-  color: #f2d4a5;
-  border-color: #dcc49a;
+  background: var(--color-raised);
+  color: var(--night-gold);
+  border-color: currentColor;
 }
 .lights-field-hold[aria-pressed="true"] svg {
   transform: rotate(180deg);

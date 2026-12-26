@@ -79,8 +79,22 @@
   color: var(--color-dim);
 }
 .meteor-earth-entry {
+  width: 100%;
+  justify-content: space-between;
+  border: none;
+  background: var(--color-ink);
+  color: var(--color-void);
+  border-radius: 4px;
+  font-size: 15px;
+  padding: 0 14px;
   display: flex;
   gap: 14px;
   align-items: center;
   margin-block: 5px 8px;
+}
+
+.meteor-earth-entry:is(:hover, :focus-visible) {
+  background: #f7d6c1;
+  color: var(--color-void);
+  outline-color: var(--color-void);
 }

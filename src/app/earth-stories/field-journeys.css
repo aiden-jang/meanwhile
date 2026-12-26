@@ -64,9 +64,9 @@
 
 .connected-journey-steps {
   display: grid;
-  gap: 8px;
-  padding-block: 10px 12px;
-  margin-block: 4px 8px;
+  gap: 6px;
+  padding-block: 8px 10px;
+  margin-block: 0;
   border-block: 1px solid var(--color-hairline);
 }
 
@@ -84,6 +84,8 @@
 
 .connected-journey-progress h3 {
   font-size: 16px;
+  font-weight: 530;
+  letter-spacing: -0.025em;
 }
 
 .connected-journey-progress > span,
@@ -109,8 +111,8 @@
 }
 
 .connected-journey-sources [aria-current] {
-  border-color: var(--color-ink);
-  color: var(--color-ink);
+  border-color: #f7d6c1;
+  color: #f7d6c1;
   font-weight: 550;
 }
 
@@ -124,8 +126,8 @@
 }
 
 .connected-journey-steps .observatory-actions > :last-child {
-  background: var(--color-raised);
-  color: var(--color-ink);
+  background: var(--color-ink);
+  color: var(--color-void);
   font-weight: 550;
 }
 
@@ -138,7 +140,7 @@
   max-width: max(100px, 34%);
   padding: 5px 9px;
   border: 1px solid var(--color-hairline);
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--color-deck);
   color: var(--color-dim);
   font-size: 11px;

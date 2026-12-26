@@ -29,7 +29,7 @@
   min-height: 44px;
   padding-inline: 10px;
   border: 1px solid var(--color-hairline);
-  border-radius: 7px;
+  border-radius: 4px;
   background: var(--color-deck);
   color: var(--color-ink);
   font-size: 0.75rem;
@@ -68,12 +68,6 @@
   border-top: 1px solid var(--color-hairline);
   color: var(--color-dim);
   font-size: 12px;
-}
-
-.replay-sources summary {
-  min-height: 44px;
-  align-content: center;
-  cursor: pointer;
 }
 
 .replay-sources div {
@@ -117,7 +111,7 @@
 .recorded-chapter h3 {
   color: var(--color-ink);
   font:
-    400 clamp(40px, 4.8vw, 68px)/1.03 "Instrument Serif",
+    400 clamp(30px, 2.9vw, 44px)/1.07 "Instrument Serif",
     Georgia,
     serif;
   letter-spacing: -0.025em;
@@ -125,6 +119,7 @@
 }
 
 .recorded-chapter p {
+  margin-top: 6px;
   color: var(--color-dim);
   font-size: 14px;
   line-height: 1.5;
@@ -135,7 +130,7 @@
   min-height: 44px;
   padding-inline: 12px;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: 4px;
   background: var(--color-ink);
   color: var(--color-void);
   font-size: 13px;

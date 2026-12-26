@@ -23,7 +23,8 @@ export function RadarReading({
   return (
     <div className="radar-reading">
       {!layer && (
-        <div className="radar-place">
+        <div className="radar-place" data-region-picker={global || undefined}>
+          {global && <span>Region</span>}
           <h3>{place}</h3>
           <label>
             <span className="sr-only">Radar region</span>

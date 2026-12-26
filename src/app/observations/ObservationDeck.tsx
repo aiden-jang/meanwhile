@@ -72,6 +72,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
   const water = journey === "water-in-motion";
   const coast = journey === "reading-the-coast" && (id === "tsunami" || id === "tide");
   const wave = coast && id === "tsunami";
+  const shareAfterReading = id === "river" || initial?.at === undefined;
   const showingForecast =
     water && id === "rain" && deck.shownSource === "atmospheric-river" && !!deck.view?.frame.paths?.length;
   const meta = observations[id];
@@ -239,7 +240,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
             {id === "rain" && loaded?.id !== id && (
               <WaterSourceRecord id="rain" forecastVisible={showingForecast} />
             )}
-            {id !== "river" && !water && <SharedStory />}
+            {!shareAfterReading && !water && <SharedStory />}
             <ConnectedJourney />
             {loaded?.id === id ? (
               loaded.source ? (
@@ -287,7 +288,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
                 </p>
               </FixedJourneyEnding>
             )}
-            {id === "river" && !water && <SharedStory />}
+            {shareAfterReading && !water && <SharedStory />}
             <ShareMoment />
             <ExperienceEnding
               showSave={!coastalRain}
