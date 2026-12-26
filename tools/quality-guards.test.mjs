@@ -97,3 +97,26 @@ test("an explicit pnpm run cannot hide a missing script behind a builtin name", 
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /scheduled\.yml runs `pnpm run exec`, which is not a script/);
 });
+
+test("a standalone stylesheet must be referenced by a reachable script", () => {
+  const scan = (source) =>
+    check("dead-classes", {
+      "dist/index.html": '<link href="/a/base.css"><script src="/a/start.js"></script>',
+      "dist/.vite/manifest.json": JSON.stringify({
+        "index.html": { file: "a/start.js", isEntry: true },
+        "src/scene.css": { file: "a/scene.css" },
+        "src/orphan.ts": { file: "a/orphan.js" },
+      }),
+      "dist/a/base.css": ".base{}",
+      "dist/a/scene.css": ".reading{}",
+      "dist/a/orphan.js": 'load(["a/scene.css"])',
+      "dist/a/start.js": source,
+      "src/scene.tsx": '<div className="reading" />',
+    });
+  const valid = scan('load(["a/scene.css"])');
+  assert.equal(valid.status, 0, valid.stderr);
+  assert.match(valid.stdout, /1 tokens from 1 files in 2 stylesheets/);
+  const orphaned = scan("load([])");
+  assert.equal(orphaned.status, 1);
+  assert.match(orphaned.stderr, /reading/);
+});

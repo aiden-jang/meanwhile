@@ -1,4 +1,3 @@
-import "./marker-picker.css";
 import type { MarkerTarget } from "./markerInspection";
 
 export type MarkerChoice = { target: MarkerTarget; place: string; time: string };

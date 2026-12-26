@@ -4,7 +4,7 @@ import type { Controls } from "./controls";
 
 export function observeViewport(
   canvas: HTMLCanvasElement,
-  globe: { resize: () => void; controls: Controls; foldCurtain: (complete: () => void) => boolean },
+  globe: { resize: () => boolean; controls: Controls; foldCurtain: (complete: () => void) => boolean },
   redraw: () => void,
   wake: () => void,
   sleep: () => void,
@@ -13,8 +13,8 @@ export function observeViewport(
   const visibility = () => (document.hidden ? sleep() : wake());
   document.addEventListener("visibilitychange", visibility);
   const observer = new ResizeObserver(() => {
-    globe.resize();
-    redraw();
+    // The first notification often repeats the dimensions we just fitted at mount.
+    if (globe.resize()) redraw();
   });
   if (canvas.parentElement) observer.observe(canvas.parentElement);
   return () => {

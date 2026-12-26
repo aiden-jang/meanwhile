@@ -83,6 +83,7 @@ function startup() {
     "planner.html": { file: "a/planner-main.js" },
     shared: { file: "a/shared-util.js", css: ["a/common.css"] },
     "src/globe/Globe.tsx": { file: "a/Globe-main.js", imports: ["shared", "renderer"] },
+    "src/globe/globe-styles.css": { file: "a/globe-styles-main.css" },
     renderer: { file: "a/three-vendor.js" },
     "src/geo/land.ts": { file: "a/land-fallback.js" },
     "src/app/Observatory.tsx": { file: "a/Observatory-main.js", css: ["a/stories.css"] },
@@ -98,7 +99,7 @@ test("startup counts shared scripts and styles once and checks deferred assets",
   const scriptSize = gzipSync(scriptBody).length;
   const fileSize = gzipSync("content").length;
   assert.equal(opening, scriptSize + 2 * fileSize);
-  assert.equal(rendered, scriptSize + 5 * fileSize);
+  assert.equal(rendered, scriptSize + 6 * fileSize);
   assert.deepEqual(
     assets,
     new Set([
@@ -106,6 +107,7 @@ test("startup counts shared scripts and styles once and checks deferred assets",
       "/a/common.css",
       "/a/shared-util.js",
       "/a/Globe-main.js",
+      "/a/globe-styles-main.css",
       "/a/three-vendor.js",
       "/a/landWorker-hash.js",
       "/a/land-fallback.js",
@@ -136,5 +138,6 @@ test("startup includes shared styles and worker code in the compressed limits", 
   const large = randomBytes(700 * 1024);
   const enlarge = (file) => (path) => (path === file ? large : built(path));
   await assert.rejects(checkStartup(startup(), enlarge("/a/common.css")), /Live grew/);
+  await assert.rejects(checkStartup(startup(), enlarge("/a/globe-styles-main.css")), /Live with globe grew/);
   await assert.rejects(checkStartup(startup(), enlarge("/a/landWorker-hash.js")), /Live with globe grew/);
 });

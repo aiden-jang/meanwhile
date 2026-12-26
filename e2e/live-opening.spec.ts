@@ -232,6 +232,27 @@ test("an interrupted globe download recovers on explicit retry", async ({ page }
   await expect(retry).toHaveCount(0);
 });
 
+test("the renderer starts downloading while its stylesheet is pending", async ({ page }) => {
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(/\/a\/globe-styles-[\w-]+\.css$/, async (route) => {
+    await gate;
+    await route.abort();
+  });
+  try {
+    await installFeeds(page, { presentation: "fresh", opening: "default", empty: true });
+    await Promise.all([page.waitForRequest(globeModule), page.goto("/", { waitUntil: "domcontentloaded" })]);
+    await expect(page.getByRole("button", { name: "Play Meanwhile Live" })).toBeVisible();
+    await expect(page.locator("#globe-view canvas")).toHaveCount(0);
+  } finally {
+    release();
+  }
+  await expect(page.getByRole("button", { name: "Try the globe again" })).toBeVisible();
+  await expect(page.locator("#globe-view canvas")).toHaveCount(0);
+});
+
 test("a persistent globe outage keeps Live, Earth today and Explore usable", async ({ page }) => {
   const errors: string[] = [];
   let navigations = 0;

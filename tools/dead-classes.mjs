@@ -27,6 +27,11 @@ function stylesheetPaths() {
   if (styles.size === 0) throw new Error("dist/index.html links no stylesheet.");
 
   // Orphaned files can mask missing classes if the build directory still holds an older stylesheet.
+  const cssAssets = new Set(
+    Object.values(manifest)
+      .map((entry) => entry.file)
+      .filter((f) => f.endsWith(".css")),
+  );
   const visited = new Set();
   function visit(key) {
     if (visited.has(key)) return;
@@ -34,6 +39,13 @@ function stylesheetPaths() {
     const chunk = manifest[key];
     if (!chunk) throw new Error(`The Vite manifest is missing ${key}.`);
     if (chunk.file.endsWith(".css")) styles.add(chunk.file);
+    // Vite can lift a standalone CSS import into the script’s preload table, outside dynamicImports.
+    if (cssAssets.size && chunk.file.endsWith(".js")) {
+      const script = readFileSync(join(DIST, chunk.file), "utf8");
+      for (const [, file] of script.matchAll(/"([^"\\\s]+\.css)"/g)) {
+        if (cssAssets.has(file)) styles.add(file);
+      }
+    }
     for (const file of chunk.css ?? []) styles.add(file);
     for (const dependency of [...(chunk.imports ?? []), ...(chunk.dynamicImports ?? [])]) visit(dependency);
   }
@@ -101,7 +113,7 @@ for (const file of files) {
         for (const token of chunk.split(/\s+/)) {
           if (!token || token.includes("$") || token.includes("{")) continue;
           if (!used.has(token)) used.set(token, new Set());
-          used.get(token).add(file.slice(ROOT.length + 1));
+          used.get(token).add(file.slice(ROOT.length + 1).replaceAll("\\", "/"));
         }
       }
     }

@@ -2,8 +2,14 @@ import type { Controls } from "./controls";
 
 type Camera = Pick<Controls, "state" | "setView">;
 
+const pace = 2.4;
+
+// On a 60 Hz display a half-rate orbit advances less than one CSS pixel at the default framing.
+export function orbitInterval(degreesPerPixel: number) {
+  return pace / 30 < degreesPerPixel ? 1000 / 45 : 0;
+}
+
 export function createLandingRotation() {
-  const pace = 2.4;
   let speed = 0;
   return (camera: Camera, dt: number, enabled: boolean, busy: boolean): boolean => {
     if (!enabled || busy) {

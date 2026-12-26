@@ -1,5 +1,4 @@
 import { skyCities } from "../app/tonight/cities";
-import "../app/discovery/discovery.css";
 import type { Mark } from "./marks";
 
 const regionalCities = new Set(["New York", "London", "São Paulo", "Cape Town", "Delhi", "Tokyo", "Sydney"]);

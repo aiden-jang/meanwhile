@@ -9,9 +9,9 @@ export function createFrameBudget() {
   let scale = 1;
   return {
     scale: () => scale,
-    sample(now: number, reduced: boolean, hidden: boolean) {
+    sample(now: number, reduced: boolean, interrupted: boolean) {
       const gap = now - last;
-      if (gap >= 0 && gap < 8 && !reduced && !hidden) return false;
+      if (gap >= 0 && gap < 8 && !reduced && !interrupted) return false;
       last = now;
       if (reduced) {
         const changed = scale !== 1;
@@ -19,7 +19,7 @@ export function createFrameBudget() {
         samples = elapsed = slow = fast = 0;
         return changed;
       }
-      if (hidden || gap < 0 || gap > 250) {
+      if (interrupted || gap < 0 || gap > 250) {
         samples = elapsed = slow = fast = 0;
         return false;
       }

@@ -4,10 +4,11 @@ import { toVec3 } from "../geo/sphere";
 import { MORPH_GLSL } from "./morph";
 
 export function createObservationMoon(morph: { value: number }) {
+  const map = { value: null as Texture | null };
   const material = new ShaderMaterial({
     uniforms: {
       uMorph: morph,
-      map: { value: null as Texture | null },
+      map,
       moon: { value: new Vector3() },
       sun: { value: new Vector3() },
       sunDistance: { value: 23480 },
@@ -42,31 +43,30 @@ export function createObservationMoon(morph: { value: number }) {
   const object = new Mesh(new SphereGeometry(1737.4 / 6371, 64, 48), material);
   object.visible = false;
   object.frustumCulled = false;
-  let image: HTMLImageElement | null | undefined;
+  function setImage(image: HTMLImageElement | null) {
+    if ((map.value?.image ?? null) === image) return;
+    map.value?.dispose();
+    map.value = image ? new Texture(image) : null;
+    if (map.value) {
+      map.value.colorSpace = SRGBColorSpace;
+      map.value.needsUpdate = true;
+    }
+    material.uniforms.imageReady!.value = !!map.value;
+  }
   return {
     object,
     set(view: ObservationView | null) {
       const eclipse = view?.frame.orbit?.eclipse;
       object.visible = !!eclipse;
+      setImage(eclipse ? (view?.moonImage ?? null) : null);
       if (!eclipse) return;
       object.position.set(...toVec3(eclipse.moon.lon, eclipse.moon.lat, 1 + eclipse.moon.lift!));
       object.lookAt(0, 0, 0);
       material.uniforms.sun!.value.set(...toVec3(eclipse.sun.lon, eclipse.sun.lat, 1));
       material.uniforms.sunDistance!.value = eclipse.sunDistance;
-      if (image !== view?.moonImage) {
-        material.uniforms.map!.value?.dispose();
-        image = view?.moonImage;
-        const texture = image ? new Texture(image) : null;
-        if (texture) {
-          texture.colorSpace = SRGBColorSpace;
-          texture.needsUpdate = true;
-        }
-        material.uniforms.map!.value = texture;
-        material.uniforms.imageReady!.value = !!texture;
-      }
     },
     dispose() {
-      material.uniforms.map!.value?.dispose();
+      setImage(null);
       material.dispose();
       object.geometry.dispose();
     },

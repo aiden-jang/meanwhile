@@ -1,11 +1,11 @@
-import { earthImages } from "./earthImages";
+import { earthImages, takeEarthImage } from "./earthImages";
 import {
   RepeatWrapping,
   TextureLoader,
   type LineBasicMaterial,
   type MeshBasicMaterial,
   type ShaderMaterial,
-  type Texture,
+  Texture,
 } from "three";
 import { createFijiRelief, fijiReliefShader } from "./fijiRelief";
 import { liveLayerView, type GlobePresentation } from "./presentationMode";
@@ -70,6 +70,7 @@ export function createEarthBasemap(
   night: ShaderMaterial,
   cinematic: { value: number },
   wake: () => void,
+  initial: SurfaceView,
 ) {
   const strength = { value: 0 };
   const featured = { value: 0 };
@@ -182,21 +183,36 @@ export function createEarthBasemap(
     terrain.value = lights.value = null;
   }
   function load(url: string) {
-    const texture = new TextureLoader().load(
-      url,
-      () => {
-        if (!disposed && !failed && ++loaded === 2) wake();
-      },
-      undefined,
-      () => {
-        failed = true;
-        release();
-      },
-    );
+    const image = takeEarthImage(url);
+    const texture = image
+      ? new Texture(image)
+      : new TextureLoader().load(
+          url,
+          () => {
+            if (!disposed && !failed && ++loaded === 2) wake();
+          },
+          undefined,
+          () => {
+            failed = true;
+            release();
+          },
+        );
+    if (image) {
+      loaded++;
+      texture.needsUpdate = true;
+    }
     texture.wrapS = RepeatWrapping;
     texture.anisotropy = 4;
     return texture;
   }
+  function prepare() {
+    if (failed || terrain.value) return;
+    const images = earthImages();
+    terrain.value = load(images.terrain);
+    lights.value = load(images.lights);
+  }
+  // Start decoding while the scene is being assembled, before its first scheduled frame.
+  if (showsSatellite(initial)) prepare();
   return {
     fijiRegistration: relief.uniforms.uFijiRegistration,
     litAt: (at: number) => landingSolarTime(at, lastView?.landing ? solarOffsetMinutes() : 0),
@@ -208,11 +224,7 @@ export function createEarthBasemap(
       const mode = view?.globePresentation;
       const exploring = mode === null || liveLayerView(mode ?? null) !== null;
       cinematic.value = visible && !view?.cutaway && (view?.landing || exploring) ? 1 : 0;
-      if (visible && !failed && !terrain.value) {
-        const images = earthImages();
-        terrain.value = load(images.terrain);
-        lights.value = load(images.lights);
-      }
+      if (visible) prepare();
       const hasRelief = relief.set(view?.cutaway?.descent ? (view.cutaway.sweepKm ?? 0) : undefined);
       const enabled = visible && loaded === 2;
       detail.update(enabled && !view?.cutaway, camera);

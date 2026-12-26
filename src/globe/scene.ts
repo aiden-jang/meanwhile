@@ -102,9 +102,9 @@ const FOV = 32;
 
 export interface Globe {
   passageWorld: { spin: Group; morph: { value: number }; optics: PassageOptics };
-  resize: () => void;
+  resize: () => boolean;
   foldCurtain: (complete: () => void) => boolean;
-  render: (full?: boolean, view?: SurfaceView) => void;
+  render: (full?: boolean, view?: SurfaceView, paced?: boolean) => void;
   dispose: () => void;
   controls: Controls;
   events: EventLayer;
@@ -135,6 +135,7 @@ export interface Globe {
   /** Surface or true depth. Held here too, because the hit test cannot read a shader uniform. */
   setDepthSink: (on: boolean) => void;
   plates: {
+    visible: () => boolean;
     orderFrom: (points: readonly { lon: number; lat: number }[]) => void;
     reveal: (t: number) => void;
   };
@@ -151,7 +152,12 @@ export interface Globe {
   stats: LandGeometry["stats"];
 }
 
-export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake: () => void): Globe {
+export function createGlobe(
+  canvas: HTMLCanvasElement,
+  land: LandGeometry,
+  wake: () => void,
+  initial: SurfaceView,
+): Globe {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.setClearAlpha(0);
   const scene = new Scene();
@@ -189,14 +195,8 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   fillGeom.setAttribute("position", new BufferAttribute(land.position, 3));
   fillGeom.setIndex(new BufferAttribute(land.index, 1));
   fillGeom.setAttribute("aLonLat", new BufferAttribute(land.lonLat, 2));
-  const fill = new Mesh(
-    fillGeom,
-    new MeshBasicMaterial({
-      color: COLOR_LAND,
-      depthTest: false,
-      depthWrite: false,
-    }),
-  );
+  const landMaterial = new MeshBasicMaterial({ color: COLOR_LAND, depthTest: false, depthWrite: false });
+  const fill = new Mesh(fillGeom, landMaterial);
   morphable(fill.material, morph);
   fill.renderOrder = 1;
 
@@ -206,12 +206,8 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   gratGeom.setAttribute("aLonLat", new BufferAttribute(grid.lonLat, 2));
   /* Drawn before the land, which is the only way it ends up behind it: the land writes no depth, so nothing
      occludes the graticule and it drew a starburst across Siberia. See ARCHITECTURE.md#srcglobescenets. */
-  const grat = new LineSegments(
-    gratGeom,
-    new LineBasicMaterial({
-      color: GRATICULE_ON({ sphere: COLOR_SPHERE, graticule: COLOR_GRATICULE }),
-    }),
-  );
+  const gridColor = GRATICULE_ON({ sphere: COLOR_SPHERE, graticule: COLOR_GRATICULE });
+  const grat = new LineSegments(gratGeom, new LineBasicMaterial({ color: gridColor }));
   morphable(grat.material, morph);
   grat.renderOrder = 0.5;
 
@@ -276,6 +272,7 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
     night.material,
     lights.cinematic,
     wake,
+    initial,
   );
   /** 0 surface, 1 hypocentre. Read by the hit test, written by the setter below. */
   let sink = 0;
@@ -329,18 +326,17 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   spin.add(inspection.object);
   const resolution = createRenderResolution(renderer, [events, slab, starfield, planets], canvas);
   let markerScale = (): number => 1;
-  const resize = (): void => {
+  const resize = (): boolean => {
     const parent = canvas.parentElement;
-    if (!parent) return;
+    if (!parent) return false;
     // Presentation motion can transform the visible canvas while the renderer uses its final layout.
     const { clientWidth: width, clientHeight: height } = parent;
-    if (width < 1 || height < 1) return;
-
-    resolution.resize(width, height);
+    if (width < 1 || height < 1 || !resolution.resize(width, height)) return false;
     const { fit, byHeight, bleed, topBleed, radiusPx } = fitGlobeCamera(camera, canvas, width, height);
     controls.setFit(fit, byHeight, bleed, topBleed);
     events.setGlobeRadius(radiusPx);
     markerScale = () => Math.max(0.45, Math.min(1, radiusPx / 300));
+    return true;
   };
   const cutaway = createCutaway(morph);
   world.add(cutaway.object, cutaway.reading);
@@ -391,7 +387,7 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
       const palette = ramp === "cividis" ? NEUTRAL : BLUEPRINT;
       slab.setRamp(ramp === "cividis" ? "cividis" : "thermal");
       (ocean.material as MeshBasicMaterial).color.setHex(palette.sphere);
-      (fill.material as MeshBasicMaterial).color.setHex(palette.land);
+      landMaterial.color.setHex(palette.land);
       (grat.material as LineBasicMaterial).color.setHex(GRATICULE_ON(palette));
       (plateLines.material as LineBasicMaterial).color.setHex(palette.plates);
       (coast.material as LineBasicMaterial).color.setHex(palette.coast);
@@ -406,7 +402,7 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
       morph.value = Math.max(0, Math.min(1, t));
     },
     plates: {
-      /** Sorts the boundaries so the reveal grows outward from the events, then starts it hidden. */
+      visible: () => plateLines.visible && plateLines.material.visible,
       orderFrom: (points: readonly { lon: number; lat: number }[]): void => {
         if (points.length === 0) return;
         const ordered = orderByProximity(plateData, points, plateLonLat);
@@ -463,9 +459,7 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
       marks.set(next);
     },
     setMarkZoom: marks.setZoom,
-    setMarkHover: (id) => {
-      marks.setHovered(id);
-    },
+    setMarkHover: marks.setHovered,
     setSlab: (points) => {
       if (points === null) {
         slabOn = false;
@@ -494,8 +488,8 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
       if (on) lights.begin();
     },
     setAurora,
-    render: (full = false, view) => {
-      if (!resolution.frame(full)) return;
+    render: (full = false, view, paced) => {
+      if (!resolution.frame(full, paced)) return;
       atlas.setView(view, controls.state());
       const at = inspection.recordedAt() ?? atlas.litAt(moment ?? Date.now());
       const minute = Math.floor(at / 60_000);
@@ -518,11 +512,10 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
 
       /* The fill is culled on the globe and not on the map. See ARCHITECTURE.md#srcglobescenets. */
       const wantSide = morph.value === 1 ? DoubleSide : FrontSide;
-      const fillMaterial = fill.material as MeshBasicMaterial;
-      if (fillMaterial.side !== wantSide) {
-        fillMaterial.side = wantSide;
+      if (landMaterial.side !== wantSide) {
+        landMaterial.side = wantSide;
         // `side` is part of the program cache key, so three.js needs telling it changed.
-        fillMaterial.needsUpdate = true;
+        landMaterial.needsUpdate = true;
       }
       const period = mapRepeatSpacing(morph.value);
       mapBase.visible = morph.value === 1;

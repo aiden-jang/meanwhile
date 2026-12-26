@@ -594,6 +594,10 @@ separate origins. Daily live checks are informational and separate from merge ch
 [DEPLOY.md](DEPLOY.md) describes CI and release behavior. [DESIGN.md](DESIGN.md) owns visual rules.
 [ARCHITECTURE.md](ARCHITECTURE.md) indexes non-obvious constraints referenced by source and tests.
 
+The globe loads its styles, renderer and land worker in parallel. Live shares ready terrain and city-light
+images with the first render. Only slow, unassisted rotation can skip a refresh. Any input requests the
+next frame, and hidden plate boundaries settle without starting an animation.
+
 Story discovery uses `src/app/storyCuration.ts` for editorial order and the first-visit invitation.
 `src/app/journeys/findings.ts` supplies source-grounded completion context, while Float Dive derives its
 conclusion from the selected samples. `src/app/observations/storyShare.ts` builds isolated moment links

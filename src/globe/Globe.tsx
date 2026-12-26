@@ -8,12 +8,14 @@ import { createOrbitReadout } from "./orbitReadout";
 import type { CameraGuidance } from "./cameraGuidance";
 import { GlobeOverlays } from "./GlobeOverlays";
 import { GlobeUnavailable } from "./GlobeUnavailable";
+import { createPlateReveal } from "./plateReveal";
 import { createProjectionTravel } from "./projectionTravel";
 import { createEventZoom } from "./eventZoom";
 import { animationDelta } from "./animation";
 import { createAnimationFrame } from "./animationFrame";
 import { attachMarkerInspection, type MarkerTarget } from "./markerInspection";
 import { drawLayerResize, observeViewport } from "./observeViewport";
+import { orbitInterval } from "./landingRotation";
 import { useLandingRotation } from "./useLandingRotation";
 import { attachSectionDrawing } from "./sectionDrawing";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -123,7 +125,7 @@ export function Globe({
     if (!el) return;
     let globe: ReturnType<typeof createGlobe>;
     try {
-      globe = createGlobe(el, land, () => wakeRef.current());
+      globe = createGlobe(el, land, () => wakeRef.current(), live.current);
     } catch {
       setUnavailable("startup");
       onReady(null);
@@ -135,14 +137,13 @@ export function Globe({
     const readout = createOrbitReadout(orbit.current);
     let redrawPending = false;
     const afterRender = new Set<() => void>();
-    const draw = (full = false) => {
-      globe.render(full || !!live.current.onFrame, live.current);
+    const draw = (full = false, paced = false) => {
+      globe.render(full || !!live.current.onFrame, live.current, paced);
       live.current.onFrame?.(el);
       afterRender.forEach((update) => update());
     };
     if (live.current.landing && !live.current.flat) globe.controls.enter("landing");
     globe.resize();
-    draw();
     const restoredCamera = onReady(
       createFlightTarget(globe.controls, () => wakeRef.current(), globe.beginArrival),
       globe.controls.state,
@@ -190,27 +191,22 @@ export function Globe({
     let last = 0;
     let focusFade = 0;
     const project = createProjectionTravel(globe, live.current.flat, !!live.current.cutaway?.descent);
-    let plateReveal = reduced.matches ? 1 : 0;
-    let revealStarted = reduced.matches;
-    globe.plates.reveal(plateReveal);
-    const startReveal = (): void => {
-      if (revealStarted) return;
-      revealStarted = true;
-      const points: { lon: number; lat: number }[] = [];
-      feed.store.forEach((quake) => {
-        if (matches(quake, live.current.filters, clockAt())) {
-          points.push({ lon: quake.primary.lon, lat: quake.primary.lat });
-        }
-      });
-      globe.plates.orderFrom(points);
-      // The render loop can be idle if every feed is unavailable.
-      wakeRef.current();
-    };
+    const plates = createPlateReveal(
+      globe.plates,
+      reduced,
+      () => {
+        const points: { lon: number; lat: number }[] = [];
+        feed.store.forEach((quake) => {
+          if (matches(quake, live.current.filters, clockAt())) {
+            points.push({ lon: quake.primary.lon, lat: quake.primary.lat });
+          }
+        });
+        return points;
+      },
+      () => wakeRef.current(),
+    );
 
-    // No data means no replay to finish, and the boundaries are geography either way.
-    const revealFallback = window.setTimeout(startReveal, 8_000);
-
-    const frame = (now: number): void => {
+    const frame = (now: number, paced: boolean): void => {
       if (contextLost) return;
       // Playback follows wall time; visual motion caps pauses before integrating the camera springs.
       const rawDt = (now - last) / 1000;
@@ -236,13 +232,10 @@ export function Globe({
         replaying = true;
         const at = replay.at();
         onReplayRef.current?.(replay.done() || at === null ? null : { at, revealed });
-        if (replay.done()) startReveal();
+        if (replay.done()) plates.start();
       }
 
-      if (revealStarted && plateReveal < 1) {
-        plateReveal = Math.min(1, plateReveal + dt / 1.5);
-        globe.plates.reveal(plateReveal);
-      }
+      const revealing = plates.step(dt);
 
       const unwrapping = project(dt, live.current.flat, !!live.current.cutaway?.descent, reduced.matches);
 
@@ -265,14 +258,14 @@ export function Globe({
       else if (replaying) eventZoom.refresh(zoomNow, clockAt());
       else eventZoom.move(zoomNow, clockAt(), reduced.matches);
       const presenting = globe.stepPresentation(dt, reduced.matches, rawDt, moving);
-      draw();
+      draw(false, paced);
       placeOverlays();
       readout.update(globe.controls.state());
       if (!rotating) onCameraRef.current?.(globe.controls.state());
-      const revealing = revealStarted && plateReveal < 1;
-      if (moving || rotating || expanding || replaying || fading || revealing || unwrapping || presenting) {
+      if (moving || expanding || replaying || fading || revealing || unwrapping || presenting)
         animation.request(frame);
-      } else running = false;
+      else if (rotating) animation.request(frame, now + orbitInterval(globe.controls.degForPx(1)));
+      else running = false;
     };
     const detachSection = attachSectionDrawing(el, globe.controls, drag, onSectionRef, () =>
       wakeRef.current(),
@@ -295,10 +288,8 @@ export function Globe({
     };
     wakeRef.current = wake;
 
-    // Held here rather than in React because it advances every frame and ends by itself. In state it would
-    // re-render the rail sixty times a second to move a clock the rail redraws once a second anyway.
+    // Keep the replay clock off the React render path.
     let replay: Replay | null = null;
-    /** Events the replay has passed. Accumulated as it crosses them, never recounted. */
     let revealed = 0;
 
     const revealUntil = (): number | undefined => replay?.at() ?? live.current.scrubAt ?? undefined;
@@ -474,7 +465,7 @@ export function Globe({
       animation.cancel();
       wakeRef.current = () => {};
       redrawRef.current = () => {};
-      window.clearTimeout(revealFallback);
+      plates.dispose();
       detachViewport();
       detachRotation();
       unsubscribe();

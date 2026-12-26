@@ -105,7 +105,6 @@ export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLay
   const disc = new Vector2();
   const surface = { value: null as Texture | null };
   let request: Texture | undefined;
-  let disposed = false;
   const geometry = new SphereGeometry(MOON_SIZE, 48, 32);
   const material = new ShaderMaterial({
     ...MOON,
@@ -130,6 +129,13 @@ export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLay
   // After the sky and before everything belonging to the planet.
   object.renderOrder = -1.5;
 
+  function releaseSurface() {
+    request?.dispose();
+    request = undefined;
+    surface.value = null;
+    material.uniforms["uTextured"]!.value = false;
+  }
+
   return {
     object,
     setTime: (at, sunDir) => {
@@ -148,7 +154,7 @@ export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLay
         canvas.closest(".zones:has(.sky-watch)")?.querySelector<HTMLElement>("[data-moon-control]");
       if (handle) {
         request ??= new TextureLoader().load(moonMap, (texture) => {
-          if (disposed) return;
+          if (texture !== request) return;
           surface.value = texture;
           material.uniforms["uTextured"]!.value = true;
           wake();
@@ -156,7 +162,7 @@ export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLay
         const { clientWidth: w, clientHeight: h } = canvas;
         const size = handle.offsetWidth;
         if (w && h) disc.set(size / w, size / h);
-      }
+      } else if (request && localScale === 0) releaseSurface();
       object.frustumCulled = !disc.x;
       object.scale.setScalar(1 + localScale);
       material.uniforms["uLocal"]!.value = Math.min(1, localScale);
@@ -164,8 +170,7 @@ export function createMoon(canvas: HTMLCanvasElement, wake: () => void): MoonLay
       object.visible = value > 0.001;
     },
     dispose: () => {
-      disposed = true;
-      request?.dispose();
+      releaseSurface();
       geometry.dispose();
       material.dispose();
     },

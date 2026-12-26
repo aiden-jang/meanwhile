@@ -71,7 +71,12 @@ export async function checkStartup(manifest, read) {
 
   const opening = await measure("Live", home, 270);
   assert.equal(workers.size, 1, "Expected one land worker in the opening scripts");
-  const assets = new Set([...home, ...staticFiles(manifest, "src/globe/Globe.tsx"), ...workers]);
+  const assets = new Set([
+    ...home,
+    ...staticFiles(manifest, "src/globe/Globe.tsx"),
+    ...staticFiles(manifest, "src/globe/globe-styles.css"),
+    ...workers,
+  ]);
   const rendered = await measure("Live with globe", assets, 530);
   for (const entry of ["src/geo/land.ts", "src/app/Observatory.tsx", "src/app/ExplorerPanels.ts"]) {
     for (const file of staticFiles(manifest, entry)) assets.add(file);

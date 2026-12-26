@@ -21,6 +21,7 @@ import { floatExploreTrigger } from "./float/firstProfile";
 import { RadarReadout, StormRadar } from "./radar/StormRadar";
 import { AuroraOverflightControls } from "./AuroraOverflightControls";
 import { geographicCoordinates } from "../globe/orbitReadout";
+import "./discovery/discovery.css";
 import "./sun/sun-watch.css";
 import "./tonight/tonight.css";
 import "./float/float-dive.css";

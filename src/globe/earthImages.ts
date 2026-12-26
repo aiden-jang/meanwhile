@@ -5,17 +5,27 @@ export function earthImages(phone = matchMedia("(max-width: 760px)").matches) {
   };
 }
 
+const pending = new Map<string, HTMLImageElement>();
+
 export function preloadEarthImages() {
   if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
-  const links = Object.values(earthImages()).map((href) => {
-    const link = document.createElement("link");
-    link.rel = "preload";
-    link.as = "image";
-    // Match Three's anonymous image requests so the renderer can reuse the response.
-    link.crossOrigin = "anonymous";
-    link.href = href;
-    document.head.append(link);
-    return link;
+  const images = Object.values(earthImages()).map((url) => {
+    const image = new Image();
+    image.crossOrigin = "anonymous";
+    image.src = url;
+    pending.set(url, image);
+    return { url, image };
   });
-  return () => links.forEach((link) => link.remove());
+  return () => {
+    for (const { url, image } of images) {
+      if (pending.get(url) === image) pending.delete(url);
+    }
+  };
+}
+
+// Three's loader fires on a later task even for a cached image. Reuse complete pixels on frame one.
+export function takeEarthImage(url: string) {
+  const image = pending.get(url);
+  pending.delete(url);
+  return image?.complete && image.naturalWidth ? image : undefined;
 }

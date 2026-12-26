@@ -52,7 +52,7 @@ for (const file of walk(SRC)) {
     if (live[m.index + m[0].length] === "$") continue;
     references.push({
       name: m[1],
-      file: relative(ROOT, file),
+      file: relative(ROOT, file).replaceAll("\\", "/"),
       line: source.slice(0, m.index).split("\n").length,
     });
   }

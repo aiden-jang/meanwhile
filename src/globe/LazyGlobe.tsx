@@ -12,7 +12,8 @@ function DownloadFailed({ onReady }: GlobeProps) {
 }
 
 export const LazyGlobe = lazy(() =>
-  Promise.all([import("./Globe"), prepareLand()]).then(
+  // Vite waits for CSS before importing a module. Fetch both together, then mount once.
+  Promise.all([import("./Globe"), prepareLand(), import("./globe-styles.css")]).then(
     ([{ Globe }, land]) => ({ default: (props: GlobeProps) => <Globe {...props} land={land} /> }),
     () => ({ default: DownloadFailed }),
   ),

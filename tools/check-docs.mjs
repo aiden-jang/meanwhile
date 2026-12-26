@@ -59,9 +59,9 @@ if (/^- \[[\w/.-]+\]\(#[\w-]+\) &mdash;/m.test(doc)) {
 }
 
 /* CLAUDE.md and AGENTS.md are symlinks to CONVENTIONS.md; listing them would report twice. */
-const LIVE = [...globSync("*.md"), ...globSync("docs/*.md"), ...globSync(".github/**/*.md")].filter(
-  (f) => !/^(AGENTS|CLAUDE)\.md$/.test(f) && !f.endsWith(".local.md"),
-);
+const LIVE = [...globSync("*.md"), ...globSync("docs/*.md"), ...globSync(".github/**/*.md")]
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((f) => !/^(AGENTS|CLAUDE)\.md$/.test(f) && !f.endsWith(".local.md"));
 
 const onDisk = globSync("{src,e2e,tools,worker,analytics,public,.github}/**/*", { withFileTypes: true })
   .filter((d) => d.isFile())
