@@ -4,7 +4,7 @@ import { ReplayPanel, type ReplayProps } from "../observations/RecordedReplay";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { StorySession, useStorySession } from "../observations/StorySession";
 import type { SkyCityPreference } from "../tonight/SkyCityPicker";
-import { earthStories, type EarthStoryId } from "./catalogue";
+import { earthStories, type FrameStoryId } from "./catalogue";
 import { loadEarthStory } from "./load";
 import type { EarthStoryData } from "./types";
 import { RidgecrestField } from "./RidgecrestField";
@@ -16,7 +16,7 @@ import { captureStoryFocus } from "./replacementFocus";
 import "./fault-journey.css";
 import "./glacier-journey.css";
 
-type Props = ReplayProps & { id: EarthStoryId; city: SkyCityPreference; onRadar: () => void };
+type Props = ReplayProps & { id: FrameStoryId; city: SkyCityPreference; onRadar: () => void };
 
 export function EarthStory(props: Props): JSX.Element {
   const { id, city } = props;

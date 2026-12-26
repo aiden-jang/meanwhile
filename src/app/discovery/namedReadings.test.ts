@@ -8,6 +8,13 @@ it.each([
   ["Mokapu buoy", "swell", "098"],
   ["Central Valley", "water", "Central Valley"],
   ["Northern California water", "water", "Northern California"],
+  ["Tromso Star Trails", "trails", "north"],
+  ["northern sky", "trails", "north"],
+  ["Ushuaia", "trails", "south"],
+  ["southern hemisphere stars", "trails", "south"],
+  ["Tromsø May", "midnight", "may"],
+  ["21 June", "midnight", "june"],
+  ["August midnight sun", "midnight", "august"],
 ])("opens the selected site for %s", (query, id, choice) => {
   const site = findStories(query).find((story) => story.id === id)?.site;
   expect(site?.choice).toBe(choice);

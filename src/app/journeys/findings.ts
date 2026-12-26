@@ -17,6 +17,10 @@ export const storyFindings: Record<string, string> = {
   moonfall:
     "The rover route connects mapped Apollo 17 stops across Taurus–Littrow. Terrain and route are real; the descent is an authored camera journey.",
   sky: "The Moon and planets change direction through the night. These calculated positions describe a level horizon, without clouds or nearby buildings.",
+  midnight:
+    "In June, Earth’s tilt keeps the Sun above Tromsø’s horizon even at the lowest point of its daily arc.",
+  trails:
+    "Stars close to the celestial pole draw shorter trails. Looking toward the opposite pole reverses the direction of the sweep.",
   meteors:
     "A radiant tells you where shower trails appear to originate. The dark window is a viewing prediction, not a forecast of individual meteors.",
   aurora:

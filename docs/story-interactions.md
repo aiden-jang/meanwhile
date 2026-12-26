@@ -28,6 +28,8 @@ Back returns to the story’s launch point: Stories, Find, the geographic previe
 | Lights Return | Move the comparison divider and select a date | The same Puerto Rico geography in both light records | |
 | Megaflash | Scrub the detections or select a pulse group | The selected part of the observed flash | |
 | Meteor Nights | Select a shower and jump to a dark window | Predicted radiant and local observing conditions | Sky view returns to the held local sky |
+| Midnight Sun | Drag through eight hours or change the date | Solar elevation and the Sun’s path over Tromsø | Return to the same relative solar time on each date |
+| Star Trails | Build an exposure or switch hemispheres | Star positions, trail direction and local time | A saved view keeps the site, exposure time and single-frame setting |
 | Million-Mile View | Scrub or replay the photograph sequence | The selected DSCOVR Earth image | |
 | Moonfall | Scrub the traverse or select a geology stop | Selected Apollo 17 terrain, distance, and stop | Back to Tonight’s Sky restores the city, time, and bearing |
 | Ocean Bloom | Scrub a date and move the image divider | Same-date chlorophyll and natural-color satellite views | Close the comparison to return to the archive |

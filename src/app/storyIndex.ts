@@ -30,7 +30,7 @@ export const searchStories: readonly SearchStory[] = [
     id,
     ...value,
     openInScene: true as const,
-    keywords: `${value.location} ${value.source}`,
+    keywords: `${value.location} ${value.source} ${"keywords" in value ? value.keywords : ""}`,
   })),
   {
     id: "rupture",
@@ -163,6 +163,7 @@ export const normalizeStoryQuery = (query: string) =>
     .normalize("NFD")
     .replace(/[\p{M}'’]/gu, "")
     .toLowerCase()
+    .replaceAll("ø", "o")
     .trim();
 
 export const inStoryTopic = (story: SearchStory, topic: EarthScene | null) =>

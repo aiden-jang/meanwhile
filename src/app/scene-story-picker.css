@@ -137,6 +137,9 @@
     );
   max-height: calc(100dvh - 16px);
 }
+.scene-stories[data-theme="sky"] {
+  inset-block-start: clamp(8px, var(--story-picker-top), calc(100dvh - 400px));
+}
 .scene-stories[data-theme="sky"] .scene-stories-row[aria-current="true"],
 .scene-stories[data-theme="sky"] .scene-stories-current {
   color: #c7d4ff;

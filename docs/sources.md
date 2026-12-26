@@ -33,6 +33,8 @@
 | Lights Return | [NASA Scientific Visualization Studio Black Marble HD](https://svs.gsfc.nasa.gov/4658/), using Suomi NPP VIIRS observations, and the [Román et al. recovery study](https://doi.org/10.1371/journal.pone.0218883) |
 | Moonfall | [NASA LRO global mosaic](https://svs.gsfc.nasa.gov/4720/), [LRO stereo elevations and imagery via USGS](https://astrogeology.usgs.gov/search/map/moon_apollo_17_lroc_nac_landing_site_orthomosaic_50cm), and the [Apollo 17 rover routes reconstructed by Haase et al.](https://doi.org/10.1029/2018EA000408) |
 | Meteor Nights | [International Meteor Organization 2026 and 2027 calendars](https://www.imo.net/calendar/), with calculated local radiant and moonlight geometry |
+| Midnight Sun | [NOAA solar calculation details](https://gml.noaa.gov/grad/solcalc/calcdetails.html). Calculated geometric solar elevation and bearing at Tromsø, with an enlarged solar disc and an illustrated fjord. |
+| Star Trails | [Yale Bright Star Catalogue](https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html). The bundled star positions rotate with local sidereal time over illustrated landscapes in Tromsø and Ushuaia. |
 | Million-Mile View | NASA EPIC / NOAA DSCOVR [Moon transit archive](https://epic.gsfc.nasa.gov/galleries/2015/lunar_transit) and [natural-color imagery API](https://epic.gsfc.nasa.gov/about/api) |
 | Deep Time | [Müller et al. (2019) EarthByte plate model](https://zenodo.org/records/11601026) (CC BY 4.0), continental reconstructions sampled through the GPlates Web Service |
 | Swell Lines | NOAA NCEP GFS-Wave through [Open-Meteo](https://open-meteo.com/en/docs/marine-weather-api) (CC BY 4.0, sampled display) and measured [Scripps CDIP wave data](https://cdip.ucsd.edu/) |

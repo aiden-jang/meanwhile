@@ -8,7 +8,7 @@ import { useState } from "react";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { useHazardReports } from "../visitor/HazardReports";
 import { savedVisitKey } from "../visitor/library";
-import { visitNote } from "../visitor/VisitShelf";
+import { visitNote } from "../visitor/visitNote";
 import { storyById } from "../storyIndex";
 import { editionDate, snapshotMoment, utc } from "./moment";
 import { labels } from "./snapshot";

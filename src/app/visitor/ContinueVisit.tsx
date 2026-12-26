@@ -2,7 +2,7 @@ import { visitAction } from "./visitAction";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { searchStories } from "../storyIndex";
 import type { Visit } from "./library";
-import { visitNote } from "./VisitShelf";
+import { visitNote } from "./visitNote";
 
 export function ContinueVisit({ visit }: { visit: Visit }) {
   const navigation = useStoryNavigation();

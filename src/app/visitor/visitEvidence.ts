@@ -6,7 +6,9 @@ import { castAt, pacificId, readPacificPosition, underwaterStart } from "../paci
 import { discharge, gaugeUrl, riverGauge } from "../observations/riverGauges";
 import { lunarTraverses } from "../../sources/moonfall/traverses";
 import type { Visit } from "./library";
-import { earthStories } from "../earth-stories/catalogue";
+import { earthStories, isHorizonStory } from "../earth-stories/catalogue";
+import { horizonPlace } from "../discovery/places";
+import { sunElevation } from "../../geo/sun";
 import { searchStories } from "../storyIndex";
 import { layerTime, storyObservationTime } from "../layerTime";
 import tonga from "../tonga/tonga.json";
@@ -101,6 +103,25 @@ export function visitEvidence(visit: Visit): VisitEvidence {
     };
   }
   const moment = visit.position.moment;
+  if (isHorizonStory(visit.id) && moment?.at !== undefined) {
+    const { lon, lat, label } = horizonPlace(visit.id, moment.choice);
+    const { source, url, note } = earthStories[visit.id];
+    return {
+      title,
+      kind: "Calculated sky",
+      place: label,
+      time: layerTime(moment.at),
+      reading:
+        visit.id === "midnight"
+          ? `Solar elevation ${sunElevation(lon, lat, moment.at).toFixed(1)}°`
+          : lat > 0
+            ? "North celestial pole"
+            : "South celestial pole",
+      detail: note,
+      source,
+      url,
+    };
+  }
   if (visit.id === pacificId && moment) {
     const { position, atlantic } = readPacificPosition(moment);
     if (atlantic)

@@ -11,7 +11,7 @@ import { isReplay } from "./replays";
 import { StorySession } from "./StorySession";
 import { PreviewArrival } from "./PreviewArrival";
 import { searchStories } from "../storyIndex";
-import { isEarthStory } from "../earth-stories/catalogue";
+import { isEarthStory, isHorizonStory } from "../earth-stories/catalogue";
 import "../earth-stories/stories.css";
 import "../earth-stories/field-journeys.css";
 import "../earth-stories/celestial.css";
@@ -26,6 +26,8 @@ const ObservationDeck = lazy(() =>
   import("./ObservationDeck").then(({ ObservationDeck }) => ({ default: ObservationDeck })),
 );
 const OrbitalPass = lazy(() => import("./OrbitalPass").then(({ OrbitalPass }) => ({ default: OrbitalPass })));
+const Midnight = lazy(() => import("../horizon/MidnightSun"));
+const Trails = lazy(() => import("../horizon/StarTrails"));
 const EarthStory = lazy(() =>
   import("../earth-stories/EarthStory").then(({ EarthStory }) => ({ default: EarthStory })),
 );
@@ -62,6 +64,7 @@ export function ObservationDeckShell({
   onRadar: () => void;
 }): JSX.Element {
   const navigation = useStoryNavigation();
+  const Horizon = entry === "trails" ? Trails : Midnight;
   const ShadowChase = useMemo(
     () => (entry === "shadow" ? preparedShadowChase() : undefined) ?? LazyShadowChase,
     [entry],
@@ -112,6 +115,14 @@ export function ObservationDeckShell({
             closeLabel={closeLabel}
             onMap={deck.setMap}
             map={deck.map}
+          />
+        ) : isHorizonStory(entry) ? (
+          <Horizon
+            onView={deck.update}
+            onClose={close}
+            closeLabel={closeLabel}
+            map={deck.map}
+            onMap={deck.setMap}
           />
         ) : isEarthStory(entry) ? (
           <EarthStory

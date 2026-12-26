@@ -7,11 +7,12 @@ import { StoryThumbnail } from "../StoryThumbnail";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { findObservatory } from "../visitor/observatorySearch";
 import { visitAction } from "../visitor/visitAction";
-import { visitNote } from "../visitor/VisitShelf";
+import { visitNote } from "../visitor/visitNote";
 import { useHazardReports } from "../visitor/HazardReports";
 
 import { searchStories, storyById, normalizeStoryQuery, type SearchStory } from "../storyIndex";
 import { storyPlace } from "../discovery/places";
+import { openNamedReading } from "../discovery/namedReadings";
 import { pushFilm } from "../film/filmLocation";
 import { LocalSky } from "./LocalSky";
 import { editionDate } from "./moment";
@@ -43,7 +44,7 @@ const ocean = new Set([
 ]);
 const topicOf = (story: SearchStory) =>
   ocean.has(story.id) ? "Ocean" : story.scene === "night" ? "Sky" : "Earth";
-const first = ["float", "radar", "sky", "pacific", "meteors", "fault"];
+const first = ["float", "radar", "sky", "midnight", "pacific", "trails", "meteors", "fault"];
 const catalogue = [
   ...first.map((id) => storyById(id)!),
   ...searchStories.filter((s) => !first.includes(s.id)),
@@ -112,22 +113,26 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
   const { places, layers, results } = useMemo(() => {
     if (panel !== "stories" || picks) return { places: [], layers: [], results: [] };
     const found = findObservatory(query);
+    const hits = new Map(found.stories.map((story) => [story.id, story]));
     const terms = normalizeStoryQuery(query).split(/\s+/);
-    const results = catalogue.filter((s) => {
-      if (topic !== "All" && topicOf(s) !== topic) return false;
-      const text = normalizeStoryQuery(
-        [
-          s.title,
-          s.summary,
-          s.keywords,
-          s.location,
-          storyPlace(s.id)?.label,
-          topicOf(s),
-          s.id === "float" ? "underwater North Atlantic" : "",
-        ].join(" "),
-      );
-      return found.stories.some((v) => v.id === s.id) || terms.every((t) => text.includes(t));
-    });
+    const results = catalogue
+      .filter((s) => {
+        if (topic !== "All" && topicOf(s) !== topic && !(topic === "Earth" && s.topics?.includes("live")))
+          return false;
+        const text = normalizeStoryQuery(
+          [
+            s.title,
+            s.summary,
+            s.keywords,
+            s.location,
+            storyPlace(s.id)?.label,
+            topicOf(s),
+            s.id === "float" ? "underwater North Atlantic" : "",
+          ].join(" "),
+        );
+        return hits.has(s.id) || terms.every((t) => text.includes(t));
+      })
+      .map((story) => hits.get(story.id) ?? story);
     const places = topic === "All" ? found.places : [];
     const layers = topic === "All" || topic === "Earth" ? found.layers : [];
     return { places, layers, results };
@@ -152,7 +157,13 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
             type="button"
             className="live-take"
             disabled={chosen.id === "pacific" && app.pacific.loading}
-            onClick={() => leave(focus.current, () => nav.open(chosen.id, "live-stories"))}
+            onClick={() =>
+              leave(focus.current, () =>
+                chosen.site
+                  ? nav.resume(openNamedReading(chosen.site, nav.previewMap), "live-stories")
+                  : nav.open(chosen.id, "live-stories"),
+              )
+            }
           >
             Open {chosen.title} →
           </button>
@@ -242,6 +253,7 @@ export function LiveBrowse({ go, live, shelf, panel, open, close }: Props) {
           {results.map((story) => {
             const id = "live-result-" + story.id;
             const place =
+              story.site?.label ??
               story.location ??
               storyPlace(story.id)?.label ??
               (story.id === "sky" ? app.views.skyCity.name : story.id === "float" ? "North Atlantic" : "");

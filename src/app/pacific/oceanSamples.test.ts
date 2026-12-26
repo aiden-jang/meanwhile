@@ -5,7 +5,7 @@ import { pacificMoment, readPacificPosition } from "./pacificMoment";
 import { readStoryMoment, writeStoryMoment } from "../observations/storyMoment";
 import { savedStationPoint } from "../visitor/savedStationPoint";
 import { visitEvidence } from "../visitor/visitEvidence";
-import { visitNote } from "../visitor/VisitShelf";
+import { visitNote } from "../visitor/visitNote";
 describe("Between oceans", () => {
   it.each([
     [514, "90", "23.73", "90", "6.66"],

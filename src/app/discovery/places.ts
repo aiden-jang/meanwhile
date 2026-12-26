@@ -1,5 +1,7 @@
 import { alohaStation, pacificId } from "../pacific/pacificMoment";
 import { chileTsunami } from "../journeys/coastRoute";
+import { skyCities } from "../tonight/cities";
+import type { HorizonStoryId } from "../earth-stories/catalogue";
 
 export interface StoryPlace {
   lon: number;
@@ -7,8 +9,17 @@ export interface StoryPlace {
   label: string;
 }
 
+const tromso = skyCities.find(({ name }) => name === "Tromsø")!;
+export const northernSky = { lon: tromso.lon, lat: tromso.lat, label: "Tromsø, Norway" };
+export const southernSky = { lon: -68.31, lat: -54.79, label: "Ushuaia, Argentina" };
+
+export function horizonPlace(id: HorizonStoryId, choice?: string) {
+  return id === "trails" && choice === "south" ? southernSky : northernSky;
+}
+
 // Regional anchors match the story framing; they are locators, never observations.
 export const storyPlaces: Record<string, StoryPlace> = {
+  midnight: northernSky,
   [pacificId]: { ...alohaStation, label: alohaStation.name },
   rupture: { lon: 142.37, lat: 38.3, label: "Tōhoku, Japan" },
   katrina: { lon: -89.6, lat: 29.3, label: "Gulf of Mexico · Louisiana" },

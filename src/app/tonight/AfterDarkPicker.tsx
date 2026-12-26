@@ -1,6 +1,7 @@
 import { aimAt } from "../../geo/tonight";
 import type { TonightPresentation } from "../../globe/scenePresentation";
 import { SceneStoryPicker } from "../SceneStoryPicker";
+import { earthStories, isHorizonStory } from "../earth-stories/catalogue";
 import type { StoryNavigationValue } from "../journeys/storyNavigationTypes";
 import { afterDarkPickerTrigger } from "./afterDarkOrigin";
 import { meteorCalendar, meteorDate, nextMeteor } from "./meteorCalendar";
@@ -26,6 +27,8 @@ export function AfterDarkPicker({
       title: "Meteor Nights",
       detail: `${shower.name} · ${meteorDate.format(Date.parse(shower.day))}`,
     },
+    { id: "midnight", title: earthStories.midnight.title, detail: "Three nights in Tromsø, Norway" },
+    { id: "trails", title: earthStories.trails.title, detail: "Watch the sky turn from both hemispheres" },
   ] as const;
   return (
     <SceneStoryPicker
@@ -40,6 +43,7 @@ export function AfterDarkPicker({
       onOpen={warmMoonfall}
       onChoose={(id) => {
         if (id === "sky") return;
+        if (isHorizonStory(id)) return navigation.open(id, afterDarkPickerTrigger);
         let sky = skyPosition(view, false, false);
         if (id === "meteors") {
           const night = meteorNight(view.city, shower);

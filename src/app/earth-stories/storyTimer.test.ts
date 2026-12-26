@@ -42,3 +42,14 @@ test("sampled camera movement caps the jump after a long frame", () => {
   timer.tick(0, 5, false, 0.01, "sampled");
   expect(timer.tick(800, 5, false, 0.01, "sampled")).toBe(1);
 });
+
+test("panoramas keep sub-minute progress and wait for the sky before advancing", () => {
+  const timer = createStoryTimer(0);
+  const tick = (at: number, waiting = false) => timer.tick(at, 1, waiting, 0.01, "panorama");
+  expect(tick(0)).toBeUndefined();
+  expect(tick(60, true)).toBeUndefined();
+  expect(tick(76)).toBeCloseTo(0.16);
+  expect(tick(92)).toBeUndefined();
+  expect(tick(108)).toBeCloseTo(0.48);
+  expect(tick(160)).toBe(1);
+});

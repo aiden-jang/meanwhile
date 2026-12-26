@@ -33,8 +33,10 @@ export const storyOrder = [
   "float",
   "moonfall",
   "rupture",
+  "midnight",
   "katrina",
   "sky",
+  "trails",
   "iceberg",
   "tonga",
   "pacific",
@@ -82,7 +84,7 @@ const priority = new Map<string, number>(storyOrder.map((id, index) => [id, inde
 export const storyRank = (id: string) => priority.get(id) ?? storyOrder.length;
 
 export const sceneHighlights: Record<EarthScene, readonly string[]> = {
-  live: ["katrina", "iceberg", "tonga"],
+  live: ["katrina", "midnight", "tonga"],
   depth: ["float", "pacific", "seafloor"],
-  night: ["sky", "aurora", "shadow"],
+  night: ["sky", "aurora", "trails"],
 };

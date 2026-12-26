@@ -46,6 +46,8 @@ export const onward: Record<string, readonly [string, string]> = {
     "Compare the 2027 solar eclipse with the calculated geometry of the 2025 lunar eclipse.",
   ],
   sky: ["moonfall", "Leave tonight’s sky for Apollo 17’s recorded 1972 traverse."],
+  midnight: ["trails", "Stay in Tromsø for a winter night and watch the stars circle Polaris."],
+  trails: ["midnight", "Return to Tromsø in June and follow the Sun through midnight."],
   moonfall: ["sky", "Return to the Moon and planets above your saved city tonight."],
   meteors: ["sky", "Check the Moon and planets in the same saved city."],
   aurora: ["sun", "Inspect solar measurements upstream; they are not an aurora guarantee."],

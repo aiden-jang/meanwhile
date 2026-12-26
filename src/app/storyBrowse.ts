@@ -1,5 +1,6 @@
 import { catalogueFeature, featuredStories, sceneHighlights, storyRank } from "./storyCuration";
 import { observations } from "./observations/catalogue";
+import { isHorizonStory } from "./earth-stories/catalogue";
 import { inStoryTopic, searchStories, type SearchStory } from "./storyIndex";
 import type { EarthScene } from "./useObservatory";
 
@@ -14,6 +15,7 @@ export function browseStories(scene: EarthScene | null, all: boolean): readonly 
   return ids.slice(0, 3).flatMap((id) => list.filter((story) => story.id === id && id !== featured));
 }
 export function storyKind(id: string): string {
+  if (isHorizonStory(id)) return "Calculated sky";
   if (["orbit", "sky", "shadow", "meteors", "apophis"].includes(id)) return "Prediction";
   if (["wind", "swell", "atmospheric-river", "aurora"].includes(id)) return "Forecast";
   if (id === "deep") return "Reconstruction";

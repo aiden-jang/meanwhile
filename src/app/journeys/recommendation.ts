@@ -3,7 +3,19 @@ import type { Visit } from "../visitor/library";
 
 const connections: readonly { ids: readonly string[]; reason: string }[] = [
   {
-    ids: ["sky", "moonfall", "meteors", "orbit", "comet", "apophis", "eclipse", "shadow", "epic"],
+    ids: [
+      "sky",
+      "moonfall",
+      "meteors",
+      "midnight",
+      "trails",
+      "orbit",
+      "comet",
+      "apophis",
+      "eclipse",
+      "shadow",
+      "epic",
+    ],
     reason: "Explore another view of space. Its observation or prediction uses its own date and viewpoint.",
   },
   {

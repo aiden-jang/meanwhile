@@ -1,4 +1,4 @@
-export type StoryTiming = "sampled" | "elapsed" | "frames";
+export type StoryTiming = "sampled" | "elapsed" | "frames" | "panorama";
 
 export function createStoryTimer(initial: number) {
   // An unrelated render must not rewind the playhead to the last published reading.
@@ -31,7 +31,7 @@ export function createStoryTimer(initial: number) {
       }
       if (cursor >= last) return last;
       const next = timing === "frames" ? Math.floor(cursor) : cursor;
-      if (next === reading || now - publishedAt < 65) return;
+      if (next === reading || now - publishedAt < (timing === "panorama" ? 30 : 65)) return;
       publishedAt = now;
       reading = next;
       return next;

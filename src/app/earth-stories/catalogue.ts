@@ -1,6 +1,37 @@
 import { atlasStories } from "./atlasCatalogue";
 
+const horizonStories = {
+  midnight: {
+    title: "Midnight Sun",
+    summary: "Follow the Sun through midnight in Tromsø and compare three nights.",
+    location: "Tromsø, Norway",
+    scene: "night",
+    topics: ["live"],
+    keywords: "Arctic Circle summer solstice polar day sunset sunrise 10 May 21 June 21 August 2026",
+    source: "NOAA solar equations",
+    url: "https://gml.noaa.gov/grad/solcalc/calcdetails.html",
+    note: "The Sun’s height is calculated above a level horizon. Refraction and local terrain can change when you see it rise or set.",
+  },
+  trails: {
+    title: "Star Trails",
+    summary: "Trace four hours of starlight and switch hemispheres to reverse the spin.",
+    location: "Tromsø and Ushuaia",
+    scene: "night",
+    keywords:
+      "Norway Argentina long exposure stars northern southern sky celestial pole Polaris Sigma Octantis",
+    source: "Yale Bright Star Catalogue",
+    url: "https://heasarc.gsfc.nasa.gov/W3Browse/star-catalog/bsc5p.html",
+    note: "The trails follow Earth’s rotation using catalogue positions for stars of magnitude 6 or brighter. The landscapes and colours are illustrative.",
+  },
+} as const;
+
+export type HorizonStoryId = keyof typeof horizonStories;
+export function isHorizonStory(id: string): id is HorizonStoryId {
+  return Object.hasOwn(horizonStories, id);
+}
+
 export const earthStories = {
+  ...horizonStories,
   ...atlasStories,
   fault: {
     title: "Fault Offset",
@@ -77,6 +108,7 @@ export const earthStories = {
 } as const;
 
 export type EarthStoryId = keyof typeof earthStories;
+export type FrameStoryId = Exclude<EarthStoryId, HorizonStoryId>;
 export function isEarthStory(id: string): id is EarthStoryId {
   return Object.hasOwn(earthStories, id);
 }

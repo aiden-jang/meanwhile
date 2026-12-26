@@ -4,7 +4,7 @@ import { editionDate, snapshotMoment, utc } from "./moment";
 import { storyById } from "../storyIndex";
 import type { Visit } from "../visitor/library";
 import { savedVisitKey } from "../visitor/library";
-import { visitNote } from "../visitor/VisitShelf";
+import { visitNote } from "../visitor/visitNote";
 import type { HazardReport } from "../visitor/hazardReport";
 
 export type Download = { id: string; title: string; source: string; body: string };

@@ -1,9 +1,9 @@
 import { swellBuoys } from "../observations/swellBuoys";
 import type { Visit } from "../visitor/library";
-import type { StoryPlace } from "./places";
+import { northernSky, southernSky, type StoryPlace } from "./places";
 
 export interface NamedReading extends StoryPlace {
-  story: "swell" | "water" | "deep" | "epic" | "rain";
+  story: "swell" | "water" | "deep" | "epic" | "rain" | "midnight" | "trails";
   choice: string;
   at?: number;
 }
@@ -61,6 +61,21 @@ const fieldStops: ReadonlyArray<NamedReading & { match: RegExp }> = [
     at: Date.UTC(2023, 0, 5),
     lon: -122.45,
     lat: 37.75,
+  },
+  { match: /\bmay\b/, story: "midnight", choice: "may", ...northernSky },
+  { match: /\b(june|solstice)\b/, story: "midnight", choice: "june", ...northernSky },
+  { match: /\baugust\b/, story: "midnight", choice: "august", ...northernSky },
+  {
+    match: /\b(ushuaia|argentina|south(?:ern)?|sigma octantis)\b/,
+    story: "trails",
+    choice: "south",
+    ...southernSky,
+  },
+  {
+    match: /\b(tromso|norway|north(?:ern)? (sky|hemisphere|celestial|pole|star)|polaris)\b/,
+    story: "trails",
+    choice: "north",
+    ...northernSky,
   },
 ];
 

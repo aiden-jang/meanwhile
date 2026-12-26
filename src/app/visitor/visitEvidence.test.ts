@@ -10,6 +10,21 @@ const visit: Visit = {
 };
 
 describe("source-stamped kept evidence", () => {
+  it("keeps the viewing site and sky calculation with shared horizon moments", () => {
+    const evidence = (id: string, choice: string, at: number) =>
+      visitEvidence({ id, seen: at, position: { moment: { id, choice, at, map: false } } });
+    expect(evidence("midnight", "june", Date.UTC(2026, 5, 20, 22))).toMatchObject({
+      place: "Tromsø, Norway",
+      kind: "Calculated sky",
+      reading: expect.stringMatching(/^Solar elevation [0-9.]+°$/),
+      source: "NOAA solar equations",
+    });
+    expect(evidence("trails", "south", Date.UTC(2026, 5, 15, 3))).toMatchObject({
+      place: "Ushuaia, Argentina",
+      reading: "South celestial pole",
+      source: "Yale Bright Star Catalogue",
+    });
+  });
   it("ties the exported pressure and marked trace to the exact saved station and minute", () => {
     const evidence = visitEvidence(visit);
     expect(evidence.place).toBe("Honolulu");

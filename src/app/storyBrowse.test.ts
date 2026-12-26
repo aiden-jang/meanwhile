@@ -50,3 +50,16 @@ it("named map regions lead back to their stories", () => {
   expect(findStories("Scotia Sea").map(({ id }) => id)).toContain("iceberg");
   expect(findStories("Canadian Arctic").map(({ id }) => id)).toContain("north");
 });
+
+it("lists both calculated skies after dark and the midnight sun on Earth", () => {
+  expect(storyKind("midnight")).toBe("Calculated sky");
+  expect(storyKind("trails")).toBe("Calculated sky");
+  expect(
+    findStories("Tromso", "night")
+      .map(({ id }) => id)
+      .sort(),
+  ).toEqual(["midnight", "trails"]);
+  expect(findStories("Tromsø", "live").map(({ id }) => id)).toEqual(["midnight"]);
+  expect(findStories("long exposure", "night").map(({ id }) => id)).toEqual(["trails"]);
+  expect(findStories("summer solstice", "live").map(({ id }) => id)).toEqual(["midnight"]);
+});

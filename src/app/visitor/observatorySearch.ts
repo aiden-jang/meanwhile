@@ -2,7 +2,7 @@ import type { HazardReport } from "./hazardReport";
 import { savedCoastScan } from "./savedCoastScan";
 import { journeys } from "../journeys/catalogue";
 import { savedVisitKey, type Library, type Visit } from "./library";
-import { visitNote } from "./VisitShelf";
+import { visitNote } from "./visitNote";
 import { mapLayerNames, type MapLayer } from "../layerVisibility";
 import { findStories, normalizeStoryQuery, storyById } from "../storyIndex";
 import { layerTime } from "../layerTime";

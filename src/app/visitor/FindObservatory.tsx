@@ -4,7 +4,7 @@ import { StoryThumbnail } from "../StoryThumbnail";
 import { storyReaderIntent } from "../ObservatoryViews";
 import { searchStories, normalizeStoryQuery } from "../storyIndex";
 import { savedVisitKey, type Library, type Visit } from "./library";
-import { visitNote } from "./VisitShelf";
+import { visitNote } from "./visitNote";
 import { LayerIcon } from "../LayerIcon";
 import { findObservatory, type ExploreTarget } from "./observatorySearch";
 import type { EarthScene } from "../useObservatory";

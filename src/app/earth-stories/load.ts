@@ -1,13 +1,13 @@
 import { cometStory } from "./cometStory";
 import { faultStory, fireStory, northStory } from "./groundStories";
 import { satelliteStory } from "./satelliteStories";
-import type { EarthStoryId } from "./catalogue";
+import type { FrameStoryId } from "./catalogue";
 import type { EarthStoryData } from "./types";
 import type { SkyCity } from "../../geo/tonight";
 import { isAtlasStory } from "./atlasCatalogue";
 
 export async function loadEarthStory(
-  id: EarthStoryId,
+  id: FrameStoryId,
   choice: string,
   city: SkyCity,
 ): Promise<EarthStoryData> {

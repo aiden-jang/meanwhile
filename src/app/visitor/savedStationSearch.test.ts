@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyLibrary, type Visit } from "./library";
 import { findObservatory } from "./observatorySearch";
 import { savedStationPoint } from "./savedStationPoint";
-import { visitNote } from "./VisitShelf";
+import { visitNote } from "./visitNote";
 import { castAt, pacificMoment } from "../pacific/pacificMoment";
 
 const at = Date.UTC(2022, 0, 15, 8, 59);

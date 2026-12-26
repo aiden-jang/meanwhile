@@ -2,6 +2,8 @@ import { expect, test } from "vitest";
 import { readStoryMoment, writeStoryMoment } from "./storyMoment";
 import { findStories, searchStories } from "../storyIndex";
 import { initialScene } from "../observatoryState";
+import { storyShare } from "./storyShare";
+import { storyChoice } from "../earth-stories/storySelection";
 
 test("every story has a unique address across catalogues", () => {
   const ids = searchStories.map(({ id }) => id);
@@ -18,6 +20,20 @@ test("story links keep the existing scene defaults and shared scene overrides", 
   expect(initialScene({ story: link("radar"), scene: "night" })).toBe("live");
   expect(initialScene({ story: link("deep") })).toBe("live");
   expect(initialScene({ story: link("deep"), scene: "depth" })).toBe("depth");
+});
+
+test.each([
+  ["midnight", "Midnight Sun", "august", "june", Date.UTC(2026, 7, 20, 22)],
+  ["trails", "Star Trails", "south", "north", Date.UTC(2026, 5, 15, 3)],
+] as const)("a shared %s reopens the selected sky at the same instant", (id, title, choice, fallback, at) => {
+  const moment = { id, choice, at, map: false };
+  const share = storyShare(moment, "https://meanwhile.example/#story=sky");
+  const restored = readStoryMoment(new URLSearchParams(new URL(share.url).hash.slice(1)));
+  expect(share.title).toContain(title);
+  expect(restored).toEqual(moment);
+  expect(initialScene({ story: restored! })).toBe("night");
+  expect(storyChoice(id, restored?.choice)).toBe(choice);
+  expect(storyChoice(id, "invalid")).toBe(fallback);
 });
 
 test("story links preserve a subsecond sample, city, projection, selection and chapter", () => {

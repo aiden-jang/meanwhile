@@ -18,6 +18,8 @@ const picks = [
 const catalogueLeads: Record<string, [number, string]> = {
   pacific: [1, "Dive from orbit to a recorded ocean profile."],
   tonga: [1, "Drag the wave through a measured pressure trace."],
+  midnight: [2, "Three nights on the Arctic horizon"],
+  trails: [3, "Four hours of stars over two hemispheres"],
   rupture: [2, "Recorded shaking · Tōhoku"],
   katrina: [3, "Hurricane Katrina · Gulf of Mexico"],
   megaflash: [4, "Satellite lightning detections"],

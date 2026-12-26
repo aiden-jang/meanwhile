@@ -1,6 +1,8 @@
 import type { EarthStoryId } from "./catalogue";
 
 const choices = {
+  midnight: { label: "Night", options: ["june", "may", "august"] },
+  trails: { label: "Hemisphere", options: ["north", "south"] },
   ozone: { label: "Compare season", options: ["2006", "2019"] },
   water: { label: "Region", options: ["California", "Northern California", "Central Valley"] },
   glacier: { label: "Annual velocity", options: ["2024", "2013"] },
