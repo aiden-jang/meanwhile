@@ -1,3 +1,4 @@
+import { PlaybackIcon } from "../PlaybackIcon";
 import { useEffect, useMemo, useState } from "react";
 import { day, replayStops, replayWindow } from "./replayWindow";
 import { EarthPin, Sheet } from "./EarthControls";
@@ -107,7 +108,8 @@ export function Replay({ live, go, shelf }: EarthProps & { shelf: LiveShelf }) {
                 play(!playing);
               }}
             >
-              {playing ? "Pause" : at >= end ? "Replay" : "▶ Play"}
+              <PlaybackIcon playing={playing} ended={at >= end} />
+              {playing ? "Pause" : at >= end ? "Replay" : "Play"}
             </button>
           )}
           {comparison && (

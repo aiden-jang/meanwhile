@@ -84,7 +84,8 @@ export function FloatDivePanel({
             onClick={onClose}
             aria-label={returnLabel}
           >
-            {returnLabel}
+            <span className="observation-back-full">{returnLabel}</span>
+            <span className="observation-back-compact">Back</span>
           </button>
         </div>
       </div>

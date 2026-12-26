@@ -1,3 +1,4 @@
+import { PlaybackIcon } from "../../PlaybackIcon";
 import { SaveView } from "./SaveView";
 import { useMemo, useLayoutEffect, useRef, useState, useEffect, lazy, Suspense } from "react";
 import { sunElevation } from "../../../geo/sun";
@@ -148,7 +149,8 @@ export function Compare({
             play(!playing);
           }}
         >
-          {playing ? "Ⅱ  Pause" : "▶  Play day"}
+          <PlaybackIcon playing={playing} />
+          {playing ? "Pause" : "Play day"}
         </button>
         <div className="track">
           <div>

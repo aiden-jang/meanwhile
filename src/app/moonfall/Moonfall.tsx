@@ -209,7 +209,7 @@ function TraverseControls({
           <output aria-live="off" htmlFor={id}>
             {distance}
           </output>
-          <span>{route.title}</span>
+          {route.stations[0]?.name !== route.title && <span>{route.title}</span>}
         </div>
         <div className="moonfall-scrub">
           <PlaybackButton playing={playing} ended={meters >= length} onClick={() => act(view.toggleRoute)} />

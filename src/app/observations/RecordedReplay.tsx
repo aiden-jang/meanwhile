@@ -2,7 +2,7 @@ import { loadFlashStage, preparedFlashStage } from "../megaflash/loadFlashStage"
 import { StoryDeparture } from "./StoryDeparture";
 import type { StoryMoment } from "./storyMoment";
 import { SharedStory } from "./SharedStory";
-import { ExperienceEnding } from "../journeys/ExperienceEnding";
+import { ObservationEnding } from "./ObservationEnding";
 import { StoryIdentity } from "../journeys/StoryIdentity";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { ConnectedJourney } from "../journeys/ConnectedJourney";
@@ -11,7 +11,7 @@ import { useObservatoryEscape } from "../useObservatoryEscape";
 import type { CameraState } from "../../globe/controls";
 import type { ObservationView } from "./types";
 import type { ReplayId } from "./replays";
-import { ShareMoment, useStorySession } from "./StorySession";
+import { useStorySession } from "./StorySession";
 import { StoryDockProvider } from "./StoryDock";
 import { StoryProjection } from "./StoryProjection";
 import "../archive-scene.css";
@@ -166,12 +166,12 @@ export function ReplayPanel({
             {journeyControls && <ConnectedJourney />}
             {children}
             {shareAfterReading && sharedView}
-            {sharing && <ShareMoment />}
-            {ending && <ExperienceEnding showFinding={finding} showSave={save} />}
-            <details className="replay-sources">
-              <summary>Sources &amp; coverage</summary>
-              <div>{sources}</div>
-            </details>
+            <ObservationEnding sharing={sharing} ending={ending} showFinding={finding} showSave={save}>
+              <details className="replay-sources">
+                <summary>Sources &amp; coverage</summary>
+                <div>{sources}</div>
+              </details>
+            </ObservationEnding>
           </div>
         </StoryDockProvider>
       </div>

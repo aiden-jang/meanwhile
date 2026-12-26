@@ -163,36 +163,62 @@
   border: 1px solid var(--color-hairline);
 }
 
-#observatory-find .find-examples {
-  gap: 6px;
-  margin-block: 4px 14px;
+.find-examples {
+  margin-top: 6px;
+}
+
+#observatory-find .story-search input::placeholder {
+  color: var(--color-dim);
 }
 
 #observatory-find .find-examples button {
-  padding-inline: 9px;
-  border-radius: 3px;
-  text-decoration: underline;
-  text-decoration-color: var(--color-faint);
-  text-underline-offset: 5px;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 16px;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  width: 100%;
+  min-height: 56px;
+  padding-inline: 6px;
+  border-top: 1px solid var(--color-hairline);
+  font-size: 16px;
 }
 
-#observatory-find .find-examples button:is(:hover, :focus-visible) {
-  color: var(--color-ink);
+.find-examples svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  color: var(--color-dim);
+}
+
+.find-examples small {
+  color: var(--color-dim);
+  font: 12px/1.4 var(--font-mono);
+}
+
+.find-examples button:is(:hover, :focus-visible) {
   background: var(--color-raised);
+}
+
+.find-examples button:is(:hover, :focus-visible) svg {
+  color: var(--explore-accent, #f7d6c1);
 }
 
 .find-results {
   margin-top: 0.75rem;
 }
 
-.find-results h3,
 .find-empty {
-  padding: 0.5rem;
+  margin-block: 14px 10px;
   color: var(--color-dim);
-  font-size: var(--text-control);
+  font-size: 14px;
 }
 
 .find-results h3 {
+  padding: 0.5rem;
+  color: var(--color-dim);
   margin-bottom: 4px;
   border-bottom: 1px solid var(--color-hairline);
   font: 450 11px/1.4 var(--font-mono);

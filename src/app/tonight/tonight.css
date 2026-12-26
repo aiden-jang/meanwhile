@@ -23,6 +23,10 @@
   letter-spacing: -0.04em;
 }
 
+.tonight-back .reading-back span {
+  margin: 0;
+}
+
 .tonight-back,
 .tonight-compass .observatory-actions {
   margin: 0;
@@ -384,6 +388,46 @@
   margin-block: 0;
 }
 
+.observatory-intro .meteor-actions,
+.observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-actions {
+  gap: 4px 18px;
+  align-items: center;
+}
+
+.observatory-intro .meteor-actions button,
+.observatory-intro:has(.after-dark-return)
+  .aurora-overflight
+  .observatory-actions
+  button:not(.observatory-primary) {
+  padding-inline: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--color-faint);
+}
+
+.observatory-intro .meteor-actions button:is(:hover, [aria-pressed="true"]),
+.observatory-intro:has(.after-dark-return)
+  .aurora-overflight
+  .observatory-actions
+  button:not(.observatory-primary):hover {
+  color: var(--color-ink);
+  text-decoration-color: #f7d6c1;
+  text-decoration-thickness: 2px;
+}
+
+.observatory-intro:has(.after-dark-return) .observatory-description {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-summary {
+  font-size: 12px;
+  margin-block: 10px;
+}
+
 .after-dark-city {
   display: grid;
   gap: 8px;
@@ -523,15 +567,11 @@
   top: clamp(72px, calc(var(--scene-hud-top) + 104px), calc(100% - 52px));
 }
 
-.after-dark-return {
+.observatory-story .after-dark-return {
   justify-self: start;
   align-self: flex-start;
-  min-height: 44px;
-  padding-inline: 8px;
-  margin-inline-start: -8px;
-  border-radius: 6px;
   color: var(--color-dim);
-  font-size: 13px;
+  font-size: 14px;
   cursor: pointer;
 }
 .after-dark-return:hover {
@@ -682,12 +722,44 @@
     min-height: 44px;
   }
 
-  .observatory-intro:has(.sky-earth-entry) .tonight-heading {
+  .observatory-story:has(.after-dark-return) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0 8px;
+  }
+  .observatory-story .after-dark-return {
+    grid-area: 1 / 2;
+    justify-self: end;
+  }
+  .observatory-story:has(.after-dark-return) .observatory-description,
+  .observatory-story:has(.after-dark-return) .story-identity + h2 {
+    grid-column: 1 / -1;
+  }
+  .observatory-story:has(.after-dark-return) .story-identity {
+    margin: 0;
+  }
+  .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-actions {
+    gap: 2px 14px;
+    margin-top: 12px;
+  }
+  .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-actions button {
+    font-size: 13px;
+  }
+  .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-primary {
+    padding-inline: 10px;
+  }
+  .observatory-intro[data-tonight] .tonight-heading .tonight-back {
+    order: 0;
+  }
+
+  .observatory-intro:has(.sky-earth-entry, .radiant-reading) .tonight-heading {
     flex-direction: row;
+    align-items: center;
     gap: 8px;
   }
 
-  .observatory-intro:has(.sky-earth-entry) .tonight-heading h2 {
+  .observatory-intro:has(.sky-earth-entry, .radiant-reading) .tonight-heading h2 {
     font-size: 34px;
   }
 }

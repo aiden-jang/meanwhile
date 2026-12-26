@@ -1,5 +1,6 @@
 import { useState, type RefObject } from "react";
 import { reportAnalytics } from "../../../analytics/browser";
+import { ShareIcon } from "../ShareIcon";
 import { CopyLink } from "../CopyLink";
 
 import { utc, type LiveMoment } from "./moment";
@@ -19,13 +20,8 @@ export function Playback({ playing }: { playing: boolean }) {
   );
 }
 
-export function ShareIcon() {
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      <path d="M12 15V3m-5 5 5-5 5 5M5 11H4v10h16V11h-1" />
-    </svg>
-  );
-}
+export { ShareIcon };
+
 function caption({ snapshot, stops }: LiveMoment) {
   switch (snapshot.kind) {
     case "quake":

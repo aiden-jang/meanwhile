@@ -9,16 +9,16 @@
 .sun-credits {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 13px;
+  gap: 0 12px;
   margin-top: 12px;
   color: var(--color-dim);
-  font-size: 0.69rem;
+  font-size: 12px;
 }
 
 .sun-credits a {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
+  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -258,14 +258,14 @@
   }
 
   .sun-console {
-    font-size: 11px;
+    font-size: 12px;
   }
   .sun-readings section {
     padding: 6px 9px;
   }
 
   .sun-transport button {
-    font-size: 12px;
+    font-size: 13px;
     white-space: normal;
     padding-inline: 6px;
   }
@@ -283,6 +283,7 @@
     gap: 0;
   }
   .sun-credits {
+    gap: 0 10px;
     margin-top: 4px;
   }
 }

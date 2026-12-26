@@ -50,8 +50,9 @@ export function SkyHeading({
       <h2 id="local-sky-title">{title}</h2>
       <div className="observatory-actions tonight-back">
         {picker}
-        <button className="reading-back" type="button" ref={back} onClick={onBack}>
-          {label}
+        <button className="reading-back" type="button" ref={back} onClick={onBack} aria-label={label}>
+          <span className="observation-back-full">{label}</span>
+          <span className="observation-back-compact">Back</span>
         </button>
       </div>
     </div>

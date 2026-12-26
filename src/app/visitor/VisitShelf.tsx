@@ -1,3 +1,4 @@
+import { KeepMark } from "./KeepMark";
 import { savedCoastScan } from "./savedCoastScan";
 import { alohaReading } from "../pacific/aloha";
 import { timeLabel } from "../tonga/tongaTimeline";
@@ -53,14 +54,15 @@ export function visitNote(visit: Visit) {
   if (visit.position.float) return "Saved float profile and depth";
   return "Opens the latest available view";
 }
-export function SaveVisit({ scan }: { scan?: Visit } = {}) {
+export function SaveVisit({ scan, showIcon = false }: { scan?: Visit; showIcon?: boolean } = {}) {
   const navigation = useStoryNavigation();
   if (!navigation?.active || ["float", "tonga", "sun"].includes(navigation.active)) return null;
   const lunar = navigation.active === "moonfall" ? navigation.current()?.position.sky?.lunar : undefined;
   if (lunar && lunar.station !== null) return null;
   const visit = scan ?? (navigation.active === "rain" ? navigation.current() : undefined);
   const coast = visit && savedCoastScan(visit);
-  const coastKey = coast && visit ? savedVisitKey(visit) : undefined;
+  const key = coast && visit ? savedVisitKey(visit) : navigation.active;
+  const saved = navigation.library.saved.some((entry) => savedVisitKey(entry) === key);
   return (
     <div className="visit-save">
       <button
@@ -83,11 +85,12 @@ export function SaveVisit({ scan }: { scan?: Visit } = {}) {
           }
         }}
       >
+        {showIcon && <KeepMark kept={saved} />}
         {coast
-          ? navigation.library.saved.some((entry) => savedVisitKey(entry) === coastKey)
+          ? saved
             ? "Update saved scan"
             : "Save this scan"
-          : navigation.library.saved.some((entry) => savedVisitKey(entry) === navigation.active)
+          : saved
             ? navigation.active === "river"
               ? "Update river bookmark"
               : navigation.active === "aurora"

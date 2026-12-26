@@ -544,14 +544,16 @@ time resolution; synthetic flights say progress. Endings hold the final observat
 with onward exploration available. Reopening resumes a saved moment; replaying the entrance is explicit.
 Closing an experience returns focus to its entry point and restores the drawer's scroll position.
 
-The shared playback dock pairs a labeled action with a native range control. Progress, saved
+The shared playback dock pairs a circular play mark and a text label with a native range control.
+On entry, the title and playback controls settle once. Moving through the timeline keeps the
+controls still. Reduced motion opens directly on this settled layout. Progress, saved
 marks and the first reading use the same scale. The Tonga timeline keeps both UTC limits
 visible while the current time changes. A comparison divider keeps its own scale and label.
 Through the Pacific uses a warm play control and switches to the icon alone on narrow screens.
 
 Observation and recorded replay panels keep Back beside the title and projection controls on the
 scene. A shared link with a time shows that context before the readings. Other shared links put
-their details after the readings. The playback time sits above the scrubber beside Play. Moonfall’s
+their details after the readings. The playback time sits above the scrubber beside Play. Share and save actions share a row when space allows. Moonfall’s
 playback dock sits over the terrain on roomy desktops and returns to the scrolling control panel
 on smaller screens. Radar prioritizes the selected scan time and playback before optional coverage
 information. Explore presents the UTC time prominently with its date beneath it, and has one source

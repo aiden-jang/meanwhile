@@ -3,3 +3,41 @@ button.story-playback:not([data-playback-intro]) {
   min-block-size: 44px;
   flex-shrink: 0;
 }
+
+.frame :is(.story-dock, .float-playback-row) button.story-playback:not([data-playback-intro]) {
+  background: transparent;
+  color: var(--color-ink);
+  padding-inline: 0;
+  justify-content: start;
+  text-align: left;
+  gap: 9px;
+}
+.frame :is(.story-dock, .float-playback-row) button.story-playback:not([data-playback-intro]) svg {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  flex: none;
+  background: #f7d6c1;
+  color: var(--color-void);
+  border-radius: 50%;
+}
+.frame
+  :is(.story-dock, .float-playback-row)
+  button.story-playback:not([data-playback-intro]):hover:enabled
+  svg {
+  background: var(--color-ink);
+}
+.frame :is(.story-dock, .float-playback-row) button.story-playback:not([data-playback-intro]):focus-visible {
+  outline-color: var(--color-ink);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.story-dock, .float-playback-row) .story-playback svg {
+    transition:
+      scale 180ms ease-out,
+      background-color 180ms ease-out;
+  }
+  :is(.story-dock, .float-playback-row) .story-playback:active svg {
+    scale: 0.91;
+  }
+}

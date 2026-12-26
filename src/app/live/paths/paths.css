@@ -245,7 +245,24 @@
   border-top: 1px solid #c0d6ee33;
   gap: 34px;
 }
+.earth-path .barTime button.primary {
+  background: transparent;
+  color: var(--paper);
+  padding: 0;
+}
+.earth-path .barTime .primary svg {
+  width: 40px;
+  height: 40px;
+  padding: 10px;
+  border-radius: 50%;
+  background: var(--hint);
+  color: #08131e;
+}
+.earth-path .barTime .primary:hover svg {
+  background: #ffd3ab;
+}
 .earth-path .track {
+  min-width: 0;
   flex: 1;
 }
 .earth-path .track > div {
@@ -666,7 +683,7 @@
   }
   .earth-path .barTime .primary {
     font-size: 13px;
-    padding: 0 12px;
+    gap: 6px;
   }
   .earth-path h1,
   .earth-path .geo h1,
@@ -1008,8 +1025,10 @@
   .earth-path .highlights .top .wordmark {
     min-width: 44px;
   }
-  .earth-path .barTime .primary {
-    padding: 0 8px;
+  .earth-path .barTime .primary svg {
+    width: 34px;
+    height: 34px;
+    padding: 8px;
   }
 }
 

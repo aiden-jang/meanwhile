@@ -1,3 +1,4 @@
+import { PlaybackIcon } from "../../PlaybackIcon";
 import { SaveView } from "./SaveView";
 import type { HistoryView } from "./kept";
 import { CompareLight } from "./CompareLight";
@@ -300,15 +301,16 @@ function WeekPlayer({ live, home, edition, retry }: Props & { edition: Week; ret
               play(!playing);
             }}
           >
+            {!reduced && <PlaybackIcon playing={playing} ended={k === 2} />}
             {reduced
               ? k === 2
                 ? "Back to start"
                 : "Next stop"
               : playing
-                ? "Ⅱ Pause"
+                ? "Pause"
                 : k === 2
-                  ? "↻ Replay"
-                  : "▶ Play week"}
+                  ? "Replay"
+                  : "Play week"}
           </button>
           <button className="textAction" onClick={() => show("source")}>
             Source & time ↗

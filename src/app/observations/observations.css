@@ -71,29 +71,37 @@
   text-underline-offset: 3px;
 }
 
-.observation-panel > .story-share {
-  padding-top: 0;
-}
-.observation-panel > .story-share button {
-  font-size: 14px;
-  padding-inline: 12px;
-}
-.observation-panel > .story-share button:hover {
-  background: var(--color-raised);
-}
 .observation-panel[data-observation] {
   row-gap: 10px;
+}
+.observation-panel[data-observation] .observation-introduction {
+  text-wrap: pretty;
+}
+.observation-panel[data-observation] .observation-values dd {
+  font-variant-numeric: tabular-nums;
+}
+.observation-panel[data-observation] .observation-picker select {
+  border-width: 0 0 1px;
+  border-radius: 0;
+  background-color: transparent;
+  color-scheme: dark;
+  text-align-last: end;
+  flex-basis: 13em;
+  max-width: 100%;
+}
+@media (hover: hover) {
+  .observation-panel[data-observation] .observation-picker select:hover {
+    border-color: var(--color-faint);
+  }
 }
 .observation-panel[data-observation] .observation-picker {
   flex-wrap: wrap;
   row-gap: 4px;
 }
-.observation-panel[data-observation] .observation-picker select {
-  flex-basis: 13em;
-  max-width: 100%;
-}
 .observation-panel[data-observation="epic"] .observation-picker select {
   flex-basis: 18em;
+  text-align-last: start;
+  padding-inline-start: 0;
 }
 .observation-picker select {
   text-overflow: ellipsis;

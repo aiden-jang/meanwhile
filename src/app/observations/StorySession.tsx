@@ -2,6 +2,7 @@ import { createContext, useContext, useRef, useState } from "react";
 import type { StoryMoment } from "./storyMoment";
 import type { EarthStoryData } from "../earth-stories/types";
 import type { StoryPlace } from "../discovery/places";
+import { ShareIcon } from "../ShareIcon";
 import { storyShare } from "./storyShare";
 
 export interface StorySessionValue {
@@ -27,9 +28,11 @@ export function ShareMoment({
   current,
   label = "Share this moment",
   share = storyShare,
+  showIcon = false,
 }: {
   current?: () => StoryMoment | undefined;
   label?: string;
+  showIcon?: boolean;
   share?: typeof storyShare;
 } = {}): JSX.Element | null {
   const session = useContext(StorySession);
@@ -67,6 +70,7 @@ export function ShareMoment({
           }
         }}
       >
+        {showIcon && <ShareIcon />}
         {label}
       </button>
       <span role="status" aria-label="Sharing status">

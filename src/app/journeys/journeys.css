@@ -54,3 +54,97 @@
 .story-finding .finding-time {
   font: 12px/1.55 var(--font-mono);
 }
+
+.observation-ending {
+  min-width: 0;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-hairline);
+}
+
+.observation-ending .reading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.reading-actions > :is(.story-share, .visit-save) {
+  display: contents;
+}
+
+.reading-actions > :is(.story-share, .visit-save) > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  color: var(--color-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.reading-actions svg {
+  width: 16px;
+  height: 16px;
+  margin-inline-end: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  color: var(--color-dim);
+}
+
+.reading-actions :is(button:hover, button:focus-visible) svg,
+.reading-actions .keep-mark[data-kept="true"] {
+  color: #f7d6c1;
+}
+
+.reading-actions :is(input, [role="status"]:not(:empty)) {
+  order: 1;
+  flex: 0 0 100%;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.reading-actions [role="status"]:empty {
+  position: absolute;
+}
+
+.observation-ending > .story-onward {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+}
+
+.observation-ending .story-onward svg {
+  color: #f7d6c1;
+}
+
+.observation-ending :is(.story-onward, .reading-actions button):hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.observation-ending > :is(.related-stories, .replay-sources) {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.observation-ending > :is(.related-stories, .replay-sources) > summary {
+  color: var(--color-dim);
+  font-size: 14px;
+}
+
+.observation-ending > :is(.related-stories, .replay-sources) > summary:is(:hover, :focus-visible),
+.observation-ending > .related-stories[open] > summary {
+  color: var(--color-ink);
+}
+
+.observation-ending .related-stories :is(p, button span) {
+  font-size: 13px;
+}
+
+.observation-ending .related-stories strong {
+  font-size: 16px;
+}

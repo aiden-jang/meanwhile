@@ -190,12 +190,18 @@
 }
 
 @media (max-width: 599px) {
-  .zones[data-float-stage="rise"][data-float-inspecting="false"] .observatory-sidebar {
-    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  .frame[data-presentation="observe"]
+    .zones:is([data-float-stage="rise"], [data-float-stage="locate"])[data-float-inspecting="false"] {
+    grid-template-rows: minmax(0, 1fr) min(calc(100% - 112px), clamp(449px, 49dvh + 64px, 514px));
+  }
+  .zones:is([data-float-stage="rise"], [data-float-stage="locate"])[data-float-inspecting="false"]
+    .observatory-sidebar {
+    padding-bottom: calc(60px + env(safe-area-inset-bottom));
   }
   .float-transport[data-inline] {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 68px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
     position: static;
     padding: 0;
     border: 0;
@@ -214,11 +220,6 @@
     grid-template-columns: auto 1fr;
     align-items: center;
     border-block-start: 1px solid var(--color-hairline);
-  }
-  .float-observation [data-reading-actions] button {
-    background: transparent;
-    color: var(--color-ink);
-    padding-inline: 0;
   }
   .float-observation [data-reading-actions] .float-inspect-toggle {
     justify-self: end;
@@ -247,5 +248,12 @@
   }
   .observatory-intro[data-float-stage="rise"] .float-value strong {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 720px) {
+  .observatory-intro[data-float-dive][data-float-stage="rise"] {
+    gap: 4px;
+    padding-block-start: 6px;
   }
 }

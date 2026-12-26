@@ -11,7 +11,7 @@ import { WindLocation } from "./WindLocation";
 import { StoryDeparture } from "./StoryDeparture";
 import { SharedStory } from "./SharedStory";
 import { StoryLoading } from "../StoryLoading";
-import { ExperienceEnding } from "../journeys/ExperienceEnding";
+import { ObservationEnding } from "./ObservationEnding";
 import { FixedJourneyEnding } from "../journeys/FixedJourney";
 import { useStoryNavigation } from "../journeys/StoryNavigation";
 import { CoastWorldReading } from "../journeys/CoastWorldReading";
@@ -30,7 +30,7 @@ import { swellBuoys } from "./swellBuoys";
 import { StoryDockProvider } from "./StoryDock";
 import { StoryProjection } from "./StoryProjection";
 
-import { ShareMoment, useStorySession } from "./StorySession";
+import { useStorySession } from "./StorySession";
 
 type Deck = Omit<ReturnType<typeof useObservationDeck>, "entry"> & {
   entry: Exclude<ObservationId, "iceberg" | "orbit">;
@@ -289,8 +289,7 @@ function ObservationReader({ deck, onClose, closeLabel }: DeckProps): JSX.Elemen
               </FixedJourneyEnding>
             )}
             {shareAfterReading && !water && <SharedStory />}
-            <ShareMoment />
-            <ExperienceEnding
+            <ObservationEnding
               showSave={!coastalRain}
               showFinding={!coast}
               autoRevealFinding={id !== "deep" && id !== "epic" && !coastalRain}

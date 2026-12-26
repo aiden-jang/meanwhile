@@ -238,7 +238,12 @@ test("Deep Time preserves its reconstruction age and returns on the same canvas"
   await selectScene(page, "Below the Surface");
   await openStories(page);
   await page.getByRole("button", { name: "Deep Time", exact: true }).click();
-  await page.getByRole("button", { name: /Pangaea/ }).click();
+  const pangaea = page.getByRole("button", { name: /Pangaea/ });
+  await expect(page.locator("[data-observation=deep] .observation-values").first()).toBeInViewport({
+    ratio: 1,
+  });
+  await pangaea.click();
+  await expect(pangaea).toHaveAttribute("aria-current", "step");
   const age = page.getByRole("slider", { name: "Reconstruction age" });
   await expect(age).toHaveAttribute("aria-valuetext", "230 million years ago");
   await page.getByRole("combobox", { name: "Follow a place" }).selectOption("Rio de Janeiro");

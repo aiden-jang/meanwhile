@@ -318,7 +318,7 @@
 .zone-panel[data-open="false"] {
   display: none;
   opacity: 0;
-  transform: translateX(28px);
+  transform: translateX(14px);
 }
 
 /* The from-state for an element that has only just been rendered. Without it the panel starts at
@@ -326,19 +326,19 @@
 @starting-style {
   .zone-panel[data-open="true"] {
     opacity: 0;
-    transform: translateX(28px);
+    transform: translateX(14px);
   }
 }
 
 /* Below 1280 the panel is a full-width row, so it comes up rather than in from the right. */
 @media (max-width: 1279px) {
   .zone-panel[data-open="false"] {
-    transform: translateY(28px);
+    transform: translateY(16px);
   }
 
   @starting-style {
     .zone-panel[data-open="true"] {
-      transform: translateY(28px);
+      transform: translateY(16px);
     }
   }
 }

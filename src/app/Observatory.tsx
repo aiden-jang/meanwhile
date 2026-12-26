@@ -100,6 +100,8 @@ function ObservatoryContent({
     observations.returnTo("open-aurora-overflight", () => onScene("night")),
   );
   useObservatoryEscape(closeAurora, !solar && (!!aurora.run || aurora.requested));
+  const afterDarkReturn =
+    solar && aurora.run ? "Back to the oval" : (navigationContext?.returnLabel ?? "Back to stars");
   const auroraControls = (
     <AuroraOverflightControls
       aurora={aurora}
@@ -257,18 +259,18 @@ function ObservatoryContent({
               />
             ) : (
               <>
-                {!guidedAurora && (solar || aurora.run || aurora.requested) && (
-                  <button
-                    type="button"
-                    className="after-dark-return reading-back"
-                    onClick={solar ? closeSun : closeAurora}
-                  >
-                    {solar && aurora.run && !guidedAurora
-                      ? "Back to the oval"
-                      : (navigationContext?.returnLabel ?? "Back to stars")}
-                  </button>
-                )}
                 <div className="observatory-story" aria-live="polite" aria-atomic="true">
+                  {!guidedAurora && (solar || aurora.run || aurora.requested) && (
+                    <button
+                      type="button"
+                      className="after-dark-return reading-back"
+                      aria-label={afterDarkReturn}
+                      onClick={solar ? closeSun : closeAurora}
+                    >
+                      <span className="observation-back-full">{afterDarkReturn}</span>
+                      <span className="observation-back-compact">Back</span>
+                    </button>
+                  )}
                   {!guidedAurora && <StoryIdentity id={navigationContext?.active} heading={title} />}
                   <h2 key={title}>{title}</h2>
                   <p key={description} className="observatory-description">

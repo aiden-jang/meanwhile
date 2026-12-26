@@ -19,6 +19,9 @@
   letter-spacing: -0.04em;
 }
 
+.observatory-intro[data-storm-radar] .radar-actions .reading-back span {
+  margin: 0;
+}
 .radar-place {
   flex-wrap: wrap;
 }
@@ -272,6 +275,9 @@
     flex-direction: row;
     align-items: center;
     gap: 8px;
+  }
+  .observatory-intro[data-storm-radar] .radar-heading .radar-actions {
+    order: 0;
   }
   .observatory-intro[data-storm-radar] .radar-heading h2 {
     font-size: clamp(30px, 8.5vw, 36px);

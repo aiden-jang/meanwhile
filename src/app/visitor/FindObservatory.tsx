@@ -22,6 +22,7 @@ import { FindReportResults, useFindReports } from "./FindReportResults";
 import { FindReefResult, reefReading, reefPlace } from "./FindReefResult";
 import { FindLuxorResult, luxorReading } from "./FindLuxorResult";
 import { luxor } from "../shadow/luxor";
+import { FindSuggestions } from "./FindSuggestions";
 
 export function FindObservatory({
   map,
@@ -188,7 +189,7 @@ export function FindObservatory({
             autoComplete="off"
             aria-label="Search places, stories and layers"
             aria-description="Search reports by place or event name."
-            placeholder="Try Tokyo, Tonga or radar…"
+            placeholder="Place, event or topic…"
             value={query}
             onInput={(event) => {
               edit(event.currentTarget.value);
@@ -212,24 +213,14 @@ export function FindObservatory({
       {(!typing || !count) && (
         <>
           <p className="find-empty">
-            {typing ? "No matches. " : ""}
-            Search reports by place or event name, or find cities, layers, stories, journeys and saved
-            readings.
+            {typing ? "No matches. Try one of these searches." : "Suggested searches"}
           </p>
-          <div className="find-examples" aria-label="Search examples">
-            {["Tokyo", "Storm radar", "Ice in Motion"].map((example) => (
-              <button
-                key={example}
-                type="button"
-                onClick={() => {
-                  edit(example);
-                  search.current?.focus();
-                }}
-              >
-                {example}
-              </button>
-            ))}
-          </div>
+          <FindSuggestions
+            onSelect={(example) => {
+              edit(example);
+              search.current?.focus();
+            }}
+          />
         </>
       )}
       {results.reefRecord && (

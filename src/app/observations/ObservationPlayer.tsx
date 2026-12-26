@@ -273,7 +273,6 @@ export function ObservationPlayer({
       {id === "tide" && !coast && option === "1612340" && (
         <BuoyLink at={frame?.at ?? Date.now()} map={map} archive />
       )}
-      {id === "deep" && <DeepTimePin select={selectRecord} />}
       {coastScan && <CoastScanReading frame={coastScan} map={map} />}
       {id === "rain" && <RainbeltControls archive={option === rainArchiveId} pause={pause} />}
       {drifter && data?.mapTarget && (
@@ -362,6 +361,7 @@ export function ObservationPlayer({
                 <button
                   type="button"
                   key={label}
+                  aria-current={index === jump ? "step" : undefined}
                   onClick={() => {
                     setPlaying(false);
                     setSelectedAt(frames[jump]!.at);
@@ -374,6 +374,7 @@ export function ObservationPlayer({
           ) : null}
         </>
       )}
+      {id === "deep" && <DeepTimePin select={selectRecord} />}
       <ObservationSourceNotes
         id={id}
         state={state}

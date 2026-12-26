@@ -6,18 +6,29 @@
 .observatory-intro[data-float-dive] .float-heading h2 {
   font-family: "Instrument Serif", Georgia, serif;
   font-weight: 400;
-  font-size: clamp(38px, 4vw, 60px);
+  font-size: clamp(36px, 3.1vw, 46px);
   line-height: 0.98;
   letter-spacing: -0.025em;
 }
-.float-heading {
+.observatory-intro[data-float-dive] .float-heading {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
 }
-.float-heading .float-actions {
-  order: -1;
+.float-heading .float-actions .reading-back span {
+  margin: 0;
+}
+.float-heading .observation-back-full {
+  display: none;
+}
+.float-heading .observation-back-compact {
+  display: inline;
+}
+.observatory-intro[data-float-dive] .float-heading .float-actions {
+  order: 0;
+  flex: none;
   margin: 0;
 }
 .float-summary {
@@ -224,6 +235,9 @@
   font-size: 12px;
   line-height: 1.6;
 }
+.float-observation button:hover:enabled {
+  color: #f7d6c1;
+}
 .float-observation textarea {
   width: 100%;
   min-height: 72px;
@@ -236,14 +250,14 @@
 }
 .float-observation > div {
   display: grid;
+  justify-items: start;
   gap: 8px;
 }
 .float-observation button {
   min-height: 44px;
-  padding: 10px 14px;
-  background: var(--color-ink);
-  color: var(--color-void);
-  border-radius: 5px;
+  padding: 0;
+  background: transparent;
+  color: var(--color-ink);
   text-align: left;
   font-size: 14px;
   cursor: pointer;
@@ -276,16 +290,8 @@
   .observatory-intro[data-float-dive] {
     gap: 8px;
   }
-  .observatory-intro[data-float-dive] .float-heading {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
   .observatory-intro[data-float-dive] .float-heading h2 {
     font-size: 44px;
-  }
-  .observatory-intro[data-float-dive] .float-heading .float-actions {
-    order: 0;
   }
   .float-summary {
     display: none;
@@ -310,7 +316,7 @@
     gap: 8px;
   }
   .float-value span {
-    font-size: 11px;
+    font-size: 12px;
   }
   .float-value strong {
     font-size: 20px;
@@ -395,6 +401,10 @@
   min-width: 50px;
   font-size: 13px;
   cursor: pointer;
+}
+.float-playback-row > button.story-playback {
+  font: 580 14px/1.2 var(--font-sans);
+  min-width: 95px;
 }
 .float-track {
   flex: 1;

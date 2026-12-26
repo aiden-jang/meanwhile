@@ -42,6 +42,7 @@
     serif;
   letter-spacing: -0.042em;
   margin: 8px 0 18px;
+  text-wrap: balance;
   outline: none;
 }
 .live-drawer p,
@@ -61,6 +62,12 @@
   letter-spacing: -0.03em;
   font-size: 21px;
   margin: 30px 0 10px;
+}
+.live-drawer:is([data-panel="menu"], [data-panel="reading"]) > div > h3 {
+  color: var(--color-dim);
+  font: 450 12px/1.5 var(--font-mono);
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
 }
 .live-drawer small,
 .live-kicker,
@@ -123,7 +130,7 @@
 .sky-actions > button,
 .live-take,
 .live-retry,
-.live-drawer button[aria-pressed]:not(.live-filter button) {
+.live-drawer:not([data-panel="reading"]) button[aria-pressed]:not(.live-filter button) {
   font-size: 15px;
   border: 1px solid #d2e3ff44;
   border-radius: 5px;
@@ -131,16 +138,55 @@
   font-weight: 520;
 }
 .live-filter button[aria-pressed="true"],
-.live-take,
-.live-drawer[data-panel="reading"] button[aria-pressed] {
+.live-take {
   color: #081521;
   background: var(--peach);
 }
+.live-actions .live-take:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
 .live-opening .live-take:hover,
-.live-filter button[aria-pressed="true"]:hover,
-.live-drawer[data-panel="reading"] button[aria-pressed]:hover {
+.live-filter button[aria-pressed="true"]:hover {
   color: #111;
   background: #ffcdac;
+}
+.live-drawer[data-panel="reading"] button[aria-pressed] {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  color: var(--color-ink);
+}
+.live-drawer[data-panel="reading"] button[aria-pressed]:is(:hover, [aria-pressed="true"]) {
+  color: var(--peach);
+}
+.live-drawer[data-panel="reading"] button[aria-pressed="false"]::before {
+  content: "";
+  width: 13px;
+  height: 17px;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 100%,
+    50% 76%,
+    0 100%,
+    0 0,
+    12% 9%,
+    12% 83%,
+    50% 66%,
+    88% 83%,
+    88% 9%,
+    12% 9%
+  );
+  background: currentColor;
+}
+.live-drawer[data-panel="reading"] .live-facts + p {
+  margin-bottom: 6px;
+  text-wrap: pretty;
 }
 .live-drawer .live-filter {
   gap: clamp(16px, 2vw, 32px);
@@ -202,12 +248,16 @@
   margin-bottom: 5px;
 }
 .live-drawer[data-panel="menu"] .live-shot small {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   font: 14px/1.4 var(--font-sans);
   color: var(--color-dim);
 }
 .live-drawer[data-panel="menu"] .live-shot b {
-  font-size: 23px;
+  font:
+    400 clamp(30px, 2.4vw, 36px)/1.08 "Instrument Serif",
+    Georgia,
+    serif;
+  letter-spacing: -0.02em;
 }
 .live-drawer[data-panel="menu"] .live-shot em {
   color: var(--peach);
@@ -316,6 +366,7 @@
   color: var(--color-dim);
   text-align: left;
   font-size: 13px;
+  font-variant-numeric: tabular-nums;
 }
 .feed-reading .live-retry {
   flex-shrink: 0;
