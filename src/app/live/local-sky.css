@@ -148,6 +148,7 @@
   color: #f5f5ef;
 }
 .sky-caption p {
+  min-height: 2lh;
   font-size: 19px;
   color: #c0d1df;
   letter-spacing: -0.014em;
@@ -410,6 +411,32 @@
   }
   .night .sky-sights button {
     font-size: 12px;
+  }
+}
+@media (max-width: 850px) and (max-height: 819px) {
+  .night {
+    min-height: 100dvh;
+  }
+  .night > canvas {
+    height: max(540px, 100svh);
+  }
+  .night .sky-copy {
+    margin: max(249px, 46svh) 0 10px;
+  }
+  .night .sky-copy > h2 {
+    margin: 5px 0 8px;
+  }
+  .night .sky-copy h2 label {
+    font-size: min(12vw, 7svh);
+  }
+  .night .sky-copy h3 {
+    font-size: 18px;
+  }
+  .night .sky-caption p {
+    font-size: 14px;
+  }
+  .night .sky-sights {
+    margin-top: 3px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {

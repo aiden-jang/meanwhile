@@ -67,8 +67,18 @@ export function createAuroraFlight(camera: PerspectiveCamera) {
   };
 }
 
-export function frameHeldAurora(controls: Controls, heldRun: AuroraRun | null, held: AuroraRun | null) {
-  if (heldRun?.probe === undefined || heldRun.route !== held?.route) controls.holdOverflight(!!heldRun);
+export function frameAurora(
+  controls: Controls,
+  run: AuroraRun | null,
+  previous: AuroraRun | null,
+  guided: boolean,
+) {
+  const heldRun = run?.held ? run : null;
+  const held = previous?.held ? previous : null;
+  // Apply the hold first. A shared forecast without a saved pose must land at the oval immediately.
+  if (heldRun !== held && (heldRun?.probe === undefined || heldRun.route !== held?.route))
+    controls.holdOverflight(!!heldRun);
+  if (run?.route !== previous?.route && (guided || !run)) controls.setOverflight(run?.route.focus ?? null);
   if (heldRun?.pose) {
     if (heldRun.probe !== undefined && heldRun.route !== held?.route) {
       controls.flyTo(heldRun.pose.lon, heldRun.pose.lat, heldRun.pose.zoom, false, true);

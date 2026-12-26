@@ -128,7 +128,7 @@ export function overlayPlacement({
         found?.quake && state.depthSink
           ? 1 - sinkFraction(found.quake.primary.depthKm) * (1 - globe.controls.morph())
           : 1;
-      const at = found ? globe.controls.project(found.lon, found.lat, radius) : null;
+      const at = found ? globe.controls.project(found.lon, found.lat, radius, box) : null;
       node.style.opacity = at ? "1" : "0";
       if (!at || !found) {
         if (node === tooltip.current && tooltipKey) {

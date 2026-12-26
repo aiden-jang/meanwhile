@@ -41,6 +41,7 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
       ).filter(({ width, height }) => width > 0 && height > 0)
     : [];
   const zoom = controls.state().zoom;
+  let bounds: DOMRect | undefined;
   const parents = new Map<Element, DOMRect>();
   const placeWidths = new Map<HTMLElement, number>();
   const worldMarkers: HTMLElement[] = [];
@@ -76,6 +77,7 @@ export function positionObservationAnchors(canvas: HTMLCanvasElement, controls: 
       depth === undefined
         ? Number(anchor.dataset["anchorRadius"] ?? 1.01)
         : 1 - Number(depth) / EARTH_RADIUS_KM,
+      (bounds ??= canvas.getBoundingClientRect()),
     );
     if (readingLabel && anchor === evidenceSource)
       positionReadingLabel(readingLabel, point, controls.morph());

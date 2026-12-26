@@ -127,7 +127,7 @@ export function entranceDone(to: CameraTarget): boolean {
   return !!to.intro && to.intro.elapsed >= INTRO_SECONDS;
 }
 
-// Fixed slices preserve the critically damped flight across fast and slow displays.
+// Exact critical damping keeps the same path when frame intervals vary during a flight.
 export function advanceCameraSpring(
   at: CameraPose,
   velocity: CameraPose,
@@ -135,41 +135,44 @@ export function advanceCameraSpring(
   dt: number,
   clampZoom: (z: number) => number,
 ): boolean {
-  const slices = Math.min(64, Math.max(1, Math.ceil(dt * 120)));
-  const h = dt / slices;
-  for (let i = 0; i < slices; i++) {
-    let shortest = to.lon - at.lon;
-    shortest -= Math.round(shortest / 360) * 360;
-    const acc = (gap: number, speed: number): number => 100 * gap - 20 * speed;
-    velocity.lon += acc(shortest, velocity.lon) * h;
-    velocity.lat += acc(to.lat - at.lat, velocity.lat) * h;
-    at.lon += velocity.lon * h;
-    at.lat += velocity.lat * h;
-    if (to.arc) {
-      const { span, pull, fromZoom } = to.arc;
-      const progress = clamp(1 - spanDeg(at.lon, at.lat, to.lon, to.lat) / span);
-      at.zoom = clampZoom(
-        (fromZoom + (to.zoom - fromZoom) * progress) / (1 + pull * Math.sin(Math.PI * progress)),
-      );
-      velocity.zoom = 0;
-    } else {
-      velocity.zoom += acc(to.zoom - at.zoom, velocity.zoom) * h;
-      at.zoom += velocity.zoom * h;
-    }
-    // Arc zoom derives from geographic progress, so only non-arc flights use its own settle threshold.
-    if (
-      Math.abs(shortest) < 0.05 &&
-      Math.abs(to.lat - at.lat) < 0.05 &&
-      (to.arc || Math.abs(to.zoom - at.zoom) < 0.001) &&
-      Math.abs(velocity.lon) < 0.5 &&
-      Math.abs(velocity.lat) < 0.5
-    ) {
-      at.lon = to.lon;
-      at.lat = to.lat;
-      at.zoom = to.zoom;
-      velocity.lon = velocity.lat = velocity.zoom = 0;
-      return false;
-    }
+  const rate = 10;
+  const decay = Math.exp(-rate * dt);
+  const travel = 1 - (1 + rate * dt) * decay;
+  const drift = dt * decay;
+  const pull = rate * rate * drift;
+  const retain = (1 - rate * dt) * decay;
+  const destination = to.lon - 360 * Math.round((to.lon - at.lon) / 360);
+  const lonGap = destination - at.lon;
+  const latGap = to.lat - at.lat;
+  at.lon += lonGap * travel + velocity.lon * drift;
+  at.lat += latGap * travel + velocity.lat * drift;
+  velocity.lon = lonGap * pull + velocity.lon * retain;
+  velocity.lat = latGap * pull + velocity.lat * retain;
+  if (to.arc) {
+    const { span, pull, fromZoom } = to.arc;
+    const progress = clamp(1 - spanDeg(at.lon, at.lat, to.lon, to.lat) / span);
+    at.zoom = clampZoom(
+      (fromZoom + (to.zoom - fromZoom) * progress) / (1 + pull * Math.sin(Math.PI * progress)),
+    );
+    velocity.zoom = 0;
+  } else {
+    const zoomGap = to.zoom - at.zoom;
+    at.zoom += zoomGap * travel + velocity.zoom * drift;
+    velocity.zoom = zoomGap * pull + velocity.zoom * retain;
   }
-  return true;
+  // At close range a fixed angular tolerance would snap the surface several pixels on arrival.
+  const tolerance = 0.05 / Math.max(1, to.zoom * to.zoom);
+  if (
+    Math.abs(destination - at.lon) >= tolerance ||
+    Math.abs(to.lat - at.lat) >= tolerance ||
+    (!to.arc && Math.abs(to.zoom - at.zoom) >= 0.001) ||
+    Math.abs(velocity.lon) >= 0.5 ||
+    Math.abs(velocity.lat) >= 0.5
+  )
+    return true;
+  at.lon = to.lon;
+  at.lat = to.lat;
+  at.zoom = to.zoom;
+  velocity.lon = velocity.lat = velocity.zoom = 0;
+  return false;
 }

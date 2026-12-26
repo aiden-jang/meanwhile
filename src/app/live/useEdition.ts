@@ -35,19 +35,23 @@ export function useEdition(
 
   useLayoutEffect(() => {
     if (!world) return;
+    const canvas = document.querySelector("#globe-view canvas");
     const project = () => {
+      const bounds = canvas?.getBoundingClientRect();
+      const { innerWidth: width, innerHeight: height } = window;
       const placed: { x: number; y: number }[] = [];
       markers.current.forEach((el, k) => {
         if (!el) return;
         const { lon, lat } = edition.stories[k];
-        const p = world.controls.project(lon, lat);
-        el.hidden = !p || p.y < 62 || p.x < 22 || p.x > innerWidth - 22 || p.y > innerHeight - 22;
-        if (!p || el.hidden) return;
+        const p = world.controls.project(lon, lat, 1, bounds);
+        const hidden = !p || p.y < 62 || p.x < 22 || p.x > width - 22 || p.y > height - 22;
+        if (el.hidden !== hidden) el.hidden = hidden;
+        if (!p || hidden) return;
         el.style.left = p.x + "px";
         el.style.top = p.y + "px";
         const near = placed.some((v) => Math.abs(v.y - p.y) < 36 && Math.abs(v.x - p.x) < 175);
-        el.dataset.flip =
-          p.x > innerWidth - (innerWidth < 600 ? 125 : 200) || (near && p.x > 150) ? "1" : "0";
+        const flip = p.x > width - (width < 600 ? 125 : 200) || (near && p.x > 150) ? "1" : "0";
+        if (el.dataset.flip !== flip) el.dataset.flip = flip;
         placed.push(p);
       });
     };

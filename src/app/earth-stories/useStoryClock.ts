@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
+import { createStoryTimer, type StoryTiming } from "./storyTimer";
 
 export function useStoryClock(
   count: number,
@@ -8,36 +9,28 @@ export function useStoryClock(
   autoPlay: boolean,
   duration = Math.min(24000, Math.max(6000, count * 900)),
   pace?: (position: number) => number,
-  timing: "sampled" | "elapsed" = "sampled",
+  timing: StoryTiming = "sampled",
 ) {
-  const [position, setPosition] = useState(initial);
+  const [timer] = useState(() => createStoryTimer(initial));
+  const [position, publish] = useState(initial);
   const [playing, setPlaying] = useState(
-    autoPlay && !restored && !matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => autoPlay && !restored && !matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [cinematic, setCinematic] = useState(!restored);
-  const clock = useRef(position);
   const stopAt = useRef<number>();
-  clock.current = position;
+  const setPosition = (next: number) => {
+    timer.seek(next);
+    publish(next);
+  };
   useEffect(() => {
     if (!playing || count < 2) return;
     let request = 0;
-    let previous: number | undefined;
-    let readout = 0;
+    const rate = (count - 1) / duration;
     function tick(now: number) {
       const last = stopAt.current ?? count - 1;
-      const elapsed = previous === undefined ? 0 : now - previous;
-      const dt = timing === "elapsed" ? elapsed : Math.min(100, elapsed);
-      previous = now;
-      if (!waiting.current)
-        clock.current = Math.min(
-          last,
-          clock.current + (dt * (count - 1) * (pace?.(clock.current) ?? 1)) / duration,
-        );
-      if (now - readout >= 65 || clock.current === last) {
-        setPosition(clock.current);
-        readout = now;
-      }
-      if (clock.current < last) request = requestAnimationFrame(tick);
+      const next = timer.tick(now, last, !!waiting.current, rate, timing, pace);
+      if (next !== undefined) publish(next);
+      if (next !== last) request = requestAnimationFrame(tick);
       else {
         stopAt.current = undefined;
         setPlaying(false);
@@ -45,7 +38,7 @@ export function useStoryClock(
     }
     function visibility() {
       cancelAnimationFrame(request);
-      previous = undefined;
+      timer.resetTime();
       if (!document.hidden) request = requestAnimationFrame(tick);
     }
     visibility();
@@ -54,7 +47,7 @@ export function useStoryClock(
       cancelAnimationFrame(request);
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [count, duration, pace, playing, timing, waiting]);
+  }, [count, duration, pace, playing, timer, timing, waiting]);
   useEffect(() => {
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const stop = () => {
@@ -90,13 +83,14 @@ export function useStoryClock(
     },
     resume() {
       setCinematic(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-      setPlaying(clock.current < count - 1);
+      setPlaying(position < count - 1);
     },
     replay() {
+      const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
       stopAt.current = undefined;
       setPosition(0);
-      setCinematic(!matchMedia("(prefers-reduced-motion: reduce)").matches);
-      setPlaying(!matchMedia("(prefers-reduced-motion: reduce)").matches);
+      setCinematic(motion);
+      setPlaying(motion);
     },
     toggle() {
       if (!playing && position >= count - 1) {

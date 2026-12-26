@@ -10,6 +10,7 @@ import { Wordmark } from "../Wordmark";
 import { evening, skyReading } from "./evening";
 import { flight, useReducedMotion } from "./useLiveTour";
 import { SkyActions } from "./SkyActions";
+import type { watchSky } from "./paintSky";
 import "./local-sky.css";
 
 interface Props {
@@ -116,30 +117,28 @@ function Night({
   );
   const art = useRef<HTMLCanvasElement>(null);
   const [unavailable, fail] = useState(false);
+  const view = useRef({ city, when, reading, trail });
+  const painter = useRef<ReturnType<typeof watchSky>>();
+  useLayoutEffect(() => {
+    view.current = { city, when, reading, trail };
+    painter.current?.draw();
+  }, [city, when, reading, trail]);
   useLayoutEffect(() => {
     const node = art.current!;
-    let stopped = false,
-      frame = 0;
-    let observer: ResizeObserver | undefined;
+    let stopped = false;
     Promise.all([import("./paintSky"), loadStars()])
-      .then(([{ paintSky }, stars]) => {
-        if (stopped) return;
-        const draw = () => {
-          cancelAnimationFrame(frame);
-          frame = requestAnimationFrame(() => paintSky(node, city, when, reading, stars, trail));
-        };
-        observer = new ResizeObserver(draw);
-        observer.observe(node);
+      .then(([{ watchSky }, stars]) => {
+        if (!stopped) painter.current = watchSky(node, stars, () => view.current);
       })
       .catch(() => {
         if (!stopped) fail(true);
       });
     return () => {
       stopped = true;
-      observer?.disconnect();
-      cancelAnimationFrame(frame);
+      painter.current?.dispose();
+      painter.current = undefined;
     };
-  }, [city, when, reading, trail]);
+  }, []);
   return (
     <section className="live-opening night">
       <canvas ref={art} aria-hidden="true" />
@@ -228,7 +227,11 @@ function Night({
             max={(end - start) / 60000}
             step="1"
             value={(when - start) / 60000}
-            onInput={(e) => setTime(start + e.currentTarget.valueAsNumber * 60000)}
+            onInput={(e) => {
+              // Reserve the next paint before another input arrives. The layout effect supplies its latest sky.
+              painter.current?.draw();
+              setTime(start + e.currentTarget.valueAsNumber * 60000);
+            }}
           />
         </div>
         <div className="sky-ends">

@@ -1,6 +1,8 @@
 import { PerspectiveCamera } from "three";
-import { describe, expect, it } from "vitest";
-import { createAuroraFlight } from "./auroraFlight";
+import { describe, expect, it, vi } from "vitest";
+import { createAuroraFlight, frameAurora } from "./auroraFlight";
+import { createControls } from "./controls";
+import type { AuroraRun } from "../sources/auroraRoute";
 
 describe("aurora flight framing", () => {
   it("banks toward the oval, sweeps the veil, and settles back to the geographic camera", () => {
@@ -38,3 +40,39 @@ describe("aurora flight framing", () => {
     expect(flight.sweep()).toBe(0);
   });
 });
+
+it.each([1, -1] as const)(
+  "a held forecast frames the correct pole before replay for hemisphere %i",
+  (hemisphere) => {
+    vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
+    try {
+      const controls = createControls(
+        new PerspectiveCamera(32, 1),
+        { clientHeight: 844, clientWidth: 390 } as HTMLCanvasElement,
+        { lon: -74, lat: 40 },
+        32,
+      );
+      const focus = { lon: 270, lat: 65 * hemisphere, probability: 30 };
+      const run: AuroraRun = {
+        held: true,
+        route: { hemisphere, focus, oval: [focus] },
+        forecast: {} as AuroraRun["forecast"],
+      };
+      frameAurora(controls, run, null, true);
+      controls.enter();
+      const pole = { lon: 270, lat: 75 * hemisphere, zoom: 1.18 };
+      expect(controls.state()).toEqual(pole);
+      expect(controls.auroraSweep()).toBe(1);
+      const saved = { ...run, pose: { lon: 15, lat: 60 * hemisphere, zoom: 1.4 } };
+      frameAurora(controls, saved, run, true);
+      expect(controls.state()).toEqual(saved.pose);
+      frameAurora(controls, { forecast: run.forecast, route: { ...run.route } }, saved, true);
+      expect(controls.auroraSweep()).toBe(0);
+      for (let i = 0; i < 240; i++) controls.step(1 / 60);
+      expect(controls.state()).toEqual(pole);
+      expect(controls.auroraSweep()).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  },
+);

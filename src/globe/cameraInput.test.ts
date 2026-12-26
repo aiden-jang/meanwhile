@@ -6,6 +6,86 @@ import type { ScrubDepth } from "./descentInput";
 
 afterEach(() => vi.unstubAllGlobals());
 
+function orbit() {
+  let now = 0;
+  const motion = { matches: false };
+  vi.stubGlobal("performance", { now: () => now });
+  vi.stubGlobal("window", Object.assign(new EventTarget(), { matchMedia: () => motion }));
+  const surface = Object.assign(new EventTarget(), {
+    clientWidth: 1000,
+    clientHeight: 625,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1000, height: 625 }),
+  });
+  const camera = new PerspectiveCamera(32, 1.6);
+  const controls = createControls(camera, surface as unknown as HTMLCanvasElement, { lon: 0, lat: 0 }, 32);
+  controls.setFit(4, 4);
+  const detach = controls.attach(() => {});
+  const pointer = (type: string, id: number, x: number) => {
+    now += 20;
+    surface.dispatchEvent(
+      Object.assign(new Event(type), { button: 0, pointerId: id, clientX: x, clientY: 312.5 }),
+    );
+  };
+  return { controls, camera, pointer, detach, motion };
+}
+
+test("a finger resuming orbit after a pinch owns both the displayed pose and the throw direction", () => {
+  const { pointer, controls, detach } = orbit();
+  pointer("pointerdown", 1, 420);
+  pointer("pointerdown", 2, 580);
+  pointer("pointermove", 2, 640);
+  controls.step(0.05);
+  pointer("pointerup", 2, 640);
+  const pinched = controls.state();
+  pointer("pointermove", 1, 430);
+  const dragged = controls.state();
+  expect(dragged.lon).toBeLessThan(pinched.lon);
+  controls.step(0.05);
+  expect(controls.state()).toEqual(dragged);
+  pointer("pointerup", 1, 430);
+  controls.step(0.05);
+  expect(controls.state().lon).toBeLessThan(dragged.lon);
+  detach();
+});
+
+test("a flick covers the same angle after 400ms at different display rates and stops for reduced motion", () => {
+  const coast = (hz: number) => {
+    const { pointer, controls, motion, detach } = orbit();
+    pointer("pointerdown", 1, 500);
+    pointer("pointermove", 1, 530);
+    pointer("pointerup", 1, 530);
+    const start = controls.state().lon;
+    for (let frame = 0; frame < hz * 0.4; frame++) controls.step(1 / hz);
+    const end = controls.state().lon;
+    motion.matches = true;
+    controls.step(1 / hz);
+    expect.soft(controls.state().lon).toBe(end);
+    detach();
+    return start - end;
+  };
+  const fast = coast(120);
+  expect(fast).toBeGreaterThan(40);
+  expect(coast(15)).toBeCloseTo(fast, 6);
+});
+
+test("a close flight settles within a pixel of its destination before locking on", () => {
+  const { controls, camera, detach } = orbit();
+  controls.setView({ lon: 0, lat: 0, zoom: 12 });
+  camera.zoom = controls.magnification();
+  camera.updateProjectionMatrix();
+  controls.flyTo(8, 0, 12);
+  let previousOffset = Infinity;
+  for (let frame = 0; frame < 120; frame++) {
+    controls.step(1 / 60);
+    controls.apply();
+    if (controls.state().lon === 8) break;
+    previousOffset = Math.abs(controls.project(8, 0)!.x - 500);
+  }
+  expect(controls.state().lon).toBe(8);
+  expect(previousOffset).toBeLessThan(1);
+  detach();
+});
+
 test("descent gestures share the canvas with orbit and pinch, then release it to Explore", () => {
   vi.stubGlobal("window", new EventTarget());
   const surface = Object.assign(new EventTarget(), { clientHeight: 800 });

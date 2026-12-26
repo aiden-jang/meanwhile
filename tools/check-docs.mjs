@@ -30,7 +30,7 @@ const headings = anchors(doc);
 const markdownAnchors = new Map([[resolve(DOC), headings]]);
 
 const indexed = new Map([...doc.matchAll(/^- \[([\w/.-]+)\]\(#([\w-]+)\)$/gm)].map((m) => [m[1], m[2]]));
-const files = globSync("{src,e2e}/**/*.{ts,tsx}");
+const files = globSync("{src,e2e}/**/*.{ts,tsx}").map((file) => file.replaceAll("\\", "/"));
 const problems = [];
 
 for (const file of files) {

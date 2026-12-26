@@ -28,6 +28,12 @@ export function attachCameraInput(canvas: HTMLCanvasElement, input: CameraInput)
     const [a, b] = [...pointers.values()];
     return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0;
   };
+  const startDrag = (point: Point) => {
+    start = point;
+    dragging = false;
+    draggingDepth = false;
+    lastMove = { ...point, t: performance.now() };
+  };
   const down = (event: PointerEvent) => {
     if (input.blocked() || event.button !== 0) return;
     try {
@@ -37,13 +43,8 @@ export function attachCameraInput(canvas: HTMLCanvasElement, input: CameraInput)
     }
     const point = { x: event.clientX, y: event.clientY };
     pointers.set(event.pointerId, point);
-    if (pointers.size === 1) {
-      start = point;
-      dragging = false;
-      draggingDepth = false;
-    }
+    if (pointers.size === 1) startDrag(point);
     input.grab();
-    lastMove = { ...point, t: performance.now() };
     if (pointers.size === 2) {
       draggingDepth = false;
       pinchDist = spread();
@@ -56,6 +57,7 @@ export function attachCameraInput(canvas: HTMLCanvasElement, input: CameraInput)
     if (!prev || input.blocked()) return;
     const point = { x: event.clientX, y: event.clientY };
     pointers.set(event.pointerId, point);
+    if (pointers.size > 2) return;
     if (pointers.size === 2) {
       const now = spread();
       if (pinchDist > 0 && now > 0) {
@@ -85,10 +87,12 @@ export function attachCameraInput(canvas: HTMLCanvasElement, input: CameraInput)
     input.change();
   };
   const up = (event: PointerEvent) => {
-    pointers.delete(event.pointerId);
-    pinchDist = 0;
+    if (!pointers.delete(event.pointerId)) return;
+    pinchDist = pointers.size === 2 ? spread() : 0;
     input.release(performance.now() - lastMove.t > 90 || event.type === "pointercancel", pointers.size);
     if (pointers.size === 0) start = null;
+    // Let the pinch settle unless the remaining finger deliberately starts another drag.
+    if (pointers.size === 1) startDrag(pointers.values().next().value!);
   };
   const wheel = (event: WheelEvent) => {
     if (input.blocked()) return;

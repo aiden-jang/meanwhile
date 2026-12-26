@@ -11,19 +11,20 @@ export function createRenderResolution(
   const budget = createFrameBudget();
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let width = 0,
-    height = 0;
-  function apply() {
+    height = 0,
+    pixelRatio = 0;
+  function apply(nextWidth = width, nextHeight = height) {
     const ratio = Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * budget.scale());
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(width, height, false);
+    if (width === nextWidth && height === nextHeight && pixelRatio === ratio) return;
+    width = nextWidth;
+    height = nextHeight;
+    pixelRatio = ratio;
+    // setPixelRatio also resizes and clears the canvas, even at the same size.
+    renderer.setDrawingBufferSize(width, height, ratio);
     for (const marker of markers) marker.setPixelRatio(ratio);
   }
   return {
-    resize(nextWidth: number, nextHeight: number) {
-      width = nextWidth;
-      height = nextHeight;
-      apply();
-    },
+    resize: apply,
     frame(full = false) {
       if (width && height && budget.sample(performance.now(), reduced.matches, document.hidden)) apply();
       return clip(full);

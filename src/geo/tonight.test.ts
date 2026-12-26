@@ -1,5 +1,13 @@
 import { expect, test } from "vitest";
-import { horizontal, localNight, localNightOn, moonsetBetween, skyBodies, type SkyCity } from "./tonight";
+import {
+  horizontal,
+  localNight,
+  localNightOn,
+  moonsetBetween,
+  moonWaning,
+  skyBodies,
+  type SkyCity,
+} from "./tonight";
 import { moonNight, nightTrail } from "./nightTrail";
 import { sunElevation } from "./sun";
 
@@ -91,4 +99,12 @@ test("the Moon’s path ends at sunrise when the local sunset falls after midnig
   const night = localNightOn(city, "2026-06-21");
   expect(night.start).toBe(Date.parse("2026-06-22T00:04:00Z"));
   expect(moonNight(city, night.start).points.at(-1)?.at).toBe(night.end);
+});
+
+test("the lunar shadow stays on one side while the rounded brightness holds steady", () => {
+  const from = Date.UTC(2026, 11, 26, 20, 22);
+  for (let minute = 0; minute <= 150; minute += 6) {
+    expect(moonWaning(from + minute * 60_000)).toBe(true);
+  }
+  expect(moonWaning(Date.UTC(2026, 11, 19))).toBe(false);
 });

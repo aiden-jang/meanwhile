@@ -76,7 +76,7 @@ export function createSurfaceLayers(
       const flare = Math.sin(Math.PI * reveal.value);
       rim.material.uniforms["uIntensity"]!.value = (0.3 + 0.42 * flare) * (1 - morph.value) * (1 - local);
       glint.material.uniforms["uIntensity"]!.value = (0.3 + 0.18 * flare) * (1 - morph.value) * (1 - local);
-      rim.visible = glint.visible = morph.value < 0.999;
+      rim.visible = glint.visible = morph.value < 0.999 && local < 1;
     },
   };
 }

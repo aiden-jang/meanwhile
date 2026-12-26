@@ -128,7 +128,7 @@ function PassPlayer({
     (position: number) => (watching && position >= lead - 1 && position <= last + 1 ? passRate : 1),
     [watching, lead, last, passRate],
   );
-  const clock = useStoryClock(frames.length, start, waiting, !!initial?.at, false, 22_000, pace);
+  const clock = useStoryClock(frames.length, start, waiting, !!initial?.at, false, 22_000, pace, "frames");
   const index = Math.floor(clock.position);
   const frame = frames[index] ?? frames[0]!;
   const time = timeOf(frame.at);

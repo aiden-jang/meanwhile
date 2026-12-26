@@ -1963,9 +1963,10 @@ Above `CLUSTER_UNTIL` nothing is binned: by then every event has room, and colla
 
 ### src/globe/cameraFlight.ts
 
-`advanceCameraSpring` owns fixed-slice integration for navigation, preserving the geographic settle
-threshold and the arc's distance-based zoom. The arrival is a separate finite path: it begins close
-to the horizon and reaches the original destination exactly, including shared camera positions.
+`advanceCameraSpring` solves the critically damped flight directly over each frame interval.
+Its settle tolerance tightens with magnification, and arc zoom still follows geographic progress.
+The arrival follows a separate path from near the horizon to the exact destination, including
+shared camera positions.
 The target owns its arrival clock, so any ordinary input that replaces the target interrupts it.
 
 ### src/globe/cameraRig.ts

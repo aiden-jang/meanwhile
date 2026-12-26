@@ -184,7 +184,6 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   const ocean = new Mesh(oceanGeom, new MeshBasicMaterial({ color: COLOR_SPHERE, side: DoubleSide }));
   morphable(ocean.material, morph);
   ocean.renderOrder = 0;
-  spin.add(ocean);
 
   const fillGeom = new BufferGeometry();
   fillGeom.setAttribute("position", new BufferAttribute(land.position, 3));
@@ -200,7 +199,6 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   );
   morphable(fill.material, morph);
   fill.renderOrder = 1;
-  spin.add(fill);
 
   const gratGeom = new BufferGeometry();
   const grid = graticule(15, RADIUS_GRATICULE);
@@ -216,7 +214,6 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   );
   morphable(grat.material, morph);
   grat.renderOrder = 0.5;
-  spin.add(grat);
 
   const plateGeom = new BufferGeometry();
   const plateBuilt = buildPlates();
@@ -234,7 +231,6 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   );
   morphable(plateLines.material, morph);
   plateLines.renderOrder = 3;
-  spin.add(plateLines);
 
   /* The bright edge of the reveal. Same buffer, sorted nearest-first, so it is a second draw range
      sliding along it rather than a shader. */
@@ -245,7 +241,6 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   morphable(plateEdge.material, morph);
   plateEdge.renderOrder = 3;
   plateEdge.geometry.setDrawRange(0, 0);
-  spin.add(plateEdge);
 
   const coastGeom = new BufferGeometry();
   coastGeom.setAttribute("position", new BufferAttribute(land.coast, 3));
@@ -253,10 +248,8 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   const coast = new LineSegments(coastGeom, new LineBasicMaterial({ color: COLOR_COAST }));
   morphable(coast.material, morph);
   coast.renderOrder = 4;
-  spin.add(coast);
 
   const { night, aurora, dayline, setAurora, placeShadow } = createNightSurface(morph);
-  spin.add(night);
   const eclipseTrack = createEclipseTrack();
   spin.add(eclipseTrack.path);
 
@@ -268,7 +261,9 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
   const lights = createSurfaceLayers(sunDir, morph, COLOR_RIM, COLOR_GLINT);
   const { rim, glint } = lights;
   scene.add(rim);
-  spin.add(glint);
+  const surface = new Group();
+  surface.add(ocean, fill, grat, plateLines, plateEdge, coast, night, glint);
+  spin.add(surface);
   let quietMotion = false;
   lightSurface(ocean.material, sunDir, morph, true, lights.reveal);
   lightSurface(fill.material, sunDir, morph, false, lights.reveal);
@@ -515,6 +510,8 @@ export function createGlobe(canvas: HTMLCanvasElement, land: LandGeometry, wake:
       starfield.setOpacity(skyOpacity * (lights.cinematic.value ? 0.68 : 1), emphasis.stars());
       moon.setOpacity(presentation.orbitalMoon() ? 0 : 1 - morph.value, presentation.localMoon());
       figures.setOpacity(skyOpacity);
+      // The settled local sky paints opaque ground over every terrestrial layer below the horizon.
+      surface.visible = morph.value !== 0 || controls.localSky.amount() !== 1 || !controls.localSky.ready();
       if (presentation.renderMoon(renderer, camera, starfield.object, figures.object)) return;
       planets.setOpacity(skyOpacity);
       if (slabOn) slab.setOpacity(1 - morph.value);

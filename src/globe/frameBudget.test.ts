@@ -41,3 +41,20 @@ test("two draws in the same browser frame do not hide sustained slow pacing", ()
   }
   expect(budget.scale()).toBeLessThan(1);
 });
+
+test("a sustained 20 Hz flight gets relief before landing, without further changes during cooldown", () => {
+  const budget = createFrameBudget();
+  for (let i = 1; i < 24; i++) budget.sample(i * 50, false, false);
+  expect(budget.scale()).toBe(1);
+  expect(budget.sample(1200, false, false)).toBe(true);
+  expect(budget.scale()).toBeCloseTo(0.8);
+  for (let i = 25; i < 220; i++) budget.sample(i * 50, false, false);
+  expect(budget.scale()).toBeCloseTo(0.8);
+});
+
+test("separate bursts of slow frames do not combine across a pause", () => {
+  const budget = createFrameBudget();
+  for (let i = 1; i < 24; i++) budget.sample(i * 65, false, false);
+  for (let i = 1; i < 24; i++) budget.sample(4000 + i * 65, false, false);
+  expect(budget.scale()).toBe(1);
+});

@@ -278,10 +278,11 @@ export function createControls(
     }
     const moving = approaching || rigMoving || framingMoving;
     if (pointerHeld) return moving;
-    if (Math.abs(vLon) > MOMENTUM_FLOOR || Math.abs(vLat) > MOMENTUM_FLOOR) {
-      lon += vLon * dt;
-      lat = clampLat(lat + vLat * dt);
+    if (!reduced.matches && Math.max(Math.abs(vLon), Math.abs(vLat)) > MOMENTUM_FLOOR) {
       const decay = Math.exp(-dt / MOMENTUM_TAU);
+      const travel = MOMENTUM_TAU * (1 - decay);
+      lon += vLon * travel;
+      lat = clampLat(lat + vLat * travel);
       vLon *= decay;
       vLat *= decay;
       return true;
@@ -322,7 +323,7 @@ export function createControls(
     setView: (pose) => aim(pose, true),
     enter: (mode) => {
       if (mode === "landing") return distance.beginApproach(reduced.matches || morph > 0);
-      if (sky.wanted() || dive.wanted()) return;
+      if (sky.wanted() || dive.wanted() || holdOverflight) return;
       sky.clear();
       dive.clear();
       if (reduced.matches) return;
@@ -366,6 +367,7 @@ export function createControls(
     setOverflight: (focus) => {
       const side = focus && (focus.lat > 0 ? 1 : -1);
       aurora.set(side);
+      if (holdOverflight) aurora.step(0, true);
       if (focus && side) flyTo(focus.lon, side * Math.min(82, Math.max(72, Math.abs(focus.lat) + 10)), 1.18);
       stepFraming(0);
       apply();

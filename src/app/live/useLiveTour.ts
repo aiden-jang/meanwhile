@@ -127,19 +127,23 @@ export function useLiveTour(
     const node = pin.current;
     if (!world || !node) return;
     const project = () => {
+      if (travel.current) {
+        if (!node.hidden) node.hidden = true;
+        return;
+      }
       const p = world.controls.project(lon, lat);
       const box = document.getElementById("globe-view")?.getBoundingClientRect();
-      node.hidden =
+      const hidden =
         !p ||
-        !!travel.current ||
         !box ||
         p.x < box.left + 20 ||
         p.x > box.right - 20 ||
         p.y < Math.max(58, box.top + 18) ||
         p.y > box.bottom - 18;
-      if (!p || node.hidden) return;
-      node.style.left = p.x + "px";
-      node.style.top = p.y + "px";
+      if (node.hidden !== hidden) node.hidden = hidden;
+      if (!p || hidden) return;
+      node.style.left = p.x.toFixed(2) + "px";
+      node.style.top = p.y.toFixed(2) + "px";
       node.toggleAttribute("data-flip", p.x > innerWidth - 150);
     };
     project();

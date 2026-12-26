@@ -8,16 +8,16 @@ const MAX_STATE = 12;
 // Existing exceptions are pinned and must shrink with their files.
 const ALREADY_OVER = {
   "src/App.tsx": { lines: 1163, state: 8 },
-  "src/globe/Globe.tsx": { lines: 533 },
-  "src/globe/scene.ts": { lines: 579 },
+  "src/globe/Globe.tsx": { lines: 532 },
+  "src/globe/scene.ts": { lines: 576 },
   "src/app/MagnitudeFilter.tsx": { lines: 530 },
   "src/app/format.ts": { lines: 433 },
 };
 
 // Test cases include fixtures and exercise several call paths together, so their length has a different purpose.
-const files = globSync("{src,tools,worker,analytics}/**/*.{ts,tsx,mjs}").filter(
-  (f) => !/\.(test|spec)\.(?:tsx?|mjs)$/.test(f),
-);
+const files = globSync("{src,tools,worker,analytics}/**/*.{ts,tsx,mjs}")
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((f) => !/\.(test|spec)\.(?:tsx?|mjs)$/.test(f));
 const problems = [];
 
 for (const file of files) {

@@ -442,7 +442,6 @@ export function Globe({
     const detach = globe.controls.attach(() => {
       readout.show();
       wake();
-      placeOverlays();
     });
     const unsubscribe = feed.subscribe(redrawFromData);
     redraw();

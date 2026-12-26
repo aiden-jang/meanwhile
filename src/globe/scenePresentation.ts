@@ -1,5 +1,5 @@
 import type { MoonfallView } from "./moonfall/scene";
-import { frameHeldAurora } from "./auroraFlight";
+import { frameAurora } from "./auroraFlight";
 import type { Group, PerspectiveCamera } from "three";
 import type { AuroraRun } from "../sources/auroraRoute";
 import { isGlobalRadar, type RadarView } from "../app/radar/radarCamera";
@@ -47,8 +47,7 @@ export function createPresentation(
   let localLight: ReturnType<typeof createLocalSkyLight> | undefined;
   let forecastReading = false;
   let veil: ReturnType<typeof createAuroraVeil> | undefined;
-  let held: AuroraRun | null = null;
-  let oval: AuroraRun["route"] | null = null;
+  let previousFlight: AuroraRun | null = null;
   let radar: ReturnType<typeof createRadarSurface> | undefined;
   let stormKey: string | undefined;
   let stormArrival = 0;
@@ -228,10 +227,7 @@ export function createPresentation(
     orbitalMoon = !!observation?.frame.orbit?.eclipse;
     if (planetarium !== (mode === "planetarium")) controls.setPlanetarium(mode === "planetarium");
     planetarium = mode === "planetarium";
-    if (route !== oval && (guided || !route)) controls.setOverflight(route?.focus ?? null);
-    const heldRun = overflight?.held ? overflight : null;
-    if (heldRun !== held) frameHeldAurora(controls, heldRun, held);
-    held = heldRun;
+    if (overflight !== previousFlight) frameAurora(controls, overflight, previousFlight, guided);
     if (skyView && !localLight) {
       localLight = createLocalSkyLight(lights.sun, controls.localSky.up, canvas);
       spin.add(localLight.object);
@@ -244,8 +240,8 @@ export function createPresentation(
       veil = createAuroraVeil(lights.sun);
       spin.add(veil.object);
     }
-    if (oval !== route) veil?.set(route);
-    oval = route;
+    if ((previousFlight?.route ?? null) !== route) veil?.set(route);
+    previousFlight = overflight;
 
     if (float && !dive) {
       dive = createFloatPresentation(controls, canvas);

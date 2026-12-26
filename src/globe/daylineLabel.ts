@@ -48,7 +48,7 @@ export function createDaylineLabel(canvas: HTMLCanvasElement, controls: Controls
       }
     }
     if (!point) return idle();
-    label.setAttribute("data-on-boundary", "");
+    label.toggleAttribute("data-on-boundary", true);
     placeSceneCue(label, point);
   };
 }

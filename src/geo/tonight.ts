@@ -20,18 +20,28 @@ export interface TonightView {
   nightTrail?: { points: readonly SkyLook[]; following: boolean } | undefined;
 }
 
-export function skyBodies(city: SkyCity, at: number) {
-  const moon = moonPosition(at);
+function lunarLight(at: number, moon = moonPosition(at)) {
   const sun = subsolarPoint(at);
   const lunar = toVec3(moon.lon, moon.lat, 1);
   const sunlight = toVec3(sun.lon, sun.lat, 1);
   const dot = lunar[0] * sunlight[0] + lunar[1] * sunlight[1] + lunar[2] * sunlight[2];
+  return 50 * (1 - dot);
+}
+
+// Two nearby times often round to the same percent, which would flip the shaded limb while scrubbing.
+export function moonWaning(at: number) {
+  const hour = 3_600_000;
+  return lunarLight(at + hour) < lunarLight(at - hour);
+}
+
+export function skyBodies(city: SkyCity, at: number) {
+  const moon = moonPosition(at);
   return [
     {
       name: "Moon",
       ...horizontal(city, moon, moonRadii(moon.distanceKm)),
       magnitude: -12,
-      lit: Math.round(50 * (1 - dot)),
+      lit: Math.round(lunarLight(at, moon)),
     },
     ...planetPositions(at).map((planet) => ({
       name: planet.name,

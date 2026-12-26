@@ -65,6 +65,7 @@ export function StoryPlayer({
   const selected = data.sites?.find((p) => p.id === site);
   const waiting = useRef(true);
   const surveyed = id === "water" || id === "fire" || id === "bloom" || id === "nino" || id === "reef";
+  const fixedCamera = orbitStory || surveyed || id === "north";
   const clock = useStoryClock(
     data.frames.length,
     start,
@@ -73,7 +74,7 @@ export function StoryPlayer({
     !fault && !startLabels[id] && !surveyed,
     id === "seafloor" ? 8500 : data.playbackDuration,
     data.pace,
-    id === "seafloor" ? "elapsed" : "sampled",
+    id === "seafloor" ? "elapsed" : fixedCamera && !data.terrain ? "frames" : "sampled",
   );
   const duration = Math.max(1, data.frames.length - 1);
   const index = Math.min(data.frames.length - 1, Math.floor(clock.position));
@@ -175,7 +176,7 @@ export function StoryPlayer({
     ready &&
     (glacier.holding || shoreline.holding || ((!!shoreline.basin || shoreline.pinned) && !clock.playing));
   const inspecting = dust.forcedPause || glacier.comparing || selected || shoreline.holding;
-  const canFly = !(inspecting || panel.map || localSky || orbitStory || surveyed || id === "north");
+  const canFly = !(inspecting || panel.map || localSky || fixedCamera);
   const motionProgress = canFly && clock.cinematic && clock.playing ? clock.position / duration : undefined;
   const terrainProgress = data.terrain
     ? section.inspecting

@@ -1,6 +1,7 @@
-import { bearingLabel, horizontal, skyBodies, type SkyCity, type SkyLook } from "../../geo/tonight";
+import { bearingLabel, horizontal, moonWaning, type SkyCity, type SkyLook } from "../../geo/tonight";
 import { gmstDeg, type StarTable } from "../../geo/stars";
 import type { SkyReading } from "./evening";
+import { SkyLayers } from "./skyLayers";
 type Pen = CanvasRenderingContext2D;
 function seed(n: number) {
   return () => {
@@ -21,15 +22,8 @@ function dot(c: Pen, x: number, y: number, r: number, col: string) {
   c.arc(x, y, r, 0, Math.PI * 2);
   c.fill();
 }
-function drawMoon(c: Pen, x: number, y: number, R: number, lit: number, flip: boolean) {
+function lunarSurface(c: Pen) {
   const rng = seed(2091);
-  orb(c, x, y, R * 6, "#ecf5ff46", "#ccdfff00");
-  orb(c, x, y, R * 2, "#fff8de78", "#fff2d600");
-  c.save();
-  c.translate(x, y);
-  c.scale(flip ? -R : R, R);
-  dot(c, 0, 0, 1, "#15223a");
-  c.clip();
   const g = c.createRadialGradient(0.24, -0.33, 0.1, 0.04, -0.1, 1.17);
   g.addColorStop(0, "#fffdf2");
   g.addColorStop(0.76, "#f6e6c7");
@@ -62,6 +56,18 @@ function drawMoon(c: Pen, x: number, y: number, R: number, lit: number, flip: bo
       0.003 + 0.024 * rng() ** 5,
       rng() > 0.49 ? "#7165541a" : "#fff9ec75",
     );
+}
+function drawMoon(c: Pen, x: number, y: number, R: number, lit: number, flip: boolean, layers?: SkyLayers) {
+  orb(c, x, y, R * 6, "#ecf5ff46", "#ccdfff00");
+  orb(c, x, y, R * 2, "#fff8de78", "#fff2d600");
+  c.save();
+  c.translate(x, y);
+  c.scale(R, R);
+  dot(c, 0, 0, 1, "#15223a");
+  c.clip();
+  if (layers) layers.moon(c, lunarSurface);
+  else lunarSurface(c);
+  if (flip) c.scale(-1, 1);
   c.rotate(0.35);
   const q = lit / 50 - 1;
   c.beginPath();
@@ -148,6 +154,30 @@ export function skyFrame(w: number, h: number, captionTop?: number) {
   return { phone, base };
 }
 
+type SkyView = { city: SkyCity; when: number; reading: SkyReading; trail: SkyLook[] };
+export function watchSky(node: HTMLCanvasElement, stars: StarTable, view: () => SkyView) {
+  const layers = new SkyLayers();
+  let frame: number | undefined;
+  const draw = () => {
+    if (frame !== undefined) return;
+    frame = requestAnimationFrame(() => {
+      frame = undefined;
+      const { city, when, reading, trail } = view();
+      paintSky(node, city, when, reading, stars, trail, { layers });
+    });
+  };
+  const observer = new ResizeObserver(draw);
+  observer.observe(node);
+  return {
+    draw,
+    dispose() {
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+      layers.dispose();
+    },
+  };
+}
+
 export function paintSky(
   node: HTMLCanvasElement,
   city: SkyCity,
@@ -156,8 +186,8 @@ export function paintSky(
   stars: StarTable,
   trail: SkyLook[],
   output?:
-    | { width: number; height: number; ratio: number; captionTop?: never }
-    | { captionTop: number; width?: never; height?: never; ratio?: never },
+    | { width: number; height: number; ratio: number; captionTop?: never; layers?: never }
+    | { captionTop?: number; layers?: SkyLayers; width?: never; height?: never; ratio?: never },
 ) {
   const auroraOn = target.kind === "aurora",
     meteorOn = target.kind === "meteor";
@@ -166,11 +196,15 @@ export function paintSky(
     { phone, base } = skyFrame(w, h, output?.captionTop),
     ratio = output?.ratio ?? Math.min(1.65, window.devicePixelRatio, 2400 / Math.max(w, h));
   if (w <= 0 || h <= 0 || base <= 0) return;
-  node.width = w * ratio;
-  node.height = h * ratio;
+  const width = Math.floor(w * ratio),
+    height = Math.floor(h * ratio);
+  if (width < 1 || height < 1) return;
+  if (node.width !== width) node.width = width;
+  if (node.height !== height) node.height = height;
   const c = node.getContext("2d");
   if (!c) return;
-  c.scale(ratio, ratio);
+  c.setTransform(ratio, 0, 0, ratio, 0, 0);
+  c.lineWidth = 1;
   const focus = w * (phone ? 0.49 : 0.68),
     fov = phone ? 105 : 212,
     az = target.azimuth;
@@ -267,20 +301,15 @@ export function paintSky(
     const [x, y] = point(b);
     if (x < 0 || x > w || b.altitude < 0) continue;
     if (b.name === "Moon")
-      drawMoon(
-        c,
-        x,
-        y,
-        phone ? 24 : 39,
-        b.lit ?? 0,
-        skyBodies(city, when + 3600000)[0].lit! < skyBodies(city, when - 3600000)[0].lit! !== city.lat < 0,
-      );
+      drawMoon(c, x, y, phone ? 24 : 39, b.lit ?? 0, moonWaning(when) !== city.lat < 0, output?.layers);
     else {
       orb(c, x, y, 24, "#fff4c9b0", "#ffa36000");
       dot(c, x, y, b.name === target.name ? 4 : 2.7, "#fff0c6");
     }
   }
-  horizon(c, w, base, phone, city);
+  if (output?.layers)
+    output.layers.horizon(c, city.name, w, base, ratio, (pen) => horizon(pen, w, base, phone, city));
+  else horizon(c, w, base, phone, city);
   const fade = c.createLinearGradient(0, base + 5, 0, base + 105);
   fade.addColorStop(0, "#040b1500");
   fade.addColorStop(1, "#040b15");
@@ -298,8 +327,8 @@ export function paintSky(
     R = target.name === "Moon" ? (phone ? 24 : 39) : 10;
   if (target.kind === "horizon" || auroraOn) return;
   const label = meteorOn ? "Radiant" : target.name;
-  const guideY = base - (phone ? 57 : 103),
-    bearingY = Math.abs(guideY - ty) < R + 26 ? ty - R - 23 : guideY;
+  const labelX = tx + R + 47;
+  const labelWidth = Math.max(36, w - labelX - 7);
   c.save();
   c.strokeStyle = "#ffdeb6ae";
   c.beginPath();
@@ -312,14 +341,19 @@ export function paintSky(
   c.textAlign = "left";
   c.shadowColor = "#000";
   c.shadowBlur = 5;
-  c.fillText(label, tx + R + 47, ty - 14, Math.max(36, w - tx - R - 54));
+  c.fillText(label, labelX, ty - 14, labelWidth);
   if (meteorOn) {
     c.beginPath();
     c.arc(tx, ty, 10, 0, 2 * Math.PI);
     c.stroke();
   }
   c.font = "500 " + (phone ? 11 : 13) + 'px "Geist Mono Variable", monospace';
-  c.textAlign = "center";
-  c.fillText(bearingLabel(az) + "  " + (Math.round(az) % 360) + "°", tx, bearingY);
+  c.fillStyle = "#e0e7ef";
+  c.fillText(
+    bearingLabel(az) + "  " + (Math.round(az) % 360) + "°",
+    labelX,
+    ty + (phone ? 2 : 6),
+    labelWidth,
+  );
   c.restore();
 }

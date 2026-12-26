@@ -2,10 +2,26 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PerspectiveCamera } from "three";
 import { createControls } from "./controls";
 import { animationDelta } from "./animation";
+import { advanceCameraSpring, cameraDestination } from "./cameraFlight";
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("camera motion on slow displays", () => {
+  it.each([-179, -40])("follows one path across the seam to %i° through uneven frames", (lon) => {
+    const travel = (frames: number[]) => {
+      const at = { lon: 175, lat: 10, zoom: 1.5 };
+      const velocity = { lon: 0, lat: 0, zoom: 0 };
+      const target = cameraDestination(at, { lon, lat: 25, zoom: 2.4 }, false);
+      for (const dt of frames) advanceCameraSpring(at, velocity, target, dt, (zoom) => zoom);
+      expect(at.lon).toBeGreaterThan(175);
+      return at;
+    };
+    const reference = travel([0.2]);
+    const uneven = travel([0.007, 0.013, 0.09, 0.025, 0.065]);
+    expect(uneven.lon).toBeCloseTo(reference.lon, 8);
+    expect(uneven.lat).toBeCloseTo(reference.lat, 8);
+    expect(uneven.zoom).toBeCloseTo(reference.zoom, 8);
+  });
   function flight(frameSeconds: number) {
     vi.stubGlobal("window", { matchMedia: () => ({ matches: false }) });
     const controls = createControls(new PerspectiveCamera(), {} as HTMLCanvasElement, { lon: 0, lat: 0 }, 45);
