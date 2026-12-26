@@ -561,3 +561,32 @@
     border-radius: 0;
   }
 }
+
+@media (max-width: 599px) and (max-height: 700px) {
+  .story-dock:has(> .story-time[data-short-clock]) {
+    grid-template-columns: minmax(0, 1fr) fit-content(65%);
+    gap: 0 8px;
+    align-items: center;
+  }
+  .story-dock .story-time[data-short-clock]:not(:has(.ending-timeline-toggle)) {
+    display: contents;
+  }
+  .story-time[data-short-clock] > label {
+    font-size: 12px;
+    color: var(--color-dim);
+  }
+  .story-time[data-short-clock] > time {
+    justify-self: end;
+    font-size: 12px;
+  }
+  .story-time[data-short-clock] + .observatory-actions {
+    justify-self: end;
+  }
+  .story-time[data-short-clock] + .observatory-actions button:not(.story-playback) {
+    border-color: transparent;
+    padding-inline: 4px;
+  }
+  .story-time[data-short-clock] .story-scrub {
+    min-width: 0;
+  }
+}

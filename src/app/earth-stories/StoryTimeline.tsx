@@ -62,6 +62,7 @@ export function StoryTimeline({
     wasFinished.current = finished;
   }, [finished]);
   const navigation = useStoryNavigation();
+  const ice = navigation?.active === "ice";
   const magnetic = !!yearReading && navigation?.route?.id === auroraJourney;
   const [timelineOpen, showTimeline] = useState(false);
   const showRestore = restored && (!navigation || !!navigation.returnLabel);
@@ -93,7 +94,11 @@ export function StoryTimeline({
       )}
       {(!magnetic || timelineOpen) && (
         <StoryDock>
-          <div className="story-time" data-compact-ending={compact || undefined}>
+          <div
+            className="story-time"
+            data-short-clock={(ice && !finished && !comparison && !startLabel) || undefined}
+            data-compact-ending={compact || undefined}
+          >
             {finished && (
               <button
                 type="button"
@@ -172,6 +177,7 @@ export function StoryTimeline({
         </figure>
       )}
       <div
+        data-ice-line={ice || undefined}
         data-magnetic-years={yearReading ? "" : undefined}
         data-glacier-trace={data.glacier ? "" : undefined}
         className="story-milestones earth-moments"

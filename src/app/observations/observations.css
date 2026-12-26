@@ -71,8 +71,10 @@
   text-underline-offset: 3px;
 }
 
-.observation-panel[data-observation] {
-  row-gap: 10px;
+@media (max-width: 899px) {
+  .observation-panel[data-observation] {
+    row-gap: 10px;
+  }
 }
 .observation-panel[data-observation] .observation-introduction {
   text-wrap: pretty;
@@ -481,4 +483,66 @@
 .river-reading > [role="status"] {
   flex-basis: 100%;
   color: var(--color-dim);
+}
+
+@media (min-width: 900px) {
+  .replay-sidebar > .observation-panel {
+    row-gap: clamp(12px, 1.7vh, 18px);
+    padding-block: 32px;
+  }
+
+  .observation-panel > .observation-heading .observation-back-full {
+    display: none;
+  }
+
+  .observation-panel > .observation-heading .observation-back-compact {
+    display: inline;
+  }
+
+  .replay-sidebar
+    > .observation-panel:where([data-observation], :has(.storm-reading, .earth-moments))
+    > .observation-heading
+    h2 {
+    font-size: clamp(38px, 3.5vw, 50px);
+  }
+
+  .observation-panel > .observation-note {
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  .observation-panel > .observation-heading + .observation-note {
+    font-size: 15px;
+    text-wrap: balance;
+  }
+
+  .observation-panel > .observation-note + .observation-source {
+    margin-block-start: -10px;
+  }
+
+  .observation-panel > .observation-values > div:not([data-extended]) {
+    padding-block: 9px;
+  }
+
+  .observation-panel > .observation-values dd {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .observation-panel > .observation-values > div:only-child:not([data-extended]) dd {
+    font-size: clamp(22px, 1.75vw, 27px);
+  }
+}
+
+.observation-chart-key {
+  flex-direction: column;
+  align-items: start;
+  gap: 6px;
+  margin-block: 6px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.observation-chart-key .chart-series-labels {
+  column-gap: 20px;
+  color: var(--color-ink);
 }

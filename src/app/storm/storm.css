@@ -857,3 +857,61 @@
     inset-inline: auto 12px;
   }
 }
+
+@media (min-width: 900px) {
+  .storm-journey:not(.storm-track-inspector) .storm-reading h3 {
+    font-size: clamp(26px, 2.15vw, 32px);
+    margin-block: 6px 14px;
+  }
+  .storm-journey:not(.storm-track-inspector) .storm-measurements {
+    padding-block: 14px;
+    margin-bottom: 10px;
+  }
+  .storm-journey .storm-reading > p,
+  .storm-journey .storm-legend {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 599px) {
+  .storm-journey:not(.storm-track-inspector) .observation-heading + .observation-note {
+    font-size: clamp(12px, 3.35vw, 14px);
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 599px) and (max-height: 700px) {
+  .storm-journey:not(.storm-track-inspector) .observation-panel:has(.storm-reading) {
+    row-gap: 4px;
+    padding-top: 5px;
+  }
+  .storm-journey:not(.storm-track-inspector) .storm-reading h3 {
+    font-size: 23px;
+    margin-bottom: 5px;
+  }
+  .storm-journey:not(.storm-track-inspector) .storm-measurements {
+    padding-block: 5px;
+  }
+  .storm-journey .story-dock .survey-transport[data-comparing="false"] {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .storm-journey .story-dock .storm-timeline {
+    display: grid;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .storm-journey .story-dock .storm-timeline time {
+    font-size: 12px;
+  }
+  .storm-journey .story-dock .timeline-track[data-landmark] {
+    padding-bottom: 0;
+  }
+  .storm-journey .story-dock .timeline-landmark {
+    display: none;
+  }
+  .storm-journey .story-dock .story-dock-actions {
+    grid-column: 1 / -1;
+    gap: 10px;
+  }
+}

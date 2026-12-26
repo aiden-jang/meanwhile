@@ -106,6 +106,9 @@ export function MeteorNights({
       ) : (
         <label className="tonight-city">
           <span>Shower</span>
+          <span className="meteor-shower-name" aria-hidden="true">
+            {shower.name} <time dateTime={shower.day}>{meteorDate.format(Date.parse(shower.day))}</time>
+          </span>
           <select
             value={shower.day}
             onChange={(event) => {
@@ -132,7 +135,10 @@ export function MeteorNights({
             onEarth();
           }}
         >
-          Trace the radiant over Earth <span aria-hidden="true">↗</span>
+          Trace the radiant over Earth
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M4 16 16 4M5 4h11v11" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
         </button>
       )}
       <StoryDock label="Meteor Nights playback">

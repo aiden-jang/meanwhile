@@ -282,7 +282,7 @@
   }
 
   .frame[data-presentation="observe"] .zones:has([data-meteor-view]) {
-    grid-template-rows: minmax(175px, 1fr) clamp(390px, 54dvh, 448px);
+    grid-template-rows: minmax(0, 1fr) min(clamp(390px, 54dvh, 448px), calc(100dvh - var(--head-h) - 146px));
   }
 }
 
@@ -348,16 +348,6 @@
   background: var(--color-raised);
 }
 
-.observatory-intro:has(.meteor-earth-entry) .tonight-city {
-  display: grid;
-  grid-template-columns: minmax(54px, 20%) minmax(0, 1fr);
-  color: var(--color-dim);
-  font-weight: 450;
-}
-.observatory-intro:has(.meteor-earth-entry) .tonight-city select {
-  width: 100%;
-  font-size: 14px;
-}
 @media (max-width: 899px) {
   .observatory-intro[data-tonight]:has(.meteor-earth-entry) {
     gap: 9px;
@@ -746,7 +736,7 @@
   .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-actions button {
     font-size: 13px;
   }
-  .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-primary {
+  .observatory-intro:has(.after-dark-return) .aurora-overflight .observatory-actions .observatory-primary {
     padding-inline: 10px;
   }
   .observatory-intro[data-tonight] .tonight-heading .tonight-back {

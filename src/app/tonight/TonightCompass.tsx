@@ -253,6 +253,26 @@ export function TonightCompass({
             aria-label="Look direction"
             data-open={directions || undefined}
           >
+            {view.radiantTrail && (
+              <span className="meteor-scale" aria-hidden="true">
+                <svg viewBox="0 0 360 12" preserveAspectRatio="none">
+                  {Array.from({ length: 25 }, (_, index) => {
+                    const angle = index * 15;
+                    return (
+                      <line
+                        key={angle}
+                        x1={angle}
+                        x2={angle}
+                        y1={index % 6 === 3 ? 0 : index % 3 === 0 ? 4 : 8}
+                        y2={12}
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    );
+                  })}
+                </svg>
+                <i style={{ left: `${(((view.look.azimuth + 45) % 360) / 360) * 100}%` }} />
+              </span>
+            )}
             {bearings.map(({ short, name, azimuth }) => (
               <button
                 key={short}

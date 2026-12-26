@@ -284,7 +284,7 @@ export function StormStage({ onView, ...panel }: ReplayProps): JSX.Element {
       subtitle={
         comparing
           ? "Hurricane Katrina · 28–29 August 2005"
-          : "Hurricane Katrina · NOAA best track · 28–29 Aug 2005"
+          : "Hurricane Katrina · NOAA\u00a0best\u00a0track · 28–29\u00a0Aug\u00a02005"
       }
       status={
         fromWeather

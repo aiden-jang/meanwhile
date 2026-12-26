@@ -1,3 +1,5 @@
+import { PlaybackIcon } from "./PlaybackIcon";
+import { StoryOnward } from "./continuity/StoryOnward";
 import { AuroraTransect, forecastStamp } from "./field/AuroraTransect";
 import { useLayoutEffect, useRef } from "react";
 import type { useAuroraOverflight } from "./useAuroraOverflight";
@@ -37,10 +39,24 @@ export function AuroraOverflightControls({
       </div>
     );
   const other = aurora.routes.find((route) => route.hemisphere !== aurora.run?.route.hemisphere);
+  const flight = aurora.run && !solar && !guided ? aurora.run : null;
+  const source = (
+    <a
+      href="https://www.spaceweather.gov/products/aurora-30-minute-forecast"
+      target="_blank"
+      rel="noreferrer"
+    >
+      NOAA OVATION forecast
+    </a>
+  );
   const next = nextMeteor(Date.now());
   return (
-    <div className="aurora-overflight">
-      <div className="observatory-actions" role="group" aria-label="After Dark views">
+    <div className="aurora-overflight" data-flight={flight ? "" : undefined}>
+      <div
+        className={flight ? "aurora-flight-actions" : "observatory-actions"}
+        role="group"
+        aria-label="After Dark views"
+      >
         {(!solar || !aurora.run) && (
           <button
             ref={primary}
@@ -54,33 +70,43 @@ export function AuroraOverflightControls({
               if (solar) onCloseSun();
             }}
           >
+            {flight && <PlaybackIcon playing={false} ended />}
             {aurora.run ? "Replay flight" : "Follow the aurora"}
           </button>
         )}
-        {!guided && (
-          <button type="button" id="open-tonight-sky" onClick={onTonight} disabled={!ready}>
-            Tonight’s Sky
-          </button>
-        )}
-        {aurora.run && !solar && (
+        {flight ? (
           <>
-            {!guided && (
-              <button type="button" id="visit-sun-watch" onClick={onSunWatch}>
-                Visit Sun Watch
-              </button>
-            )}
-            {other && (
-              <button
-                type="button"
-                onClick={() => {
-                  aurora.start(other.hemisphere);
-                  primary.current?.focus({ preventScroll: true });
-                }}
-              >
-                {other.hemisphere === 1 ? "Northern oval" : "Southern oval"}
-              </button>
-            )}
+            <p className="aurora-source">
+              {flight.route.hemisphere === 1 ? "Northern oval" : "Southern oval"}
+              {source}
+            </p>
+            <div className="aurora-destinations">
+              <StoryOnward
+                id="open-tonight-sky"
+                label="Tonight’s Sky"
+                onClick={onTonight}
+                disabled={!ready}
+              />
+              <StoryOnward id="visit-sun-watch" label="Visit Sun Watch" onClick={onSunWatch} />
+            </div>
           </>
+        ) : (
+          !guided && (
+            <button type="button" id="open-tonight-sky" onClick={onTonight} disabled={!ready}>
+              Tonight’s Sky
+            </button>
+          )
+        )}
+        {aurora.run && !solar && other && (
+          <button
+            type="button"
+            onClick={() => {
+              aurora.start(other.hemisphere);
+              primary.current?.focus({ preventScroll: true });
+            }}
+          >
+            {other.hemisphere === 1 ? "Northern oval" : "Southern oval"}
+          </button>
         )}
       </div>
       {!solar && !aurora.run && (
@@ -94,22 +120,22 @@ export function AuroraOverflightControls({
         </div>
       )}
       {aurora.run && !solar ? (
-        <p className="observatory-summary">
-          <a
-            href="https://www.spaceweather.gov/products/aurora-30-minute-forecast"
-            target="_blank"
-            rel="noreferrer"
-          >
-            NOAA OVATION forecast
-          </a>
-          {" · "}
-          {aurora.run.route.hemisphere === 1 ? "Northern oval" : "Southern oval"}
+        <>
+          {!flight && (
+            <p className="observatory-summary">
+              {source} · {aurora.run.route.hemisphere === 1 ? "Northern oval" : "Southern oval"}
+            </p>
+          )}
           {aurora.forecastAt && aurora.forecastAt !== aurora.run.forecast.forecastAt && (
-            <button type="button" onClick={() => aurora.start(aurora.run?.route.hemisphere)}>
+            <button
+              className="aurora-latest"
+              type="button"
+              onClick={() => aurora.start(aurora.run?.route.hemisphere)}
+            >
               Open latest forecast
             </button>
           )}
-        </p>
+        </>
       ) : aurora.unavailable && !solar ? (
         <p className="observatory-summary" role="status">
           {aurora.unavailable}

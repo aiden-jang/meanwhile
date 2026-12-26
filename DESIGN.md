@@ -663,12 +663,17 @@ displayed instant. The Earth reference map marks the selected city. Moonfall lea
 through the lunar approach, exposes mapped rover stops and returns to the same sky minute and
 bearing or the same Earth map framing. Reduced motion uses the local view immediately.
 
+In Meteor Nights, the compass shows the current bearing above four cardinal directions.
+Dragging the sky moves the marker. Selecting a direction turns the view to that bearing.
+The city and shower rows open native pickers. The Earth link follows the selected radiant.
+
 Aurora overflight leaves the planetarium for a dark forecast oval. The camera lowers toward the
 curved horizon, banks as the veil traces outward from the forecast focus, then settles over the pole.
 The globe lighting, oval and readout use the same NOAA forecast instant. The elevated veil illustrates
 the footprint at a display height. Steering ends the shot, and reduced motion shows the finished polar view.
 The overflight temporarily hides background layers. Tonight’s Sky opens at the local horizon from
-the oval and returns to the same forecast, camera and projection.
+the oval and returns to the same forecast, camera and projection. Replay sits beside the hemisphere
+and NOAA source. The forecast and its valid time remain legible on the globe.
 
 Below the Surface approaches the selected region and lowers the camera toward the rim. The well opens
 after the camera settles, then the reference guides trace downward. Steering can interrupt the shot,
@@ -1008,6 +1013,9 @@ reading and kept cards arrive once. Reduced motion presents the same content imm
 ### Shared cinematic journeys
 
 The Journeys control sits beside story search and opens the route list directly. Each option names its subject and stops. The selected route shows its artwork, preview and a single Start or Continue action. Preview route frames numbered geographic anchors on the shared globe or map. Dashed lines connect the tour stops as a guide to the journey. Hover is temporary, while activating the preview keeps it open until dismissal. A local checkpoint reopens the shelf and retains the last journey, including earlier stops, camera, projection and readings for a return after reload.
+
+On short phones, Ice Line shows its three seasonal images side by side. Eye of the Storm keeps
+the wind and pressure readings above the player, with a single Landfall control beside Peak.
 
 Recorded observations and Earth stories use one retained playback dock outside the reading scrollport.
 It sits over the world on desktop and short landscape layouts, and below the phone reading panel.
